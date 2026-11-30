@@ -17,6 +17,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import PageHeader from '../components/PageHeader';
+import { defectNumber } from '../utils/defectNumber';
 
 const PhotoAnnotation = React.lazy(() => import('../components/PhotoAnnotation'));
 
@@ -882,7 +883,7 @@ const TaskDetailPage = () => {
       <input ref={uploadCameraRef} type="file" accept="image/*" capture="environment" onChange={handleAddPhoto} className="hidden" />
       <input ref={uploadGalleryRef} type="file" accept="image/*" onChange={handleAddPhoto} className="hidden" />
       <PageHeader
-        title="ליקוי"
+        title={defectNumber(task) ? `ליקוי ${defectNumber(task)}` : 'ליקוי'}
         titleTag="p"
         crumbs={[task.building_name, task.floor_name, task.unit_name ? `${t('taskDetail', 'unit')} ${task.unit_name}` : null]}
         maxWidth="max-w-2xl"

@@ -8,6 +8,7 @@ import NewDefectModal from '../components/NewDefectModal';
 import StatCard from '../components/StatCard';
 import StatusPill from '../components/StatusPill';
 import CategoryPill from '../components/CategoryPill';
+import DefectNumber from '../components/DefectNumber';
 import PageHeader from '../components/PageHeader';
 import TaskCardSkeleton from '../components/TaskCardSkeleton';
 import {
@@ -304,6 +305,7 @@ const UnitDetailPage = () => {
                         <p className="text-xs text-slate-500 mt-0.5 line-clamp-2">{task.description}</p>
                       )}
                       <div className="flex items-center gap-2 mt-2 flex-wrap">
+                        <DefectNumber task={task} />
                         <StatusPill status={task.status} label={statusInfo.label} />
                         <CategoryPill>{tCategory(task.category)}</CategoryPill>
                         <span className={`text-[10px] font-medium ${priorityInfo.color}`}>

@@ -12,6 +12,8 @@ import UnitTypeEditModal, { TAG_MAP } from '../components/UnitTypeEditModal';
 import StatCard from '../components/StatCard';
 import StatusPill from '../components/StatusPill';
 import CategoryPill from '../components/CategoryPill';
+import DefectNumber from '../components/DefectNumber';
+import { matchesDefectNumber } from '../utils/defectNumber';
 import PageHeader, { PAGE_HEADER_ACTION_CLASS } from '../components/PageHeader';
 import TaskCardSkeleton from '../components/TaskCardSkeleton';
 import { spareSummaryText } from '../components/matrix/SparePill';
@@ -529,6 +531,7 @@ const ApartmentDashboardPage = () => {
       if (draft.created_by.length > 0 && !draft.created_by.includes(t.created_by)) return false;
       if (draft.status.length > 0 && !draft.status.includes(STATUS_LABELS[t.status]?.key)) return false;
       if (draftSearchLower && !(
+        matchesDefectNumber(t, searchQuery) ||
         (t.title || '').toLowerCase().includes(draftSearchLower) ||
         (t.description || '').toLowerCase().includes(draftSearchLower)
       )) return false;
@@ -593,6 +596,7 @@ const ApartmentDashboardPage = () => {
     if (filters.assignee.length > 0 && !filters.assignee.includes(t.assignee_id)) return false;
     if (filters.created_by.length > 0 && !filters.created_by.includes(t.created_by)) return false;
     if (searchLower && !(
+      matchesDefectNumber(t, searchQuery) ||
       (t.title || '').toLowerCase().includes(searchLower) ||
       (t.description || '').toLowerCase().includes(searchLower)
     )) return false;
@@ -723,7 +727,10 @@ const ApartmentDashboardPage = () => {
                       className="w-full bg-red-50 rounded-lg p-2.5 text-right hover:bg-red-100 transition-colors"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-medium text-slate-800 truncate">{task.title}</span>
+                        <span className="flex items-center gap-1.5 min-w-0">
+                          <DefectNumber task={task} />
+                          <span className="text-xs font-medium text-slate-800 truncate">{task.title}</span>
+                        </span>
                         {task._pendingUpload ? (
                           <span className="text-[10px] px-2 py-0.5 rounded-full font-medium bg-amber-100 text-amber-700 border border-amber-200 whitespace-nowrap flex-shrink-0">ממתין לשליחה</span>
                         ) : (
@@ -1029,7 +1036,7 @@ const ApartmentDashboardPage = () => {
               type="text"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              placeholder="חפש לפי תיאור, קטגוריה או קבלן..."
+              placeholder="חפש לפי מספר ליקוי או תיאור..."
               className="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400"
             />
           </div>
@@ -1129,6 +1136,7 @@ const ApartmentDashboardPage = () => {
                         )}
                       </div>
                       <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+                        <DefectNumber task={task} />
                         <CategoryPill>{tCategory(task.category)}</CategoryPill>
                         <span className={`text-[10px] font-medium ${priorityInfo.color}`}>
                           {priorityInfo.label}

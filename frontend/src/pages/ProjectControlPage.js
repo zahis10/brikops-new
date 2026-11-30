@@ -19,6 +19,7 @@ import { qcFloorStatusLabel } from '../utils/qcLabels';
 import QCApproversTab from '../components/QCApproversTab';
 import ProjectBillingCard from '../components/ProjectBillingCard';
 import CategoryPill from '../components/CategoryPill';
+import DefectNumber from '../components/DefectNumber';
 import ProjectDataExportTab from '../components/ProjectDataExportTab';
 import {
   X, ChevronDown, ChevronRight, ChevronUp, Loader2, Building2, Layers, DoorOpen,
@@ -4079,6 +4080,7 @@ const ProjectControlPage = () => {
                       </span>
                     </div>
                     <div className="flex items-center gap-3 text-xs text-slate-500 flex-wrap">
+                      <DefectNumber task={task} />
                       <CategoryPill>{tCategory(task.category)}</CategoryPill>
                       <span className={priorityCfg.color || ''}>{priorityCfg.label || task.priority}</span>
                       {task.is_safety && (

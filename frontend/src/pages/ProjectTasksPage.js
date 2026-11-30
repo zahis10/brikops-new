@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import NewDefectModal from '../components/NewDefectModal';
 import CategoryPill from '../components/CategoryPill';
+import DefectNumber from '../components/DefectNumber';
 import TaskCardSkeleton from '../components/TaskCardSkeleton';
 import { Card } from '../components/ui/card';
 import { tCategory } from '../i18n';
@@ -539,6 +540,7 @@ const ProjectTasksPage = () => {
                     </span>
                   </div>
                   <div className="flex items-center gap-3 text-xs text-slate-500 flex-wrap">
+                    <DefectNumber task={task} />
                     <CategoryPill>{tCategory(task.category)}</CategoryPill>
                     <span className={priorityCfg.color || ''}>{priorityCfg.label || task.priority}</span>
                     {task.is_safety && (

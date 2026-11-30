@@ -16,6 +16,7 @@ import {
 } from '../components/ui/alert-dialog';
 import NotificationBell from '../components/NotificationBell';
 import CategoryPill from '../components/CategoryPill';
+import DefectNumber from '../components/DefectNumber';
 
 const PAGE_SIZE = 50;
 
@@ -516,6 +517,7 @@ const ContractorDashboard = ({ initialProjectId } = {}) => {
                       )}
 
                       <div className="flex items-center gap-2 flex-wrap text-[11px]">
+                        <DefectNumber task={task} />
                         <span className={`px-1.5 py-0.5 rounded ${priBadgeCls}`}>{tPriority(task.priority)}</span>
                         <CategoryPill>{tCategory(task.category)}</CategoryPill>
                         {waitStr && (
