@@ -19156,3 +19156,87 @@ V4  (nothing to answer)
 V5
 --------------------------------------------------------------------------------
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#632 (30.11)
+================================================================================
+The assistant, step 1: it understands a sentence (the built-in parser + its tests). No screen changes.
+Frontend only. 2 NEW files, 0 edited, 0 deleted. No git, no deploy, deploy.sh not run.
+
+STEP 0 (read-only, before any edit)
+  wc -c review.txt                                  -> 1071418 review.txt   (expected 1071418; < 2 MB)
+  spec file wc -c / md5                             -> 127229 / b8abb81ddeac682cb44e3bb5b3ea72fd
+  md5sum frontend/src/utils/categoryBuckets.js      -> 2c8f921c2aad3b746736520ca0641b3d   (expected; 54 lines)
+  ls frontend/src/utils/assistantParser.js          -> No such file or directory
+  ls frontend/src/utils/__tests__/assistantParser.test.js -> No such file or directory
+  grep -rl 'assistantParser' frontend/src           -> (nothing)
+  T5a base build (before the two files existed)     -> Compiled successfully.
+
+V1  THE TWO NEW FILES (not pasted; extracted from the spec by script to /tmp/batch632/new, verified there, then copied)
+--------------------------------------------------------------------------------
+1) frontend/src/utils/assistantParser.js
+   wc -l 379   wc -c 37752   md5 259815928c42dbd7bfdd61a67d65a72e
+   first 3 lines:
+// The assistant's command parser ("say what you need, and it prepares everything up to the last click") — the built-in part: rules, no AI model,
+// no network, no storage. Pure functions: a sentence + the lists of the project + what the site taught it go in, a filled draft comes out.
+//
+   last 3 lines:
+  if (!r.category && !r.company && w.length >= 2 && !r.questions.length) return 'no-trade';
+  return null;
+}
+
+2) frontend/src/utils/__tests__/assistantParser.test.js
+   wc -l 632   wc -c 79226   md5 e2fc62fba53a31bc211d6b3033b532a7
+   first 3 lines:
+// Tests of the assistant's command parser (utils/assistantParser.js). Run in the plain Node environment:
+//   cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantParser.test.js
+// The sentences are kept exactly as they were written while the parser was developed — most of them BEFORE the code that understands them,
+   last 3 lines:
+    expect(needsHelp(null)).toBe('not-understood');
+  });
+});
+
+   Both files: LF, UTF-8, one newline at the end, 0 tabs, 0 trailing spaces.
+
+V2  LINES ADDED / REMOVED (no git)
+--------------------------------------------------------------------------------
+  frontend/src/utils/assistantParser.js                   NEW  +379 / -0
+  frontend/src/utils/__tests__/assistantParser.test.js    NEW  +632 / -0
+  Nothing edited, nothing deleted. A full md5 listing of frontend/src before/after differs only by these 2 added files.
+
+V3  WHAT WAS RUN
+--------------------------------------------------------------------------------
+T1 md5sum:
+  259815928c42dbd7bfdd61a67d65a72e  frontend/src/utils/assistantParser.js
+  e2fc62fba53a31bc211d6b3033b532a7  frontend/src/utils/__tests__/assistantParser.test.js
+  2c8f921c2aad3b746736520ca0641b3d  frontend/src/utils/categoryBuckets.js   (unchanged)
+T2 wc -l: assistantParser.js 379, assistantParser.test.js 632
+   wc -c: assistantParser.js 37752, assistantParser.test.js 79226
+T3 grep -c '^export function ' frontend/src/utils/assistantParser.js   -> 8
+   grep -c '^import ' frontend/src/utils/assistantParser.js   -> 1
+   grep -rl 'assistantParser' frontend/src   -> frontend/src/utils/__tests__/assistantParser.test.js
+   backend/: md5 listing of all 1413 files before/after identical -> nothing changed.
+T4 cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantParser.test.js
+   Test Suites: 1 passed, 1 total
+   Tests:       282 passed, 282 total
+T5 a. base build (BUILD_PATH=/tmp/batch632/base-build, before the files):   Compiled successfully.
+   b. verified build (BUILD_PATH=/tmp/batch632/verified-build, after):     Compiled successfully.
+   diff -rq /tmp/batch632/base-build /tmp/batch632/verified-build ; echo "diff exit: $?"
+     diff exit: 0
+   find /tmp/batch632/verified-build -type f | wc -l   -> 347
+   ls /tmp/batch632/verified-build/static/css/          -> main.c1d0cf34.css
+   ls /tmp/batch632/verified-build/static/js/ | grep '^main.*js$'   -> main.bbd1b5be.js
+   Browser: not run — local harness.
+T6 files created or edited in this run:
+   frontend/src/utils/assistantParser.js                  (new)
+   frontend/src/utils/__tests__/assistantParser.test.js   (new)
+   attached_assets/batch632-review-section.txt            (this section)
+   plus scratch only under /tmp/batch632 (new/ copies, base-build/, verified-build/, logs).
+   review.txt untouched (sha256 identical before/after).
+
+V4  (nothing to answer)
+
+V5
+--------------------------------------------------------------------------------
+All checks match the spec. Nothing imports the parser except its test; the built site is byte-identical.
+Rollback: delete the two files.
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
