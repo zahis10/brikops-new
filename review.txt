@@ -18785,3 +18785,374 @@ Final source marker absent; final verification-build marker absent.
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#631 (24.11)
+================================================================================
+The defect number ("#12") is shown in the app, and the apartment page finds a defect by it.
+Frontend only. 3 new files, 6 edited pages, 0 deleted. No backend, data, dependency, CSS or config change.
+
+STEP 0 (before any edit; read-only, no git)
+  spec file: 26745 bytes, md5 0e7022832ca5eed42fda20b7f30a613f
+  wc -c review.txt: 1052473 (expected 1052473; < 2 MB) — review.txt untouched by this run
+  md5 BEFORE of the six pages (all equal the spec's values):
+    91f66afa9f98b87304d06f59a183e73f  frontend/src/pages/ApartmentDashboardPage.js  1244 lines
+    8525a59a191434d971a038f792403aea  frontend/src/pages/UnitDetailPage.js  369 lines
+    0dc56d8ab8bba2988ad27fe3967f3b6c  frontend/src/pages/ProjectTasksPage.js  599 lines
+    78744adc894ae22da796bf67f2e1fd0b  frontend/src/pages/ProjectControlPage.js  4326 lines
+    2cf893e39fc16656520e3df0dc7f5a47  frontend/src/pages/ContractorDashboard.js  617 lines
+    f88889bd4b723041db3ba4dfb3b3306d  frontend/src/pages/TaskDetailPage.js  2098 lines
+  ls of the three new paths: No such file or directory (all three) — as expected
+  Baseline copies of the six pages kept under /tmp/batch631/base.
+
+METHOD
+  F1–F3 extracted from the spec by script to /tmp/batch631/new, verified there (md5, 16/49/15 lines,
+  856/1388/485 bytes, 0 tabs, 0 trailing spaces, one final newline), then copied into place.
+  F4–F9 extracted by script; 'patch -p1 --fuzz=0' (dry-run, then apply) on copies under /tmp/batch631/ref only:
+  all hunks applied with no fuzz and no offset; reference md5 values = T1. The six real pages were edited with
+  the editing tool (6+2+2+2+2+2 hunks), then 'cmp' against the reference copies: identical for all six.
+
+--------------------------------------------------------------------------------
+V1  CODE
+--------------------------------------------------------------------------------
+== NEW FILE frontend/src/utils/defectNumber.js (full)
+// The number of a defect: the one the server gives every defect of a project, in the order
+// they were opened (1, 2, 3 ...). The same number goes out to the contractor in the WhatsApp
+// message ("#12") and is printed in the PDF reports, so the app shows it in exactly that form.
+
+// "#12", or "" for a defect that has no number.
+export function defectNumber(task) {
+  const n = task ? task.display_number : null;
+  return Number.isInteger(n) && n > 0 ? `#${n}` : '';
+}
+
+// Does the text typed in a search box point at this defect's number? "12" and "#12" both do.
+export function matchesDefectNumber(task, query) {
+  const typed = /^#?\s*(\d+)$/.exec(String(query == null ? '' : query).trim());
+  if (!typed || !task) return false;
+  return Number.isInteger(task.display_number) && task.display_number > 0 && task.display_number === Number(typed[1]);
+}
+
+== NEW FILE frontend/src/utils/__tests__/defectNumber.test.js (full)
+import { defectNumber, matchesDefectNumber } from '../defectNumber';
+
+describe('defectNumber', () => {
+  test.each([
+    [{ display_number: 12 }, '#12'],
+    [{ display_number: 1 }, '#1'],
+    [{ display_number: 4170 }, '#4170'],
+    [{ display_number: 0 }, ''],
+    [{ display_number: -3 }, ''],
+    [{ display_number: null }, ''],
+    [{ display_number: '12' }, ''],
+    [{ display_number: 1.5 }, ''],
+    [{}, ''],
+    [null, ''],
+    [undefined, ''],
+  ])('%j -> %j', (task, expected) => {
+    expect(defectNumber(task)).toBe(expected);
+  });
+});
+
+describe('matchesDefectNumber', () => {
+  const task = { display_number: 12 };
+  test.each([
+    ['12', true],
+    ['#12', true],
+    [' #12 ', true],
+    ['# 12', true],
+    ['012', true],
+    ['1', false],
+    ['2', false],
+    ['120', false],
+    ['#', false],
+    ['', false],
+    [null, false],
+    [undefined, false],
+    ['12a', false],
+    ['אריח 12', false],
+    ['12 ', true],
+  ])('typing %j -> %j', (query, expected) => {
+    expect(matchesDefectNumber(task, query)).toBe(expected);
+  });
+
+  test('a defect without a number never matches', () => {
+    expect(matchesDefectNumber({}, '12')).toBe(false);
+    expect(matchesDefectNumber({ display_number: null }, '12')).toBe(false);
+    expect(matchesDefectNumber({ display_number: 0 }, '0')).toBe(false);
+    expect(matchesDefectNumber(null, '12')).toBe(false);
+  });
+});
+
+== NEW FILE frontend/src/components/DefectNumber.jsx (full)
+import React from 'react';
+import { defectNumber } from '../utils/defectNumber';
+
+// "#12" next to a defect, wherever defects are listed. Renders nothing for a defect without a number.
+const DefectNumber = ({ task, className = '' }) => {
+  const text = defectNumber(task);
+  if (!text) return null;
+  return (
+    <span dir="ltr" className={`flex-shrink-0 text-xs font-semibold tabular-nums text-slate-600 ${className}`}>
+      {text}
+    </span>
+  );
+};
+
+export default DefectNumber;
+
+== ApartmentDashboardPage.js (changed regions, 3 lines of context)
+--- a/frontend/src/pages/ApartmentDashboardPage.js
++++ b/frontend/src/pages/ApartmentDashboardPage.js
+@@ -12,6 +12,8 @@
+ import StatCard from '../components/StatCard';
+ import StatusPill from '../components/StatusPill';
+ import CategoryPill from '../components/CategoryPill';
++import DefectNumber from '../components/DefectNumber';
++import { matchesDefectNumber } from '../utils/defectNumber';
+ import PageHeader, { PAGE_HEADER_ACTION_CLASS } from '../components/PageHeader';
+ import TaskCardSkeleton from '../components/TaskCardSkeleton';
+ import { spareSummaryText } from '../components/matrix/SparePill';
+@@ -529,6 +531,7 @@
+       if (draft.created_by.length > 0 && !draft.created_by.includes(t.created_by)) return false;
+       if (draft.status.length > 0 && !draft.status.includes(STATUS_LABELS[t.status]?.key)) return false;
+       if (draftSearchLower && !(
++        matchesDefectNumber(t, searchQuery) ||
+         (t.title || '').toLowerCase().includes(draftSearchLower) ||
+         (t.description || '').toLowerCase().includes(draftSearchLower)
+       )) return false;
+@@ -593,6 +596,7 @@
+     if (filters.assignee.length > 0 && !filters.assignee.includes(t.assignee_id)) return false;
+     if (filters.created_by.length > 0 && !filters.created_by.includes(t.created_by)) return false;
+     if (searchLower && !(
++      matchesDefectNumber(t, searchQuery) ||
+       (t.title || '').toLowerCase().includes(searchLower) ||
+       (t.description || '').toLowerCase().includes(searchLower)
+     )) return false;
+@@ -723,7 +727,10 @@
+                       className="w-full bg-red-50 rounded-lg p-2.5 text-right hover:bg-red-100 transition-colors"
+                     >
+                       <div className="flex items-center justify-between gap-2">
+-                        <span className="text-xs font-medium text-slate-800 truncate">{task.title}</span>
++                        <span className="flex items-center gap-1.5 min-w-0">
++                          <DefectNumber task={task} />
++                          <span className="text-xs font-medium text-slate-800 truncate">{task.title}</span>
++                        </span>
+                         {task._pendingUpload ? (
+                           <span className="text-[10px] px-2 py-0.5 rounded-full font-medium bg-amber-100 text-amber-700 border border-amber-200 whitespace-nowrap flex-shrink-0">ממתין לשליחה</span>
+                         ) : (
+@@ -1029,7 +1036,7 @@
+               type="text"
+               value={searchQuery}
+               onChange={e => setSearchQuery(e.target.value)}
+-              placeholder="חפש לפי תיאור, קטגוריה או קבלן..."
++              placeholder="חפש לפי מספר ליקוי או תיאור..."
+               className="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400"
+             />
+           </div>
+@@ -1129,6 +1136,7 @@
+                         )}
+                       </div>
+                       <div className="flex items-center gap-2 mt-1.5 flex-wrap">
++                        <DefectNumber task={task} />
+                         <CategoryPill>{tCategory(task.category)}</CategoryPill>
+                         <span className={`text-[10px] font-medium ${priorityInfo.color}`}>
+                           {priorityInfo.label}
+
+== UnitDetailPage.js (changed regions, 3 lines of context)
+--- a/frontend/src/pages/UnitDetailPage.js
++++ b/frontend/src/pages/UnitDetailPage.js
+@@ -8,6 +8,7 @@
+ import StatCard from '../components/StatCard';
+ import StatusPill from '../components/StatusPill';
+ import CategoryPill from '../components/CategoryPill';
++import DefectNumber from '../components/DefectNumber';
+ import PageHeader from '../components/PageHeader';
+ import TaskCardSkeleton from '../components/TaskCardSkeleton';
+ import {
+@@ -304,6 +305,7 @@
+                         <p className="text-xs text-slate-500 mt-0.5 line-clamp-2">{task.description}</p>
+                       )}
+                       <div className="flex items-center gap-2 mt-2 flex-wrap">
++                        <DefectNumber task={task} />
+                         <StatusPill status={task.status} label={statusInfo.label} />
+                         <CategoryPill>{tCategory(task.category)}</CategoryPill>
+                         <span className={`text-[10px] font-medium ${priorityInfo.color}`}>
+
+== ProjectTasksPage.js (changed regions, 3 lines of context)
+--- a/frontend/src/pages/ProjectTasksPage.js
++++ b/frontend/src/pages/ProjectTasksPage.js
+@@ -9,6 +9,7 @@
+ } from 'lucide-react';
+ import NewDefectModal from '../components/NewDefectModal';
+ import CategoryPill from '../components/CategoryPill';
++import DefectNumber from '../components/DefectNumber';
+ import TaskCardSkeleton from '../components/TaskCardSkeleton';
+ import { Card } from '../components/ui/card';
+ import { tCategory } from '../i18n';
+@@ -539,6 +540,7 @@
+                     </span>
+                   </div>
+                   <div className="flex items-center gap-3 text-xs text-slate-500 flex-wrap">
++                    <DefectNumber task={task} />
+                     <CategoryPill>{tCategory(task.category)}</CategoryPill>
+                     <span className={priorityCfg.color || ''}>{priorityCfg.label || task.priority}</span>
+                     {task.is_safety && (
+
+== ProjectControlPage.js (changed regions, 3 lines of context)
+--- a/frontend/src/pages/ProjectControlPage.js
++++ b/frontend/src/pages/ProjectControlPage.js
+@@ -19,6 +19,7 @@
+ import QCApproversTab from '../components/QCApproversTab';
+ import ProjectBillingCard from '../components/ProjectBillingCard';
+ import CategoryPill from '../components/CategoryPill';
++import DefectNumber from '../components/DefectNumber';
+ import ProjectDataExportTab from '../components/ProjectDataExportTab';
+ import {
+   X, ChevronDown, ChevronRight, ChevronUp, Loader2, Building2, Layers, DoorOpen,
+@@ -4079,6 +4080,7 @@
+                       </span>
+                     </div>
+                     <div className="flex items-center gap-3 text-xs text-slate-500 flex-wrap">
++                      <DefectNumber task={task} />
+                       <CategoryPill>{tCategory(task.category)}</CategoryPill>
+                       <span className={priorityCfg.color || ''}>{priorityCfg.label || task.priority}</span>
+                       {task.is_safety && (
+
+== ContractorDashboard.js (changed regions, 3 lines of context)
+--- a/frontend/src/pages/ContractorDashboard.js
++++ b/frontend/src/pages/ContractorDashboard.js
+@@ -16,6 +16,7 @@
+ } from '../components/ui/alert-dialog';
+ import NotificationBell from '../components/NotificationBell';
+ import CategoryPill from '../components/CategoryPill';
++import DefectNumber from '../components/DefectNumber';
+ 
+ const PAGE_SIZE = 50;
+ 
+@@ -516,6 +517,7 @@
+                       )}
+ 
+                       <div className="flex items-center gap-2 flex-wrap text-[11px]">
++                        <DefectNumber task={task} />
+                         <span className={`px-1.5 py-0.5 rounded ${priBadgeCls}`}>{tPriority(task.priority)}</span>
+                         <CategoryPill>{tCategory(task.category)}</CategoryPill>
+                         {waitStr && (
+
+== TaskDetailPage.js (changed regions, 3 lines of context)
+--- a/frontend/src/pages/TaskDetailPage.js
++++ b/frontend/src/pages/TaskDetailPage.js
+@@ -17,6 +17,7 @@
+ import { Button } from '../components/ui/button';
+ import { Card } from '../components/ui/card';
+ import PageHeader from '../components/PageHeader';
++import { defectNumber } from '../utils/defectNumber';
+ 
+ const PhotoAnnotation = React.lazy(() => import('../components/PhotoAnnotation'));
+ 
+@@ -882,7 +883,7 @@
+       <input ref={uploadCameraRef} type="file" accept="image/*" capture="environment" onChange={handleAddPhoto} className="hidden" />
+       <input ref={uploadGalleryRef} type="file" accept="image/*" onChange={handleAddPhoto} className="hidden" />
+       <PageHeader
+-        title="ליקוי"
++        title={defectNumber(task) ? `ליקוי ${defectNumber(task)}` : 'ליקוי'}
+         titleTag="p"
+         crumbs={[task.building_name, task.floor_name, task.unit_name ? `${t('taskDetail', 'unit')} ${task.unit_name}` : null]}
+         maxWidth="max-w-2xl"
+
+--------------------------------------------------------------------------------
+V2  LINES ADDED / REMOVED (GNU diff, no git)
+--------------------------------------------------------------------------------
+  ApartmentDashboardPage.js +10/-2 (1244 -> 1252 lines)
+  UnitDetailPage.js +2/-0 (369 -> 371 lines)
+  ProjectTasksPage.js +2/-0 (599 -> 601 lines)
+  ProjectControlPage.js +2/-0 (4326 -> 4328 lines)
+  ContractorDashboard.js +2/-0 (617 -> 619 lines)
+  TaskDetailPage.js +2/-1 (2098 -> 2099 lines)
+  All equal the expected values.
+
+--------------------------------------------------------------------------------
+V3  WHAT WAS RUN
+--------------------------------------------------------------------------------
+T1 md5sum (all 9 equal the spec):
+  2d54b45bc749b92e4a2d84a7112f17c7  utils/defectNumber.js
+  720eead604f55398a837d6917cb9125d  utils/__tests__/defectNumber.test.js
+  add6fc3077d3060eb469627d610ad699  components/DefectNumber.jsx
+  246c9e33065f1d130e66e104b3c5f365  pages/ApartmentDashboardPage.js
+  3adc569a2bf1a54cf60ffbddaa671a0a  pages/UnitDetailPage.js
+  3c781bdd2ea89edc42c662eb7afdf9c2  pages/ProjectTasksPage.js
+  5049ba777895d6d95a0d2ee7e13b3079  pages/ProjectControlPage.js
+  504890b6a976575c7d001359e2a447fc  pages/ContractorDashboard.js
+  cb47f03e47f2f3db79ae650b65c9ed12  pages/TaskDetailPage.js
+T2 wc -l (all as expected):
+      16 utils/defectNumber.js
+      49 utils/__tests__/defectNumber.test.js
+      15 components/DefectNumber.jsx
+    1252 pages/ApartmentDashboardPage.js
+     371 pages/UnitDetailPage.js
+     601 pages/ProjectTasksPage.js
+    4328 pages/ProjectControlPage.js
+     619 pages/ContractorDashboard.js
+    2099 pages/TaskDetailPage.js
+    9350 total
+T3 grep -c -F (file | text | now / was) — all as expected:
+  ApartmentDashboardPage.js | import DefectNumber from | now=1 was=0
+  ApartmentDashboardPage.js | import { matchesDefectNumber } from | now=1 was=0
+  ApartmentDashboardPage.js | <DefectNumber task={task} /> | now=2 was=0
+  ApartmentDashboardPage.js | matchesDefectNumber(t, searchQuery) || | now=2 was=0
+  ApartmentDashboardPage.js | placeholder="חפש לפי מספר ליקוי או תיאור..." | now=1 was=0
+  ApartmentDashboardPage.js | placeholder="חפש לפי תיאור, קטגוריה או קבלן..." | now=0 was=1
+  ApartmentDashboardPage.js | <CategoryPill>{tCategory(task.category)}</CategoryPill> | now=1 was=1
+  ApartmentDashboardPage.js | <StatusPill status={task.status} label={statusInfo.label} /> | now=2 was=2
+  ApartmentDashboardPage.js | {task.title} | now=2 was=2
+  ApartmentDashboardPage.js | toLowerCase().includes(searchLower) | now=2 was=2
+  UnitDetailPage.js | import DefectNumber from | now=1 was=0
+  UnitDetailPage.js | <DefectNumber task={task} /> | now=1 was=0
+  UnitDetailPage.js | <StatusPill status={task.status} label={statusInfo.label} /> | now=1 was=1
+  UnitDetailPage.js | {task.title} | now=1 was=1
+  ProjectTasksPage.js | import DefectNumber from | now=1 was=0
+  ProjectTasksPage.js | <DefectNumber task={task} /> | now=1 was=0
+  ProjectTasksPage.js | <CategoryPill>{tCategory(task.category)}</CategoryPill> | now=1 was=1
+  ProjectTasksPage.js | {task.title} | now=1 was=1
+  ProjectControlPage.js | import DefectNumber from | now=1 was=0
+  ProjectControlPage.js | <DefectNumber task={task} /> | now=1 was=0
+  ProjectControlPage.js | <CategoryPill>{tCategory(task.category)}</CategoryPill> | now=1 was=1
+  ProjectControlPage.js | {task.title} | now=1 was=1
+  ContractorDashboard.js | import DefectNumber from | now=1 was=0
+  ContractorDashboard.js | <DefectNumber task={task} /> | now=1 was=0
+  ContractorDashboard.js | <CategoryPill>{tCategory(task.category)}</CategoryPill> | now=1 was=1
+  ContractorDashboard.js | {task.title} | now=2 was=2
+  TaskDetailPage.js | import { defectNumber } from | now=1 was=0
+  TaskDetailPage.js | title={defectNumber(task) ? | now=1 was=0
+  TaskDetailPage.js | title="ליקוי" | now=0 was=1
+  TaskDetailPage.js | <PageHeader | now=1 was=1
+  TaskDetailPage.js | {task.title} | now=2 was=2
+  backend/: no file changed (find -newer run-start marker: none).
+T4 cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/defectNumber.test.js
+  Test Suites: 1 passed, 1 total
+  Tests:       27 passed, 27 total
+T5 cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch631/verified-build npm run build
+  Compiled successfully.
+  ls /tmp/batch631/verified-build/static/css/: main.c1d0cf34.css (same as #630: main.c1d0cf34.css)
+  Browser: not run — local harness.
+T6 files created or edited in this run:
+  NEW   frontend/src/utils/defectNumber.js
+  NEW   frontend/src/utils/__tests__/defectNumber.test.js
+  NEW   frontend/src/components/DefectNumber.jsx
+  EDIT  frontend/src/pages/ApartmentDashboardPage.js
+  EDIT  frontend/src/pages/UnitDetailPage.js
+  EDIT  frontend/src/pages/ProjectTasksPage.js
+  EDIT  frontend/src/pages/ProjectControlPage.js
+  EDIT  frontend/src/pages/ContractorDashboard.js
+  EDIT  frontend/src/pages/TaskDetailPage.js
+  NEW   attached_assets/batch631-review-section.txt
+  (scratch copies only under /tmp/batch631)
+  No git commands, no deploy, deploy.sh not run or sourced, review.txt untouched.
+
+--------------------------------------------------------------------------------
+V4  (nothing to answer)
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+V5
+--------------------------------------------------------------------------------
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
