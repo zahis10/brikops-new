@@ -19,3 +19,4 @@
 - [Declared apartment count](declared-apartment-count.md) — permit quantity stays the sole cap; trial corrections require explicit confirmation, never auto-extension.
 - [Defect AI rollout](defect-ai-rollout.md) — classic by default; context fallback before each fresh flag response is an explicitly accepted limitation.
 - [Palette policy](palette-policy.md) — semantic family names remain; named tokens for new code, decorative brand orange, and separately scoped legacy-color cleanup.
+- [Show batch report in chat](batch-report-display.md) — Zahi standing rule: end every batch by pasting the full review-section report text into the chat.
