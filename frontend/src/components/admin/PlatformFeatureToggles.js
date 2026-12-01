@@ -3,6 +3,7 @@ import { Switch } from '../ui/switch';
 import { Loader2, Settings2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { billingService } from '../../services/api';
+import AssistantModeRow from './AssistantModeRow';
 
 export default function PlatformFeatureToggles() {
   const [config, setConfig] = useState(null);
@@ -47,6 +48,7 @@ export default function PlatformFeatureToggles() {
           <Switch checked={enabled} disabled={saving} onCheckedChange={toggle} aria-label="מצב AI בטופס ליקוי" />
         </div>
       )}
+      <AssistantModeRow />
     </div>
   );
 }
