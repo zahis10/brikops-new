@@ -68,6 +68,7 @@ const NEW_VERB = S('פתח', 'תפתח', 'פתחי', 'תפתחי', 'לפתוח',
 const PAGES = [
   ['defects', ['ליקויים']], ['qc', ['בקרת ביצוע', 'בקרת הביצוע', 'בקרת איכות', 'בקרה']], ['safety', ['בטיחות']], ['handover', ['מסירות', 'מסירה', 'פרוטוקול מסירה']],
   ['plans', ['תוכניות', 'תכניות']], ['dashboard', ['דשבורד', 'לוח בקרה']], ['diary', ['יומן עבודה', 'יומן']], ['matrix', ['מטריצת ביצוע', 'מטריצה']], ['accounts', ['חשבון חודשי', 'חשבונות']],
+  ['structure', ['מבנה הפרויקט', 'מבנה']],
 ];
 const PAGE_KEYS = new Set(PAGES.map((x) => x[0]));
 const PAGE_WORD = S('דף', 'עמוד', 'מסך', 'רשימת', 'לשונית', 'טאב');
@@ -128,6 +129,10 @@ const squashAt = (t, i, name, used) => {
   }
   return 0;
 };
+
+// what a single word is, for the one who asks about the words the parser could not place (assistantAsk.js):
+// 'building' / 'page' = the key word itself ("בניין", "דף"), 'fill' = a word that carries nothing, null = a word of content
+export const wordKind = (word) => { const w = clean(String(word == null ? '' : word)); return !w || w === ',' ? 'fill' : isAny(w, B_KEY) ? 'building' : isAny(w, PAGE_WORD) ? 'page' : FILLER.has(w) || NAV_FILL.has(w) ? 'fill' : null; };
 
 // ---------------------------------------------------------------- the notebook: what a site taught the assistant
 // A lesson = { phrase, kind, id | value }: "when I say <phrase> I mean …"
@@ -256,13 +261,13 @@ export function parseCommand(text, project) {
   let lead = 0; while (lead < t.length && (t[lead] === ',' || (!used[lead] && HELLO.has(t[lead])))) { if (t[lead] !== ',') take(lead); lead++; }   // "היי ויולה, …": the sentence starts after the greeting
   const hasDefect = t.findIndex((w, i) => !used[i] && forms(w).includes(W_DEFECT));
   const firstI = t.findIndex((w, i) => i >= lead && w !== ',' && !FILLER.has(w)); const first = t[firstI];
-  const blank = () => done({ ...out, building: null, unit: null, category: null, priority: null, company: null, questions: [], used: [] });
+  const blank = () => done({ ...out, building: null, unit: null, category: null, priority: null, company: null, questions: [], used: [], cannot: true });   // cannot = a question or an action it does not do yet — not words it failed to place
   // an action it does not know ("תאשר …", "שלח …"), or a defect that already exists ("ליקוי 12"), is never a new defect
   if (t.some((w, i) => UNKNOWN_START.has(w) && (hasDefect < 0 || i < hasDefect))) return blank();
   if (hasDefect >= 0 && (/^\d+$/.test(t[hasDefect + 1] || '') || W_NUMBER.has(t[hasDefect + 1]))) return blank();
   // "take me to the page of …": a go-verb at the start, or the word "דף" with the name of a page
   const pageAt = (i) => {
-    for (const l of L.page) { const len = seqAt(t, i, l.name); if (len) return [l.value, len, l.said]; }
+    for (const l of L.page) for (const name of [l.name].concat(bare(l.name))) { const len = seqAt(t, i, name); if (len) return [l.value, len, l.said]; }   // "החוסרים" is also heard in "לחוסרים"
     for (const [key, names] of PAGES) for (const nm of names) { const len = seqAt(t, i, words(nm)); if (len) return [key, len, null]; }
     return null;
   };
@@ -375,6 +380,7 @@ export function pageAddress(r, projectId) {
     case 'diary': return { url: `${P}/diary`, where: 'יומן העבודה' };
     case 'matrix': return { url: `${P}/execution-matrix`, where: 'מטריצת הביצוע' };
     case 'accounts': return { url: `${P}/monthly-close`, where: 'החשבון החודשי' };
+    case 'structure': return b ? { url: `${P}/buildings/${b.id}`, where: b.name } : { url: `${P}/control?workMode=structure`, where: 'מבנה הפרויקט' };
     default: return null;
   }
 }

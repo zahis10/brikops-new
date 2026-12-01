@@ -3,14 +3,21 @@ import { useNavigate } from 'react-router-dom';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Loader2, Mic, X } from 'lucide-react';
 import { toast } from 'sonner';
+import { useAuth } from '../../contexts/AuthContext';
 import { projectService } from '../../services/api';
-import { answer, examples } from '../../utils/assistantGo';
+import { answer, examples, teach } from '../../utils/assistantGo';
+import { learnedText, usedText } from '../../utils/assistantAsk';
+import { readNotebook, keepLesson, dropLessons } from '../../utils/assistantNotebook';
+import AssistantReply from './AssistantReply';
 import VIOLA from './violaPicture';
 
 // Viola's window: one field. The manager writes — or dictates with the keyboard's microphone — where he wants to go, and she takes him there.
-// Going to a page happens at once (nothing is created). When she is not sure she asks, and what she cannot do yet she says.
+// Going to a page happens at once (nothing is created). When she could not place a word she asks what it is, and what she is told she remembers
+// (her notebook, assistantNotebook.js); what she cannot do yet she says.
 const AssistantSheet = ({ projectId, onClose }) => {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const userId = user ? user.id : null;
   const frame = useRef(null);
   const field = useRef(null);
   const loading = useRef(null);
@@ -18,6 +25,8 @@ const AssistantSheet = ({ projectId, onClose }) => {
   const [text, setText] = useState('');
   const [reply, setReply] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [learned, setLearned] = useState(() => readNotebook(userId, projectId));   // what she was taught before
+  const taught = useRef([]);                                                        // what she was taught just now, while this sentence was open
 
   // the buildings, floors and apartments of the project — the same request the project page makes (and caches)
   useEffect(() => {
@@ -44,19 +53,34 @@ const AssistantSheet = ({ projectId, onClose }) => {
     return () => { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); };
   }, [fit]);
 
+  // She goes, and says where she went. When she has just been taught, or leaned on something she was taught before, she says that too —
+  // with one button that makes her forget it (a wrong lesson must never be a trap).
   const go = (a) => {
+    const fresh = taught.current; taught.current = [];
+    const phrases = fresh.length ? fresh.map((l) => l.phrase) : (a.used || []);
+    const said = fresh.length ? learnedText(fresh, structure && Array.isArray(structure.buildings) ? structure.buildings : []) : usedText(a.used);
+    const description = [a.note, said].filter(Boolean).join('. ');
     onClose();
     navigate(a.url);
-    toast.success('פתחתי את ' + a.where, a.note ? { description: a.note } : undefined);
+    if (!phrases.length) { toast.success('פתחתי את ' + a.where, description ? { description } : undefined); return; }
+    toast.success('פתחתי את ' + a.where, { description, duration: fresh.length ? 9000 : 6000, action: { label: fresh.length ? 'ביטול' : 'לא נכון', onClick: () => { dropLessons(userId, projectId, phrases); toast('שכחתי. בפעם הבאה אשאל שוב.'); } } });
   };
+  // an answer with buttons has to be seen whole: the keyboard closes
+  const show = (a) => { setReply(a); if ((a.kind === 'ask' || a.kind === 'pick') && frame.current) frame.current.focus(); };
   const send = async () => {
     const said = text.trim();
     if (!said || busy) return;
     setBusy(true);
     const known = structure === undefined ? await loading.current : structure;
     setBusy(false);
-    const a = answer(said, known, projectId);
-    if (a.kind === 'go') go(a); else setReply(a);
+    const a = answer(said, known, projectId, learned);
+    if (a.kind === 'go') go(a); else show(a);
+  };
+  // the manager answered her question: she learns from it (when what he said can be a lesson), and goes on — to the page, or to her next question
+  const answered = (choice) => {
+    const t = teach(text.trim(), structure || null, projectId, learned, reply, choice);
+    if (t.lesson) { taught.current.push(t.lesson); setLearned(t.learned); keepLesson(userId, projectId, t.lesson); }
+    if (t.next.kind === 'go') go(t.next); else show(t.next);
   };
   const pickExample = (sentence) => { setText(sentence); setReply(null); if (field.current) field.current.focus(); };
   // on a phone the keyboard should open only when the field is touched; with a mouse the field is ready at once
@@ -67,6 +91,7 @@ const AssistantSheet = ({ projectId, onClose }) => {
   };
 
   const tries = examples(structure);
+  const asking = !!reply && (reply.kind === 'ask' || reply.kind === 'pick');   // her question is open: the answer is one of her buttons (or a new sentence)
   return (
     <Dialog.Root open onOpenChange={(next) => { if (!next) onClose(); }}>
       <Dialog.Portal>
@@ -114,41 +139,32 @@ const AssistantSheet = ({ projectId, onClose }) => {
                 </p>
               </div>
 
-              {reply && (
-                <div role="status" aria-live="polite" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm leading-snug text-slate-800">
-                  <p>{reply.text}</p>
-                  {reply.kind === 'pick' && (
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {reply.options.map((option) => (
-                        <button key={option.url} type="button" onClick={() => go(option)} className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 hover:bg-slate-100">
-                          {option.label}
+              {reply && <AssistantReply reply={reply} onGo={go} onAnswer={answered} />}
+
+              {!asking && (
+                <>
+                  <div>
+                    <p className="mb-1.5 text-xs text-slate-500">אפשר למשל:</p>
+                    <div className="flex flex-wrap gap-2">
+                      {tries.map((sentence) => (
+                        <button key={sentence} type="button" onClick={() => pickExample(sentence)} className="min-h-[44px] rounded-full border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-700 hover:bg-slate-100">
+                          {sentence}
                         </button>
                       ))}
                     </div>
-                  )}
-                </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={send}
+                    disabled={!text.trim() || busy}
+                    className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-amber-500 text-base font-semibold text-white hover:bg-amber-600 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2"
+                  >
+                    {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                    המשך
+                  </button>
+                </>
               )}
-
-              <div>
-                <p className="mb-1.5 text-xs text-slate-500">אפשר למשל:</p>
-                <div className="flex flex-wrap gap-2">
-                  {tries.map((sentence) => (
-                    <button key={sentence} type="button" onClick={() => pickExample(sentence)} className="min-h-[44px] rounded-full border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-700 hover:bg-slate-100">
-                      {sentence}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={send}
-                disabled={!text.trim() || busy}
-                className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-amber-500 text-base font-semibold text-white hover:bg-amber-600 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2"
-              >
-                {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-                המשך
-              </button>
             </div>
           </div>
         </Dialog.Content>

@@ -1,0 +1,74 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { PAGES } from '../../utils/assistantAsk';
+import VIOLA from './violaPicture';
+
+// What Viola says back inside her window — always in the same clear box, with her face, so that it is not missed.
+// When she could not place a word she asks: first whether she guessed right ("לפתוח את …?"), and if not, or when she has no guess —
+// what the word is: a page, or a building. The button that is pressed is the answer; the window teaches it to her (AssistantSheet).
+const CHIP = 'min-h-[44px] rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-800 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400';
+const YES = 'min-h-[44px] rounded-xl bg-amber-500 px-5 text-sm font-semibold text-white hover:bg-amber-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2';
+
+const AssistantReply = ({ reply, onGo, onAnswer }) => {
+  const box = useRef(null);
+  const [refused, setRefused] = useState(null);   // the question whose guess was answered "no, something else"
+  const other = refused === reply;
+  // a new answer, or a list that just opened, must be seen whole
+  useEffect(() => { if (box.current && box.current.scrollIntoView) box.current.scrollIntoView({ block: 'nearest' }); }, [reply, other]);
+
+  const ask = reply.kind === 'ask';
+  const guessing = ask && !!reply.guess && !other;
+  const kinds = ask ? reply.kinds : [];
+  const both = kinds.length > 1;
+  const head = !ask ? null : reply.said ? `לא הכרתי את "${reply.said}".` : reply.guess ? 'לא בטוחה שהבנתי.' : 'לא הבנתי לאן.';
+  const body = !ask ? reply.text
+    : guessing ? `לפתוח את ${reply.guess.where}?`
+      : !reply.said ? (kinds[0] === 'building' ? 'איזה בניין?' : 'לאיזה דף לקחת אותך?')
+        : `${both ? 'מה זה?' : kinds[0] === 'building' ? 'איזה בניין זה?' : 'איזה דף זה?'} בחר, ואזכור לפעם הבאה.`;
+
+  return (
+    <div ref={box} role="status" aria-live="polite" data-assistant-reply={reply.kind} className="rounded-2xl border-2 border-amber-400 bg-amber-50 p-3">
+      <div className="flex items-center gap-3">
+        <img src={VIOLA} alt="" draggable={false} className="h-10 w-10 shrink-0 rounded-full border border-amber-300 bg-white object-cover object-top" />
+        <div className="min-w-0 flex-1">
+          {head && <p className="text-base font-bold leading-snug text-slate-900">{head}</p>}
+          <p className={head ? 'text-sm leading-snug text-slate-700' : 'text-sm font-semibold leading-snug text-slate-900'}>{body}</p>
+        </div>
+      </div>
+
+      {reply.kind === 'pick' && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {reply.options.map((option) => <button key={option.url} type="button" onClick={() => onGo(option)} className={CHIP}>{option.label}</button>)}
+        </div>
+      )}
+      {reply.kind === 'later' && reply.guess && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" onClick={() => onGo(reply.guess)} className={CHIP}>{`לפתוח את ${reply.guess.where}`}</button>
+        </div>
+      )}
+      {guessing && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" onClick={() => onAnswer({ kind: 'guess' })} className={YES}>כן, לפתוח</button>
+          <button type="button" onClick={() => setRefused(reply)} className={CHIP}>לא, משהו אחר</button>
+        </div>
+      )}
+      {ask && !guessing && kinds.includes('page') && (
+        <div className="mt-3">
+          {both && <p className="mb-1.5 text-xs font-medium text-slate-600">דף:</p>}
+          <div className="flex flex-wrap gap-2">
+            {PAGES.map(([key, label]) => <button key={key} type="button" onClick={() => onAnswer({ kind: 'page', key })} className={CHIP}>{label}</button>)}
+          </div>
+        </div>
+      )}
+      {ask && !guessing && kinds.includes('building') && (
+        <div className="mt-3">
+          {both && <p className="mb-1.5 text-xs font-medium text-slate-600">בניין:</p>}
+          <div className="flex flex-wrap gap-2">
+            {reply.buildings.map((b) => <button key={b.id} type="button" onClick={() => onAnswer({ kind: 'building', id: b.id })} className={CHIP}>{b.label}</button>)}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default AssistantReply;

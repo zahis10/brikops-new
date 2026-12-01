@@ -138,11 +138,11 @@ describe('her answers (assistantGo)', () => {
     const many = { buildings: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => mk(`b${n}`, `בניין ${n}`)) };
     expect(answer('בניין 30', many, 'P').text).toBe('לא מצאתי בניין 30 בפרויקט. הבניינים כאן: בניין 1, בניין 2, בניין 3, בניין 4, בניין 5, בניין 6 ועוד.');
   });
-  test('a new defect is her next step, and anything else she did not understand', () => {
-    expect(answer('בניין 2 דירה 1 חלון שבור', S, 'P')).toEqual({ kind: 'later', text: TEXT.later });
+  test('a new defect is her next step; a question or an action she does not do yet, she says (since #635 — what she could not place she asks about: assistantAsk.test.js)', () => {
+    expect(answer('בניין 2 דירה 1 חלון שבור', S, 'P')).toEqual({ kind: 'later', text: TEXT.later, guess: { url: '/projects/P/units/b2-u1/defects', where: 'הליקויים של דירה 1, בניין 2' } });
     expect(answer('פתחי ליקוי בבניין 2 דירה 1, חשמל, שקע לא עובד', S, 'P').kind).toBe('later');
-    expect(answer('מה שלומך', S, 'P')).toEqual({ kind: 'unknown', text: TEXT.unknown });
-    expect(answer('כמה ליקויים פתוחים יש בבניין 2', S, 'P').kind).toBe('unknown');
+    expect(answer('מה שלומך', S, 'P')).toEqual({ kind: 'say', text: TEXT.cannot });
+    expect(answer('כמה ליקויים פתוחים יש בבניין 2', S, 'P').kind).toBe('say');
     expect(answer('', S, 'P').kind).toBe('unknown');
   });
   test('the buildings could not be loaded: a page of the whole project still works, a place does not', () => {

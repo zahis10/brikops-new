@@ -1,26 +1,39 @@
 // What Viola does with a sentence in this step of hers: she takes the manager to a page of the project. Pure functions, no React, no network.
-// The understanding itself is assistantParser.js; here its result is turned into one of five answers:
+// The understanding itself is assistantParser.js; here its result is turned into one of six answers:
 //   { kind: 'go', url, where, note? }         go there now (nothing is created, so nothing has to be approved first)
 //   { kind: 'pick', text, options: [{ label, url, where, note? }] }   one question with buttons: an apartment number that several buildings have
 //   { kind: 'say', text }                      she cannot go, and says why (no such building / apartment, two apartments, the buildings were not loaded)
-//   { kind: 'later', text }                    she understood a NEW DEFECT — that is her next step, not this one
-//   { kind: 'unknown', text }                  she did not understand
-import { parseCommand, pageAddress } from './assistantParser';
+//   { kind: 'later', text, guess? }            she understood a NEW DEFECT — that is her next step, not this one; guess = the defects page of the place that was said
+//   { kind: 'ask', said, guess, kinds, … }     she could not place a word: she asks what it is, and learns from the answer (assistantAsk.js, teach below)
+//   { kind: 'unknown', text }                  she did not understand, and has nothing to ask about (an empty sentence)
+// `learned` = her notebook (assistantNotebook.js): what a person taught her. A "go" that leaned on it carries `used` — the taught words.
+import { parseCommand, pageAddress, addLesson } from './assistantParser';
+import { question, lessonFor, fallback } from './assistantAsk';
 
 export const TEXT = {
   later: 'לפתוח ליקוי בשבילך אלמד בקרוב. בינתיים אני יודעת להעביר אותך לכל דף בפרויקט.',
   unknown: 'לא הבנתי לאיזה דף. כתוב את שם הדף, ואם צריך גם בניין ודירה.',
   notLoaded: 'לא הצלחתי לטעון את הבניינים של הפרויקט. בדוק את החיבור ונסה שוב.',
   twoUnits: 'אפשר לעבור לדירה אחת בכל פעם. כתוב שוב עם דירה אחת.',
+  cannot: 'את זה אני עוד לא יודעת לעשות. בינתיים אני מעבירה אותך לכל דף בפרויקט.',
 };
 const MAX_NAMES = 6;
 
-export function answer(text, structure, projectId) {
+export function answer(text, structure, projectId, learned) {
   const ready = !!(structure && Array.isArray(structure.buildings));
   const buildings = ready ? structure.buildings : [];
-  const r = parseCommand(text, { buildings, companies: [], contractors: [], learned: [], habits: {} });
-  if (r.intent === 'new') return { kind: 'later', text: TEXT.later };
-  if (r.intent == null) return { kind: 'unknown', text: TEXT.unknown };
+  const project = { buildings, companies: [], contractors: [], learned: learned || [], habits: {} };
+  const r = parseCommand(text, project);
+  if (r.intent === 'new') {   // not yet — but the place was said, so she offers its defects page (that is where a defect is opened by hand)
+    const at = r.building && !r.questions.some((x) => x.about === 'building' || x.about === 'unit') ? pageAddress({ intent: 'page', page: 'defects', building: r.building, unit: r.unit, questions: [] }, projectId) : null;
+    return at ? { kind: 'later', text: TEXT.later, guess: at } : { kind: 'later', text: TEXT.later };
+  }
+  if (r.intent == null) {
+    if (r.cannot) return { kind: 'say', text: TEXT.cannot };   // a question, or an action on a defect that exists: not yet
+    const ask = question(text, project, projectId);
+    if (!ask) return { kind: 'unknown', text: TEXT.unknown };
+    return ask.kinds.length ? { kind: 'ask', ...ask } : { kind: 'say', text: ready ? TEXT.unknown : TEXT.notLoaded };   // "בניין …" with no buildings to offer
+  }
   const q = r.questions[0];
   if (!ready && (q || r.building || r.unit)) return { kind: 'say', text: TEXT.notLoaded };   // a place was said, and the places are not known
   if (q) {
@@ -42,7 +55,21 @@ export function answer(text, structure, projectId) {
     return { kind: 'unknown', text: TEXT.unknown };
   }
   const a = pageAddress(r, projectId);
-  return a ? { kind: 'go', ...a } : { kind: 'unknown', text: TEXT.unknown };
+  return a ? (r.used.length ? { kind: 'go', ...a, used: r.used } : { kind: 'go', ...a }) : { kind: 'unknown', text: TEXT.unknown };
+}
+
+// The manager answered her question. What he said becomes a lesson only when the same sentence is really understood with it; then she goes on from there
+// (to the page, or to her next question). When no lesson fits she simply goes where he pointed, and learns nothing.
+//   -> { lesson | null, learned: the notebook after the answer, next: her next answer }
+export function teach(text, structure, projectId, learned, ask, choice) {
+  const lesson = lessonFor(ask, choice);
+  if (lesson) {
+    const all = addLesson(learned, lesson), next = answer(text, structure, projectId, all);
+    const ok = choice.kind === 'guess' ? next.kind === 'go' && next.url === ask.guess.url : ['go', 'pick', 'say'].includes(next.kind) || (next.kind === 'ask' && next.said !== ask.said);
+    if (ok) return { lesson, learned: all, next: next.kind === 'go' ? { kind: 'go', url: next.url, where: next.where, note: next.note } : next };
+  }
+  const to = fallback(ask, choice, projectId);
+  return { lesson: null, learned: learned || [], next: to ? { kind: 'go', ...to } : { kind: 'unknown', text: TEXT.unknown } };
 }
 
 // Three things one can say to her, with a real building and apartment of this project when they are known
