@@ -19842,3 +19842,459 @@ All checks match the spec. With the switch on "off" (as on prod and staging) nob
 Rollback: delete the eight new files and frontend/src/components/assistant, and put back the three files from
 /tmp/batch634/before.
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#635 (01.12)
+================================================================================
+Viola asks about a word she does not know, and learns from the answer.
+Frontend only. 4 NEW files, 4 existing files REPLACED (complete file blocks), 0 deleted. No git, no deploy, deploy.sh not run.
+
+STEP 0 (read-only, before any edit)
+  wc -c review.txt                    -> 1117175 review.txt   (expected 1117175; < 2 MB)
+  spec file wc -c / md5               -> 140258 / 8bb7d421b4ca87c5f03eb5a127d1217e
+  md5 / lines BEFORE (all = CONTEXT):
+    df179dab8c424594b15fcd4fbe78faa1  frontend/src/utils/assistantParser.js  395
+    2eba5061fe9a8c382afc8f911864b5ff  frontend/src/utils/assistantGo.js  57
+    106984a594b84d2665c8148cbc0a592c  frontend/src/components/assistant/AssistantSheet.jsx  160
+    14a59fbc2a956a62b9cc4d2cca6bf2d5  frontend/src/utils/__tests__/assistantViola.test.js  195
+    c5c140509215570b1cee7c6d28ffb2a0  frontend/src/App.js  737
+    c1a871cf31a06c114fa7cf960f31e301  frontend/src/components/assistant/AssistantHost.jsx  39
+    46ffbfece2a1cfd7b9093dda105c3ddb  frontend/src/components/assistant/AssistantButton.jsx  129
+    29bef7f1f772e5fb0f9ffe774b4ff7ee  frontend/src/components/assistant/useAssistantMode.js  45
+    33ae5e69664aa4f45408fec78f85635e  frontend/src/components/assistant/violaPicture.js  224
+    e150a485ceccba812dc4abe1b30413ed  frontend/src/utils/assistantSwitch.js  25
+    22018f3badaa3e10aedce674b663e983  frontend/src/utils/__tests__/assistantParser.test.js  632
+    d927553baec98f016073af55fb8855b6  frontend/src/services/api.js  2647
+    bc01e811e52c5366e1e20f967b5c93eb  frontend/src/contexts/AuthContext.js  319
+    2c8f921c2aad3b746736520ca0641b3d  frontend/src/utils/categoryBuckets.js  54
+    267bf6ab4aa5e330571dc1f56a9f0edb  frontend/src/index.css  180
+    d01d89c23d5a2221e92b51bc71444385  frontend/package.json  115
+    e3a7a6c4c818cbefd0d1fa588de62aae  frontend/tailwind.config.js  114
+  ls of the four new paths:
+    ls: cannot access 'frontend/src/utils/assistantAsk.js': No such file or directory
+    ls: cannot access 'frontend/src/utils/assistantNotebook.js': No such file or directory
+    ls: cannot access 'frontend/src/components/assistant/AssistantReply.jsx': No such file or directory
+    ls: cannot access 'frontend/src/utils/__tests__/assistantAsk.test.js': No such file or directory
+  Copies of the four existing files kept under /tmp/batch635/before/.
+  F1–F8 extracted by script to /tmp/batch635/new; md5 / lines / bytes checked there (all eight = spec; 0 tabs,
+  0 trailing spaces, one newline at the end), then copied into place as whole files.
+
+V1  THE CODE
+--------------------------------------------------------------------------------
+--- /tmp/batch635/before/assistantParser.js	2026-12-01 13:34:13.148332993 +0000
++++ frontend/src/utils/assistantParser.js	2026-12-01 13:34:46.353095137 +0000
+@@ -68,6 +68,7 @@
+ const PAGES = [
+   ['defects', ['ליקויים']], ['qc', ['בקרת ביצוע', 'בקרת הביצוע', 'בקרת איכות', 'בקרה']], ['safety', ['בטיחות']], ['handover', ['מסירות', 'מסירה', 'פרוטוקול מסירה']],
+   ['plans', ['תוכניות', 'תכניות']], ['dashboard', ['דשבורד', 'לוח בקרה']], ['diary', ['יומן עבודה', 'יומן']], ['matrix', ['מטריצת ביצוע', 'מטריצה']], ['accounts', ['חשבון חודשי', 'חשבונות']],
++  ['structure', ['מבנה הפרויקט', 'מבנה']],
+ ];
+ const PAGE_KEYS = new Set(PAGES.map((x) => x[0]));
+ const PAGE_WORD = S('דף', 'עמוד', 'מסך', 'רשימת', 'לשונית', 'טאב');
+@@ -129,6 +130,10 @@
+   return 0;
+ };
+ 
++// what a single word is, for the one who asks about the words the parser could not place (assistantAsk.js):
++// 'building' / 'page' = the key word itself ("בניין", "דף"), 'fill' = a word that carries nothing, null = a word of content
++export const wordKind = (word) => { const w = clean(String(word == null ? '' : word)); return !w || w === ',' ? 'fill' : isAny(w, B_KEY) ? 'building' : isAny(w, PAGE_WORD) ? 'page' : FILLER.has(w) || NAV_FILL.has(w) ? 'fill' : null; };
++
+ // ---------------------------------------------------------------- the notebook: what a site taught the assistant
+ // A lesson = { phrase, kind, id | value }: "when I say <phrase> I mean …"
+ //   company  -> id of a company of the project   (a nickname, a first name, a name as dictation writes it; several companies may share one phrase)
+@@ -256,13 +261,13 @@
+   let lead = 0; while (lead < t.length && (t[lead] === ',' || (!used[lead] && HELLO.has(t[lead])))) { if (t[lead] !== ',') take(lead); lead++; }   // "היי ויולה, …": the sentence starts after the greeting
+   const hasDefect = t.findIndex((w, i) => !used[i] && forms(w).includes(W_DEFECT));
+   const firstI = t.findIndex((w, i) => i >= lead && w !== ',' && !FILLER.has(w)); const first = t[firstI];
+-  const blank = () => done({ ...out, building: null, unit: null, category: null, priority: null, company: null, questions: [], used: [] });
++  const blank = () => done({ ...out, building: null, unit: null, category: null, priority: null, company: null, questions: [], used: [], cannot: true });   // cannot = a question or an action it does not do yet — not words it failed to place
+   // an action it does not know ("תאשר …", "שלח …"), or a defect that already exists ("ליקוי 12"), is never a new defect
+   if (t.some((w, i) => UNKNOWN_START.has(w) && (hasDefect < 0 || i < hasDefect))) return blank();
+   if (hasDefect >= 0 && (/^\d+$/.test(t[hasDefect + 1] || '') || W_NUMBER.has(t[hasDefect + 1]))) return blank();
+   // "take me to the page of …": a go-verb at the start, or the word "דף" with the name of a page
+   const pageAt = (i) => {
+-    for (const l of L.page) { const len = seqAt(t, i, l.name); if (len) return [l.value, len, l.said]; }
++    for (const l of L.page) for (const name of [l.name].concat(bare(l.name))) { const len = seqAt(t, i, name); if (len) return [l.value, len, l.said]; }   // "החוסרים" is also heard in "לחוסרים"
+     for (const [key, names] of PAGES) for (const nm of names) { const len = seqAt(t, i, words(nm)); if (len) return [key, len, null]; }
+     return null;
+   };
+@@ -375,6 +380,7 @@
+     case 'diary': return { url: `${P}/diary`, where: 'יומן העבודה' };
+     case 'matrix': return { url: `${P}/execution-matrix`, where: 'מטריצת הביצוע' };
+     case 'accounts': return { url: `${P}/monthly-close`, where: 'החשבון החודשי' };
++    case 'structure': return b ? { url: `${P}/buildings/${b.id}`, where: b.name } : { url: `${P}/control?workMode=structure`, where: 'מבנה הפרויקט' };
+     default: return null;
+   }
+ }
+
+--- /tmp/batch635/before/assistantGo.js	2026-12-01 13:34:13.160543642 +0000
++++ frontend/src/utils/assistantGo.js	2026-12-01 13:34:46.335382726 +0000
+@@ -1,26 +1,39 @@
+ // What Viola does with a sentence in this step of hers: she takes the manager to a page of the project. Pure functions, no React, no network.
+-// The understanding itself is assistantParser.js; here its result is turned into one of five answers:
++// The understanding itself is assistantParser.js; here its result is turned into one of six answers:
+ //   { kind: 'go', url, where, note? }         go there now (nothing is created, so nothing has to be approved first)
+ //   { kind: 'pick', text, options: [{ label, url, where, note? }] }   one question with buttons: an apartment number that several buildings have
+ //   { kind: 'say', text }                      she cannot go, and says why (no such building / apartment, two apartments, the buildings were not loaded)
+-//   { kind: 'later', text }                    she understood a NEW DEFECT — that is her next step, not this one
+-//   { kind: 'unknown', text }                  she did not understand
+-import { parseCommand, pageAddress } from './assistantParser';
++//   { kind: 'later', text, guess? }            she understood a NEW DEFECT — that is her next step, not this one; guess = the defects page of the place that was said
++//   { kind: 'ask', said, guess, kinds, … }     she could not place a word: she asks what it is, and learns from the answer (assistantAsk.js, teach below)
++//   { kind: 'unknown', text }                  she did not understand, and has nothing to ask about (an empty sentence)
++// `learned` = her notebook (assistantNotebook.js): what a person taught her. A "go" that leaned on it carries `used` — the taught words.
++import { parseCommand, pageAddress, addLesson } from './assistantParser';
++import { question, lessonFor, fallback } from './assistantAsk';
+ 
+ export const TEXT = {
+   later: 'לפתוח ליקוי בשבילך אלמד בקרוב. בינתיים אני יודעת להעביר אותך לכל דף בפרויקט.',
+   unknown: 'לא הבנתי לאיזה דף. כתוב את שם הדף, ואם צריך גם בניין ודירה.',
+   notLoaded: 'לא הצלחתי לטעון את הבניינים של הפרויקט. בדוק את החיבור ונסה שוב.',
+   twoUnits: 'אפשר לעבור לדירה אחת בכל פעם. כתוב שוב עם דירה אחת.',
++  cannot: 'את זה אני עוד לא יודעת לעשות. בינתיים אני מעבירה אותך לכל דף בפרויקט.',
+ };
+ const MAX_NAMES = 6;
+ 
+-export function answer(text, structure, projectId) {
++export function answer(text, structure, projectId, learned) {
+   const ready = !!(structure && Array.isArray(structure.buildings));
+   const buildings = ready ? structure.buildings : [];
+-  const r = parseCommand(text, { buildings, companies: [], contractors: [], learned: [], habits: {} });
+-  if (r.intent === 'new') return { kind: 'later', text: TEXT.later };
+-  if (r.intent == null) return { kind: 'unknown', text: TEXT.unknown };
++  const project = { buildings, companies: [], contractors: [], learned: learned || [], habits: {} };
++  const r = parseCommand(text, project);
++  if (r.intent === 'new') {   // not yet — but the place was said, so she offers its defects page (that is where a defect is opened by hand)
++    const at = r.building && !r.questions.some((x) => x.about === 'building' || x.about === 'unit') ? pageAddress({ intent: 'page', page: 'defects', building: r.building, unit: r.unit, questions: [] }, projectId) : null;
++    return at ? { kind: 'later', text: TEXT.later, guess: at } : { kind: 'later', text: TEXT.later };
++  }
++  if (r.intent == null) {
++    if (r.cannot) return { kind: 'say', text: TEXT.cannot };   // a question, or an action on a defect that exists: not yet
++    const ask = question(text, project, projectId);
++    if (!ask) return { kind: 'unknown', text: TEXT.unknown };
++    return ask.kinds.length ? { kind: 'ask', ...ask } : { kind: 'say', text: ready ? TEXT.unknown : TEXT.notLoaded };   // "בניין …" with no buildings to offer
++  }
+   const q = r.questions[0];
+   if (!ready && (q || r.building || r.unit)) return { kind: 'say', text: TEXT.notLoaded };   // a place was said, and the places are not known
+   if (q) {
+@@ -42,7 +55,21 @@
+     return { kind: 'unknown', text: TEXT.unknown };
+   }
+   const a = pageAddress(r, projectId);
+-  return a ? { kind: 'go', ...a } : { kind: 'unknown', text: TEXT.unknown };
++  return a ? (r.used.length ? { kind: 'go', ...a, used: r.used } : { kind: 'go', ...a }) : { kind: 'unknown', text: TEXT.unknown };
++}
++
++// The manager answered her question. What he said becomes a lesson only when the same sentence is really understood with it; then she goes on from there
++// (to the page, or to her next question). When no lesson fits she simply goes where he pointed, and learns nothing.
++//   -> { lesson | null, learned: the notebook after the answer, next: her next answer }
++export function teach(text, structure, projectId, learned, ask, choice) {
++  const lesson = lessonFor(ask, choice);
++  if (lesson) {
++    const all = addLesson(learned, lesson), next = answer(text, structure, projectId, all);
++    const ok = choice.kind === 'guess' ? next.kind === 'go' && next.url === ask.guess.url : ['go', 'pick', 'say'].includes(next.kind) || (next.kind === 'ask' && next.said !== ask.said);
++    if (ok) return { lesson, learned: all, next: next.kind === 'go' ? { kind: 'go', url: next.url, where: next.where, note: next.note } : next };
++  }
++  const to = fallback(ask, choice, projectId);
++  return { lesson: null, learned: learned || [], next: to ? { kind: 'go', ...to } : { kind: 'unknown', text: TEXT.unknown } };
+ }
+ 
+ // Three things one can say to her, with a real building and apartment of this project when they are known
+
+--- /tmp/batch635/before/AssistantSheet.jsx	2026-12-01 13:34:13.181393397 +0000
++++ frontend/src/components/assistant/AssistantSheet.jsx	2026-12-01 13:34:46.300988841 +0000
+@@ -3,14 +3,21 @@
+ import * as Dialog from '@radix-ui/react-dialog';
+ import { Loader2, Mic, X } from 'lucide-react';
+ import { toast } from 'sonner';
++import { useAuth } from '../../contexts/AuthContext';
+ import { projectService } from '../../services/api';
+-import { answer, examples } from '../../utils/assistantGo';
++import { answer, examples, teach } from '../../utils/assistantGo';
++import { learnedText, usedText } from '../../utils/assistantAsk';
++import { readNotebook, keepLesson, dropLessons } from '../../utils/assistantNotebook';
++import AssistantReply from './AssistantReply';
+ import VIOLA from './violaPicture';
+ 
+ // Viola's window: one field. The manager writes — or dictates with the keyboard's microphone — where he wants to go, and she takes him there.
+-// Going to a page happens at once (nothing is created). When she is not sure she asks, and what she cannot do yet she says.
++// Going to a page happens at once (nothing is created). When she could not place a word she asks what it is, and what she is told she remembers
++// (her notebook, assistantNotebook.js); what she cannot do yet she says.
+ const AssistantSheet = ({ projectId, onClose }) => {
+   const navigate = useNavigate();
++  const { user } = useAuth();
++  const userId = user ? user.id : null;
+   const frame = useRef(null);
+   const field = useRef(null);
+   const loading = useRef(null);
+@@ -18,6 +25,8 @@
+   const [text, setText] = useState('');
+   const [reply, setReply] = useState(null);
+   const [busy, setBusy] = useState(false);
++  const [learned, setLearned] = useState(() => readNotebook(userId, projectId));   // what she was taught before
++  const taught = useRef([]);                                                        // what she was taught just now, while this sentence was open
+ 
+   // the buildings, floors and apartments of the project — the same request the project page makes (and caches)
+   useEffect(() => {
+@@ -44,19 +53,34 @@
+     return () => { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); };
+   }, [fit]);
+ 
++  // She goes, and says where she went. When she has just been taught, or leaned on something she was taught before, she says that too —
++  // with one button that makes her forget it (a wrong lesson must never be a trap).
+   const go = (a) => {
++    const fresh = taught.current; taught.current = [];
++    const phrases = fresh.length ? fresh.map((l) => l.phrase) : (a.used || []);
++    const said = fresh.length ? learnedText(fresh, structure && Array.isArray(structure.buildings) ? structure.buildings : []) : usedText(a.used);
++    const description = [a.note, said].filter(Boolean).join('. ');
+     onClose();
+     navigate(a.url);
+-    toast.success('פתחתי את ' + a.where, a.note ? { description: a.note } : undefined);
++    if (!phrases.length) { toast.success('פתחתי את ' + a.where, description ? { description } : undefined); return; }
++    toast.success('פתחתי את ' + a.where, { description, duration: fresh.length ? 9000 : 6000, action: { label: fresh.length ? 'ביטול' : 'לא נכון', onClick: () => { dropLessons(userId, projectId, phrases); toast('שכחתי. בפעם הבאה אשאל שוב.'); } } });
+   };
++  // an answer with buttons has to be seen whole: the keyboard closes
++  const show = (a) => { setReply(a); if ((a.kind === 'ask' || a.kind === 'pick') && frame.current) frame.current.focus(); };
+   const send = async () => {
+     const said = text.trim();
+     if (!said || busy) return;
+     setBusy(true);
+     const known = structure === undefined ? await loading.current : structure;
+     setBusy(false);
+-    const a = answer(said, known, projectId);
+-    if (a.kind === 'go') go(a); else setReply(a);
++    const a = answer(said, known, projectId, learned);
++    if (a.kind === 'go') go(a); else show(a);
++  };
++  // the manager answered her question: she learns from it (when what he said can be a lesson), and goes on — to the page, or to her next question
++  const answered = (choice) => {
++    const t = teach(text.trim(), structure || null, projectId, learned, reply, choice);
++    if (t.lesson) { taught.current.push(t.lesson); setLearned(t.learned); keepLesson(userId, projectId, t.lesson); }
++    if (t.next.kind === 'go') go(t.next); else show(t.next);
+   };
+   const pickExample = (sentence) => { setText(sentence); setReply(null); if (field.current) field.current.focus(); };
+   // on a phone the keyboard should open only when the field is touched; with a mouse the field is ready at once
+@@ -67,6 +91,7 @@
+   };
+ 
+   const tries = examples(structure);
++  const asking = !!reply && (reply.kind === 'ask' || reply.kind === 'pick');   // her question is open: the answer is one of her buttons (or a new sentence)
+   return (
+     <Dialog.Root open onOpenChange={(next) => { if (!next) onClose(); }}>
+       <Dialog.Portal>
+@@ -114,41 +139,32 @@
+                 </p>
+               </div>
+ 
+-              {reply && (
+-                <div role="status" aria-live="polite" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm leading-snug text-slate-800">
+-                  <p>{reply.text}</p>
+-                  {reply.kind === 'pick' && (
+-                    <div className="mt-2 flex flex-wrap gap-2">
+-                      {reply.options.map((option) => (
+-                        <button key={option.url} type="button" onClick={() => go(option)} className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 hover:bg-slate-100">
+-                          {option.label}
++              {reply && <AssistantReply reply={reply} onGo={go} onAnswer={answered} />}
++
++              {!asking && (
++                <>
++                  <div>
++                    <p className="mb-1.5 text-xs text-slate-500">אפשר למשל:</p>
++                    <div className="flex flex-wrap gap-2">
++                      {tries.map((sentence) => (
++                        <button key={sentence} type="button" onClick={() => pickExample(sentence)} className="min-h-[44px] rounded-full border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-700 hover:bg-slate-100">
++                          {sentence}
+                         </button>
+                       ))}
+                     </div>
+-                  )}
+-                </div>
+-              )}
+-
+-              <div>
+-                <p className="mb-1.5 text-xs text-slate-500">אפשר למשל:</p>
+-                <div className="flex flex-wrap gap-2">
+-                  {tries.map((sentence) => (
+-                    <button key={sentence} type="button" onClick={() => pickExample(sentence)} className="min-h-[44px] rounded-full border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-700 hover:bg-slate-100">
+-                      {sentence}
+-                    </button>
+-                  ))}
+-                </div>
+-              </div>
++                  </div>
+ 
+-              <button
+-                type="button"
+-                onClick={send}
+-                disabled={!text.trim() || busy}
+-                className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-amber-500 text-base font-semibold text-white hover:bg-amber-600 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2"
+-              >
+-                {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+-                המשך
+-              </button>
++                  <button
++                    type="button"
++                    onClick={send}
++                    disabled={!text.trim() || busy}
++                    className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-amber-500 text-base font-semibold text-white hover:bg-amber-600 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2"
++                  >
++                    {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
++                    המשך
++                  </button>
++                </>
++              )}
+             </div>
+           </div>
+         </Dialog.Content>
+
+--- /tmp/batch635/before/assistantViola.test.js	2026-12-01 13:34:13.196531101 +0000
++++ frontend/src/utils/__tests__/assistantViola.test.js	2026-12-01 13:34:46.369377230 +0000
+@@ -138,11 +138,11 @@
+     const many = { buildings: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => mk(`b${n}`, `בניין ${n}`)) };
+     expect(answer('בניין 30', many, 'P').text).toBe('לא מצאתי בניין 30 בפרויקט. הבניינים כאן: בניין 1, בניין 2, בניין 3, בניין 4, בניין 5, בניין 6 ועוד.');
+   });
+-  test('a new defect is her next step, and anything else she did not understand', () => {
+-    expect(answer('בניין 2 דירה 1 חלון שבור', S, 'P')).toEqual({ kind: 'later', text: TEXT.later });
++  test('a new defect is her next step; a question or an action she does not do yet, she says (since #635 — what she could not place she asks about: assistantAsk.test.js)', () => {
++    expect(answer('בניין 2 דירה 1 חלון שבור', S, 'P')).toEqual({ kind: 'later', text: TEXT.later, guess: { url: '/projects/P/units/b2-u1/defects', where: 'הליקויים של דירה 1, בניין 2' } });
+     expect(answer('פתחי ליקוי בבניין 2 דירה 1, חשמל, שקע לא עובד', S, 'P').kind).toBe('later');
+-    expect(answer('מה שלומך', S, 'P')).toEqual({ kind: 'unknown', text: TEXT.unknown });
+-    expect(answer('כמה ליקויים פתוחים יש בבניין 2', S, 'P').kind).toBe('unknown');
++    expect(answer('מה שלומך', S, 'P')).toEqual({ kind: 'say', text: TEXT.cannot });
++    expect(answer('כמה ליקויים פתוחים יש בבניין 2', S, 'P').kind).toBe('say');
+     expect(answer('', S, 'P').kind).toBe('unknown');
+   });
+   test('the buildings could not be loaded: a page of the whole project still works, a place does not', () => {
+
+New files (not pasted; long lines cut at 200 characters in this section only):
+
+frontend/src/utils/assistantAsk.js
+   wc -l 84   wc -c 7943   md5 8645e41e0e98d99113cf183c86c375b5
+   first 3 lines:
+// When Viola could not place a word of the sentence she does not guess and she does not give up: she asks what it is, and remembers the answer.
+// Pure functions — no React, no network, no storage. The understanding itself stays in assistantParser.js; here its result is read word by word.
+//
+   last 3 lines:
+  return parts.length ? `למדתי ש${parts.join(', וש')}. בפעם הבאה אקח אותך לשם ישר.` : null;
+}
+export const usedText = (phrases) => (phrases && phrases.length ? `כמו שלימדת אותי: "${phrases.join('", "')}".` : null);
+
+frontend/src/utils/assistantNotebook.js
+   wc -l 35   wc -c 2745   md5 6ba0c3057cc0e8d1be0cde8b11f6c81f
+   first 3 lines:
+// Viola's notebook — what a person taught her — as it is kept for now: on this device, for this user.
+// (Keeping it on the server, for the whole team of the project, is a later step; the lessons themselves will not change.)
+//   a name of a page is the user's own, and goes with him to every project;  a name of a building belongs to the project it was taught in.
+   last 3 lines:
+  for (const p of phrases || []) { pages = removeLesson(pages, p); here = removeLesson(here, p); }
+  write({ ...all, [userId || '-']: { ...m, pages, sites: { ...s, [projectId]: here } } });
+}
+
+frontend/src/components/assistant/AssistantReply.jsx
+   wc -l 74   wc -c 4491   md5 5476aaddbe1a013b0d71455f58a5587b
+   first 3 lines:
+import React, { useEffect, useRef, useState } from 'react';
+import { PAGES } from '../../utils/assistantAsk';
+import VIOLA from './violaPicture';
+   last 3 lines:
+};
+
+export default AssistantReply;
+
+frontend/src/utils/__tests__/assistantAsk.test.js
+   wc -l 224   wc -c 23258   md5 8332a55d9daeeb733c14601748856548
+   first 3 lines:
+// Tests of what Viola does with a word she could not place (#635): she asks what it is, and learns from the answer.
+//   the question (utils/assistantAsk.js), the answers and the teaching (utils/assistantGo.js), her notebook on the device (utils/assistantNotebook.js),
+//   and the three small additions to the parser (utils/assistantParser.js): the page "מבנה", a taught name of a page heard with or without "ה", wordKind.
+   last 3 lines:
+    expect([all.length, all[0].phrase, all[199].phrase]).toEqual([200, 'מילה6', 'מילה205']);
+  });
+});
+
+V2  LINES (no git)
+--------------------------------------------------------------------------------
+  frontend/src/utils/assistantAsk.js                        NEW +84
+  frontend/src/utils/assistantNotebook.js                   NEW +35
+  frontend/src/components/assistant/AssistantReply.jsx      NEW +74
+  frontend/src/utils/__tests__/assistantAsk.test.js         NEW +224
+  frontend/src/utils/assistantParser.js                     +8 / -2    (395 -> 401 lines)
+  frontend/src/utils/assistantGo.js                         +36 / -9   (57 -> 84 lines)
+  frontend/src/components/assistant/AssistantSheet.jsx      +52 / -36  (160 -> 176 lines)
+  frontend/src/utils/__tests__/assistantViola.test.js       +4 / -4    (195 -> 195 lines)
+  Nothing deleted. A full md5 listing of frontend/src and backend/ before/after differs only by these 8 files.
+
+V3  WHAT WAS RUN
+--------------------------------------------------------------------------------
+T1 md5sum:
+  8645e41e0e98d99113cf183c86c375b5  frontend/src/utils/assistantAsk.js                     (new)
+  6ba0c3057cc0e8d1be0cde8b11f6c81f  frontend/src/utils/assistantNotebook.js                (new)
+  5476aaddbe1a013b0d71455f58a5587b  frontend/src/components/assistant/AssistantReply.jsx   (new)
+  8332a55d9daeeb733c14601748856548  frontend/src/utils/__tests__/assistantAsk.test.js      (new)
+  195bb1c9d3127f2d183283f21befc3ac  frontend/src/utils/assistantParser.js                  (was df179dab8c424594b15fcd4fbe78faa1)
+  e33316538e39de0761cf79c893c874e5  frontend/src/utils/assistantGo.js                      (was 2eba5061fe9a8c382afc8f911864b5ff)
+  926a89e3f08f83d66031bf7893599618  frontend/src/components/assistant/AssistantSheet.jsx   (was 106984a594b84d2665c8148cbc0a592c)
+  1e19a1cce1e95d2de3e14a6f24c79291  frontend/src/utils/__tests__/assistantViola.test.js    (was 14a59fbc2a956a62b9cc4d2cca6bf2d5)
+  c5c140509215570b1cee7c6d28ffb2a0  frontend/src/App.js                                    (unchanged)
+  c1a871cf31a06c114fa7cf960f31e301  frontend/src/components/assistant/AssistantHost.jsx    (unchanged)
+  46ffbfece2a1cfd7b9093dda105c3ddb  frontend/src/components/assistant/AssistantButton.jsx  (unchanged)
+  29bef7f1f772e5fb0f9ffe774b4ff7ee  frontend/src/components/assistant/useAssistantMode.js  (unchanged)
+  33ae5e69664aa4f45408fec78f85635e  frontend/src/components/assistant/violaPicture.js      (unchanged)
+  e150a485ceccba812dc4abe1b30413ed  frontend/src/utils/assistantSwitch.js                  (unchanged)
+  22018f3badaa3e10aedce674b663e983  frontend/src/utils/__tests__/assistantParser.test.js   (unchanged)
+  d927553baec98f016073af55fb8855b6  frontend/src/services/api.js                           (unchanged)
+  bc01e811e52c5366e1e20f967b5c93eb  frontend/src/contexts/AuthContext.js                   (unchanged)
+  2c8f921c2aad3b746736520ca0641b3d  frontend/src/utils/categoryBuckets.js                  (unchanged)
+  267bf6ab4aa5e330571dc1f56a9f0edb  frontend/src/index.css                                 (unchanged)
+  d01d89c23d5a2221e92b51bc71444385  frontend/package.json                                  (unchanged)
+  e3a7a6c4c818cbefd0d1fa588de62aae  frontend/tailwind.config.js                            (unchanged)
+T2 wc -l: assistantAsk.js 84, assistantNotebook.js 35, AssistantReply.jsx 74, assistantAsk.test.js 224, assistantParser.js 401,
+   assistantGo.js 84, AssistantSheet.jsx 176, assistantViola.test.js 195.
+T3
+   grep -rl --include='*.js' --include='*.jsx' "assistantAsk'" frontend/src | LC_ALL=C sort
+     frontend/src/components/assistant/AssistantReply.jsx
+     frontend/src/components/assistant/AssistantSheet.jsx
+     frontend/src/utils/__tests__/assistantAsk.test.js
+     frontend/src/utils/assistantGo.js
+   grep -rl --include='*.js' --include='*.jsx' "assistantNotebook'" frontend/src | LC_ALL=C sort
+     frontend/src/components/assistant/AssistantSheet.jsx
+     frontend/src/utils/__tests__/assistantAsk.test.js
+   grep -rl --include='*.js' --include='*.jsx' 'AssistantReply' frontend/src | LC_ALL=C sort
+     frontend/src/components/assistant/AssistantReply.jsx
+     frontend/src/components/assistant/AssistantSheet.jsx
+   grep -rlE 'localStorage|sessionStorage|indexedDB' frontend/src/components/assistant frontend/src/utils/assistantSwitch.js frontend/src/utils/assistantGo.js frontend/src/utils/assistantAsk.js frontend/src/utils/assistantNotebook.js frontend/src/utils/assistantParser.js
+     frontend/src/utils/assistantNotebook.js
+   grep -c 'brikops_viola_notebook_v1' frontend/src/utils/assistantNotebook.js
+     1
+   grep -c '^export ' frontend/src/utils/assistantParser.js
+     9
+   grep -c 'AssistantHost' frontend/src/App.js
+     2
+T4 cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantAsk.test.js src/utils/__tests__/assistantViola.test.js src/utils/__tests__/assistantParser.test.js
+   Test Suites: 3 passed, 3 total
+   Tests:       393 passed, 393 total
+T5 cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch635/verified-build npm run build
+   Compiled successfully.
+   find /tmp/batch635/verified-build -type f | wc -l   -> 350
+   ls /tmp/batch635/verified-build/static/js/ | grep '^main.*js$'   -> main.1a0c9d02.js
+   ls /tmp/batch635/verified-build/static/css/          -> main.867bd95e.css
+   (the names are only reported.) Browser: not run — local harness.
+T6 files created or edited in this run:
+   frontend/src/utils/assistantAsk.js                        (new)
+   frontend/src/utils/assistantNotebook.js                   (new)
+   frontend/src/components/assistant/AssistantReply.jsx      (new)
+   frontend/src/utils/__tests__/assistantAsk.test.js         (new)
+   frontend/src/utils/assistantParser.js                     (replaced)
+   frontend/src/utils/assistantGo.js                         (replaced)
+   frontend/src/components/assistant/AssistantSheet.jsx      (replaced)
+   frontend/src/utils/__tests__/assistantViola.test.js       (replaced)
+   attached_assets/batch635-review-section.txt               (this section)
+   plus scratch only under /tmp/batch635 (before/, new/, verified-build/, diffs, logs).
+   review.txt untouched (sha256 identical before/after).
+
+V4  (nothing to answer)
+
+V5
+--------------------------------------------------------------------------------
+All checks match the spec. With the switch on "off" (as on prod and staging) nobody sees her.
+Rollback: delete the four new files and put back the four existing files from /tmp/batch635/before.
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
