@@ -19240,3 +19240,275 @@ V5
 All checks match the spec. Nothing imports the parser except its test; the built site is byte-identical.
 Rollback: delete the two files.
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#633 (01.12)
+================================================================================
+The assistant's switch for the whole platform (off / only me / everybody) + the knob of the existing switch.
+Backend + frontend. 3 NEW files, 4 small files REPLACED, 0 deleted. No git, no deploy, deploy.sh not run.
+
+STEP 0 (read-only, before any edit)
+  wc -c review.txt                    -> 1076402 review.txt   (expected 1076402; < 2 MB)
+  spec file wc -c / md5               -> 37812 / ab4eed1acb78dbb8093304701036c65f
+  md5 BEFORE of the four replaced files (all = CONTEXT):
+    5d9e7359b0cdf3a955acfd54471b1bd8  backend/contractor_ops/platform_flags.py                  27 lines
+    54b1b877f01ee546af4fe2b6ed4d5e8e  backend/contractor_ops/config_router.py                   26 lines
+    1f44bb123f1c571fe19c85248338d6d1  frontend/src/components/admin/PlatformFeatureToggles.js   52 lines
+    0c565401f63acad7b14f0ec6e13290c0  frontend/src/components/ui/switch.jsx                     22 lines
+  md5 of the seven files not edited (all = CONTEXT): see T1.
+  ls of the three new paths           -> No such file or directory (all three)
+  Copies of the four files kept under /tmp/batch633/before/.
+  The seven F blocks were extracted by script to /tmp/batch633/new, md5/lines/bytes checked there
+  (0 tabs, 0 trailing spaces, one newline at the end), then copied into place.
+
+V1  THE CODE
+--------------------------------------------------------------------------------
+--- /tmp/batch633/before/platform_flags.py	2026-12-01 06:52:46.021211739 +0000
++++ backend/contractor_ops/platform_flags.py	2026-12-01 06:53:18.665611810 +0000
+@@ -2,6 +2,9 @@
+ from datetime import datetime, timezone
+ 
+ DEFECT_AI_MODE_KEY = 'defect_ai_mode_enabled'
++ASSISTANT_MODE_KEY = 'assistant_mode'
++# The assistant (the round button with Viola): nobody / super admins only / every user.
++ASSISTANT_MODES = ('off', 'admin', 'all')
+ 
+ 
+ def coerce_flag(doc, default: bool = False) -> bool:
+@@ -25,3 +28,28 @@
+         {'key': DEFECT_AI_MODE_KEY}, {'$set': stored}, upsert=True,
+     )
+     return stored
++
++
++def coerce_mode(doc, default: str = 'off') -> str:
++    """Accept only the three known modes; missing or malformed values use default."""
++    if not isinstance(doc, dict):
++        return default
++    value = doc.get('value')
++    return value if isinstance(value, str) and value in ASSISTANT_MODES else default
++
++
++async def get_assistant_mode(db) -> str:
++    doc = await db.app_config.find_one({'key': ASSISTANT_MODE_KEY}, {'_id': 0})
++    return coerce_mode(doc)
++
++
++async def set_assistant_mode(db, mode: str, actor_id: str) -> dict:
++    """Upsert and return the stored value and update metadata. An unknown mode is refused."""
++    if not isinstance(mode, str) or mode not in ASSISTANT_MODES:
++        raise ValueError('unknown assistant mode')
++    now = datetime.now(timezone.utc).isoformat()
++    stored = {'value': mode, 'updated_at': now, 'updated_by': actor_id}
++    await db.app_config.update_one(
++        {'key': ASSISTANT_MODE_KEY}, {'$set': stored}, upsert=True,
++    )
++    return stored
+
+--- /tmp/batch633/before/config_router.py	2026-12-01 06:52:46.024309973 +0000
++++ backend/contractor_ops/config_router.py	2026-12-01 06:53:18.681211739 +0000
+@@ -1,4 +1,6 @@
+-from fastapi import APIRouter
++from fastapi import APIRouter, Depends, HTTPException, Request
++
++from contractor_ops.router import require_super_admin
+ 
+ router = APIRouter(prefix="/api")
+ 
+@@ -10,17 +12,56 @@
+     from config import ENABLE_ONBOARDING_V2, ENABLE_DEFECTS_V2
+     from contractor_ops.billing import BILLING_V1_ENABLED
+     from contractor_ops.router import get_db, logger
+-    from contractor_ops.platform_flags import get_defect_ai_mode
++    from contractor_ops.platform_flags import get_defect_ai_mode, get_assistant_mode
+     try:
+         defect_ai_mode = await get_defect_ai_mode(get_db())
+     except Exception as exc:
+         logger.warning("Failed to read defect AI mode: %s", exc)
+         defect_ai_mode = False
++    try:
++        assistant_mode = await get_assistant_mode(get_db())
++    except Exception as exc:
++        logger.warning("Failed to read assistant mode: %s", exc)
++        assistant_mode = 'off'
+     return {
+         "feature_flags": {
+             "onboarding_v2": ENABLE_ONBOARDING_V2,
+             "billing_v1_enabled": BILLING_V1_ENABLED,
+             "defects_v2": ENABLE_DEFECTS_V2,
+             "defect_ai_mode": defect_ai_mode,
++            "assistant_mode": assistant_mode,
+         }
+     }
++
++
++# The assistant's switch for the whole platform (off / admin / all). Super admin only.
++# The public read is "assistant_mode" in /config/features above.
++@router.get("/admin/config/assistant-mode")
++async def admin_get_assistant_mode(user: dict = Depends(require_super_admin)):
++    from contractor_ops.router import get_db
++    from contractor_ops.platform_flags import ASSISTANT_MODE_KEY, coerce_mode
++    doc = await get_db().app_config.find_one({'key': ASSISTANT_MODE_KEY}, {'_id': 0})
++    return {'mode': coerce_mode(doc), 'updated_at': (doc or {}).get('updated_at'),
++            'updated_by': (doc or {}).get('updated_by')}
++
++
++@router.patch("/admin/config/assistant-mode")
++async def admin_set_assistant_mode(request: Request, user: dict = Depends(require_super_admin)):
++    import uuid
++    from contractor_ops.router import get_db
++    from contractor_ops.platform_flags import ASSISTANT_MODES, set_assistant_mode
++    try:
++        body = await request.json()
++    except Exception:
++        body = None
++    mode = body.get('mode') if isinstance(body, dict) else None
++    if not isinstance(mode, str) or mode not in ASSISTANT_MODES:
++        raise HTTPException(status_code=400, detail='mode must be one of: off, admin, all')
++    db = get_db()
++    stored = await set_assistant_mode(db, mode, user['id'])
++    await db.audit_events.insert_one({
++        'id': str(uuid.uuid4()), 'event_type': 'set_assistant_mode', 'entity_type': 'platform',
++        'actor_id': user['id'], 'payload': {'mode': mode},
++        'created_at': stored['updated_at'],
++    })
++    return {'ok': True, 'mode': mode, 'updated_at': stored['updated_at'], 'updated_by': user['id']}
+
+--- /tmp/batch633/before/PlatformFeatureToggles.js	2026-12-01 06:52:46.025392263 +0000
++++ frontend/src/components/admin/PlatformFeatureToggles.js	2026-12-01 06:53:18.743893588 +0000
+@@ -3,6 +3,7 @@
+ import { Loader2, Settings2 } from 'lucide-react';
+ import { toast } from 'sonner';
+ import { billingService } from '../../services/api';
++import AssistantModeRow from './AssistantModeRow';
+ 
+ export default function PlatformFeatureToggles() {
+   const [config, setConfig] = useState(null);
+@@ -47,6 +48,7 @@
+           <Switch checked={enabled} disabled={saving} onCheckedChange={toggle} aria-label="מצב AI בטופס ליקוי" />
+         </div>
+       )}
++      <AssistantModeRow />
+     </div>
+   );
+ }
+
+--- /tmp/batch633/before/switch.jsx	2026-12-01 06:52:46.026576816 +0000
++++ frontend/src/components/ui/switch.jsx	2026-12-01 06:53:18.763032274 +0000
+@@ -13,7 +13,7 @@
+     ref={ref}>
+     <SwitchPrimitives.Thumb
+       className={cn(
+-        "pointer-events-none block h-4 w-4 rounded-full bg-background shadow-lg ring-0 transition-transform data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0"
++        "pointer-events-none block h-4 w-4 rounded-full bg-background shadow-lg ring-0 transition-transform data-[state=checked]:-translate-x-4 data-[state=unchecked]:translate-x-0"
+       )} />
+   </SwitchPrimitives.Root>
+ ))
+
+New files (not pasted):
+
+backend/tests/test_assistant_mode.py
+   wc -l 98   wc -c 3430   md5 61a58b95efda29c0d2d9beebd74411ef
+   first 3 lines:
+import asyncio
+
+import pytest
+   last 3 lines:
+    asyncio.run(set_assistant_mode(db, 'admin', 'user-1'))
+    assert db.app_config.docs[DEFECT_AI_MODE_KEY] == {'key': DEFECT_AI_MODE_KEY, 'value': True}
+    assert asyncio.run(get_assistant_mode(db)) == 'admin'
+
+frontend/src/services/assistantModeService.js
+   wc -l 15   wc -c 674   md5 39bf6cc54e77dd59960d5f6a50f4ab32
+   first 3 lines:
+// The assistant's switch for the whole platform (super admin only): 'off' | 'admin' | 'all'.
+// Server: GET / PATCH /api/admin/config/assistant-mode. Everybody else reads the mode from /api/config/features (feature_flags.assistant_mode).
+import axios from 'axios';
+   last 3 lines:
+    return response.data;
+  },
+};
+
+frontend/src/components/admin/AssistantModeRow.jsx
+   wc -l 104   wc -c 5283   md5 316a0b81f386725640b76c7093b32cee
+   first 3 lines:
+// The assistant's switch inside the admin card "הגדרות פלטפורמה": who sees the assistant (Viola) — nobody, only the super admins, or everybody.
+// Turning it off is immediate; opening it to everybody asks once first. The row loads and saves by itself (services/assistantModeService.js).
+import React, { useEffect, useState } from 'react';
+   last 3 lines:
+    </div>
+  );
+}
+
+V2  LINES (no git)
+--------------------------------------------------------------------------------
+  backend/contractor_ops/platform_flags.py                  27 -> 55 lines
+  backend/contractor_ops/config_router.py                   26 -> 67 lines
+  backend/tests/test_assistant_mode.py                      NEW +98
+  frontend/src/services/assistantModeService.js             NEW +15
+  frontend/src/components/admin/AssistantModeRow.jsx        NEW +104
+  frontend/src/components/admin/PlatformFeatureToggles.js   52 -> 54 lines
+  frontend/src/components/ui/switch.jsx                     22 -> 22 lines
+  Nothing deleted. A full md5 listing of backend/ and frontend/src before/after differs only by these 7 files.
+
+V3  WHAT WAS RUN
+--------------------------------------------------------------------------------
+T1 md5sum:
+  b067f6c95b47abe9e9eab911f5a621ed  backend/contractor_ops/platform_flags.py                  (was 5d9e7359b0cdf3a955acfd54471b1bd8)
+  88d84285ebd14fa1813a02975727bf66  backend/contractor_ops/config_router.py                   (was 54b1b877f01ee546af4fe2b6ed4d5e8e)
+  61a58b95efda29c0d2d9beebd74411ef  backend/tests/test_assistant_mode.py                      (new)
+  39bf6cc54e77dd59960d5f6a50f4ab32  frontend/src/services/assistantModeService.js             (new)
+  316a0b81f386725640b76c7093b32cee  frontend/src/components/admin/AssistantModeRow.jsx        (new)
+  4ce0ec54257409e652c726b24e7a9074  frontend/src/components/admin/PlatformFeatureToggles.js   (was 1f44bb123f1c571fe19c85248338d6d1)
+  dca500eff435b3ef54d60260bc446f78  frontend/src/components/ui/switch.jsx                     (was 0c565401f63acad7b14f0ec6e13290c0)
+  9efac0ae51f87938e5c4e327d218b886  backend/contractor_ops/admin_router.py                    (unchanged)
+  18792132d5e18d24990e35568f7cf8e9  backend/server.py                                         (unchanged)
+  0dc019153058f2f2f8c5a5aa9c82ade8  backend/contractor_ops/router.py                          (unchanged)
+  e5f72d443f2ca1fb0561307859a11115  backend/tests/test_platform_flags.py                      (unchanged)
+  d927553baec98f016073af55fb8855b6  frontend/src/services/api.js                              (unchanged)
+  1624a4874f46c72cf2c2edb6bd1a3ce2  frontend/src/pages/AdminPage.js                           (unchanged)
+  55a45548dd7058810f0afcb588c767c9  frontend/src/components/ui/alert-dialog.jsx               (unchanged)
+T2 wc -l: platform_flags.py 55, config_router.py 67, test_assistant_mode.py 98, assistantModeService.js 15,
+   AssistantModeRow.jsx 104, PlatformFeatureToggles.js 54, switch.jsx 22.
+T3 grep -rl --include='*.py' 'assistant_mode' backend | sort
+     backend/contractor_ops/config_router.py
+     backend/contractor_ops/platform_flags.py
+     backend/tests/test_assistant_mode.py
+   grep -rl --include='*.py' 'assistant-mode' backend
+     backend/contractor_ops/config_router.py
+   grep -rl --include='*.js' --include='*.jsx' 'assistant-mode' frontend/src
+     frontend/src/services/assistantModeService.js
+   grep -rl --include='*.js' --include='*.jsx' 'AssistantModeRow' frontend/src | sort
+     frontend/src/components/admin/AssistantModeRow.jsx
+     frontend/src/components/admin/PlatformFeatureToggles.js
+   grep -c 'translate-x-4' frontend/src/components/ui/switch.jsx              -> 1
+   grep -c 'checked\]:-translate-x-4' frontend/src/components/ui/switch.jsx   -> 1
+T4 python3 -m compileall backend/ -q ; echo "compileall exit: $?"
+   compileall exit: 0
+T5 cd backend && python3 -m pytest tests/test_assistant_mode.py tests/test_platform_flags.py -q
+   37 passed in 0.35s
+T6 backend not running in the workspace (nothing started, restarted or deployed).
+T7 cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch633/verified-build npm run build
+   Compiled successfully.
+   find /tmp/batch633/verified-build -type f | wc -l   -> 348
+   ls /tmp/batch633/verified-build/static/css/          -> main.a256c231.css
+   ls /tmp/batch633/verified-build/static/js/ | grep '^main.*js$'   -> main.78c33582.js
+   Browser: not run — local harness.
+T8 files created or edited in this run:
+   backend/contractor_ops/platform_flags.py                  (replaced)
+   backend/contractor_ops/config_router.py                   (replaced)
+   backend/tests/test_assistant_mode.py                      (new)
+   frontend/src/services/assistantModeService.js             (new)
+   frontend/src/components/admin/AssistantModeRow.jsx        (new)
+   frontend/src/components/admin/PlatformFeatureToggles.js   (replaced)
+   frontend/src/components/ui/switch.jsx                     (replaced)
+   attached_assets/batch633-review-section.txt               (this section)
+   plus scratch only under /tmp/batch633 (before/, new/, verified-build/, diffs, logs).
+   review.txt untouched (sha256 identical before/after).
+
+V4  (nothing to answer)
+
+V5
+--------------------------------------------------------------------------------
+All checks match the spec. Nothing reads the new flag yet. Rollback: put back the four files from
+/tmp/batch633/before and delete the three new files.
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
