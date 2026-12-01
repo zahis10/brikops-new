@@ -19512,3 +19512,333 @@ V5
 All checks match the spec. Nothing reads the new flag yet. Rollback: put back the four files from
 /tmp/batch633/before and delete the three new files.
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#634 (01.12)
+================================================================================
+Viola appears: the assistant's button and greeting, her window, and "take me to a page".
+Frontend only. 8 NEW files, 1 REPLACED, 2 files get two lines each, 0 deleted. No git, no deploy, deploy.sh not run.
+
+STEP 0 (read-only, before any edit)
+  wc -c review.txt                    -> 1090490 review.txt   (expected 1090490; < 2 MB)
+  spec file wc -c / md5               -> 139067 / e241fd64db4f51e1b615e3a26c0936c6
+  md5 BEFORE (all = CONTEXT):
+    259815928c42dbd7bfdd61a67d65a72e  frontend/src/utils/assistantParser.js                  379 lines
+    e2fc62fba53a31bc211d6b3033b532a7  frontend/src/utils/__tests__/assistantParser.test.js   632 lines
+    9e4ef3bdc26ff6f7b3619e6b2ea3d46e  frontend/src/App.js                                    735 lines
+    the six files not edited: see T1 (all = CONTEXT).
+  ls of the eight new paths and of frontend/src/components/assistant -> No such file or directory (all nine)
+  Copies of the three files kept under /tmp/batch634/before/.
+  F1–F9 extracted by script to /tmp/batch634/new; md5/lines/bytes checked there (0 tabs, 0 trailing spaces,
+  one newline at the end), then copied into place. F10/F11: reference copies built under /tmp/batch634/ref with
+  patch -p1 --fuzz=0 (md5 = AFTER); the hunks were applied to the real files with the editing tool; cmp of each
+  real file against its reference copy: identical.
+
+V1  THE CODE
+--------------------------------------------------------------------------------
+--- /tmp/batch634/before/assistantParser.js	2026-12-01 09:57:37.136564945 +0000
++++ frontend/src/utils/assistantParser.js	2026-12-01 09:58:06.827249008 +0000
+@@ -63,7 +63,7 @@
+ const TRADE_KEY = S('קבלן', 'קבלני', 'תחום', 'קטגוריה', 'קטגוריית', 'מקצוע');
+ const CO_KEY = S('חברה', 'חברת', 'קבלן', 'לשייך', 'שייך', 'תשייך', 'שיוך');
+ const B_KEY = S('בניין'), F_KEY = S('קומה'), U_KEY = S('דירה');
+-const NEW_VERB = S('פתח', 'תפתח', 'פתחי', 'תפתחי', 'לפתוח', 'צור', 'תיצור', 'ליצור', 'הוסף', 'תוסיף', 'להוסיף', 'רשום', 'תרשום');
++const NEW_VERB = S('פתח', 'תפתח', 'פתחי', 'תפתחי', 'לפתוח', 'צור', 'תיצור', 'צרי', 'תיצרי', 'ליצור', 'הוסף', 'תוסיף', 'הוסיפי', 'תוסיפי', 'להוסיף', 'רשום', 'תרשום', 'רשמי', 'תרשמי');   // the assistant is a woman (Viola): every verb also in the feminine
+ // pages of the app the manager can ask to be taken to (as he calls them) -> a key; the address is built by pageAddress() below
+ const PAGES = [
+   ['defects', ['ליקויים']], ['qc', ['בקרת ביצוע', 'בקרת הביצוע', 'בקרת איכות', 'בקרה']], ['safety', ['בטיחות']], ['handover', ['מסירות', 'מסירה', 'פרוטוקול מסירה']],
+@@ -71,13 +71,16 @@
+ ];
+ const PAGE_KEYS = new Set(PAGES.map((x) => x[0]));
+ const PAGE_WORD = S('דף', 'עמוד', 'מסך', 'רשימת', 'לשונית', 'טאב');
+-const NAV_ONLY = S('תעביר', 'העבר', 'תעבירי', 'קח', 'תיקח', 'תקח', 'תביא', 'לך', 'תלך', 'כנס', 'תיכנס', 'היכנס', 'הצג', 'תציג', 'תראה', 'הראה', 'עבור', 'תעבור', 'לעבור', 'נווט', 'תנווט');
++const NAV_ONLY = S('תעביר', 'העבר', 'תעבירי', 'העבירי', 'קח', 'תיקח', 'תקח', 'קחי', 'תיקחי', 'תקחי', 'תביא', 'תביאי', 'לך', 'תלך', 'לכי', 'תלכי', 'כנס', 'תיכנס', 'היכנס', 'כנסי', 'תיכנסי', 'היכנסי',
++  'הצג', 'תציג', 'הציגי', 'תציגי', 'תראה', 'הראה', 'תראי', 'הראי', 'עבור', 'תעבור', 'לעבור', 'עברי', 'תעברי', 'נווט', 'תנווט', 'נווטי', 'תנווטי');
+ const NAV_SHARED = S('פתח', 'תפתח', 'פתחי', 'תפתחי', 'לפתוח');   // "פתח ליקוי" = a new defect, "פתח את דף הליקויים" = go there
+ const NAV_FILL = S('אותי', 'לי', 'את', 'דווקא', 'אל', 'של', 'בבקשה', 'נא', 'רגע', 'עכשיו');
+ // words a defect text may begin with although they look like a command ("תריס שבור", "תקרה סדוקה")
+ const T_NOUN = S('תקרה', 'תקרת', 'תקרות', 'תריס', 'תריסים', 'תאורה', 'תאורת', 'תיקון', 'תיקוני', 'תקע', 'תעלה', 'תעלת', 'תקלה', 'תפר', 'תוספת', 'תחתית', 'תא', 'תשתית', 'תנור', 'תמיכה', 'תליה', 'תלייה', 'תשתיות', 'תרמוסטט');
+-const UNKNOWN_START = S('מה', 'כמה', 'מי', 'איזה', 'אילו', 'איזו', 'למה', 'מתי', 'איפה', 'האם', 'שלח', 'תשלח', 'סגור', 'תסגור', 'אשר', 'תאשר', 'מחק', 'תמחק', 'הזכר', 'תזכיר');
+-const FILLER = S('לי', 'בבקשה', 'נא', 'עבור', 'את', 'של', 'עם', 'אל', 'על', 'מספר', 'מס', 'חדש', 'חדשה', 'ה', 'ו', 'ב', 'ל', 'יש', 'צריך', 'צריכה', 'אני', 'רוצה', 'אפשר', 'שם', 'גם');
++const UNKNOWN_START = S('מה', 'כמה', 'מי', 'איזה', 'אילו', 'איזו', 'למה', 'מתי', 'איפה', 'האם', 'שלח', 'תשלח', 'שלחי', 'תשלחי', 'סגור', 'תסגור', 'סגרי', 'תסגרי', 'אשר', 'תאשר', 'אשרי', 'תאשרי',
++  'מחק', 'תמחק', 'מחקי', 'תמחקי', 'הזכר', 'תזכיר', 'הזכירי', 'תזכירי');
++const HELLO = S('ויולה', 'היי', 'הי', 'הלו', 'שלום');   // a greeting, or her name, at the very start of the sentence is not part of the command
++const FILLER = S('לי', 'בבקשה', 'נא', 'עבור', 'את', 'של', 'עם', 'אל', 'על', 'מספר', 'מס', 'חדש', 'חדשה', 'ה', 'ו', 'ב', 'ל', 'יש', 'צריך', 'צריכה', 'אני', 'רוצה', 'אפשר', 'שם', 'גם', 'תודה');
+ const STATE = S('שבור', 'שבורה', 'שבורים', 'סדוק', 'סדוקה', 'רופף', 'רופפת', 'פגום', 'פגומה', 'דולף', 'דולפת', 'מתקלף', 'מתקלפת', 'עקום', 'עקומה', 'רטוב', 'רטובה',
+   'שרוט', 'שרוטה', 'סתום', 'סתומה', 'תקול', 'תקולה', 'מנותק', 'מנותקת', 'חשוף', 'חשופה', 'קרוע', 'קרועה', 'מלוכלך', 'מלוכלכת', 'לקוי', 'לקויה', 'עובד', 'עובדת');
+ const PREFIXES = ['וב', 'ול', 'ומ', 'וש', 'וה', 'של', 'שב', 'מה', 'לה', 'בה', 'כש', 'ו', 'ה', 'ב', 'ל', 'מ', 'ש', 'כ'];
+@@ -200,7 +203,7 @@
+     if (used[i]) continue; const len = seqAt(t, i, n.name) || (n.kind === 'building' ? 0 : squashAt(t, i, n.name, used));
+     if (!len || used.slice(i, i + len).some(Boolean)) continue;
+     if (!n.taught && n.kind !== 'building' && n.name.length === 1 && n.name[0].length < 4) continue;          // a one-word, very short name is too easy to hit by accident
+-    if (!n.taught && n.kind === 'building' && n.name.length === 1 && !/^\d/.test(n.name[0]) && n.name[0].length < 3) continue;
++    if (!n.taught && n.kind === 'building' && n.name.length === 1 && (/^\d+[א-ת]?$/.test(n.name[0]) || n.name[0].length < 3)) continue;   // a building called just "2" or "B": only after the word "בניין" (step 2)
+     if (!hits[n.kind].includes(n.ref)) hits[n.kind].push(n.ref);
+     usedLesson(n.taught);
+     if (n.kind === 'building') { take(i, len, 'place'); if (n.taught && i > 0 && !used[i - 1] && isAny(t[i - 1], B_KEY)) take(i - 1, 1, 'place'); }   // "בבניין הפינתי"
+@@ -222,6 +225,12 @@
+     if (isAny(t[i], U_KEY)) { const j = skip(i + 1); const r = numAt(t, j); if (r) { if (said.unit != null && said.unit !== r[0]) said.many = true; said.unit = r[0]; take(i, j + r[1] - i, 'place'); } continue; }
+     if (isAny(t[i], PRI_KEY)) { const r = !used[i + 1] && priAt(i + 1); if (r) { out.priority = r[0]; take(i, 1 + r[1], 'pri'); usedLesson(r[2]); } continue; }
+   }
++  if (said.building && !out.building) {   // "בניין 2" when the project calls it just "2" or "B", or "מגדל 2": the word "בניין" is the manager's, not part of the name
++    const key = clean(String(said.building)), nameOf = (b) => words(b.name).filter((w) => w !== ',');
++    const whole = buildings.filter((b) => { const n = nameOf(b); return n.length === 1 && n[0] === key; });
++    const fit = whole.length ? whole : buildings.filter((b) => { const n = nameOf(b); return n.length > 1 && n[n.length - 1] === key; });
++    if (fit.length === 1) out.building = fit[0];
++  }
+   const tradeAt = (i, strongOnly) => {   // a trade word at i -> [category, tokensUsed, isStrong, taught phrase | null]; what the site taught comes first
+     for (const l of L.category) if (!strongOnly || l.strong) { const len = seqAt(t, i, l.name); if (len) return [l.value, len, l.strong, l.said]; }
+     for (const [key, strong, weak] of TRADE) for (const w of (strongOnly ? strong : strong.concat(weak))) { const len = seqAt(t, i, words(w)); if (len) return [key, len, strong.includes(w), null]; }
+@@ -244,8 +253,9 @@
+   }
+ 
+   // ---- 3. what kind of command is it
++  let lead = 0; while (lead < t.length && (t[lead] === ',' || (!used[lead] && HELLO.has(t[lead])))) { if (t[lead] !== ',') take(lead); lead++; }   // "היי ויולה, …": the sentence starts after the greeting
+   const hasDefect = t.findIndex((w, i) => !used[i] && forms(w).includes(W_DEFECT));
+-  const firstI = t.findIndex((w) => w !== ',' && !FILLER.has(w)); const first = t[firstI];
++  const firstI = t.findIndex((w, i) => i >= lead && w !== ',' && !FILLER.has(w)); const first = t[firstI];
+   const blank = () => done({ ...out, building: null, unit: null, category: null, priority: null, company: null, questions: [], used: [] });
+   // an action it does not know ("תאשר …", "שלח …"), or a defect that already exists ("ליקוי 12"), is never a new defect
+   if (t.some((w, i) => UNKNOWN_START.has(w) && (hasDefect < 0 || i < hasDefect))) return blank();
+@@ -260,6 +270,12 @@
+   if (hasDefect < 0 || NAV_ONLY.has(first)) {
+     for (let i = 0; i < t.length && !pageSaid; i++) { if (used[i]) continue; const hasWord = !!isAny(t[i], PAGE_WORD); const r = pageAt(hasWord ? i + 1 : i); if (r && (hasWord || NAV_ONLY.has(first) || NAV_SHARED.has(first))) { pageSaid = r[0]; usedLesson(r[2]); take(i, (hasWord ? 1 : 0) + r[1], 'page'); } }
+     nav = !!pageSaid || NAV_ONLY.has(first) || NAV_SHARED.has(first);
++    if (!nav) {   // nothing but the name of a page and / or a place — "בטיחות", "הליקויים של בניין 2 דירה 1", "בניין 2 דירה 1": that is where the manager wants to go
++      const onlyPlaces = (a, n) => t.every((w, i) => (i >= a && i < a + n) || w === ',' || (used[i] ? tag[i] === 'place' || tag[i] === 'fill' : FILLER.has(w) || NAV_FILL.has(w)));
++      let at = null; for (let i = 0; i < t.length && !at; i++) { if (used[i]) continue; const r = pageAt(i); if (r && onlyPlaces(i, r[1])) at = [i, r]; }
++      if (at) { pageSaid = at[1][0]; usedLesson(at[1][2]); take(at[0], at[1][1], 'page'); nav = true; }
++      else if ((said.building || said.unit != null || out.building) && onlyPlaces(0, 0)) nav = true;
++    }
+   }
+   if (nav) { out.intent = 'go'; out.page = pageSaid; if (NAV_ONLY.has(first) || NAV_SHARED.has(first)) take(firstI, 1, 'cmd'); }
+   else if (hasDefect >= 0) {
+@@ -277,7 +293,7 @@
+   }
+   if (out.intent === 'go') {
+     const rest = t.filter((w, i) => !used[i] && w !== ',' && !FILLER.has(w) && !NAV_FILL.has(w));   // words it could not place: then it did not really understand
+-    out.intent = rest.length ? null : out.page ? 'page' : out.unit ? 'unit' : (out.building && said.unit == null ? 'building' : (said.unit != null ? 'unit' : null));
++    out.intent = rest.length ? null : out.page ? 'page' : out.unit ? 'unit' : ((out.building || said.building) && said.unit == null ? 'building' : (said.unit != null ? 'unit' : null));
+   }
+   const firstFree = t.find((w, i) => !used[i] && !FILLER.has(w) && w !== ',');
+   const looksLikeOrder = !nav && firstFree && /^ת.{3,}$/.test(firstFree) && !T_NOUN.has(firstFree) && t.indexOf(firstFree) === firstI;
+
+--- /tmp/batch634/before/assistantParser.test.js	2026-12-01 09:57:37.137804119 +0000
++++ frontend/src/utils/__tests__/assistantParser.test.js	2026-12-01 09:58:13.648608582 +0000
+@@ -269,7 +269,7 @@
+   ['P1', 'פתח לי את המטריצה', { i: 'page', pg: 'matrix' }],
+   ['P1', 'תעביר אותי לחשבון החודשי', { i: 'page', pg: 'accounts' }],
+   ['P1', 'דף ליקויים בניין 1 דירה 9', { i: 'page', pg: 'defects', b: 'b1', u: U('b1', 9) }],
+-  ['P1', 'בטיחות', { i: null }],                                             // one bare word: not sure enough
++  ['P1', 'בטיחות', { i: 'page', pg: 'safety' }],                             // since #634: the bare name of a page is where the manager wants to go
+   ['P1', 'תעביר אותי לדף הליקויים של דירה 4', { i: 'page', pg: 'defects', q: 'building' }],   // apartment 4 exists in every building: must ask
+   ['P1', 'תעביר אותי לדף ליקויים של בניין 9 דירה 1', { i: 'page', pg: 'defects', q: 'building' }],
+   ['P1', 'תבדוק את דירה 5 בבניין 2', { i: null }],                           // an order it does not know + a place: never a new defect
+@@ -291,7 +291,7 @@
+   'פתח ליקוי בבניין 3 דירה 16 צביעה חוזרת בחדר ילדים צבעי השרון': { i: 'new', b: 'b3', u: 'b3-u16', cat: 'painting', co: 'c-pa', t: 'חוזרת בחדר ילדים' },
+   'פתח ליקוי בניין 3 דירה 6 גבס סדק בתקרת גבס בסלון': { i: 'new', b: 'b3', u: 'b3-u6', t: 'גבס סדק בתקרת גבס בסלון' },
+   'פתח ליקוי בבניין 2 דירה 1 וגם בדירה 2 חשמל שקע שבור': { i: 'new', b: 'b2', t: 'וגם חשמל שקע שבור', q: 'unit' },
+-  'תפתח לי בבקשה ליקוי חדש בבניין מספר 3 בדירה מספר 14 הקטגוריה היא אינסטלציה העדיפות גבוהה והתיאור הוא נזילה מתחת לכיור': { i: 'new', cat: 'plumbing', pri: 'high', co: 'c-pl', t: 'הקטגוריה היא והתיאור הוא נזילה מתחת לכיור', q: 'building' },
++  'תפתח לי בבקשה ליקוי חדש בבניין מספר 3 בדירה מספר 14 הקטגוריה היא אינסטלציה העדיפות גבוהה והתיאור הוא נזילה מתחת לכיור': { i: 'new', b: 'b3', u: 'b3-u14', cat: 'plumbing', pri: 'high', co: 'c-pl', t: 'הקטגוריה היא והתיאור הוא נזילה מתחת לכיור' },   // since #634 "בבניין מספר 3" is understood; the text is still not clean
+   'פתח ליקוי בניין 3 דירה 1 מעקה מרפסת לא מעוגן מסגרות סיווג קריטי': { i: 'new', b: 'b3', u: 'b3-u1', pri: 'critical', t: 'מעקה מרפסת לא מעוגן מסגרות' },
+   'תריס שבור בניין 2 דירה 4 אלומיניום': { i: 'new', b: 'b2', u: 'b2-u4', t: 'תריס שבור אלומיניום' },
+ };
+
+--- /tmp/batch634/before/App.js	2026-12-01 09:57:37.139149123 +0000
++++ frontend/src/App.js	2026-12-01 09:58:15.488608582 +0000
+@@ -12,6 +12,7 @@
+ import CompleteAccountModal from './components/CompleteAccountModal';
+ import PaywallModal from './components/PaywallModal';
+ import ErrorBoundary from './components/ErrorBoundary';
++import AssistantHost from './components/assistant/AssistantHost';
+ import { StatusBar, Style } from '@capacitor/status-bar';
+ import { Capacitor } from '@capacitor/core';
+ import { App as CapacitorApp } from '@capacitor/app';
+@@ -717,6 +718,7 @@
+                 <main id="main-content" tabIndex={-1} style={{ outline: 'none' }}>
+                   <AppShell />
+                 </main>
++                <AssistantHost />
+                 <PaywallModal />
+                 <CompleteAccountModal />
+                 <Toaster position="top-center" dir="rtl" />
+
+New files (not pasted; long lines cut at 200 characters in this section only):
+
+frontend/src/utils/assistantSwitch.js
+   wc -l 25   wc -c 1889   md5 e150a485ceccba812dc4abe1b30413ed
+   first 3 lines:
+// Who sees the assistant (Viola) and on which screens — the small, pure part (no React, no network).
+// The switch itself lives on the server: feature_flags.assistant_mode of GET /api/config/features, set by the row
+// "העוזרת האישית (ויולה)" of the admin page.
+   last 3 lines:
+
+// The greeting bubble comes once per entry into a project; this remembers which project was already greeted.
+export const greeting = { project: null };
+
+frontend/src/utils/assistantGo.js
+   wc -l 57   wc -c 4298   md5 2eba5061fe9a8c382afc8f911864b5ff
+   first 3 lines:
+// What Viola does with a sentence in this step of hers: she takes the manager to a page of the project. Pure functions, no React, no network.
+// The understanding itself is assistantParser.js; here its result is turned into one of five answers:
+//   { kind: 'go', url, where, note? }         go there now (nothing is created, so nothing has to be approved first)
+   last 3 lines:
+  const said = !/\s/.test(name) && (/^\d+[א-ת]?$/.test(name) || name.length < 3) ? `בניין ${name}` : name;   // a building called just "2" or "B" is said "בניין 2", "בניין B"
+  return [first, `הליקויים של ${said} דירה ${u.unit_no}`, `בקרת ביצוע של ${said}`];
+}
+
+frontend/src/components/assistant/useAssistantMode.js
+   wc -l 45   wc -c 2029   md5 29bef7f1f772e5fb0f9ffe774b4ff7ee
+   first 3 lines:
+import { useEffect, useRef, useState } from 'react';
+import { useAuth } from '../../contexts/AuthContext';
+import { configService } from '../../services/api';
+   last 3 lines:
+
+  return mode;
+}
+
+frontend/src/components/assistant/AssistantHost.jsx
+   wc -l 39   wc -c 1792   md5 c1a871cf31a06c114fa7cf960f31e301
+   first 3 lines:
+import React, { Suspense, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
+   last 3 lines:
+};
+
+export default AssistantHost;
+
+frontend/src/components/assistant/AssistantButton.jsx
+   wc -l 129   wc -c 6463   md5 46ffbfece2a1cfd7b9093dda105c3ddb
+   first 3 lines:
+import React, { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import AssistantSheet from './AssistantSheet';
+   last 3 lines:
+};
+
+export default AssistantButton;
+
+frontend/src/components/assistant/AssistantSheet.jsx
+   wc -l 160   wc -c 8340   md5 106984a594b84d2665c8148cbc0a592c
+   first 3 lines:
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import * as Dialog from '@radix-ui/react-dialog';
+   last 3 lines:
+};
+
+export default AssistantSheet;
+
+frontend/src/components/assistant/violaPicture.js
+   wc -l 224   wc -c 27704   md5 33ae5e69664aa4f45408fec78f85635e
+   first 3 lines:
+// Viola, the assistant: one small picture (260 x 305 px, JPEG, 19533 bytes) that serves both the round button (its top square) and her window.
+// It is kept inside the code as text, so the button never waits for a download and works without reception.
+const PARTS = [
+   last 3 lines:
+];
+const VIOLA = 'data:image/jpeg;base64,' + PARTS.join('');
+export default VIOLA;
+
+frontend/src/utils/__tests__/assistantViola.test.js
+   wc -l 195   wc -c 16827   md5 14a59fbc2a956a62b9cc4d2cca6bf2d5
+   first 3 lines:
+// Tests of what was added when the assistant became Viola and got her first job — taking the manager to a page (#634):
+//   the parser (utils/assistantParser.js): verbs in the feminine, a greeting at the start, the bare name of a page or of a place,
+//                                          buildings whose name does not hold the word "בניין";
+   last 3 lines:
+    expect([MIN_GAP_MS, REFRESH_MS]).toEqual([60 * 1000, 5 * 60 * 1000]);
+  });
+});
+
+V2  LINES (no git)
+--------------------------------------------------------------------------------
+  frontend/src/utils/assistantSwitch.js                     NEW +25
+  frontend/src/utils/assistantGo.js                         NEW +57
+  frontend/src/components/assistant/useAssistantMode.js     NEW +45
+  frontend/src/components/assistant/AssistantHost.jsx       NEW +39
+  frontend/src/components/assistant/AssistantButton.jsx     NEW +129
+  frontend/src/components/assistant/AssistantSheet.jsx      NEW +160
+  frontend/src/components/assistant/violaPicture.js         NEW +224
+  frontend/src/utils/__tests__/assistantViola.test.js       NEW +195
+  frontend/src/utils/assistantParser.js                     +23 / -7   (379 -> 395 lines)
+  frontend/src/utils/__tests__/assistantParser.test.js      +2 / -2    (632 -> 632 lines)
+  frontend/src/App.js                                       +2 / -0    (735 -> 737 lines)
+  Nothing deleted. A full md5 listing of frontend/src and backend/ before/after differs only by these 11 files.
+
+V3  WHAT WAS RUN
+--------------------------------------------------------------------------------
+T1 md5sum:
+  e150a485ceccba812dc4abe1b30413ed  frontend/src/utils/assistantSwitch.js                  (new)
+  2eba5061fe9a8c382afc8f911864b5ff  frontend/src/utils/assistantGo.js                      (new)
+  29bef7f1f772e5fb0f9ffe774b4ff7ee  frontend/src/components/assistant/useAssistantMode.js  (new)
+  c1a871cf31a06c114fa7cf960f31e301  frontend/src/components/assistant/AssistantHost.jsx    (new)
+  46ffbfece2a1cfd7b9093dda105c3ddb  frontend/src/components/assistant/AssistantButton.jsx  (new)
+  106984a594b84d2665c8148cbc0a592c  frontend/src/components/assistant/AssistantSheet.jsx   (new)
+  33ae5e69664aa4f45408fec78f85635e  frontend/src/components/assistant/violaPicture.js      (new)
+  14a59fbc2a956a62b9cc4d2cca6bf2d5  frontend/src/utils/__tests__/assistantViola.test.js    (new)
+  df179dab8c424594b15fcd4fbe78faa1  frontend/src/utils/assistantParser.js                  (was 259815928c42dbd7bfdd61a67d65a72e)
+  22018f3badaa3e10aedce674b663e983  frontend/src/utils/__tests__/assistantParser.test.js   (was e2fc62fba53a31bc211d6b3033b532a7)
+  c5c140509215570b1cee7c6d28ffb2a0  frontend/src/App.js                                    (was 9e4ef3bdc26ff6f7b3619e6b2ea3d46e)
+  d927553baec98f016073af55fb8855b6  frontend/src/services/api.js                           (unchanged)
+  bc01e811e52c5366e1e20f967b5c93eb  frontend/src/contexts/AuthContext.js                   (unchanged)
+  2c8f921c2aad3b746736520ca0641b3d  frontend/src/utils/categoryBuckets.js                  (unchanged)
+  d01d89c23d5a2221e92b51bc71444385  frontend/package.json                                  (unchanged)
+  e3a7a6c4c818cbefd0d1fa588de62aae  frontend/tailwind.config.js                            (unchanged)
+  267bf6ab4aa5e330571dc1f56a9f0edb  frontend/src/index.css                                 (unchanged)
+T2 wc -l: assistantSwitch.js 25, assistantGo.js 57, useAssistantMode.js 45, AssistantHost.jsx 39, AssistantButton.jsx 129,
+   AssistantSheet.jsx 160, violaPicture.js 224, assistantViola.test.js 195, assistantParser.js 395,
+   assistantParser.test.js 632, App.js 737.
+T3 (output as printed; `sort` here uses the C order, so the same lines may come in another order than in the spec)
+   grep -rl --include='*.js' --include='*.jsx' 'AssistantHost' frontend/src | sort
+     frontend/src/App.js
+     frontend/src/components/assistant/AssistantHost.jsx
+   grep -c 'AssistantHost' frontend/src/App.js   -> 2
+   grep -rl --include='*.js' --include='*.jsx' "assistantParser'" frontend/src | sort
+     frontend/src/utils/assistantGo.js
+     frontend/src/utils/__tests__/assistantParser.test.js
+     frontend/src/utils/__tests__/assistantViola.test.js
+   grep -rl --include='*.js' --include='*.jsx' "assistantSwitch'" frontend/src | sort
+     frontend/src/components/assistant/AssistantButton.jsx
+     frontend/src/components/assistant/AssistantHost.jsx
+     frontend/src/components/assistant/useAssistantMode.js
+     frontend/src/utils/__tests__/assistantViola.test.js
+   grep -rl --include='*.js' --include='*.jsx' 'violaPicture' frontend/src | sort
+     frontend/src/components/assistant/AssistantButton.jsx
+     frontend/src/components/assistant/AssistantSheet.jsx
+   grep -rlE 'localStorage|sessionStorage|indexedDB' frontend/src/components/assistant frontend/src/utils/assistantSwitch.js frontend/src/utils/assistantGo.js | wc -l   -> 0
+   grep -c "const HELLO = S(" frontend/src/utils/assistantParser.js   -> 1
+T4 cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantViola.test.js src/utils/__tests__/assistantParser.test.js
+   Test Suites: 2 passed, 2 total
+   Tests:       364 passed, 364 total
+T5 cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch634/verified-build npm run build
+   Compiled successfully.
+   find /tmp/batch634/verified-build -type f | wc -l   -> 350
+   ls /tmp/batch634/verified-build/static/js/ | grep '^main.*js$'   -> main.da92ffa5.js
+   ls /tmp/batch634/verified-build/static/css/          -> main.867bd95e.css
+   Browser: not run — local harness.
+T6 files created or edited in this run:
+   frontend/src/utils/assistantSwitch.js                     (new)
+   frontend/src/utils/assistantGo.js                         (new)
+   frontend/src/components/assistant/useAssistantMode.js     (new; the directory frontend/src/components/assistant is new)
+   frontend/src/components/assistant/AssistantHost.jsx       (new)
+   frontend/src/components/assistant/AssistantButton.jsx     (new)
+   frontend/src/components/assistant/AssistantSheet.jsx      (new)
+   frontend/src/components/assistant/violaPicture.js         (new)
+   frontend/src/utils/__tests__/assistantViola.test.js       (new)
+   frontend/src/utils/assistantParser.js                     (replaced)
+   frontend/src/utils/__tests__/assistantParser.test.js      (2 hunks)
+   frontend/src/App.js                                       (2 hunks)
+   attached_assets/batch634-review-section.txt               (this section)
+   plus scratch only under /tmp/batch634 (before/, new/, ref/, verified-build/, diffs, logs).
+   review.txt untouched (sha256 identical before/after).
+
+V4  (nothing to answer)
+
+V5
+--------------------------------------------------------------------------------
+All checks match the spec. With the switch on "off" (as on prod and staging) nobody sees her.
+Rollback: delete the eight new files and frontend/src/components/assistant, and put back the three files from
+/tmp/batch634/before.
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
