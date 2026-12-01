@@ -2,7 +2,8 @@
 // The understanding itself is assistantParser.js; here its result is turned into one of six answers:
 //   { kind: 'go', url, where, note? }         go there now (nothing is created, so nothing has to be approved first)
 //   { kind: 'pick', text, options: [{ label, url, where, note? }] }   one question with buttons: an apartment number that several buildings have
-//   { kind: 'say', text }                      she cannot go, and says why (no such building / apartment, two apartments, the buildings were not loaded)
+//   { kind: 'say', text, head? }               she cannot go, and says why (no such building / apartment, two apartments, the buildings were not loaded;
+//                                              or the manager answered her question with "none of these" — then `head` names the word she still does not know)
 //   { kind: 'later', text, guess? }            she understood a NEW DEFECT — that is her next step, not this one; guess = the defects page of the place that was said
 //   { kind: 'ask', said, guess, kinds, … }     she could not place a word: she asks what it is, and learns from the answer (assistantAsk.js, teach below)
 //   { kind: 'unknown', text }                  she did not understand, and has nothing to ask about (an empty sentence)
@@ -16,6 +17,7 @@ export const TEXT = {
   notLoaded: 'לא הצלחתי לטעון את הבניינים של הפרויקט. בדוק את החיבור ונסה שוב.',
   twoUnits: 'אפשר לעבור לדירה אחת בכל פעם. כתוב שוב עם דירה אחת.',
   cannot: 'את זה אני עוד לא יודעת לעשות. בינתיים אני מעבירה אותך לכל דף בפרויקט.',
+  none: 'בינתיים אני יודעת להעביר לדפים, לבניינים ולדירות של הפרויקט. נסה לכתוב את זה במילים אחרות.',
 };
 const MAX_NAMES = 6;
 
@@ -60,8 +62,10 @@ export function answer(text, structure, projectId, learned) {
 
 // The manager answered her question. What he said becomes a lesson only when the same sentence is really understood with it; then she goes on from there
 // (to the page, or to her next question). When no lesson fits she simply goes where he pointed, and learns nothing.
+// "None of these" ({ kind: 'none' }) is an answer too: nothing is learned and she goes nowhere — she says that she does not know the word yet.
 //   -> { lesson | null, learned: the notebook after the answer, next: her next answer }
 export function teach(text, structure, projectId, learned, ask, choice) {
+  if (choice && choice.kind === 'none') return { lesson: null, learned: learned || [], next: { kind: 'say', head: ask && ask.said ? `את "${ask.said}" אני עוד לא מכירה.` : null, text: TEXT.none } };
   const lesson = lessonFor(ask, choice);
   if (lesson) {
     const all = addLesson(learned, lesson), next = answer(text, structure, projectId, all);

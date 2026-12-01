@@ -1,4 +1,4 @@
-// Tests of what Viola does with a word she could not place (#635): she asks what it is, and learns from the answer.
+// Tests of what Viola does with a word she could not place (#635, #636): she asks what was meant, and learns from the answer.
 //   the question (utils/assistantAsk.js), the answers and the teaching (utils/assistantGo.js), her notebook on the device (utils/assistantNotebook.js),
 //   and the three small additions to the parser (utils/assistantParser.js): the page "מבנה", a taught name of a page heard with or without "ה", wordKind.
 // Run in the plain Node environment:
@@ -19,7 +19,7 @@ const lesson = (text, choices, learned = []) => {
   for (const choice of choices) { expect(a.kind).toBe('ask'); const t = teach(text, S, 'P', learned, a, choice); if (t.lesson) taught.push(t.lesson); learned = t.learned; a = t.next; }
   return { taught, learned, next: a };
 };
-const YES = { kind: 'guess' }, page = (key) => ({ kind: 'page', key }), building = (id) => ({ kind: 'building', id });
+const YES = { kind: 'guess' }, NONE = { kind: 'none' }, page = (key) => ({ kind: 'page', key }), building = (id) => ({ kind: 'building', id });
 const DEFECTS = '/projects/P/control?workMode=defects';
 
 describe('a word she could not place: she asks', () => {
@@ -128,6 +128,19 @@ describe('the answer is a lesson: next time she knows', () => {
   test('an answer that points to nothing is not a place to go to', () => {
     const a = ask('קחי אותי לחוסרים');
     expect(teach('קחי אותי לחוסרים', S, 'P', [], a, { kind: 'page', key: 'nope' })).toEqual({ lesson: null, learned: [], next: { kind: 'unknown', text: TEXT.unknown } });
+  });
+  test('"none of these" is an answer too: nothing is learned, she goes nowhere, and says which word she still does not know', () => {
+    const t = lesson('קחי אותי לדף החוסרים', [NONE]);   // the sentence of the screenshot: no page of hers is called that
+    expect(t).toEqual({ taught: [], learned: [], next: { kind: 'say', head: 'את "החוסרים" אני עוד לא מכירה.', text: TEXT.none } });
+    expect(ask('קחי אותי לדף החוסרים', t.learned)).toMatchObject({ kind: 'ask', said: 'החוסרים', kinds: ['page'] });   // next time she asks again
+    expect(lesson('קח אותי לדף הליקויים הכללי', [NONE]).next).toEqual({ kind: 'say', head: 'את "הכללי" אני עוד לא מכירה.', text: TEXT.none });   // instead of "yes, open it"
+    expect(lesson('קחי אותי לחוסרים של הצפוני', [page('defects'), NONE])).toMatchObject({ taught: [{ phrase: 'חוסרים', kind: 'page', value: 'defects' }], next: { kind: 'say', head: 'את "הצפוני" אני עוד לא מכירה.' } });   // what was taught before it stays
+  });
+  test('"none of these" with nothing to quote, and with a notebook that already holds lessons: the notebook is returned as it was', () => {
+    const known = [{ phrase: 'פרוטוקולים', kind: 'page', value: 'handover' }];
+    for (const text of ['שלום', 'קחי אותי', 'בטיחות דחוף']) expect([text, teach(text, S, 'P', known, ask(text, known), NONE)]).toEqual([text, { lesson: null, learned: known, next: { kind: 'say', head: null, text: TEXT.none } }]);
+    expect(teach('שלום', S, 'P', undefined, ask('שלום'), NONE).learned).toEqual([]);
+    expect(TEXT.none).toMatch(/^בינתיים אני יודעת להעביר לדפים, לבניינים ולדירות של הפרויקט\. /);
   });
   test('the page the manager pressed opens in the place he said', () => {
     const t = lesson('קחי אותי לחוסרים של בניין 2', [page('defects')]);   // "no, something else" and then the page
