@@ -12,6 +12,7 @@ import OfflineBanner from './components/OfflineBanner';
 import CompleteAccountModal from './components/CompleteAccountModal';
 import PaywallModal from './components/PaywallModal';
 import ErrorBoundary from './components/ErrorBoundary';
+import AssistantHost from './components/assistant/AssistantHost';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { Capacitor } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
@@ -717,6 +718,7 @@ function App() {
                 <main id="main-content" tabIndex={-1} style={{ outline: 'none' }}>
                   <AppShell />
                 </main>
+                <AssistantHost />
                 <PaywallModal />
                 <CompleteAccountModal />
                 <Toaster position="top-center" dir="rtl" />

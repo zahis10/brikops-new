@@ -63,7 +63,7 @@ const PRI_KEY = S('סיווג', 'עדיפות', 'דחיפות', 'חומרה');
 const TRADE_KEY = S('קבלן', 'קבלני', 'תחום', 'קטגוריה', 'קטגוריית', 'מקצוע');
 const CO_KEY = S('חברה', 'חברת', 'קבלן', 'לשייך', 'שייך', 'תשייך', 'שיוך');
 const B_KEY = S('בניין'), F_KEY = S('קומה'), U_KEY = S('דירה');
-const NEW_VERB = S('פתח', 'תפתח', 'פתחי', 'תפתחי', 'לפתוח', 'צור', 'תיצור', 'ליצור', 'הוסף', 'תוסיף', 'להוסיף', 'רשום', 'תרשום');
+const NEW_VERB = S('פתח', 'תפתח', 'פתחי', 'תפתחי', 'לפתוח', 'צור', 'תיצור', 'צרי', 'תיצרי', 'ליצור', 'הוסף', 'תוסיף', 'הוסיפי', 'תוסיפי', 'להוסיף', 'רשום', 'תרשום', 'רשמי', 'תרשמי');   // the assistant is a woman (Viola): every verb also in the feminine
 // pages of the app the manager can ask to be taken to (as he calls them) -> a key; the address is built by pageAddress() below
 const PAGES = [
   ['defects', ['ליקויים']], ['qc', ['בקרת ביצוע', 'בקרת הביצוע', 'בקרת איכות', 'בקרה']], ['safety', ['בטיחות']], ['handover', ['מסירות', 'מסירה', 'פרוטוקול מסירה']],
@@ -71,13 +71,16 @@ const PAGES = [
 ];
 const PAGE_KEYS = new Set(PAGES.map((x) => x[0]));
 const PAGE_WORD = S('דף', 'עמוד', 'מסך', 'רשימת', 'לשונית', 'טאב');
-const NAV_ONLY = S('תעביר', 'העבר', 'תעבירי', 'קח', 'תיקח', 'תקח', 'תביא', 'לך', 'תלך', 'כנס', 'תיכנס', 'היכנס', 'הצג', 'תציג', 'תראה', 'הראה', 'עבור', 'תעבור', 'לעבור', 'נווט', 'תנווט');
+const NAV_ONLY = S('תעביר', 'העבר', 'תעבירי', 'העבירי', 'קח', 'תיקח', 'תקח', 'קחי', 'תיקחי', 'תקחי', 'תביא', 'תביאי', 'לך', 'תלך', 'לכי', 'תלכי', 'כנס', 'תיכנס', 'היכנס', 'כנסי', 'תיכנסי', 'היכנסי',
+  'הצג', 'תציג', 'הציגי', 'תציגי', 'תראה', 'הראה', 'תראי', 'הראי', 'עבור', 'תעבור', 'לעבור', 'עברי', 'תעברי', 'נווט', 'תנווט', 'נווטי', 'תנווטי');
 const NAV_SHARED = S('פתח', 'תפתח', 'פתחי', 'תפתחי', 'לפתוח');   // "פתח ליקוי" = a new defect, "פתח את דף הליקויים" = go there
 const NAV_FILL = S('אותי', 'לי', 'את', 'דווקא', 'אל', 'של', 'בבקשה', 'נא', 'רגע', 'עכשיו');
 // words a defect text may begin with although they look like a command ("תריס שבור", "תקרה סדוקה")
 const T_NOUN = S('תקרה', 'תקרת', 'תקרות', 'תריס', 'תריסים', 'תאורה', 'תאורת', 'תיקון', 'תיקוני', 'תקע', 'תעלה', 'תעלת', 'תקלה', 'תפר', 'תוספת', 'תחתית', 'תא', 'תשתית', 'תנור', 'תמיכה', 'תליה', 'תלייה', 'תשתיות', 'תרמוסטט');
-const UNKNOWN_START = S('מה', 'כמה', 'מי', 'איזה', 'אילו', 'איזו', 'למה', 'מתי', 'איפה', 'האם', 'שלח', 'תשלח', 'סגור', 'תסגור', 'אשר', 'תאשר', 'מחק', 'תמחק', 'הזכר', 'תזכיר');
-const FILLER = S('לי', 'בבקשה', 'נא', 'עבור', 'את', 'של', 'עם', 'אל', 'על', 'מספר', 'מס', 'חדש', 'חדשה', 'ה', 'ו', 'ב', 'ל', 'יש', 'צריך', 'צריכה', 'אני', 'רוצה', 'אפשר', 'שם', 'גם');
+const UNKNOWN_START = S('מה', 'כמה', 'מי', 'איזה', 'אילו', 'איזו', 'למה', 'מתי', 'איפה', 'האם', 'שלח', 'תשלח', 'שלחי', 'תשלחי', 'סגור', 'תסגור', 'סגרי', 'תסגרי', 'אשר', 'תאשר', 'אשרי', 'תאשרי',
+  'מחק', 'תמחק', 'מחקי', 'תמחקי', 'הזכר', 'תזכיר', 'הזכירי', 'תזכירי');
+const HELLO = S('ויולה', 'היי', 'הי', 'הלו', 'שלום');   // a greeting, or her name, at the very start of the sentence is not part of the command
+const FILLER = S('לי', 'בבקשה', 'נא', 'עבור', 'את', 'של', 'עם', 'אל', 'על', 'מספר', 'מס', 'חדש', 'חדשה', 'ה', 'ו', 'ב', 'ל', 'יש', 'צריך', 'צריכה', 'אני', 'רוצה', 'אפשר', 'שם', 'גם', 'תודה');
 const STATE = S('שבור', 'שבורה', 'שבורים', 'סדוק', 'סדוקה', 'רופף', 'רופפת', 'פגום', 'פגומה', 'דולף', 'דולפת', 'מתקלף', 'מתקלפת', 'עקום', 'עקומה', 'רטוב', 'רטובה',
   'שרוט', 'שרוטה', 'סתום', 'סתומה', 'תקול', 'תקולה', 'מנותק', 'מנותקת', 'חשוף', 'חשופה', 'קרוע', 'קרועה', 'מלוכלך', 'מלוכלכת', 'לקוי', 'לקויה', 'עובד', 'עובדת');
 const PREFIXES = ['וב', 'ול', 'ומ', 'וש', 'וה', 'של', 'שב', 'מה', 'לה', 'בה', 'כש', 'ו', 'ה', 'ב', 'ל', 'מ', 'ש', 'כ'];
@@ -200,7 +203,7 @@ export function parseCommand(text, project) {
     if (used[i]) continue; const len = seqAt(t, i, n.name) || (n.kind === 'building' ? 0 : squashAt(t, i, n.name, used));
     if (!len || used.slice(i, i + len).some(Boolean)) continue;
     if (!n.taught && n.kind !== 'building' && n.name.length === 1 && n.name[0].length < 4) continue;          // a one-word, very short name is too easy to hit by accident
-    if (!n.taught && n.kind === 'building' && n.name.length === 1 && !/^\d/.test(n.name[0]) && n.name[0].length < 3) continue;
+    if (!n.taught && n.kind === 'building' && n.name.length === 1 && (/^\d+[א-ת]?$/.test(n.name[0]) || n.name[0].length < 3)) continue;   // a building called just "2" or "B": only after the word "בניין" (step 2)
     if (!hits[n.kind].includes(n.ref)) hits[n.kind].push(n.ref);
     usedLesson(n.taught);
     if (n.kind === 'building') { take(i, len, 'place'); if (n.taught && i > 0 && !used[i - 1] && isAny(t[i - 1], B_KEY)) take(i - 1, 1, 'place'); }   // "בבניין הפינתי"
@@ -221,6 +224,12 @@ export function parseCommand(text, project) {
     if (isAny(t[i], F_KEY)) { const j = skip(i + 1); const r = numAt(t, j) || (t[j] in ORD ? [String(ORD[t[j]]), 1] : null); if (r) take(i, j + r[1] - i, 'place'); continue; }
     if (isAny(t[i], U_KEY)) { const j = skip(i + 1); const r = numAt(t, j); if (r) { if (said.unit != null && said.unit !== r[0]) said.many = true; said.unit = r[0]; take(i, j + r[1] - i, 'place'); } continue; }
     if (isAny(t[i], PRI_KEY)) { const r = !used[i + 1] && priAt(i + 1); if (r) { out.priority = r[0]; take(i, 1 + r[1], 'pri'); usedLesson(r[2]); } continue; }
+  }
+  if (said.building && !out.building) {   // "בניין 2" when the project calls it just "2" or "B", or "מגדל 2": the word "בניין" is the manager's, not part of the name
+    const key = clean(String(said.building)), nameOf = (b) => words(b.name).filter((w) => w !== ',');
+    const whole = buildings.filter((b) => { const n = nameOf(b); return n.length === 1 && n[0] === key; });
+    const fit = whole.length ? whole : buildings.filter((b) => { const n = nameOf(b); return n.length > 1 && n[n.length - 1] === key; });
+    if (fit.length === 1) out.building = fit[0];
   }
   const tradeAt = (i, strongOnly) => {   // a trade word at i -> [category, tokensUsed, isStrong, taught phrase | null]; what the site taught comes first
     for (const l of L.category) if (!strongOnly || l.strong) { const len = seqAt(t, i, l.name); if (len) return [l.value, len, l.strong, l.said]; }
@@ -244,8 +253,9 @@ export function parseCommand(text, project) {
   }
 
   // ---- 3. what kind of command is it
+  let lead = 0; while (lead < t.length && (t[lead] === ',' || (!used[lead] && HELLO.has(t[lead])))) { if (t[lead] !== ',') take(lead); lead++; }   // "היי ויולה, …": the sentence starts after the greeting
   const hasDefect = t.findIndex((w, i) => !used[i] && forms(w).includes(W_DEFECT));
-  const firstI = t.findIndex((w) => w !== ',' && !FILLER.has(w)); const first = t[firstI];
+  const firstI = t.findIndex((w, i) => i >= lead && w !== ',' && !FILLER.has(w)); const first = t[firstI];
   const blank = () => done({ ...out, building: null, unit: null, category: null, priority: null, company: null, questions: [], used: [] });
   // an action it does not know ("תאשר …", "שלח …"), or a defect that already exists ("ליקוי 12"), is never a new defect
   if (t.some((w, i) => UNKNOWN_START.has(w) && (hasDefect < 0 || i < hasDefect))) return blank();
@@ -260,6 +270,12 @@ export function parseCommand(text, project) {
   if (hasDefect < 0 || NAV_ONLY.has(first)) {
     for (let i = 0; i < t.length && !pageSaid; i++) { if (used[i]) continue; const hasWord = !!isAny(t[i], PAGE_WORD); const r = pageAt(hasWord ? i + 1 : i); if (r && (hasWord || NAV_ONLY.has(first) || NAV_SHARED.has(first))) { pageSaid = r[0]; usedLesson(r[2]); take(i, (hasWord ? 1 : 0) + r[1], 'page'); } }
     nav = !!pageSaid || NAV_ONLY.has(first) || NAV_SHARED.has(first);
+    if (!nav) {   // nothing but the name of a page and / or a place — "בטיחות", "הליקויים של בניין 2 דירה 1", "בניין 2 דירה 1": that is where the manager wants to go
+      const onlyPlaces = (a, n) => t.every((w, i) => (i >= a && i < a + n) || w === ',' || (used[i] ? tag[i] === 'place' || tag[i] === 'fill' : FILLER.has(w) || NAV_FILL.has(w)));
+      let at = null; for (let i = 0; i < t.length && !at; i++) { if (used[i]) continue; const r = pageAt(i); if (r && onlyPlaces(i, r[1])) at = [i, r]; }
+      if (at) { pageSaid = at[1][0]; usedLesson(at[1][2]); take(at[0], at[1][1], 'page'); nav = true; }
+      else if ((said.building || said.unit != null || out.building) && onlyPlaces(0, 0)) nav = true;
+    }
   }
   if (nav) { out.intent = 'go'; out.page = pageSaid; if (NAV_ONLY.has(first) || NAV_SHARED.has(first)) take(firstI, 1, 'cmd'); }
   else if (hasDefect >= 0) {
@@ -277,7 +293,7 @@ export function parseCommand(text, project) {
   }
   if (out.intent === 'go') {
     const rest = t.filter((w, i) => !used[i] && w !== ',' && !FILLER.has(w) && !NAV_FILL.has(w));   // words it could not place: then it did not really understand
-    out.intent = rest.length ? null : out.page ? 'page' : out.unit ? 'unit' : (out.building && said.unit == null ? 'building' : (said.unit != null ? 'unit' : null));
+    out.intent = rest.length ? null : out.page ? 'page' : out.unit ? 'unit' : ((out.building || said.building) && said.unit == null ? 'building' : (said.unit != null ? 'unit' : null));
   }
   const firstFree = t.find((w, i) => !used[i] && !FILLER.has(w) && w !== ',');
   const looksLikeOrder = !nav && firstFree && /^ת.{3,}$/.test(firstFree) && !T_NOUN.has(firstFree) && t.indexOf(firstFree) === firstI;
