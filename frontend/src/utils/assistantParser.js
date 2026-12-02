@@ -75,7 +75,7 @@ const PAGE_WORD = S('דף', 'עמוד', 'מסך', 'רשימת', 'לשונית', 
 const NAV_ONLY = S('תעביר', 'העבר', 'תעבירי', 'העבירי', 'קח', 'תיקח', 'תקח', 'קחי', 'תיקחי', 'תקחי', 'תביא', 'תביאי', 'לך', 'תלך', 'לכי', 'תלכי', 'כנס', 'תיכנס', 'היכנס', 'כנסי', 'תיכנסי', 'היכנסי',
   'הצג', 'תציג', 'הציגי', 'תציגי', 'תראה', 'הראה', 'תראי', 'הראי', 'עבור', 'תעבור', 'לעבור', 'עברי', 'תעברי', 'נווט', 'תנווט', 'נווטי', 'תנווטי');
 const NAV_SHARED = S('פתח', 'תפתח', 'פתחי', 'תפתחי', 'לפתוח');   // "פתח ליקוי" = a new defect, "פתח את דף הליקויים" = go there
-const NAV_FILL = S('אותי', 'לי', 'את', 'דווקא', 'אל', 'של', 'בבקשה', 'נא', 'רגע', 'עכשיו');
+const NAV_FILL = S('אותי', 'לי', 'את', 'דווקא', 'אל', 'של', 'בבקשה', 'נא', 'רגע', 'עכשיו', 'כל', 'כלל', 'הפרויקט', 'בפרויקט');   // "את כל הליקויים", "הליקויים של הפרויקט"
 // words a defect text may begin with although they look like a command ("תריס שבור", "תקרה סדוקה")
 const T_NOUN = S('תקרה', 'תקרת', 'תקרות', 'תריס', 'תריסים', 'תאורה', 'תאורת', 'תיקון', 'תיקוני', 'תקע', 'תעלה', 'תעלת', 'תקלה', 'תפר', 'תוספת', 'תחתית', 'תא', 'תשתית', 'תנור', 'תמיכה', 'תליה', 'תלייה', 'תשתיות', 'תרמוסטט');
 const UNKNOWN_START = S('מה', 'כמה', 'מי', 'איזה', 'אילו', 'איזו', 'למה', 'מתי', 'איפה', 'האם', 'שלח', 'תשלח', 'שלחי', 'תשלחי', 'סגור', 'תסגור', 'סגרי', 'תסגרי', 'אשר', 'תאשר', 'אשרי', 'תאשרי',
@@ -133,6 +133,8 @@ const squashAt = (t, i, name, used) => {
 // what a single word is, for the one who asks about the words the parser could not place (assistantAsk.js):
 // 'building' / 'page' = the key word itself ("בניין", "דף"), 'fill' = a word that carries nothing, null = a word of content
 export const wordKind = (word) => { const w = clean(String(word == null ? '' : word)); return !w || w === ',' ? 'fill' : isAny(w, B_KEY) ? 'building' : isAny(w, PAGE_WORD) ? 'page' : FILLER.has(w) || NAV_FILL.has(w) ? 'fill' : null; };
+// the parser's own word tools, for the one who reads the words of a filter (assistantList.js): the same folding, the same prefixes, the same trades
+export const lex = { words, isAny, seqAt, S, tidy, TRADE };
 
 // ---------------------------------------------------------------- the notebook: what a site taught the assistant
 // A lesson = { phrase, kind, id | value }: "when I say <phrase> I mean …"

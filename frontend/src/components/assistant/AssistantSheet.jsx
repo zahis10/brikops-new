@@ -5,7 +5,7 @@ import { Loader2, Mic, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../../contexts/AuthContext';
 import { projectService } from '../../services/api';
-import { answer, examples, teach } from '../../utils/assistantGo';
+import { answer, examples, teach, MAX_TEXT } from '../../utils/assistantGo';
 import { learnedText, usedText } from '../../utils/assistantAsk';
 import { readNotebook, keepLesson, dropLessons } from '../../utils/assistantNotebook';
 import AssistantReply from './AssistantReply';
@@ -125,6 +125,7 @@ const AssistantSheet = ({ projectId, onClose }) => {
                 <textarea
                   ref={field}
                   rows={2}
+                  maxLength={MAX_TEXT}
                   value={text}
                   onChange={(e) => { setText(e.target.value); setReply(null); }}
                   onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}

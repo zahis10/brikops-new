@@ -25,7 +25,7 @@ const DEFECTS = '/projects/P/control?workMode=defects';
 describe('a word she could not place: she asks', () => {
   test('the sentence that started it — "קח אותי לדף הליקויים הכללי": she quotes the word, and offers the page she did understand', () => {
     expect(ask('קח אותי לדף הליקויים הכללי')).toMatchObject({ kind: 'ask', said: 'הכללי', guess: { url: DEFECTS, where: 'הליקויים של הפרויקט' }, kinds: ['page', 'building'] });
-    expect(ask('הליקויים הפתוחים')).toMatchObject({ kind: 'ask', said: 'הפתוחים', guess: { url: DEFECTS } });
+    expect(ask('הליקויים הראשי')).toMatchObject({ kind: 'ask', said: 'הראשי', guess: { url: DEFECTS } });   // ("הליקויים הפתוחים" was the example here until #637 made it a filtered list)
     expect(ask('קחי אותי לבקרת ביצוע המלאה של בניין 2')).toMatchObject({ said: 'המלאה', guess: { url: '/projects/P/buildings/b2/qc' }, kinds: ['page'] });   // the building was said: the word is not a building
   });
   test('no page in the sentence: she asks what the word is — a page or a building — and offers the buildings of the project', () => {
