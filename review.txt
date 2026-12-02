@@ -20515,3 +20515,250 @@ V4  (nothing to answer)
 V5
 ROLLBACK: copy the three files back from /tmp/batch636/before/. Nothing is written anywhere else.
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#637 (01.12)
+================================================================================
+index.html: the leftovers of the first template go (Emergent scripts, badge, PostHog snippet).
+Frontend only. 0 new files, 1 existing file REPLACED (complete file block), 0 deleted. No git, no deploy, deploy.sh not run.
+
+STEP 0 (read-only, before any edit)
+  wc -c review.txt                    -> 1166957 review.txt   (expected 1166957; < 2 MB)
+  spec file wc -c / md5               -> 18632 / d6ef3b5a7093efcb764701682f0caec3
+  md5 BEFORE (all = CONTEXT):
+    ddac2608242083730b911ae6c40b37b0  frontend/public/index.html
+    6c1a0ac3026f1400d1dc03cc2d6dffa7  frontend/public/_headers
+    09af128bd76502242239139792914977  frontend/public/manifest.json
+    831ca3eecef91af95e2c48cdfbb67871  frontend/public/legal/privacy.html
+    267bf6ab4aa5e330571dc1f56a9f0edb  frontend/src/index.css
+    d784e0d2b14827717129e787316545ff  frontend/src/index.js
+    c5c140509215570b1cee7c6d28ffb2a0  frontend/src/App.js
+    9cabdbd0406bd6885bd4974f050248e9  frontend/craco.config.js
+    d01d89c23d5a2221e92b51bc71444385  frontend/package.json
+    c4f521d1c54a47a2096488c990ddb82f  frontend/capacitor.config.json
+  Copy kept as /tmp/batch637/before/index.html (md5 ddac2608242083730b911ae6c40b37b0).
+  First build of T5 (before any edit) -> /tmp/batch637/before-build: Compiled successfully.
+  F1 extracted by script to /tmp/batch637/new/index.html; md5 fb988c90d47aa18c08449788cfecd039, 52 lines, 2941 bytes there
+  (0 tabs, 0 trailing spaces, one newline at the end), then copied into place as a whole file.
+
+V1  THE CODE
+--------------------------------------------------------------------------------
+diff -u /tmp/batch637/before/index.html frontend/public/index.html
+--- /tmp/batch637/before/index.html	2026-10-20 07:46:06.755083085 +0000
++++ frontend/public/index.html	2026-12-02 04:50:01.475649824 +0000
+@@ -34,31 +34,6 @@
+         -->
+         <title>BrikOps - ניהול משימות קבלן</title>
+         <style>body { background: #323A4E; margin: 0; }</style>
+-        <script>window.addEventListener("error",function(e){if(e.error instanceof DOMException&&e.error.name==="DataCloneError"&&e.message&&e.message.includes("PerformanceServerTiming")){e.stopImmediatePropagation();e.preventDefault()}},true);</script>
+-        <script src="https://assets.emergent.sh/scripts/emergent-main.js"></script>
+-        <!--
+-        These two scripts have been added for the Visual Edits, please do not edit or remove them
+-        -->
+-        <script>
+-            // Only load visual edit scripts when inside an iframe
+-            if (window.self !== window.top) {
+-                // Load debug monitor script
+-                var debugMonitorScript = document.createElement('script');
+-                debugMonitorScript.src = 'https://assets.emergent.sh/scripts/debug-monitor.js';
+-                document.head.appendChild(debugMonitorScript);
+-
+-                // Configure Tailwind
+-                window.tailwind = window.tailwind || {};
+-                tailwind.config = {
+-                    corePlugins: { preflight: false },
+-                };
+-
+-                // Load Tailwind CDN
+-                var tailwindScript = document.createElement('script');
+-                tailwindScript.src = 'https://cdn.tailwindcss.com';
+-                document.head.appendChild(tailwindScript);
+-            }
+-        </script>
+     </head>
+     <body>
+         <noscript>יש להפעיל JavaScript כדי להשתמש באפליקציה זו.</noscript>
+@@ -73,121 +48,5 @@
+       To begin the development, run `npm start` or `yarn start`.
+       To create a production bundle, use `npm run build` or `yarn build`.
+     -->
+-        <a
+-            id="emergent-badge"
+-            target="_blank"
+-            href="https://app.emergent.sh/?utm_source=emergent-badge"
+-            style="
+-                display: inline-flex !important;
+-                box-sizing: border-box;
+-                width: 178px;
+-                height: 40px;
+-                padding: 8px 12px 8px 12px;
+-                align-items: center !important;
+-                gap: 8px;
+-                border-radius: 50px !important;
+-                background: #000 !important;
+-                position: fixed !important;
+-                bottom: 16px;
+-                right: 16px;
+-                text-decoration: none;
+-                font-family: -apple-system, BlinkMacSystemFont,
+-                    &quot;Segoe UI&quot;, Roboto, Oxygen, Ubuntu, Cantarell,
+-                    &quot;Open Sans&quot;, &quot;Helvetica Neue&quot;,
+-                    sans-serif !important;
+-                font-size: 12px !important;
+-                z-index: 9999 !important;
+-            "
+-        >
+-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+-                <path d="M15.5702 8.13142C15.7729 8.0412 16.0007 8.18878 15.9892 8.4103C15.8374 11.3192 14.0965 14.0405 11.2531 15.3065C8.40964 16.5725 5.2224 16.0453 2.95912 14.2117C2.78676 14.072 2.82955 13.804 3.03219 13.7137L4.95677 12.8568C5.04866 12.8159 5.15446 12.823 5.24204 12.8725C6.73377 13.7153 8.59176 13.8649 10.2772 13.1145C11.9626 12.3641 13.0947 10.8833 13.4665 9.21075C13.4883 9.11256 13.5539 9.02918 13.6457 8.98827L15.5702 8.13142Z" fill="white"/>
+-                <path fill-rule="evenodd" clip-rule="evenodd" d="M15.3066 4.74698L15.5067 5.19653C15.5759 5.35178 15.5061 5.53366 15.3508 5.60278L1.29992 11.8586C1.14467 11.9278 0.962794 11.8579 0.893675 11.7027L0.701732 11.2716L0.693457 11.2531C-1.10317 7.21778 0.711626 2.49007 4.74692 0.693443C8.78221 -1.10318 13.51 0.711693 15.3066 4.74698ZM2.82356 8.55367C2.63552 8.63739 2.41991 8.51617 2.40853 8.31065C2.28373 6.05724 3.53858 3.85787 5.72286 2.88536C7.90715 1.91286 10.3813 2.45199 11.9724 4.05256C12.1175 4.19854 12.0633 4.43988 11.8753 4.5236L2.82356 8.55367Z" fill="white"/>
+-            </svg>
+-            <p
+-                style="
+-                    color: #FFF !important;
+-                    font-family: 'Inter', sans-serif !important;
+-                    font-size: 13px !important;
+-                    font-style: normal !important;
+-                    font-weight: 600 !important;
+-                    line-height: 20px !important;
+-                    margin: 0 !important;
+-                    white-space: nowrap !important;
+-                "
+-            >
+-                Made with Emergent
+-            </p>
+-        </a>
+-        <script>
+-            !(function (t, e) {
+-                var o, n, p, r;
+-                e.__SV ||
+-                    ((window.posthog = e),
+-                    (e._i = []),
+-                    (e.init = function (i, s, a) {
+-                        function g(t, e) {
+-                            var o = e.split(".");
+-                            2 == o.length && ((t = t[o[0]]), (e = o[1])),
+-                                (t[e] = function () {
+-                                    t.push(
+-                                        [e].concat(
+-                                            Array.prototype.slice.call(
+-                                                arguments,
+-                                                0,
+-                                            ),
+-                                        ),
+-                                    );
+-                                });
+-                        }
+-                        ((p = t.createElement("script")).type =
+-                            "text/javascript"),
+-                            (p.crossOrigin = "anonymous"),
+-                            (p.async = !0),
+-                            (p.src =
+-                                s.api_host.replace(
+-                                    ".i.posthog.com",
+-                                    "-assets.i.posthog.com",
+-                                ) + "/static/array.js"),
+-                            (r =
+-                                t.getElementsByTagName(
+-                                    "script",
+-                                )[0]).parentNode.insertBefore(p, r);
+-                        var u = e;
+-                        for (
+-                            void 0 !== a ? (u = e[a] = []) : (a = "posthog"),
+-                                u.people = u.people || [],
+-                                u.toString = function (t) {
+-                                    var e = "posthog";
+-                                    return (
+-                                        "posthog" !== a && (e += "." + a),
+-                                        t || (e += " (stub)"),
+-                                        e
+-                                    );
+-                                },
+-                                u.people.toString = function () {
+-                                    return u.toString(1) + ".people (stub)";
+-                                },
+-                                o =
+-                                    "init me ws ys ps bs capture je Di ks register register_once register_for_session unregister unregister_for_session Ps getFeatureFlag getFeatureFlagPayload isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey canRenderSurveyAsync identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty Es $s createPersonProfile Is opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing Ss debug xs getPageViewId captureTraceFeedback captureTraceMetric".split(
+-                                        " ",
+-                                    ),
+-                                n = 0;
+-                            n < o.length;
+-                            n++
+-                        )
+-                            g(u, o[n]);
+-                        e._i.push([i, s, a]);
+-                    }),
+-                    (e.__SV = 1));
+-            })(document, window.posthog || []);
+-            posthog.init("phc_xAvL2Iq4tFmANRE7kzbKwaSqp1HJjN7x48s3vr0CMjs", {
+-                api_host: "https://us.i.posthog.com",
+-                person_profiles: "identified_only", // or 'always' to create profiles for anonymous users as well,
+-                session_recording: {
+-                    recordCrossOriginIframes: true,
+-                    capturePerformance: false,
+-                },
+-            });
+-        </script>
+     </body>
+ </html>
+
+V2  LINES (no git)
+--------------------------------------------------------------------------------
+  frontend/public/index.html                                +0 / -141  (193 -> 52 lines)
+  Nothing new, nothing deleted. A full md5 listing of frontend/src, frontend/public, frontend/plugins and backend/
+  before/after differs only by this 1 file.
+
+V3  WHAT WAS RUN
+--------------------------------------------------------------------------------
+T1 md5sum:
+  fb988c90d47aa18c08449788cfecd039  frontend/public/index.html               (was ddac2608242083730b911ae6c40b37b0)
+  6c1a0ac3026f1400d1dc03cc2d6dffa7  frontend/public/_headers                 (unchanged)
+  09af128bd76502242239139792914977  frontend/public/manifest.json            (unchanged)
+  831ca3eecef91af95e2c48cdfbb67871  frontend/public/legal/privacy.html       (unchanged)
+  267bf6ab4aa5e330571dc1f56a9f0edb  frontend/src/index.css                   (unchanged)
+  d784e0d2b14827717129e787316545ff  frontend/src/index.js                    (unchanged)
+  c5c140509215570b1cee7c6d28ffb2a0  frontend/src/App.js                      (unchanged)
+  9cabdbd0406bd6885bd4974f050248e9  frontend/craco.config.js                 (unchanged)
+  d01d89c23d5a2221e92b51bc71444385  frontend/package.json                    (unchanged)
+  c4f521d1c54a47a2096488c990ddb82f  frontend/capacitor.config.json           (unchanged)
+T2 wc -l -> 52 frontend/public/index.html;  wc -c -> 2941 frontend/public/index.html
+T3
+   grep -c -i -E 'emergent|posthog|tailwind|PerformanceServerTiming' frontend/public/index.html
+     0   (exit status 1 — expected)
+   grep -c '<script' frontend/public/index.html
+     0   (exit status 1 — expected)
+   grep -c '<div id="root"></div>' frontend/public/index.html
+     1
+   grep -c -E '<(meta|link) ' frontend/public/index.html
+     18
+   diff <(sed -n '1,36p;62,75p;192,193p' /tmp/batch637/before/index.html) frontend/public/index.html; echo "exit $?"
+     exit 0
+   grep -rli -E 'posthog|emergent' frontend/src | LC_ALL=C sort
+     frontend/src/index.css
+   grep -c -i posthog frontend/public/_headers frontend/public/legal/privacy.html
+     frontend/public/_headers:1
+     frontend/public/legal/privacy.html:2
+T4 no unit tests in this batch (no JavaScript file changes).
+T5 cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch637/before-build npm run build
+     Compiled successfully.
+   cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch637/verified-build npm run build
+     Compiled successfully.
+   find /tmp/batch637/before-build -type f | wc -l ; find /tmp/batch637/verified-build -type f | wc -l
+     350
+     350
+   diff -rq /tmp/batch637/before-build /tmp/batch637/verified-build
+     Files /tmp/batch637/before-build/index.html and /tmp/batch637/verified-build/index.html differ
+   grep -o -i -E 'emergent|posthog' /tmp/batch637/before-build/index.html | wc -l ; grep -o -i -E 'emergent|posthog' /tmp/batch637/verified-build/index.html | wc -l
+     16
+     0
+   grep -o '<script[^>]*>' /tmp/batch637/verified-build/index.html
+     <script defer="defer" src="/static/js/main.9b93581e.js">
+   Browser: not run — local harness.
+T6 files created or edited in this run:
+   frontend/public/index.html
+   attached_assets/batch637-review-section.txt
+   (plus scratch under /tmp/batch637). review.txt untouched (sha256 checked before/after).
+
+V4  (nothing to answer)
+
+V5
+ROLLBACK: copy /tmp/batch637/before/index.html (md5 ddac2608242083730b911ae6c40b37b0) back to frontend/public/index.html. Nothing is written anywhere else.
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
