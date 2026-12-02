@@ -20762,3 +20762,285 @@ V4  (nothing to answer)
 V5
 ROLLBACK: copy /tmp/batch637/before/index.html (md5 ddac2608242083730b911ae6c40b37b0) back to frontend/public/index.html. Nothing is written anywhere else.
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#638 (02.12)
+================================================================================
+Viola fetches: the list of the project's defects, already filtered (trade, status, late, a word)
+Frontend only. 2 new files, 4 replaced (F1–F6, extracted by script). No git, no deploy, deploy.sh not run.
+
+STEP 0 (before any edit; read-only, no git)
+$ wc -c review.txt
+1181553 review.txt   (expected 1181553; < 2 MB)
+sha256 before: 1dfea30a4a24843a9ab01df163d2db8493c168180e01a82297d9af9a697bb77a — after the run: sha256sum -c -> review.txt: OK (review.txt untouched)
+$ md5sum -c (4 files that change + 19 not edited, CONTEXT values)
+  23/23 OK (the 4 BEFORE values and the 19 unchanged values all equal CONTEXT)
+$ ls frontend/src/utils/assistantList.js frontend/src/utils/__tests__/assistantList.test.js
+ls: cannot access 'frontend/src/utils/assistantList.js': No such file or directory
+ls: cannot access 'frontend/src/utils/__tests__/assistantList.test.js': No such file or directory
+Copies of the four files kept under /tmp/batch638/before/ (md5 = the CONTEXT BEFORE values).
+
+Extraction: F1–F6 extracted by a python script to /tmp/batch638/new, checked there (md5, lines, bytes; 0 tabs,
+0 trailing spaces), then copied into place as whole files. Note: the first scratch run of the script took F6
+up to the end of the spec file (241 lines, md5 21ef227b…), because its end rule for the last block was wrong;
+the md5 check in /tmp caught it before anything was copied. The script was corrected to end every block at
+the empty line before the next dashed line, and F6 then gave 237 lines, 25234 bytes, 3b0f6d2d… . Only the
+verified files were copied.
+Full md5 tree diff of frontend/src + backend, before vs after: exactly the 4 replaced files changed and the
+2 new files appeared; nothing else.
+
+--------------------------------------------------------------------------------
+V1 the code
+--------------------------------------------------------------------------------
+$ diff -u /tmp/batch638/before/assistantGo.js frontend/src/utils/assistantGo.js
+--- /tmp/batch638/before/assistantGo.js	2026-12-02 07:00:48.788572409 +0000
++++ frontend/src/utils/assistantGo.js	2026-12-02 07:01:43.271385051 +0000
+@@ -1,15 +1,18 @@
+ // What Viola does with a sentence in this step of hers: she takes the manager to a page of the project. Pure functions, no React, no network.
+ // The understanding itself is assistantParser.js; here its result is turned into one of six answers:
+-//   { kind: 'go', url, where, note? }         go there now (nothing is created, so nothing has to be approved first)
+-//   { kind: 'pick', text, options: [{ label, url, where, note? }] }   one question with buttons: an apartment number that several buildings have
++//   { kind: 'go', url, where, note? }         go there now (nothing is created, so nothing has to be approved first) — a page, or a filtered list of defects (assistantList.js)
++//   { kind: 'pick', text, options: [{ label, url, where, note? }] }   one question with buttons: an apartment number that several buildings have; a filtered list when a place was said too
+ //   { kind: 'say', text, head? }               she cannot go, and says why (no such building / apartment, two apartments, the buildings were not loaded;
+-//                                              or the manager answered her question with "none of these" — then `head` names the word she still does not know)
++//                                              the manager answered her question with "none of these" — then `head` names the word she still does not know;
++//                                              or a list was asked for with two trades, or two statuses)
+ //   { kind: 'later', text, guess? }            she understood a NEW DEFECT — that is her next step, not this one; guess = the defects page of the place that was said
+-//   { kind: 'ask', said, guess, kinds, … }     she could not place a word: she asks what it is, and learns from the answer (assistantAsk.js, teach below)
++//   { kind: 'ask', said, guess, kinds, … }     she could not place a word: she asks what it is, and learns from the answer (assistantAsk.js, teach below);
++//                                              in a sentence that asks for a list the guess she offers is the list without that word (assistantList.js)
+ //   { kind: 'unknown', text }                  she did not understand, and has nothing to ask about (an empty sentence)
+ // `learned` = her notebook (assistantNotebook.js): what a person taught her. A "go" that leaned on it carries `used` — the taught words.
+ import { parseCommand, pageAddress, addLesson } from './assistantParser';
+ import { question, lessonFor, fallback } from './assistantAsk';
++import { listRequest, listQuestion } from './assistantList';
+ 
+ export const TEXT = {
+   later: 'לפתוח ליקוי בשבילך אלמד בקרוב. בינתיים אני יודעת להעביר אותך לכל דף בפרויקט.',
+@@ -20,17 +23,24 @@
+   none: 'בינתיים אני יודעת להעביר לדפים, לבניינים ולדירות של הפרויקט. נסה לכתוב את זה במילים אחרות.',
+ };
+ const MAX_NAMES = 6;
++export const MAX_TEXT = 300;   // a sentence to her is short. A longer text is cut: a huge paste must not hold the screen while it is read
+ 
+-export function answer(text, structure, projectId, learned) {
++export function answer(given, structure, projectId, learned) {
++  const text = String(given == null ? '' : given).slice(0, MAX_TEXT);
+   const ready = !!(structure && Array.isArray(structure.buildings));
+   const buildings = ready ? structure.buildings : [];
+   const project = { buildings, companies: [], contractors: [], learned: learned || [], habits: {} };
+   const r = parseCommand(text, project);
++  // "the open defects of the plumber": a filtered list (assistantList.js). Her own filter words win over a taught phrase ("הליקויים הפתוחים" taught as a name of a page)
++  const list = listRequest(text, { ...project, learned: [] }, projectId) || (project.learned.length ? listRequest(text, project, projectId) : null);
++  if (list) return list;
+   if (r.intent === 'new') {   // not yet — but the place was said, so she offers its defects page (that is where a defect is opened by hand)
+     const at = r.building && !r.questions.some((x) => x.about === 'building' || x.about === 'unit') ? pageAddress({ intent: 'page', page: 'defects', building: r.building, unit: r.unit, questions: [] }, projectId) : null;
+     return at ? { kind: 'later', text: TEXT.later, guess: at } : { kind: 'later', text: TEXT.later };
+   }
+   if (r.intent == null) {
++    const about = listQuestion(text, project, projectId);   // a list, with a word she does not know: she asks about that word, and offers the list without it
++    if (about) return { kind: 'ask', ...about };
+     if (r.cannot) return { kind: 'say', text: TEXT.cannot };   // a question, or an action on a defect that exists: not yet
+     const ask = question(text, project, projectId);
+     if (!ask) return { kind: 'unknown', text: TEXT.unknown };
+(exit 1)
+$ diff -u /tmp/batch638/before/assistantParser.js frontend/src/utils/assistantParser.js
+--- /tmp/batch638/before/assistantParser.js	2026-12-02 07:00:48.790085861 +0000
++++ frontend/src/utils/assistantParser.js	2026-12-02 07:01:43.289621593 +0000
+@@ -75,7 +75,7 @@
+ const NAV_ONLY = S('תעביר', 'העבר', 'תעבירי', 'העבירי', 'קח', 'תיקח', 'תקח', 'קחי', 'תיקחי', 'תקחי', 'תביא', 'תביאי', 'לך', 'תלך', 'לכי', 'תלכי', 'כנס', 'תיכנס', 'היכנס', 'כנסי', 'תיכנסי', 'היכנסי',
+   'הצג', 'תציג', 'הציגי', 'תציגי', 'תראה', 'הראה', 'תראי', 'הראי', 'עבור', 'תעבור', 'לעבור', 'עברי', 'תעברי', 'נווט', 'תנווט', 'נווטי', 'תנווטי');
+ const NAV_SHARED = S('פתח', 'תפתח', 'פתחי', 'תפתחי', 'לפתוח');   // "פתח ליקוי" = a new defect, "פתח את דף הליקויים" = go there
+-const NAV_FILL = S('אותי', 'לי', 'את', 'דווקא', 'אל', 'של', 'בבקשה', 'נא', 'רגע', 'עכשיו');
++const NAV_FILL = S('אותי', 'לי', 'את', 'דווקא', 'אל', 'של', 'בבקשה', 'נא', 'רגע', 'עכשיו', 'כל', 'כלל', 'הפרויקט', 'בפרויקט');   // "את כל הליקויים", "הליקויים של הפרויקט"
+ // words a defect text may begin with although they look like a command ("תריס שבור", "תקרה סדוקה")
+ const T_NOUN = S('תקרה', 'תקרת', 'תקרות', 'תריס', 'תריסים', 'תאורה', 'תאורת', 'תיקון', 'תיקוני', 'תקע', 'תעלה', 'תעלת', 'תקלה', 'תפר', 'תוספת', 'תחתית', 'תא', 'תשתית', 'תנור', 'תמיכה', 'תליה', 'תלייה', 'תשתיות', 'תרמוסטט');
+ const UNKNOWN_START = S('מה', 'כמה', 'מי', 'איזה', 'אילו', 'איזו', 'למה', 'מתי', 'איפה', 'האם', 'שלח', 'תשלח', 'שלחי', 'תשלחי', 'סגור', 'תסגור', 'סגרי', 'תסגרי', 'אשר', 'תאשר', 'אשרי', 'תאשרי',
+@@ -133,6 +133,8 @@
+ // what a single word is, for the one who asks about the words the parser could not place (assistantAsk.js):
+ // 'building' / 'page' = the key word itself ("בניין", "דף"), 'fill' = a word that carries nothing, null = a word of content
+ export const wordKind = (word) => { const w = clean(String(word == null ? '' : word)); return !w || w === ',' ? 'fill' : isAny(w, B_KEY) ? 'building' : isAny(w, PAGE_WORD) ? 'page' : FILLER.has(w) || NAV_FILL.has(w) ? 'fill' : null; };
++// the parser's own word tools, for the one who reads the words of a filter (assistantList.js): the same folding, the same prefixes, the same trades
++export const lex = { words, isAny, seqAt, S, tidy, TRADE };
+ 
+ // ---------------------------------------------------------------- the notebook: what a site taught the assistant
+ // A lesson = { phrase, kind, id | value }: "when I say <phrase> I mean …"
+(exit 1)
+$ diff -u /tmp/batch638/before/AssistantSheet.jsx frontend/src/components/assistant/AssistantSheet.jsx
+--- /tmp/batch638/before/AssistantSheet.jsx	2026-12-02 07:00:48.791217744 +0000
++++ frontend/src/components/assistant/AssistantSheet.jsx	2026-12-02 07:01:43.304604179 +0000
+@@ -5,7 +5,7 @@
+ import { toast } from 'sonner';
+ import { useAuth } from '../../contexts/AuthContext';
+ import { projectService } from '../../services/api';
+-import { answer, examples, teach } from '../../utils/assistantGo';
++import { answer, examples, teach, MAX_TEXT } from '../../utils/assistantGo';
+ import { learnedText, usedText } from '../../utils/assistantAsk';
+ import { readNotebook, keepLesson, dropLessons } from '../../utils/assistantNotebook';
+ import AssistantReply from './AssistantReply';
+@@ -125,6 +125,7 @@
+                 <textarea
+                   ref={field}
+                   rows={2}
++                  maxLength={MAX_TEXT}
+                   value={text}
+                   onChange={(e) => { setText(e.target.value); setReply(null); }}
+                   onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
+(exit 1)
+$ diff -u /tmp/batch638/before/assistantAsk.test.js frontend/src/utils/__tests__/assistantAsk.test.js
+--- /tmp/batch638/before/assistantAsk.test.js	2026-12-02 07:00:48.792446889 +0000
++++ frontend/src/utils/__tests__/assistantAsk.test.js	2026-12-02 07:01:43.320192480 +0000
+@@ -25,7 +25,7 @@
+ describe('a word she could not place: she asks', () => {
+   test('the sentence that started it — "קח אותי לדף הליקויים הכללי": she quotes the word, and offers the page she did understand', () => {
+     expect(ask('קח אותי לדף הליקויים הכללי')).toMatchObject({ kind: 'ask', said: 'הכללי', guess: { url: DEFECTS, where: 'הליקויים של הפרויקט' }, kinds: ['page', 'building'] });
+-    expect(ask('הליקויים הפתוחים')).toMatchObject({ kind: 'ask', said: 'הפתוחים', guess: { url: DEFECTS } });
++    expect(ask('הליקויים הראשי')).toMatchObject({ kind: 'ask', said: 'הראשי', guess: { url: DEFECTS } });   // ("הליקויים הפתוחים" was the example here until #637 made it a filtered list)
+     expect(ask('קחי אותי לבקרת ביצוע המלאה של בניין 2')).toMatchObject({ said: 'המלאה', guess: { url: '/projects/P/buildings/b2/qc' }, kinds: ['page'] });   // the building was said: the word is not a building
+   });
+   test('no page in the sentence: she asks what the word is — a page or a building — and offers the buildings of the project', () => {
+(exit 1)
+$ head -n 12 frontend/src/utils/assistantList.js
+// Viola's lists (#638): "תראי לי את הליקויים של האינסטלטור", "הליקויים הפתוחים", "ליקויים באיחור", "הליקויים עם המילה טיח".
+// A filtered list of the project's defects is a page that already exists — the list of all the project's defects (ProjectTasksPage,
+// /projects/<id>/tasks) — opened with its filter already set in the address: statusChip, bucket, overdue, q. She only goes there:
+// nothing is fetched here and nothing is created, and what the manager sees is what that page (and the server behind it) lets him see.
+// A word she does not know inside such a sentence ("הליקויים הפתוחים של אלקטרה") is asked about — that word, not her own filter words —
+// and the list without it is what she offers (listQuestion).
+// Pure functions, no React, no network. The sentence itself is read by assistantParser.js; here only the words of a filter are read.
+import { parseCommand, pageAddress, wordKind, lex } from './assistantParser';
+import { getBucketForTrade, getBucketLabel } from './categoryBuckets';
+
+const { words, isAny, seqAt, S, tidy, TRADE } = lex;
+const GO = 'קחי אותי ';
+140 frontend/src/utils/assistantList.js
+13295 frontend/src/utils/assistantList.js
+62867cb75a12f1c264b94186f6cc3ffd  frontend/src/utils/assistantList.js
+$ head -n 12 frontend/src/utils/__tests__/assistantList.test.js
+// Tests of Viola's lists (#638): a sentence that asks for some of the project's defects — by trade, by status, late, or with a word —
+// opens the list of all the project's defects (/projects/<id>/tasks) with its filter already in the address.
+//   the words of a filter (utils/assistantList.js), her answer (utils/assistantGo.js: answer, teach, MAX_TEXT), and what must stay as it was.
+// Run in the plain Node environment:
+//   cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantList.test.js
+import { answer, teach, MAX_TEXT, TEXT } from '../assistantGo';
+import { listRequest, listQuestion, LIST_TEXT } from '../assistantList';
+import { BUCKET_LABELS } from '../categoryBuckets';
+
+// two floors in every building, four apartments on a floor: apartments 1-8, the same numbers in every building
+const mk = (id, name) => ({ id, name, floors: [1, 2].map((f) => ({ id: `${id}-f${f}`, name: `קומה ${f}`, units: [1, 2, 3, 4].map((k) => ({ id: `${id}-u${(f - 1) * 4 + k}`, unit_no: String((f - 1) * 4 + k) })) })) });
+const S = { buildings: [mk('b1', 'בניין 1'), mk('b2', 'בניין 2'), mk('b3', 'מגדל המשרדים')] };   // as GET /projects/<id>/hierarchy gives it
+198 frontend/src/utils/__tests__/assistantList.test.js
+22113 frontend/src/utils/__tests__/assistantList.test.js
+684df0bec4c07eed59b7542e9957b804  frontend/src/utils/__tests__/assistantList.test.js
+
+--------------------------------------------------------------------------------
+V2 lines added/removed (no git; counted from diff -u)
+--------------------------------------------------------------------------------
+assistantGo.js +15/-5 (88 -> 98 lines)
+assistantParser.js +3/-1 (401 -> 403 lines)
+AssistantSheet.jsx +2/-1 (176 -> 177 lines)
+assistantAsk.test.js +1/-1 (237 -> 237 lines)
+assistantList.js NEW +140
+assistantList.test.js NEW +198
+All six equal the expected values.
+
+--------------------------------------------------------------------------------
+V3 what was run
+--------------------------------------------------------------------------------
+T1 md5sum (all 25 equal the expected values):
+  62867cb75a12f1c264b94186f6cc3ffd  frontend/src/utils/assistantList.js
+  684df0bec4c07eed59b7542e9957b804  frontend/src/utils/__tests__/assistantList.test.js
+  8d91f7da39628fb93f3293409c69781b  frontend/src/utils/assistantGo.js
+  56fc01db8dd5f3d8a75cbbf6e28185db  frontend/src/utils/assistantParser.js
+  b23bf067c50cac1a9c2a7aaf98d64236  frontend/src/components/assistant/AssistantSheet.jsx
+  3b0f6d2dc3879acf6c75a2a3c078de0a  frontend/src/utils/__tests__/assistantAsk.test.js
+  3c781bdd2ea89edc42c662eb7afdf9c2  frontend/src/pages/ProjectTasksPage.js
+  2c8f921c2aad3b746736520ca0641b3d  frontend/src/utils/categoryBuckets.js
+  8645e41e0e98d99113cf183c86c375b5  frontend/src/utils/assistantAsk.js
+  6ba0c3057cc0e8d1be0cde8b11f6c81f  frontend/src/utils/assistantNotebook.js
+  e150a485ceccba812dc4abe1b30413ed  frontend/src/utils/assistantSwitch.js
+  05a3dd8ff476d52ff77d4d57e0485c48  frontend/src/components/assistant/AssistantReply.jsx
+  c1a871cf31a06c114fa7cf960f31e301  frontend/src/components/assistant/AssistantHost.jsx
+  46ffbfece2a1cfd7b9093dda105c3ddb  frontend/src/components/assistant/AssistantButton.jsx
+  29bef7f1f772e5fb0f9ffe774b4ff7ee  frontend/src/components/assistant/useAssistantMode.js
+  33ae5e69664aa4f45408fec78f85635e  frontend/src/components/assistant/violaPicture.js
+  1e19a1cce1e95d2de3e14a6f24c79291  frontend/src/utils/__tests__/assistantViola.test.js
+  22018f3badaa3e10aedce674b663e983  frontend/src/utils/__tests__/assistantParser.test.js
+  c5c140509215570b1cee7c6d28ffb2a0  frontend/src/App.js
+  d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+  bc01e811e52c5366e1e20f967b5c93eb  frontend/src/contexts/AuthContext.js
+  267bf6ab4aa5e330571dc1f56a9f0edb  frontend/src/index.css
+  fb988c90d47aa18c08449788cfecd039  frontend/public/index.html
+  d01d89c23d5a2221e92b51bc71444385  frontend/package.json
+  e3a7a6c4c818cbefd0d1fa588de62aae  frontend/tailwind.config.js
+  md5sum -c -> 25 OK, exit 0
+
+T2 wc -l:
+     140 frontend/src/utils/assistantList.js
+     198 frontend/src/utils/__tests__/assistantList.test.js
+      98 frontend/src/utils/assistantGo.js
+     403 frontend/src/utils/assistantParser.js
+     177 frontend/src/components/assistant/AssistantSheet.jsx
+     237 frontend/src/utils/__tests__/assistantAsk.test.js
+    1253 total
+
+T3 the seven greps, from the workspace root, as written:
+  $ grep -rl --include='*.js' --include='*.jsx' "assistantList'" frontend/src | LC_ALL=C sort
+  frontend/src/utils/__tests__/assistantList.test.js
+  frontend/src/utils/assistantGo.js
+  (exit 0)
+  $ grep -c '^export ' frontend/src/utils/assistantList.js frontend/src/utils/assistantGo.js frontend/src/utils/assistantParser.js
+  frontend/src/utils/assistantList.js:3
+  frontend/src/utils/assistantGo.js:5
+  frontend/src/utils/assistantParser.js:10
+  (exit 0)
+  $ grep -c 'MAX_TEXT' frontend/src/utils/assistantGo.js frontend/src/components/assistant/AssistantSheet.jsx
+  frontend/src/utils/assistantGo.js:2
+  frontend/src/components/assistant/AssistantSheet.jsx:2
+  (exit 0)
+  $ grep -cE 'fetch\(|axios|XMLHttpRequest|localStorage|sessionStorage|navigate\(|window\.|document\.' frontend/src/utils/assistantList.js
+  0
+  (exit 1)
+  $ grep -c '/tasks?' frontend/src/utils/assistantList.js
+  1
+  (exit 0)
+  $ grep -rlE 'localStorage|sessionStorage|indexedDB' frontend/src/components/assistant frontend/src/utils/assistantSwitch.js frontend/src/utils/assistantGo.js frontend/src/utils/assistantAsk.js frontend/src/utils/assistantNotebook.js frontend/src/utils/assistantParser.js frontend/src/utils/assistantList.js
+  frontend/src/utils/assistantNotebook.js
+  (exit 0)
+  $ grep -c 'AssistantHost' frontend/src/App.js
+  2
+  (exit 0)
+  (the grep -c that prints 0 ends with exit status 1 — the expected result.)
+
+T4 cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantList.test.js src/utils/__tests__/assistantAsk.test.js src/utils/__tests__/assistantViola.test.js src/utils/__tests__/assistantParser.test.js
+  PASS src/utils/__tests__/assistantViola.test.js
+  PASS src/utils/__tests__/assistantList.test.js
+  PASS src/utils/__tests__/assistantAsk.test.js
+  PASS src/utils/__tests__/assistantParser.test.js
+  Test Suites: 4 passed, 4 total
+  Tests:       414 passed, 414 total
+  (jest exit 0)
+
+T5 cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch638/verified-build npm run build
+  Compiled successfully.   (build exit 0)
+  find /tmp/batch638/verified-build -type f | wc -l -> 350   (expected 350)
+  ls static/js | grep '^main.*js$' -> main.d2b11de3.js
+  ls static/css -> main.867bd95e.css
+  Browser: not run — local harness.
+
+T6 files created or edited in this run:
+  frontend/src/utils/assistantList.js                      (new)
+  frontend/src/utils/__tests__/assistantList.test.js       (new)
+  frontend/src/utils/assistantGo.js                        (replaced)
+  frontend/src/utils/assistantParser.js                    (replaced)
+  frontend/src/components/assistant/AssistantSheet.jsx     (replaced)
+  frontend/src/utils/__tests__/assistantAsk.test.js        (replaced)
+  attached_assets/batch638-review-section.txt              (this section)
+  plus scratch under /tmp/batch638 (before/, new/, verified-build/, logs). Nothing else; ProjectTasksPage.js
+  and the other 18 files keep their md5. No git, no deploy, deploy.sh not run, review.txt untouched.
+
+--------------------------------------------------------------------------------
+V4 (nothing to answer).
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
