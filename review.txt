@@ -21044,3 +21044,1014 @@ V4 (nothing to answer).
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#639 (02.12)
+================================================================================
+Viola goes on from there: on the list that is open, what is said goes on top of its filter; a building or an apartment is a filter
+Frontend only. 4 new files, 7 replaced (F1–F11, extracted by script). No git, no deploy, deploy.sh not run.
+
+STEP 0 (before any edit; read-only, no git)
+$ wc -c review.txt
+1203462 review.txt
+c063f53984b6d3484a632916dced25c675b04a8bfe6adb9a3657d841f5df142a  review.txt
+$ wc -c attached_assets/Pasted--639-Viola-goes-on-from-there-on-the-list-that-is-open-_1796211485316.txt; md5sum attached_assets/Pasted--639-Viola-goes-on-from-there-on-the-list-that-is-open-_1796211485316.txt
+238225 attached_assets/Pasted--639-Viola-goes-on-from-there-on-the-list-that-is-open-_1796211485316.txt
+2cf66636b8c7760c5091c24a26fb0deb  attached_assets/Pasted--639-Viola-goes-on-from-there-on-the-list-that-is-open-_1796211485316.txt
+$ md5sum -c (7 + 19 CONTEXT values)
+frontend/src/utils/assistantList.js: OK
+frontend/src/utils/assistantGo.js: OK
+frontend/src/utils/assistantParser.js: OK
+frontend/src/components/assistant/AssistantSheet.jsx: OK
+frontend/src/pages/ProjectTasksPage.js: OK
+frontend/src/utils/__tests__/assistantList.test.js: OK
+frontend/src/utils/__tests__/assistantAsk.test.js: OK
+frontend/src/utils/categoryBuckets.js: OK
+frontend/src/utils/assistantAsk.js: OK
+frontend/src/utils/assistantNotebook.js: OK
+frontend/src/utils/assistantSwitch.js: OK
+frontend/src/components/assistant/AssistantReply.jsx: OK
+frontend/src/components/assistant/AssistantHost.jsx: OK
+frontend/src/components/assistant/AssistantButton.jsx: OK
+frontend/src/components/assistant/useAssistantMode.js: OK
+frontend/src/components/assistant/violaPicture.js: OK
+frontend/src/utils/__tests__/assistantViola.test.js: OK
+frontend/src/utils/__tests__/assistantParser.test.js: OK
+frontend/src/pages/WorkDiaryPage.js: OK
+frontend/src/App.js: OK
+frontend/src/services/api.js: OK
+frontend/src/contexts/AuthContext.js: OK
+frontend/src/index.css: OK
+frontend/public/index.html: OK
+frontend/package.json: OK
+frontend/tailwind.config.js: OK
+(exit 0)
+$ ls of the four new paths
+ls: cannot access 'frontend/src/utils/taskPlace.js': No such file or directory
+ls: cannot access 'frontend/src/hooks/useTaskPlace.js': No such file or directory
+ls: cannot access 'frontend/src/utils/assistantHere.js': No such file or directory
+ls: cannot access 'frontend/src/utils/__tests__/assistantHere.test.js': No such file or directory
+(exit 2)
+review.txt: 1203462 bytes (expected 1203462; < 2 MB). Spec file: 238225 bytes, md5 2cf66636b8c7760c5091c24a26fb0deb (as expected).
+Copies of the seven files kept under /tmp/batch639/before/ (md5 = the CONTEXT BEFORE values).
+
+Extraction: F1–F11 extracted by a python script to /tmp/batch639/new — every block from the line after the dashed
+line under its title to the empty line before the next dashed line (F11 too: it ends before the dashed line above
+"END OF SPEC"). Checked there (md5, lines, bytes; 0 tabs, 0 trailing spaces), then copied into place as whole files:
+  F1 frontend/src/utils/taskPlace.js 19 1554 cb4f1c452f22c8487594014c3cbbd2aa
+  F2 frontend/src/hooks/useTaskPlace.js 22 1570 9db3fb275f0ba8c4bfa84f997807b2df
+  F3 frontend/src/utils/assistantHere.js 56 4382 9d1151c1b689dd33b2c6fb27251242bf
+  F4 frontend/src/utils/__tests__/assistantHere.test.js 226 28085 7a34b857f8b8c39745069608ace703e0
+  F5 frontend/src/utils/assistantList.js 233 22345 4957e674f7345a4f593b735842a316b1
+  F6 frontend/src/utils/assistantGo.js 105 9803 edb1ac0fc3477e9c4b4ebb2ee7e74090
+  F7 frontend/src/utils/assistantParser.js 405 41793 14daa41e3da3f20ac18ea32e65281c94
+  F8 frontend/src/components/assistant/AssistantSheet.jsx 180 10499 f41a4637d307e66db599c05424a6c80e
+  F9 frontend/src/pages/ProjectTasksPage.js 608 25857 10a6c81d3bc00b9e72e3d174c4e83d39
+  F10 frontend/src/utils/__tests__/assistantList.test.js 249 31117 0ffd434ff1c641d73958d0d1cfceece0
+  F11 frontend/src/utils/__tests__/assistantAsk.test.js 237 25322 d1ccf9e1aaa96ea298d97fb0c9963c16
+
+--------------------------------------------------------------------------------
+V1 the code
+--------------------------------------------------------------------------------
+$ diff -u /tmp/batch639/before/assistantList.js frontend/src/utils/assistantList.js
+--- /tmp/batch639/before/assistantList.js	2026-12-02 11:42:20.614051825 +0000
++++ frontend/src/utils/assistantList.js	2026-12-02 11:43:20.948791290 +0000
+@@ -1,27 +1,31 @@
+-// Viola's lists (#638): "תראי לי את הליקויים של האינסטלטור", "הליקויים הפתוחים", "ליקויים באיחור", "הליקויים עם המילה טיח".
++// Viola's lists (#638, #639): "תראי לי את הליקויים של האינסטלטור", "הליקויים הפתוחים", "ליקויים באיחור", "הליקויים עם המילה טיח",
++// "כל מה שקשור לחשמל בדירה 2" — and, when the list is already open, what is said on top of it: "רק הפתוחים", "בדירה 2", "בהמשך לזה …".
+ // A filtered list of the project's defects is a page that already exists — the list of all the project's defects (ProjectTasksPage,
+-// /projects/<id>/tasks) — opened with its filter already set in the address: statusChip, bucket, overdue, q. She only goes there:
+-// nothing is fetched here and nothing is created, and what the manager sees is what that page (and the server behind it) lets him see.
++// /projects/<id>/tasks) — opened with its filter already set in the address: statusChip, bucket, overdue, q, and a building or an apartment.
++// She only goes there: nothing is fetched here and nothing is created, and what the manager sees is what that page (and the server behind it)
++// lets him see. The address itself is read and written in assistantHere.js.
+ // A word she does not know inside such a sentence ("הליקויים הפתוחים של אלקטרה") is asked about — that word, not her own filter words —
+ // and the list without it is what she offers (listQuestion).
+ // Pure functions, no React, no network. The sentence itself is read by assistantParser.js; here only the words of a filter are read.
+-import { parseCommand, pageAddress, wordKind, lex } from './assistantParser';
+-import { getBucketForTrade, getBucketLabel } from './categoryBuckets';
++import { parseCommand, wordKind, lex } from './assistantParser';
++import { getBucketForTrade } from './categoryBuckets';
++import { SEARCHABLE, NO_FILTER, isEmpty, listAddress, hereFilter, merge } from './assistantHere';
++import { unitsOf } from './taskPlace';
+ 
+ const { words, isAny, seqAt, S, tidy, TRADE } = lex;
+ const GO = 'קחי אותי ';
+ const MAX_WORDS = 4, MAX_BUILDINGS = 12;   // as in assistantAsk.js: a whole sentence is not "a word she does not know"; the buildings she offers as an answer
+-// the status chips of that page: the key it reads from the address, how she says it, how people say it (the longer phrases first)
++// the status chips of that page: the key it reads from the address, and how people say it (the longer phrases first). How she says it: STATUS_LABELS (assistantHere.js)
+ const STATUS = [
+-  ['pending_manager_approval', 'ממתינים לאישור מנהל', ['ממתינים לאישור מנהל', 'ממתין לאישור מנהל', 'מחכים לאישור מנהל', 'ממתינים לאישור', 'ממתין לאישור', 'מחכים לאישור']],
+-  ['pending_contractor_proof', 'ממתינים להוכחת קבלן', ['ממתינים להוכחת קבלן', 'ממתין להוכחת קבלן', 'ממתינים להוכחה', 'ממתין להוכחה']],
+-  ['returned_to_contractor', 'הוחזרו לקבלן', ['הוחזרו לקבלן', 'הוחזר לקבלן', 'חזרו לקבלן', 'הוחזרו']],
+-  ['reopened', 'נפתחו מחדש', ['נפתחו מחדש', 'נפתח מחדש']],
+-  ['in_progress', 'בביצוע', ['בביצוע', 'בטיפול']],
+-  ['assigned', 'שויכו', ['שויכו', 'משויכים', 'שויך']],
+-  ['closed', 'סגורים', ['סגורים', 'סגורות', 'נסגרו']],
+-  ['open', 'פתוחים', ['פתוחים', 'פתוחות', 'פתוח']],
+-].map(([key, label, said]) => [key, label, said.map(words)]);
++  ['pending_manager_approval', ['ממתינים לאישור מנהל', 'ממתין לאישור מנהל', 'מחכים לאישור מנהל', 'ממתינים לאישור', 'ממתין לאישור', 'מחכים לאישור']],
++  ['pending_contractor_proof', ['ממתינים להוכחת קבלן', 'ממתין להוכחת קבלן', 'ממתינים להוכחה', 'ממתין להוכחה']],
++  ['returned_to_contractor', ['הוחזרו לקבלן', 'הוחזר לקבלן', 'חזרו לקבלן', 'הוחזרו']],
++  ['reopened', ['נפתחו מחדש', 'נפתח מחדש']],
++  ['in_progress', ['בביצוע', 'בטיפול']],
++  ['assigned', ['שויכו', 'משויכים', 'שויך']],
++  ['closed', ['סגורים', 'סגורות', 'נסגרו']],
++  ['open', ['פתוחים', 'פתוחות', 'פתוח']],
++].map(([key, said]) => [key, said.map(words)]);
+ const LATE = ['באיחור', 'עם איחור', 'מאחרים', 'מאוחרים', 'בפיגור', 'שעבר זמנם'].map(words);
+ const BEFORE_WORD = ['שכלולה בהם המילה', 'שכלולים בהם המילה', 'שכלולה בהן המילה', 'שמופיעה בהם המילה', 'שיש בהם את המילה', 'שיש בהם המילה', 'שיש בהן המילה',
+   'שמכילים את המילה', 'שכתוב בהם', 'שכתוב בהן', 'שמכילים', 'עם המילה', 'המילה'].map(words);
+@@ -31,31 +35,66 @@
+ const TRADES = TRADE.filter(([key]) => key !== 'general').flatMap(([key, strong, weak]) => strong.concat(weak.filter((w) => !AS_WORD.has(words(w)[0]))).map((w) => [getBucketForTrade(key), words(w)])).sort((a, b) => b[1].length - a[1].length);
+ const LIST_WORD = S('ליקויי', 'נושאים');   // "ליקויי ריצוף", "כל הנושאים שקשורים ל…": the defects, said in another way
+ const WHICH = S('מה', 'איזה', 'אילו', 'איזו');   // "מה הליקויים הפתוחים?" asks for a list too ("כמה …?" asks for a number — not yet)
++const AND_WHICH = { 'ומה': 'מה', 'ואיזה': 'איזה', 'ואילו': 'אילו', 'ואיזו': 'איזו' };   // "ומה באיחור?": the same question words, said as one goes on
++// the defects, said with no noun at all: "כל מה שקשור לטיח" (everything that …), "הכל על חשמל" (everything about …).
++// Without "כל" — "מה שפתוח", "מה שקשור לדירה 2" — it is what is said of the list that is open, when one is
++const WHAT = words('מה')[0], EVERY = S('כל', 'כלל'), ALL = S('הכל', 'הכול'), ABOUT = S('על', 'של', 'לגבי', 'בנושא', 'בעניין');
+ // words that only tie a filter to the sentence, and the verbs a list is asked for with ("תסנני לי את…", "חפשי את…"). Each one exactly as it is written here:
+ // a short word must not be found inside a name ("ברק" is not "רק"), and "לפתוח" is the verb, not the status "פתוח"
+ const STATE_KEY = S('מצב', 'במצב', 'סטטוס', 'בסטטוס');
+-const LINK = S('כל', 'כלל', 'רק', 'קשורים', 'שקשורים', 'הקשורים', 'שייכים', 'ששייכים', 'השייכים', 'תחום', 'בתחום', 'קטגוריה', 'בקטגוריה', 'קטגוריית', 'בקטגוריית', 'מקצוע',
+-  'קבלן', 'הקבלן', 'לקבלן', 'קבלני', 'חברה', 'החברה', 'לחברה', 'חברת', 'לחברת', 'אצל', 'של', 'עם', 'מצב', 'במצב', 'סטטוס', 'בסטטוס', 'שהם', 'שהן',
+-  'סנני', 'תסנני', 'סנן', 'תסנן', 'לסנן', 'חפשי', 'תחפשי', 'חפש', 'תחפש', 'לחפש', 'מצאי', 'תמצאי', 'מצא', 'תמצא', 'למצוא', 'תני', 'תן', 'לראות', 'לפתוח', 'תוכלי', 'תוכל', 'רשימה');
+-const CLOSED_ONE = words('סגור')[0];
+-const SEARCHABLE = /^[א-תa-zA-Z0-9][א-תa-zA-Z0-9'׳״"]{1,39}$/;   // the one word she searches for: letters and digits only, 2-40 characters
++const ASK = S('סנני', 'תסנני', 'סנן', 'תסנן', 'לסנן', 'חפשי', 'תחפשי', 'חפש', 'תחפש', 'לחפש', 'מצאי', 'תמצאי', 'מצא', 'תמצא', 'למצוא', 'תני', 'תן');
++// "… שקשור ל<word>": after one of these a word she does not know is the word to search for (without its "ל")
++const TIED_TO = S('קשור', 'שקשור', 'הקשור', 'קשורה', 'שקשורה', 'קשורים', 'שקשורים', 'הקשורים', 'קשורות', 'שקשורות', 'שייך', 'ששייך', 'שייכים', 'ששייכים', 'השייכים', 'נוגע', 'שנוגע', 'נוגעים', 'שנוגעים');
++const LINK = S('כל', 'כלל', 'רק', 'גם', 'וגם', 'לפי', 'תחום', 'בתחום', 'קטגוריה', 'בקטגוריה', 'קטגוריית', 'בקטגוריית', 'מקצוע', 'קבלן', 'הקבלן', 'לקבלן', 'קבלני', 'חברה', 'החברה', 'לחברה', 'חברת', 'לחברת',
++  'אצל', 'של', 'עם', 'לגבי', 'בעניין', 'מצב', 'במצב', 'סטטוס', 'בסטטוס', 'שהם', 'שהן', 'שיש', 'שנמצא', 'שנמצאים', 'עדיין', 'שעדיין', 'כרגע', 'שנשאר', 'שנשארו', 'שנותר', 'שנותרו', 'לראות', 'לפתוח', 'תוכלי', 'תוכל', 'רשימה', ...TIED_TO, ...ASK);
++// "… and from these": the manager goes on from the list that is open. OPENERS = words such a sentence may begin with, before its go-word ("ועכשיו תראי לי רק …")
++const ONLY = words('רק')[0];
++const ON_TOP = ['בהמשך לזה', 'בהמשך לכך', 'בהמשך', 'מתוך הרשימה', 'מהרשימה', 'ברשימה הזאת', 'ברשימה הזו', 'מתוכם', 'מתוכן', 'מתוך אלה', 'מתוך אלו', 'מהם', 'מהן', 'מאלה', 'מאלו', 'האלה', 'האלו', 'הללו', 'אלה', 'אלו', 'בנוסף'].map(words);
++const OPENERS = S('עכשיו', 'ועכשיו', 'אז', 'ואז', 'טוב', 'אוקיי', 'אוקי', 'יופי', 'מעולה', 'גם', 'וגם');
++const NOT = S('לא', 'שלא', 'בלי', 'ללא', 'חוץ', 'מלבד', 'אינם', 'שאינם', 'אינן', 'שאינן');   // "הליקויים שלא סגורים": a filter of what is NOT — she does not have one
++const CLOSED_ONE = words('סגור')[0], FLOOR = S('קומה');
+ const at = (t, i, list) => { for (const name of list) { const n = seqAt(t, i, name); if (n) return n; } return 0; };
++const carriesNothing = (x) => x.k === 'cmd' || x.k === 'fill' || x.k === 'sep' || (x.k === 'text' && wordKind(x.w) === 'fill');
+ 
+ export const LIST_TEXT = {
+   oneTrade: 'אפשר לסנן לפי תחום אחד בכל פעם. כתוב שוב עם תחום אחד.',
+   oneStatus: 'אפשר לסנן לפי מצב אחד בכל פעם. כתוב שוב עם מצב אחד.',
+   oneWord: 'אפשר לחפש מילה אחת בכל פעם. כתוב שוב עם מילה אחת.',
+-  place: 'רשימה מסוננת של בניין או של דירה עוד לא למדתי. מה לפתוח?',
++  not: 'לסנן לפי מה ש"לא" עוד לא למדתי. אפשר לבקש מצב אחד, למשל: הליקויים הפתוחים.',
++  floor: 'לסנן לפי קומה עוד לא למדתי. אפשר לסנן לפי בניין או לפי דירה.',
++  searched: 'חיפשתי את המילה בכותרת ובתיאור של הליקויים',
+ };
+ 
+ // Reads the words of a filter out of the sentence.
+-//   -> { f, tokens, drop, loose } | null (no filter in it; or it cannot be a list at all: an action, a number that is asked for, a word to search for that is not a plain word)
+-//      f = the filter; drop = the words that are not part of what is left to read; loose = the places of the words that are no part of a filter and that she does not know
+-function scan(text, project) {
+-  // "ליקויי ריצוף" = the defects …; "במצב סגור" (the page's own name of that status) = the closed ones — "סגור" alone stays an action ("סגור את …")
+-  const typed = String(text == null ? '' : text).split(/\s+/).filter(Boolean), clean = typed.map((w) => words(w)[0]);
+-  let given = typed.map((w, i) => (clean[i] && isAny(clean[i], LIST_WORD) ? 'הליקויים' : clean[i] === CLOSED_ONE && STATE_KEY.has(clean[i - 1]) ? 'סגורים' : w)).join(' ');
++//   -> { f, tokens, drop, loose, onTop, verb, asked } | null (no filter in it — unless she stands on the list, where a place alone is something to add;
++//      or it cannot be a list at all: an action, a number that is asked for, a word to search for that is not a plain word)
++//      f = the filter that was said (f.guessed: the word to search for is a word she does not know, taken from "שקשור ל…";
++//          f.many: what cannot be a filter — two of a kind, what is "not", a floor);
++//      drop = the words that are not part of what is left to read; loose = the places of the words that are no part of a filter and that she does not know;
++//      onTop = a word of going on was said ("רק", "בהמשך לזה", "מתוכם", "מה ש…" with no "כל"); verb = the manager's own sentence has a go-word;
++//      asked = it has a word that asks to see, to filter or to search
++function scan(text, project, onList) {
++  // "ליקויי ריצוף" = the defects …; "במצב סגור" (the page's own name of that status) = the closed ones — "סגור" alone stays an action ("סגור את …");
++  // "כל מה שקשור ל…" / "הכל על …" = the defects …
++  const typed = String(text == null ? '' : text).split(/\s+/).filter(Boolean).map((w) => AND_WHICH[words(w)[0]] || w), clean = typed.map((w) => words(w)[0]);
++  const what = (i) => clean[i] === WHAT && /^ש./.test(clean[i + 1] || '');
++  let given = typed.map((w, i) => (clean[i] && isAny(clean[i], LIST_WORD) ? 'הליקויים' : clean[i] === CLOSED_ONE && STATE_KEY.has(clean[i - 1]) ? 'סגורים'
++    : what(i) || (ALL.has(clean[i]) && ABOUT.has(clean[i + 1])) ? 'הליקויים' : w)).join(' ');
++  let onTop = typed.some((w, i) => what(i) && !EVERY.has(clean[i - 1]));
+   let first = parseCommand(given, project);
++  // "ועכשיו בהמשך לזה תראי לי רק …", "אז מה פתוח?": what such a sentence opens with comes before its go-word or its question word.
++  // It is taken off (after the greeting), and the sentence is read again
++  const t0 = words(given);
++  if (t0.length === first.tokens.length) {
++    let a = 0; while (a < t0.length && (first.tokens[a].k === 'fill' || first.tokens[a].k === 'sep')) a++;
++    let b = a, went = false;
++    for (;;) { const n = at(t0, b, ON_TOP); if (n) { went = true; b += n; } else if (t0[b] === ONLY) { went = true; b++; } else if (OPENERS.has(t0[b]) || (b > a && t0[b] === ',')) b++; else break; }
++    if (b > a && b < t0.length) {
++      if (went) onTop = true;
++      given = first.tokens.filter((x, i) => i < a || i >= b).map((x) => x.w).join(' ');
++      first = parseCommand(given, project);
++    }
++  }
+   if (first.cannot) {   // "מה הליקויים הפתוחים?": the question word goes, and the sentence is read again. Any other question, and every action ("סגרי את…"), is not a list
+     const which = first.tokens.findIndex((x) => x.k !== 'fill' && x.k !== 'sep');
+     if (which < 0 || !WHICH.has(words(first.tokens[which].w)[0])) return null;
+@@ -64,76 +103,130 @@
+     if (first.cannot) return null;
+   }
+   // a sentence with no go-word is read once more with one in front — after the greeting, if it has one (as assistantAsk does)
+-  const isGo = first.tokens.some((x) => x.k === 'cmd' || x.k === 'page');
++  const verb = first.tokens.some((x) => x.k === 'cmd'), isGo = verb || first.tokens.some((x) => x.k === 'page');
+   let hello = 0; while (!isGo && hello < first.tokens.length && (first.tokens[hello].k === 'fill' || first.tokens[hello].k === 'sep')) hello++;
+   const said = isGo ? given : GO + first.tokens.slice(hello).map((x) => x.w).join(' ');
+   const nav = isGo ? first : parseCommand(said, project);
+   const t = words(said), tokens = nav.tokens;
+   if (t.length !== tokens.length) return null;
+-  const f = { status: null, bucket: null, late: false, q: null, many: null }, drop = new Array(t.length).fill(false), loose = [];
++  const f = { status: null, bucket: null, late: false, q: null, many: null, guessed: false }, drop = new Array(t.length).fill(false), loose = [];
++  let asked = verb;
+   const take = (i, n) => { for (let k = i; k < i + n; k++) drop[k] = true; };
++  const setWord = (w, guessed) => { if (f.q && f.q !== w) f.many = 'oneWord'; f.q = w; f.guessed = guessed; };
++  const filterAt = (i) => at(t, i, LATE) || STATUS.some((x) => at(t, i, x[1])) || isAny(t[i], AS_WORD) || TRADES.some((x) => seqAt(t, i, x[1]));
+   for (let i = isGo ? 0 : 2; i < t.length; i++) {
+     const k = tokens[i].k;
++    if (k === 'place' && isAny(t[i], FLOOR)) f.many = 'floor';   // "בקומה 2": the list is narrowed to a building or to an apartment — not to a floor
+     if (k === 'cmd' || k === 'page' || k === 'place' || k === 'sep' || k === 'fill') continue;
+     const lead = at(t, i, BEFORE_WORD);
+     if (lead) {   // "… עם המילה טיח": the next word, as it was typed, is what she searches for
+       const w = tokens[i + lead] && t[i + lead] !== ',' ? tidy(tokens[i + lead].w) : '';
+       if (!SEARCHABLE.test(w)) return null;
+-      if (f.q && f.q !== w) f.many = 'oneWord';
+-      f.q = w; take(i, lead + 1); i += lead; continue;
++      setWord(w, false); take(i, lead + 1); i += lead; continue;
+     }
+     let n = at(t, i, LATE);
+     if (n) { f.late = true; take(i, n); i += n - 1; continue; }
+-    if (LINK.has(t[i])) { drop[i] = true; continue; }
+-    const status = STATUS.find((x) => (n = at(t, i, x[2])));
++    n = at(t, i, ON_TOP);
++    if (n) { onTop = true; take(i, n); i += n - 1; continue; }
++    if (NOT.has(t[i])) { f.many = 'not'; drop[i] = true; continue; }
++    if (LINK.has(t[i])) {
++      if (t[i] === ONLY) onTop = true;
++      if (ASK.has(t[i])) asked = true;
++      drop[i] = true;
++      // "… שקשור לקרמיקה": a word she does not know, right after — the word to search for, without its "ל"
++      const next = tokens[i + 1];
++      if (TIED_TO.has(t[i]) && next && next.k === 'text' && !filterAt(i + 1) && !LINK.has(t[i + 1]) && !NOT.has(t[i + 1]) && wordKind(next.w) !== 'fill') {
++        const typedWord = tidy(next.w), w = /^ל.{2,}$/.test(typedWord) ? typedWord.slice(1) : typedWord;
++        if (SEARCHABLE.test(w)) { setWord(w, true); drop[i + 1] = true; i++; }
++      }
++      continue;
++    }
++    const status = STATUS.find((x) => (n = at(t, i, x[1])));
+     if (status) { if (f.status && f.status !== status[0]) f.many = 'oneStatus'; f.status = status[0]; take(i, n); i += n - 1; continue; }
+     const material = isAny(t[i], AS_WORD);
+-    if (material) { if (f.q && f.q !== material) f.many = 'oneWord'; f.q = material; drop[i] = true; continue; }
++    if (material) { setWord(material, false); drop[i] = true; continue; }
+     const trade = TRADES.find((x) => (n = seqAt(t, i, x[1])));
+     if (trade) { if (f.bucket && f.bucket !== trade[0]) f.many = 'oneTrade'; f.bucket = trade[0]; take(i, n); i += n - 1; continue; }
+     if (wordKind(tokens[i].w) === 'fill') continue;
+     loose.push(i); drop[i] = true;   // a word that is not part of a filter, and that she does not know
+   }
+-  return f.status || f.bucket || f.late || f.q ? { f, tokens, drop, loose } : null;
++  return f.status || f.bucket || f.late || f.q || onList ? { f, tokens, drop, loose, onTop, verb, asked } : null;
+ }
+ 
+-// -> her answer when the sentence asks for a filtered list of the project's defects:
+-//      { kind: 'go', url, where, used? }        the list, with its filter in the address
+-//      { kind: 'pick', text, options }          a place was said too: the filtered list of the whole project, or (when the place was found) the defects page of that place
+-//      { kind: 'say', text }                    two trades, two statuses, or two words to search for
+-//    null when it does not (a word that is not part of a filter, another page, no filter at all) — then she answers as she did before.
+-export function listRequest(text, project, projectId) {
+-  const read = scan(text, project);
+-  if (!read || read.loose.length) return null;
+-  const { f, tokens, drop } = read;
+-  const g = parseCommand(tokens.filter((x, i) => !drop[i]).map((x) => x.w).join(' '), project);   // what is left must be "the defects" — of the project, or of a place
+-  if (g.intent !== 'page' || g.page !== 'defects') return null;
++// What a sentence that was read asks for. `now` = the filter of the list she stands on (assistantHere.hereFilter) | null.
++function decide(read, project, projectId, now) {
++  const { f, tokens, drop, loose, onTop, verb, asked } = read;
++  const rest = tokens.filter((x, i) => !drop[i]).map((x) => x.w).join(' ');
++  const g = parseCommand(rest, project);   // what is left of the sentence, without the words of the filter
++  const noun = g.intent === 'page' && g.page === 'defects';                                // "the defects" were said — of the project, or of a place
++  const placeOnly = !g.page && (g.intent === 'unit' || g.intent === 'building');           // only a place is left: "בדירה 2"
++  const nothing = g.intent == null && !g.cannot && g.tokens.every((x) => carriesNothing(x) || x.k === 'place');   // nothing is left: "רק הפתוחים", "תראי לי חשמל" (or only a floor, which is not a place to go to)
++  const filtered = !!(f.status || f.bucket || f.late || f.q);                               // words of a filter were said
++  const floor = f.many === 'floor';                                                         // … or a floor, which she will say she cannot filter by
++  const sure = !loose.length;                                                               // every word of the sentence was read
++  // Is a list asked for?
++  //   the defects were said, with a filter: "הליקויים הפתוחים של בניין 2". With a place alone it is her usual way to the page of that place —
++  //   unless it was said on top of the list that is open: "מתוכם הליקויים של דירה 2";
++  //   or nothing but a filter was said: "תראי לי חשמל", "תסנני לפי אינסטלציה", "חשמל", "רק הפתוחים";
++  //   or a place alone — when she stands on the list ("בדירה 2", "רק בבניין 1"; but "קחי אותי לדירה 2" still goes to the apartment),
++  //   or with a filter next to it ("תראי לי חשמל בבניין 1").
++  // With a word she does not know and no "the defects" ("חשמל שקע שרוף" may be a defect that someone describes) it is a list only when
++  // the sentence itself says so: a word that asks for a list, or a word of going on.
++  const isList = noun ? filtered || (!!now && onTop)
++    : nothing ? (filtered || floor) && (sure || asked || onTop)
++    : placeOnly ? (!!now && (onTop || (!verb && sure))) || (filtered && (sure || asked))
++    : false;
++  if (!isList) return null;
+   if (f.many) return { kind: 'say', text: LIST_TEXT[f.many] };
+-  const p = new URLSearchParams();
+-  if (f.status) p.set('statusChip', f.status);
+-  if (f.bucket) p.set('bucket', f.bucket);
+-  if (f.late) p.set('overdue', 'true');
+-  if (f.q) p.set('q', f.q);
+-  // said in the order the page itself writes its filter ("מסונן לפי: …"): status, trade, late, word
+-  const labels = [f.status && STATUS.find((x) => x[0] === f.status)[1], f.bucket && getBucketLabel(f.bucket), f.late && 'באיחור', f.q && `"${f.q}"`].filter(Boolean).join(' · ');
+-  const list = { url: `/projects/${projectId}/tasks?${p.toString()}`, where: `רשימת הליקויים: ${labels}` };
+-  if (g.building || g.unit || g.questions.length) {   // a list of one building or one apartment is not something that page does yet: she says so, and offers what she can open
+-    const place = g.questions.length ? null : pageAddress(g, projectId);
+-    return { kind: 'pick', text: LIST_TEXT.place, options: [{ label: `${labels} — בכל הפרויקט`, ...list }].concat(place ? [{ label: place.where, ...place }] : []) };
++  // On the list that is open everything goes on top of what it shows — except a whole new sentence about "the defects" with no word of going on
++  const base = now && (onTop || !noun) ? now : NO_FILTER;
++  let place = { building: g.building || null, unit: g.unit || null };
++  const q = g.questions[0];
++  if (q) {
++    if (g.questions.length > 1 || q.about !== 'building' || q.unit == null) return { kind: 'place', rest };   // no such building or apartment, two apartments: she says so as she does for any page (assistantGo.answer)
++    // "דירה 2" — and several buildings have one. On top of a list of one building it is the apartment of that building; otherwise: which building?
++    const same = base.building ? unitsOf(base.building).find((x) => String(x.unit_no) === String(q.unit)) : null;
++    if (same) place = { building: base.building, unit: same };
++    else {
++      const options = [];
++      for (const b of project.buildings || []) {
++        const u = unitsOf(b).find((x) => String(x.unit_no) === String(q.unit));
++        if (u) { const a = listAddress(merge(base, { ...f, building: b, unit: u }), projectId); options.push(f.guessed ? { label: b.name, url: a.url, where: a.where, note: LIST_TEXT.searched } : { label: b.name, url: a.url, where: a.where }); }
++      }
++      return options.length ? { kind: 'pick', text: `דירה ${q.unit} יש בכמה בניינים. באיזה בניין?`, options } : { kind: 'place', rest };
++    }
+   }
+-  return g.used && g.used.length ? { kind: 'go', ...list, used: g.used } : { kind: 'go', ...list };
++  const added = { ...f, ...place };
++  if (isEmpty(added)) return null;   // nothing was added to the list she stands on
++  const a = listAddress(merge(base, added), projectId), out = { kind: 'go', url: a.url, where: a.where };
++  if (f.guessed) out.note = LIST_TEXT.searched;
++  if (g.used && g.used.length) out.used = g.used;
++  return out;
++}
++
++// -> her answer when the sentence asks for a filtered list of the project's defects:
++//      { kind: 'go', url, where, note?, used? }   the list, with its filter in the address (note: the word was searched for in the text of the defects)
++//      { kind: 'pick', text, options }            an apartment number that several buildings have: the same list, for each of them
++//      { kind: 'say', text }                      two trades, two statuses, two words to search for, a filter of what is "not", or a floor
++//      { kind: 'place', rest }                    the place that was said is not in the project (or two apartments were said): `rest` is the sentence without
++//                                                 the filter, for assistantGo.answer to say what is wrong with the place
++//    null when it does not (a word that is not part of a filter, another page, no filter at all) — then she answers as she did before.
++// `here` = { pathname, search } of the page that is open: when it is the list itself, what is said goes on top of the filter it already shows.
++export function listRequest(text, project, projectId, here) {
++  const now = hereFilter(here, project, projectId), read = scan(text, project, !!now);
++  return !read || read.loose.length ? null : decide(read, project, projectId, now);
+ }
+ 
+ // A list was asked for, with a word she does not know in the sentence ("הליקויים הפתוחים של אלקטרה").
+ //   -> her question about that word, as assistantAsk.question makes one: the guess she offers is the list without it. | null
+ // What the manager answers is handled as any answer of his (assistantGo.teach): "yes" opens that list and teaches nothing; a building is learned.
+-export function listQuestion(text, project, projectId) {
+-  const read = scan(text, project);
++export function listQuestion(text, project, projectId, here) {
++  const now = hereFilter(here, project, projectId), read = scan(text, project, !!now);
+   if (!read || !read.loose.length) return null;
+   const run = read.loose.filter((i, n) => i === read.loose[0] + n);   // one question at a time: the first run of such words
+   const said = run.map((i) => tidy(read.tokens[i].w));
+   if (said.some((w) => !w) || said.length > MAX_WORDS) return null;
+-  const list = listRequest(read.tokens.filter((x, i) => !read.loose.includes(i)).map((x) => x.w).join(' '), project, projectId);
++  const list = decide(read, project, projectId, now);   // the same sentence, without the words she does not know
+   if (!list || list.kind !== 'go') return null;
+   const buildings = (project.buildings || []).slice(0, MAX_BUILDINGS).map((b) => ({ id: b.id, label: b.name }));
+   return { said: said.join(' '), guess: { url: list.url, where: list.where }, kinds: buildings.length ? ['page', 'building'] : ['page'], buildings, hasPage: false, span: null, guessPage: null, place: { building: null, unit: null } };
+(exit 1)
+$ diff -u /tmp/batch639/before/assistantGo.js frontend/src/utils/assistantGo.js
+--- /tmp/batch639/before/assistantGo.js	2026-12-02 11:42:20.615094522 +0000
++++ frontend/src/utils/assistantGo.js	2026-12-02 11:43:20.991202968 +0000
+@@ -1,18 +1,21 @@
+ // What Viola does with a sentence in this step of hers: she takes the manager to a page of the project. Pure functions, no React, no network.
+ // The understanding itself is assistantParser.js; here its result is turned into one of six answers:
+ //   { kind: 'go', url, where, note? }         go there now (nothing is created, so nothing has to be approved first) — a page, or a filtered list of defects (assistantList.js)
+-//   { kind: 'pick', text, options: [{ label, url, where, note? }] }   one question with buttons: an apartment number that several buildings have; a filtered list when a place was said too
++//   { kind: 'pick', text, options: [{ label, url, where, note? }] }   one question with buttons: an apartment number that several buildings have — for a page, or for a filtered list
+ //   { kind: 'say', text, head? }               she cannot go, and says why (no such building / apartment, two apartments, the buildings were not loaded;
+ //                                              the manager answered her question with "none of these" — then `head` names the word she still does not know;
+-//                                              or a list was asked for with two trades, or two statuses)
++//                                              or a list was asked for with two trades, two statuses, or with what is "not")
+ //   { kind: 'later', text, guess? }            she understood a NEW DEFECT — that is her next step, not this one; guess = the defects page of the place that was said
+ //   { kind: 'ask', said, guess, kinds, … }     she could not place a word: she asks what it is, and learns from the answer (assistantAsk.js, teach below);
+ //                                              in a sentence that asks for a list the guess she offers is the list without that word (assistantList.js)
+ //   { kind: 'unknown', text }                  she did not understand, and has nothing to ask about (an empty sentence)
+ // `learned` = her notebook (assistantNotebook.js): what a person taught her. A "go" that leaned on it carries `used` — the taught words.
++// `here` = { pathname, search } of the page that is open (#639): when it is the list of the project's defects, what is said goes on top of the filter
++// that list already shows ("רק הפתוחים", "בדירה 2"). Nothing is remembered between sentences: the address of the page is all she knows of the one before.
+ import { parseCommand, pageAddress, addLesson } from './assistantParser';
+ import { question, lessonFor, fallback } from './assistantAsk';
+ import { listRequest, listQuestion } from './assistantList';
++import { hereFilter } from './assistantHere';
+ 
+ export const TEXT = {
+   later: 'לפתוח ליקוי בשבילך אלמד בקרוב. בינתיים אני יודעת להעביר אותך לכל דף בפרויקט.',
+@@ -25,22 +28,24 @@
+ const MAX_NAMES = 6;
+ export const MAX_TEXT = 300;   // a sentence to her is short. A longer text is cut: a huge paste must not hold the screen while it is read
+ 
+-export function answer(given, structure, projectId, learned) {
++export function answer(given, structure, projectId, learned, here) {
+   const text = String(given == null ? '' : given).slice(0, MAX_TEXT);
+   const ready = !!(structure && Array.isArray(structure.buildings));
+   const buildings = ready ? structure.buildings : [];
+   const project = { buildings, companies: [], contractors: [], learned: learned || [], habits: {} };
+   const r = parseCommand(text, project);
+   // "the open defects of the plumber": a filtered list (assistantList.js). Her own filter words win over a taught phrase ("הליקויים הפתוחים" taught as a name of a page)
+-  const list = listRequest(text, { ...project, learned: [] }, projectId) || (project.learned.length ? listRequest(text, project, projectId) : null);
+-  if (list) return list;
++  const list = listRequest(text, { ...project, learned: [] }, projectId, here) || (project.learned.length ? listRequest(text, project, projectId, here) : null);
++  if (list) return list.kind === 'place' ? answer(list.rest, structure, projectId, learned) : list;   // the place that was said for the list is not in the project: she says so, as for any page
++  if (r.intent == null || r.intent === 'new') {   // a list, with a word she does not know ("הליקויים הפתוחים של אלקטרה בבניין 2"): she asks about that word, and offers the list without it
++    const about = listQuestion(text, project, projectId, here);
++    if (about) return { kind: 'ask', ...about };
++  }
+   if (r.intent === 'new') {   // not yet — but the place was said, so she offers its defects page (that is where a defect is opened by hand)
+     const at = r.building && !r.questions.some((x) => x.about === 'building' || x.about === 'unit') ? pageAddress({ intent: 'page', page: 'defects', building: r.building, unit: r.unit, questions: [] }, projectId) : null;
+     return at ? { kind: 'later', text: TEXT.later, guess: at } : { kind: 'later', text: TEXT.later };
+   }
+   if (r.intent == null) {
+-    const about = listQuestion(text, project, projectId);   // a list, with a word she does not know: she asks about that word, and offers the list without it
+-    if (about) return { kind: 'ask', ...about };
+     if (r.cannot) return { kind: 'say', text: TEXT.cannot };   // a question, or an action on a defect that exists: not yet
+     const ask = question(text, project, projectId);
+     if (!ask) return { kind: 'unknown', text: TEXT.unknown };
+@@ -74,11 +79,11 @@
+ // (to the page, or to her next question). When no lesson fits she simply goes where he pointed, and learns nothing.
+ // "None of these" ({ kind: 'none' }) is an answer too: nothing is learned and she goes nowhere — she says that she does not know the word yet.
+ //   -> { lesson | null, learned: the notebook after the answer, next: her next answer }
+-export function teach(text, structure, projectId, learned, ask, choice) {
++export function teach(text, structure, projectId, learned, ask, choice, here) {
+   if (choice && choice.kind === 'none') return { lesson: null, learned: learned || [], next: { kind: 'say', head: ask && ask.said ? `את "${ask.said}" אני עוד לא מכירה.` : null, text: TEXT.none } };
+   const lesson = lessonFor(ask, choice);
+   if (lesson) {
+-    const all = addLesson(learned, lesson), next = answer(text, structure, projectId, all);
++    const all = addLesson(learned, lesson), next = answer(text, structure, projectId, all, here);
+     const ok = choice.kind === 'guess' ? next.kind === 'go' && next.url === ask.guess.url : ['go', 'pick', 'say'].includes(next.kind) || (next.kind === 'ask' && next.said !== ask.said);
+     if (ok) return { lesson, learned: all, next: next.kind === 'go' ? { kind: 'go', url: next.url, where: next.where, note: next.note } : next };
+   }
+@@ -86,13 +91,15 @@
+   return { lesson: null, learned: learned || [], next: to ? { kind: 'go', ...to } : { kind: 'unknown', text: TEXT.unknown } };
+ }
+ 
+-// Three things one can say to her, with a real building and apartment of this project when they are known
+-export function examples(structure) {
++// Three things one can say to her, with a real building and apartment of this project when they are known.
++// When the list of the project's defects is the page that is open, they are three ways to go on from it.
++export function examples(structure, projectId, here) {
+   const first = 'קחי אותי לדף הבטיחות';
++  const onList = !!hereFilter(here, structure, projectId);
+   const b = ((structure && structure.buildings) || []).find((x) => (x.floors || []).some((f) => (f.units || []).length));
+-  if (!b) return [first, 'דף התוכניות', 'בקרת ביצוע'];
++  if (!b) return onList ? ['רק הפתוחים', 'רק באיחור', 'רק חשמל'] : [first, 'דף התוכניות', 'בקרת ביצוע'];
+   const u = b.floors.find((f) => (f.units || []).length).units[0];
+   const name = String(b.name || '').trim();
+   const said = !/\s/.test(name) && (/^\d+[א-ת]?$/.test(name) || name.length < 3) ? `בניין ${name}` : name;   // a building called just "2" or "B" is said "בניין 2", "בניין B"
+-  return [first, `הליקויים של ${said} דירה ${u.unit_no}`, `בקרת ביצוע של ${said}`];
++  return onList ? ['רק הפתוחים', `רק ב${said}`, 'רק באיחור'] : [first, `הליקויים של ${said} דירה ${u.unit_no}`, `בקרת ביצוע של ${said}`];
+ }
+(exit 1)
+$ diff -u /tmp/batch639/before/assistantParser.js frontend/src/utils/assistantParser.js
+--- /tmp/batch639/before/assistantParser.js	2026-12-02 11:42:20.616111760 +0000
++++ frontend/src/utils/assistantParser.js	2026-12-02 11:43:21.032851191 +0000
+@@ -75,7 +75,8 @@
+ const NAV_ONLY = S('תעביר', 'העבר', 'תעבירי', 'העבירי', 'קח', 'תיקח', 'תקח', 'קחי', 'תיקחי', 'תקחי', 'תביא', 'תביאי', 'לך', 'תלך', 'לכי', 'תלכי', 'כנס', 'תיכנס', 'היכנס', 'כנסי', 'תיכנסי', 'היכנסי',
+   'הצג', 'תציג', 'הציגי', 'תציגי', 'תראה', 'הראה', 'תראי', 'הראי', 'עבור', 'תעבור', 'לעבור', 'עברי', 'תעברי', 'נווט', 'תנווט', 'נווטי', 'תנווטי');
+ const NAV_SHARED = S('פתח', 'תפתח', 'פתחי', 'תפתחי', 'לפתוח');   // "פתח ליקוי" = a new defect, "פתח את דף הליקויים" = go there
+-const NAV_FILL = S('אותי', 'לי', 'את', 'דווקא', 'אל', 'של', 'בבקשה', 'נא', 'רגע', 'עכשיו', 'כל', 'כלל', 'הפרויקט', 'בפרויקט');   // "את כל הליקויים", "הליקויים של הפרויקט"
++const NAV_FILL = S('אותי', 'לי', 'את', 'דווקא', 'אל', 'של', 'בבקשה', 'נא', 'רגע', 'עכשיו', 'כל', 'כלל', 'הפרויקט', 'בפרויקט', 'נושא', 'הנושא', 'בנושא', 'לנושא', 'רק');   // "את כל הליקויים", "הליקויים של הפרויקט", "לנושא הבטיחות", "רק את הבטיחות"
++const TODAY = S('היום');   // "יומן העבודה של היום": the diary opens on today, so the word carries nothing — next to that page only
+ // words a defect text may begin with although they look like a command ("תריס שבור", "תקרה סדוקה")
+ const T_NOUN = S('תקרה', 'תקרת', 'תקרות', 'תריס', 'תריסים', 'תאורה', 'תאורת', 'תיקון', 'תיקוני', 'תקע', 'תעלה', 'תעלת', 'תקלה', 'תפר', 'תוספת', 'תחתית', 'תא', 'תשתית', 'תנור', 'תמיכה', 'תליה', 'תלייה', 'תשתיות', 'תרמוסטט');
+ const UNKNOWN_START = S('מה', 'כמה', 'מי', 'איזה', 'אילו', 'איזו', 'למה', 'מתי', 'איפה', 'האם', 'שלח', 'תשלח', 'שלחי', 'תשלחי', 'סגור', 'תסגור', 'סגרי', 'תסגרי', 'אשר', 'תאשר', 'אשרי', 'תאשרי',
+@@ -278,8 +279,8 @@
+     for (let i = 0; i < t.length && !pageSaid; i++) { if (used[i]) continue; const hasWord = !!isAny(t[i], PAGE_WORD); const r = pageAt(hasWord ? i + 1 : i); if (r && (hasWord || NAV_ONLY.has(first) || NAV_SHARED.has(first))) { pageSaid = r[0]; usedLesson(r[2]); take(i, (hasWord ? 1 : 0) + r[1], 'page'); } }
+     nav = !!pageSaid || NAV_ONLY.has(first) || NAV_SHARED.has(first);
+     if (!nav) {   // nothing but the name of a page and / or a place — "בטיחות", "הליקויים של בניין 2 דירה 1", "בניין 2 דירה 1": that is where the manager wants to go
+-      const onlyPlaces = (a, n) => t.every((w, i) => (i >= a && i < a + n) || w === ',' || (used[i] ? tag[i] === 'place' || tag[i] === 'fill' : FILLER.has(w) || NAV_FILL.has(w)));
+-      let at = null; for (let i = 0; i < t.length && !at; i++) { if (used[i]) continue; const r = pageAt(i); if (r && onlyPlaces(i, r[1])) at = [i, r]; }
++      const onlyPlaces = (a, n, page) => t.every((w, i) => (i >= a && i < a + n) || w === ',' || (used[i] ? tag[i] === 'place' || tag[i] === 'fill' : FILLER.has(w) || NAV_FILL.has(w) || (page === 'diary' && TODAY.has(w))));
++      let at = null; for (let i = 0; i < t.length && !at; i++) { if (used[i]) continue; const r = pageAt(i); if (r && onlyPlaces(i, r[1], r[0])) at = [i, r]; }
+       if (at) { pageSaid = at[1][0]; usedLesson(at[1][2]); take(at[0], at[1][1], 'page'); nav = true; }
+       else if ((said.building || said.unit != null || out.building) && onlyPlaces(0, 0)) nav = true;
+     }
+@@ -299,6 +300,7 @@
+     else if (!said.building) { const m = allUnits.filter((x) => String(x.unit_no) === said.unit); if (m.length === 1) { out.unit = m[0]; out.building = m[0].building; } else out.questions.push(m.length ? { about: 'building', unit: said.unit } : { about: 'unit', said: said.unit }); }   // the apartment number exists in several buildings / in none
+   }
+   if (out.intent === 'go') {
++    if (out.page === 'diary') t.forEach((w, i) => { if (!used[i] && TODAY.has(w)) take(i); });
+     const rest = t.filter((w, i) => !used[i] && w !== ',' && !FILLER.has(w) && !NAV_FILL.has(w));   // words it could not place: then it did not really understand
+     out.intent = rest.length ? null : out.page ? 'page' : out.unit ? 'unit' : ((out.building || said.building) && said.unit == null ? 'building' : (said.unit != null ? 'unit' : null));
+   }
+(exit 1)
+$ diff -u /tmp/batch639/before/AssistantSheet.jsx frontend/src/components/assistant/AssistantSheet.jsx
+--- /tmp/batch639/before/AssistantSheet.jsx	2026-12-02 11:42:20.617343432 +0000
++++ frontend/src/components/assistant/AssistantSheet.jsx	2026-12-02 11:43:21.079579002 +0000
+@@ -1,5 +1,5 @@
+ import React, { useCallback, useEffect, useRef, useState } from 'react';
+-import { useNavigate } from 'react-router-dom';
++import { useLocation, useNavigate } from 'react-router-dom';
+ import * as Dialog from '@radix-ui/react-dialog';
+ import { Loader2, Mic, X } from 'lucide-react';
+ import { toast } from 'sonner';
+@@ -14,8 +14,11 @@
+ // Viola's window: one field. The manager writes — or dictates with the keyboard's microphone — where he wants to go, and she takes him there.
+ // Going to a page happens at once (nothing is created). When she could not place a word she asks what it is, and what she is told she remembers
+ // (her notebook, assistantNotebook.js); what she cannot do yet she says.
++// She is told which page is open (its address): on the list of the project's defects, what is said goes on top of the filter that list already shows.
+ const AssistantSheet = ({ projectId, onClose }) => {
+   const navigate = useNavigate();
++  const { pathname, search } = useLocation();
++  const here = { pathname, search };
+   const { user } = useAuth();
+   const userId = user ? user.id : null;
+   const frame = useRef(null);
+@@ -73,12 +76,12 @@
+     setBusy(true);
+     const known = structure === undefined ? await loading.current : structure;
+     setBusy(false);
+-    const a = answer(said, known, projectId, learned);
++    const a = answer(said, known, projectId, learned, here);
+     if (a.kind === 'go') go(a); else show(a);
+   };
+   // the manager answered her question: she learns from it (when what he said can be a lesson), and goes on — to the page, or to her next question
+   const answered = (choice) => {
+-    const t = teach(text.trim(), structure || null, projectId, learned, reply, choice);
++    const t = teach(text.trim(), structure || null, projectId, learned, reply, choice, here);
+     if (t.lesson) { taught.current.push(t.lesson); setLearned(t.learned); keepLesson(userId, projectId, t.lesson); }
+     if (t.next.kind === 'go') go(t.next); else show(t.next);
+   };
+@@ -90,7 +93,7 @@
+     else if (frame.current) { e.preventDefault(); frame.current.focus(); }
+   };
+ 
+-  const tries = examples(structure);
++  const tries = examples(structure, projectId, here);
+   const asking = !!reply && (reply.kind === 'ask' || reply.kind === 'pick');   // her question is open: the answer is one of her buttons (or a new sentence)
+   return (
+     <Dialog.Root open onOpenChange={(next) => { if (!next) onClose(); }}>
+(exit 1)
+$ diff -u /tmp/batch639/before/ProjectTasksPage.js frontend/src/pages/ProjectTasksPage.js
+--- /tmp/batch639/before/ProjectTasksPage.js	2026-12-02 11:42:20.618482922 +0000
++++ frontend/src/pages/ProjectTasksPage.js	2026-12-02 11:43:21.122795227 +0000
+@@ -15,6 +15,7 @@
+ import { tCategory } from '../i18n';
+ import ProjectSwitcher from '../components/ProjectSwitcher';
+ import { getProjectBackPath } from '../utils/navigation';
++import useTaskPlace from '../hooks/useTaskPlace';
+ 
+ const PAGE_SIZE = 50;
+ 
+@@ -85,6 +86,9 @@
+   const searchQuery = searchParams.get('q') || '';
+   const [searchInput, setSearchInput] = useState(searchQuery);
+   const searchTimerRef = useRef(null);
++  const place = useTaskPlace(projectId, searchParams);
++  const sentQueryRef = useRef(searchQuery);
++  useEffect(() => { if (searchQuery !== sentQueryRef.current) { sentQueryRef.current = searchQuery; setSearchInput(searchQuery); } }, [searchQuery]);
+ 
+   const updateParams = useCallback((key, value) => {
+     setSearchParams(prev => {
+@@ -104,6 +108,7 @@
+     setSearchInput(value);
+     if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+     searchTimerRef.current = setTimeout(() => {
++      sentQueryRef.current = value;
+       updateParams('q', value);
+     }, 350);
+   }, [updateParams]);
+@@ -169,8 +174,9 @@
+     if (searchQuery) {
+       params.q = searchQuery;
+     }
++    if (place.unitId) params.unit_id = place.unitId; else if (place.buildingId) params.building_id = place.buildingId;
+     return params;
+-  }, [projectId, statusChip, bucketFilter, assigneeFilter, overdueFilter, searchQuery, getStatusParams]);
++  }, [projectId, statusChip, bucketFilter, assigneeFilter, overdueFilter, searchQuery, place.unitId, place.buildingId, getStatusParams]);
+ 
+   const loadMoreRef = useRef(false);
+   const loadMore = useCallback(async (fromOffset = 0, projIsContractor = null) => {
+@@ -269,7 +275,7 @@
+     init();
+     return () => { cancelled = true; };
+     // eslint-disable-next-line react-hooks/exhaustive-deps
+-  }, [projectId, statusChip, bucketFilter, assigneeFilter, overdueFilter, searchQuery, getStatusParams, navigate]);
++  }, [projectId, statusChip, bucketFilter, assigneeFilter, overdueFilter, searchQuery, place.unitId, place.buildingId, getStatusParams, navigate]);
+ 
+   useEffect(() => {
+     const observer = new IntersectionObserver(([entry]) => {
+@@ -316,7 +322,7 @@
+     // eslint-disable-next-line react-hooks/exhaustive-deps
+   }, [location.key, project?.id]);
+ 
+-  const hasActiveFilter = statusChip || bucketFilter !== 'all' || searchQuery || overdueFilter;
++  const hasActiveFilter = statusChip || bucketFilter !== 'all' || searchQuery || overdueFilter || place.unitId || place.buildingId;
+ 
+   const getActiveFilterLabel = () => {
+     const parts = [];
+@@ -329,6 +335,7 @@
+       const bucket = (bucketData?.buckets || []).find(b => b.bucket_key === bucketFilter);
+       if (bucket) parts.push(bucket.label_he);
+     }
++    if (place.label) parts.push(place.label);
+     if (overdueFilter) {
+       parts.push('באיחור');
+     }
+(exit 1)
+$ diff -u /tmp/batch639/before/assistantList.test.js frontend/src/utils/__tests__/assistantList.test.js
+--- /tmp/batch639/before/assistantList.test.js	2026-12-02 11:42:20.620326132 +0000
++++ frontend/src/utils/__tests__/assistantList.test.js	2026-12-02 11:43:21.163564170 +0000
+@@ -1,6 +1,7 @@
+-// Tests of Viola's lists (#638): a sentence that asks for some of the project's defects — by trade, by status, late, or with a word —
+-// opens the list of all the project's defects (/projects/<id>/tasks) with its filter already in the address.
++// Tests of Viola's lists (#638, #639): a sentence that asks for some of the project's defects — by trade, by status, late, with a word,
++// of one building or of one apartment — opens the list of all the project's defects (/projects/<id>/tasks) with its filter already in the address.
+ //   the words of a filter (utils/assistantList.js), her answer (utils/assistantGo.js: answer, teach, MAX_TEXT), and what must stay as it was.
++// What she is asked while that list is open — "רק הפתוחים", "בדירה 2" — is tested in assistantHere.test.js.
+ // Run in the plain Node environment:
+ //   cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantList.test.js
+ import { answer, teach, MAX_TEXT, TEXT } from '../assistantGo';
+@@ -12,7 +13,7 @@
+ const S = { buildings: [mk('b1', 'בניין 1'), mk('b2', 'בניין 2'), mk('b3', 'מגדל המשרדים')] };   // as GET /projects/<id>/hierarchy gives it
+ const ask = (text, learned) => answer(text, S, 'P', learned);
+ const LIST = '/projects/P/tasks?';
+-// the filter of a "go" answer, as the page will read it from the address: { statusChip, bucket, overdue, q }
++// the filter of a "go" answer, as the page will read it from the address: { statusChip, bucket, overdue, q, building | unit }
+ const filter = (a) => { expect(a.kind).toBe('go'); expect(a.url.startsWith(LIST)).toBe(true); return Object.fromEntries(new URLSearchParams(a.url.slice(LIST.length))); };
+ const STATUS_KEYS = ['open', 'assigned', 'in_progress', 'pending_contractor_proof', 'pending_manager_approval', 'returned_to_contractor', 'closed', 'reopened'];   // the chips of ProjectTasksPage
+ 
+@@ -71,6 +72,9 @@
+       ['תוכלי לסנן לי את הליקויים של החשמלאי', { bucket: 'electrical' }], ['תסנני לי את הליקויים הפתוחים', { statusChip: 'open' }], ['חפשי את המילה טיח בליקויים', { q: 'טיח' }],
+       ['תני לי רשימה של הליקויים שבטיפול', { statusChip: 'in_progress' }], ['אני רוצה לראות את הליקויים הסגורים', { statusChip: 'closed' }],
+       ['הליקויים של חברת החשמל', { bucket: 'electrical' }], ['הליקויים בקטגוריית ריצוף', { bucket: 'flooring' }], ['תראי לי את כל הליקויים הפתוחים בפרויקט', { statusChip: 'open' }],
++      ['עכשיו תראי לי את הליקויים הפתוחים', { statusChip: 'open' }], ['טוב, אז תראי לי את הליקויים של הצבעי', { bucket: 'painting' }], ['תסנני לפי אינסטלציה', { bucket: 'plumbing' }],   // a word a sentence opens with; "לפי"
++      ['הליקויים שעדיין פתוחים', { statusChip: 'open' }], ['מה שנשאר פתוח אצל החשמלאי', { statusChip: 'open', bucket: 'electrical' }], ['הליקויים שיש כרגע באיחור', { overdue: 'true' }],                  // words that only tie
++      ['אז מה פתוח?', { statusChip: 'open' }], ['טוב, ומה הליקויים של החשמלאי?', { bucket: 'electrical' }], ['היי ויולה, עכשיו מה באיחור?', { overdue: 'true' }], ['וגם תראי לי את הליקויים הסגורים', { statusChip: 'closed' }],   // … before a question word
+       ['תוכלי לפתוח לי את הליקויים של החשמלאי', { bucket: 'electrical' }], ['אפשר לפתוח את הליקויים של הצבעי', { bucket: 'painting' }],   // "לפתוח" is the verb, not the status "פתוח"
+     ]) expect([text, filter(ask(text))]).toEqual([text, f]);
+   });
+@@ -79,14 +83,53 @@
+     expect(ask('הליקויים הפתוחים והסגורים')).toEqual({ kind: 'say', text: LIST_TEXT.oneStatus });
+     expect(ask('ליקויי טיח עם המילה סדק')).toEqual({ kind: 'say', text: LIST_TEXT.oneWord });
+   });
+-  test('a place was said too: that page does not filter by place yet — she says so, and offers what she can open', () => {
+-    expect(ask('תראי לי את כל הליקויים של האינסטלטור בבניין 2')).toEqual({ kind: 'pick', text: LIST_TEXT.place, options: [
+-      { label: 'אינסטלטור — בכל הפרויקט', url: `${LIST}bucket=plumbing`, where: 'רשימת הליקויים: אינסטלטור' },
+-      { label: 'הליקויים של בניין 2', url: '/projects/P/buildings/b2/defects', where: 'הליקויים של בניין 2' },
+-    ] });
+-    expect(ask('הליקויים הפתוחים של בניין 2 דירה 1').options.map((o) => o.url)).toEqual([`${LIST}statusChip=open`, '/projects/P/units/b2-u1/defects']);
+-    for (const text of ['קחי אותי לליקויים של דירה 5 שקשורים לצבע', 'הליקויים של הצבעי בבניין 7'])   // an apartment that several buildings have; a building that is not there
+-      expect([text, ask(text)]).toEqual([text, { kind: 'pick', text: LIST_TEXT.place, options: [{ label: 'צבעי — בכל הפרויקט', url: `${LIST}bucket=painting`, where: 'רשימת הליקויים: צבעי' }] }]);
++  test('what is "not", and a floor, are not filters she has: she says so, and does not open the opposite', () => {
++    for (const text of ['הליקויים שלא סגורים', 'תראי לי את הליקויים שאינם פתוחים', 'ליקויי חשמל שלא נסגרו']) expect([text, ask(text)]).toEqual([text, { kind: 'say', text: LIST_TEXT.not }]);
++    for (const text of ['הליקויים הפתוחים בקומה 2 של בניין 2', 'תראי לי את ליקויי החשמל בקומת קרקע']) expect([text, ask(text)]).toEqual([text, { kind: 'say', text: LIST_TEXT.floor }]);
++    expect(ask('הליקויים של בניין 2 קומה 2').url).toBe('/projects/P/buildings/b2/defects');   // no filter in it: her usual way to the page of that building
++  });
++  test('"כל מה שקשור ל…", "הכל על …", "מה ש…": the defects, said with no noun', () => {
++    for (const [text, f] of [
++      ['תראי לי כל מה שקשור לטיח', { q: 'טיח' }], ['תראי לי כל מה שקשור לחשמל', { bucket: 'electrical' }], ['כל מה שקשור לאינסטלציה', { bucket: 'plumbing' }], ['הכל על חשמל', { bucket: 'electrical' }],
++      ['הכול של האינסטלטור', { bucket: 'plumbing' }], ['מה שפתוח', { statusChip: 'open' }], ['תראי לי מה שבאיחור', { overdue: 'true' }], ['היי ויולה, תראי לי את כל מה ששייך לצבעי', { bucket: 'painting' }],
++      ['כל מה שקשור לחשמל ופתוח', { statusChip: 'open', bucket: 'electrical' }], ['מה שיש באיחור אצל החשמלאי', { bucket: 'electrical', overdue: 'true' }],
++    ]) expect([text, filter(ask(text))]).toEqual([text, f]);
++    for (const text of ['מה שלומך', 'מה שלום הפרויקט', 'מה שצריך', 'כל מה שצריך לעשות היום']) expect([text, ask(text)]).toEqual([text, { kind: 'say', text: TEXT.cannot }]);   // no filter in it: a question, as before
++  });
++  test('"… שקשור ל<מילה>": a word she does not know is the word to search for, without its "ל" — and she says that she searched', () => {
++    for (const [text, q] of [['תראי לי כל מה שקשור לקרמיקה', 'קרמיקה'], ['כל הליקויים שקשורים לנזילות', 'נזילות'], ['הליקויים הקשורים לאיטום', 'איטום'], ['כל מה ששייך ללובי', 'לובי'], ['כל מה שנוגע להארקה', 'הארקה'],
++      ['כל מה שקשור Schindler', 'Schindler']]) {
++      const a = ask(text);
++      expect([text, filter(a), a.where, a.note]).toEqual([text, { q }, `רשימת הליקויים: "${q}"`, LIST_TEXT.searched]);
++    }
++    expect(ask('הליקויים הפתוחים שקשורים לקרמיקה')).toEqual({ kind: 'go', url: `${LIST}statusChip=open&q=${encodeURIComponent('קרמיקה')}`, where: 'רשימת הליקויים: פתוחים · "קרמיקה"', note: LIST_TEXT.searched });
++    expect(ask('כל מה שקשור לטיח').note).toBe(undefined);                 // a word of her own
++    expect(ask('הליקויים עם המילה קרמיקה').note).toBe(undefined);         // the manager himself said "the word"
++    expect(ask('כל מה שקשור לחשמלאי').note).toBe(undefined);
++    expect(ask('כל מה שקשור לקרמיקה ולנזילות').kind).toBe('ask');          // one word: the second is asked about
++    expect(ask('כל מה שקשור לקרמיקה ולטיח')).toEqual({ kind: 'say', text: LIST_TEXT.oneWord });
++    for (const word of ['<b>', '$ne', 'ל<script>', 'a', '%00']) expect(JSON.stringify(ask(`כל מה שקשור ${word}`))).not.toMatch(/[<>$%]/);   // only a plain word is searched for
++    expect(ask('הליקויים של אלקטרה')).toMatchObject({ kind: 'ask', said: 'אלקטרה' });   // "של" is not "שקשור ל": a name is asked about, as before
++  });
++  test('of one building, of one apartment: the same list, narrowed to that place', () => {
++    expect(ask('תראי לי את כל הליקויים של האינסטלטור בבניין 2')).toEqual({ kind: 'go', url: `${LIST}bucket=plumbing&building=b2`, where: 'רשימת הליקויים: אינסטלטור · בניין 2' });
++    expect(ask('הליקויים הפתוחים של בניין 2 דירה 1')).toEqual({ kind: 'go', url: `${LIST}statusChip=open&unit=b2-u1`, where: 'רשימת הליקויים: פתוחים · דירה 1, בניין 2' });   // an apartment is written alone: it decides its building
++    expect(ask('ליקויים באיחור במגדל המשרדים עם המילה נזילה')).toEqual({ kind: 'go', url: `${LIST}overdue=true&q=${encodeURIComponent('נזילה')}&building=b3`, where: 'רשימת הליקויים: מגדל המשרדים · באיחור · "נזילה"' });
++    expect(filter(ask('כל מה שקשור לחשמל בדירה 3 בבניין 1'))).toEqual({ bucket: 'electrical', unit: 'b1-u3' });
++    expect(filter(ask('תראי לי חשמל בבניין 1'))).toEqual({ bucket: 'electrical', building: 'b1' });
++  });
++  test('an apartment number that several buildings have: she asks which building — every answer is that list', () => {
++    expect(ask('קחי אותי לליקויים של דירה 5 שקשורים לצבע')).toEqual({ kind: 'pick', text: 'דירה 5 יש בכמה בניינים. באיזה בניין?', options: S.buildings.map((b) => (
++      { label: b.name, url: `${LIST}bucket=painting&unit=${b.id}-u5`, where: `רשימת הליקויים: צבעי · דירה 5, ${b.name}` })) });
++    const searched = ask('כל מה שקשור לקרמיקה בדירה 2');
++    expect(searched.options.map((o) => [o.where, o.note])).toEqual(S.buildings.map((b) => [`רשימת הליקויים: דירה 2, ${b.name} · "קרמיקה"`, LIST_TEXT.searched]));
++  });
++  test('a place that is not in the project, two apartments: she says so, as she does for any page', () => {
++    expect(ask('הליקויים של הצבעי בבניין 7')).toEqual({ kind: 'say', text: 'לא מצאתי בניין 7 בפרויקט. הבניינים כאן: בניין 1, בניין 2, מגדל המשרדים.' });
++    expect(ask('הליקויים הפתוחים של דירה 99')).toEqual({ kind: 'say', text: 'לא מצאתי דירה 99 בפרויקט.' });
++    expect(ask('הליקויים הפתוחים של בניין 1 דירה 99')).toEqual({ kind: 'say', text: 'לא מצאתי דירה 99 בבניין 1.' });
++    expect(ask('הליקויים הפתוחים של דירה 1 ודירה 2')).toEqual({ kind: 'say', text: TEXT.twoUnits });
++    expect(answer('הליקויים הפתוחים של בניין 2', null, 'P')).toEqual({ kind: 'say', text: TEXT.notLoaded });   // the buildings were not loaded: no list of a place she cannot find
+   });
+   test('a word she does not know in such a sentence: she asks about that word — not about her own — and offers the list without it', () => {
+     const BLD = S.buildings.map((b) => ({ id: b.id, label: b.name }));
+@@ -101,7 +144,8 @@
+     expect(ask('הליקויים של אלקטרה')).toMatchObject({ kind: 'ask', said: 'אלקטרה', guess: { url: '/projects/P/control?workMode=defects' } });   // no filter in it: her question of before
+     expect(ask('הבטיחות הפתוחים')).toMatchObject({ kind: 'ask', said: 'הפתוחים', guess: { url: '/projects/P/safety' } });                     // another page: not a list
+     expect(listQuestion('הליקויים הפתוחים של החשמלאי', { buildings: S.buildings, learned: [] }, 'P')).toBe(null);                              // nothing she does not know
+-    expect(listQuestion('הליקויים הפתוחים של בניין 2 של אלקטרה', { buildings: S.buildings, learned: [] }, 'P')).toBe(null);                    // with a place there is no one list to offer
++    expect(ask('הליקויים הפתוחים של בניין 2 של אלקטרה')).toMatchObject({ kind: 'ask', said: 'אלקטרה', guess: { url: `${LIST}statusChip=open&building=b2`, where: 'רשימת הליקויים: פתוחים · בניין 2' } });   // the place stays in what she offers
++    expect(listQuestion('הליקויים הפתוחים של דירה 5 של אלקטרה', { buildings: S.buildings, learned: [] }, 'P')).toBe(null);                     // an apartment she must ask about first: no one list to offer
+     expect(listQuestion('סגרי את הליקויים הפתוחים של אלקטרה', { buildings: S.buildings, learned: [] }, 'P')).toBe(null);                       // an action is never a list
+   });
+   test('… and what the manager answers: "yes" opens the list and teaches nothing, a building is learned, "none of these" teaches nothing', () => {
+@@ -110,22 +154,24 @@
+     expect(teach(text, S, 'P', [], q, { kind: 'guess' })).toEqual({ lesson: null, learned: [], next: { kind: 'go', url: `${LIST}statusChip=open`, where: 'רשימת הליקויים: פתוחים' } });
+     const t = teach(text, S, 'P', [], q, { kind: 'building', id: 'b2' });
+     expect(t.lesson).toMatchObject({ phrase: 'הצפוני', kind: 'building', id: 'b2' });
+-    expect(t.next).toEqual({ kind: 'pick', text: LIST_TEXT.place, options: [
+-      { label: 'פתוחים — בכל הפרויקט', url: `${LIST}statusChip=open`, where: 'רשימת הליקויים: פתוחים' },
+-      { label: 'הליקויים של בניין 2', url: '/projects/P/buildings/b2/defects', where: 'הליקויים של בניין 2' },
+-    ] });
+-    expect(ask(text, t.learned)).toEqual(t.next);   // and from then on: the same choice at once, with no question
++    expect(t.next).toEqual({ kind: 'go', url: `${LIST}statusChip=open&building=b2`, where: 'רשימת הליקויים: פתוחים · בניין 2' });   // the list of that building
++    expect(ask(text, t.learned)).toEqual({ ...t.next, used: ['הצפוני'] });   // and from then on: the same list at once, with no question — and she says that she leaned on it
+     expect(teach(text, S, 'P', [], q, { kind: 'none' })).toEqual({ lesson: null, learned: [], next: { kind: 'say', head: 'את "הצפוני" אני עוד לא מכירה.', text: TEXT.none } });
+   });
+-  test('every address she builds is that page of this project, with those four fields only', () => {
+-    const texts = ['הליקויים של החשמלאי', 'ליקויים פתוחים באיחור של אינסטלציה', 'הליקויים הסגורים של הצבעי עם המילה סדק', 'ליקויי טיח', 'הליקויים עם המילה O\'Brien', 'ליקויים שכתוב בהם 220V'];
++  test('every address she builds is that page of this project, with those six fields only — and a place is an id of this project', () => {
++    const texts = ['הליקויים של החשמלאי', 'ליקויים פתוחים באיחור של אינסטלציה', 'הליקויים הסגורים של הצבעי עם המילה סדק', 'ליקויי טיח', 'הליקויים עם המילה O\'Brien', 'ליקויים שכתוב בהם 220V',
++      'הליקויים הפתוחים של בניין 2', 'ליקויי חשמל באיחור בבניין 1 דירה 3 עם המילה שקע', 'כל מה שקשור לקרמיקה במגדל המשרדים'];
++    const ids = { building: S.buildings.map((b) => b.id), unit: S.buildings.flatMap((b) => b.floors.flatMap((fl) => fl.units.map((u) => u.id))) };
+     for (const text of texts) {
+       const a = ask(text); const f = filter(a);
+       expect(a.url).toMatch(/^\/projects\/P\/tasks\?[A-Za-z0-9_=&%.*+'-]+$/);
+-      expect(Object.keys(f).every((k) => ['statusChip', 'bucket', 'overdue', 'q'].includes(k))).toBe(true);
++      expect(Object.keys(f).every((k) => ['statusChip', 'bucket', 'overdue', 'q', 'building', 'unit'].includes(k))).toBe(true);
+       if (f.statusChip) expect(STATUS_KEYS).toContain(f.statusChip);
+       if (f.bucket) expect(Object.keys(BUCKET_LABELS)).toContain(f.bucket);
+       if (f.overdue) expect(f.overdue).toBe('true');
++      if (f.building) expect(ids.building).toContain(f.building);
++      if (f.unit) expect(ids.unit).toContain(f.unit);
++      expect(!!f.building && !!f.unit).toBe(false);   // one place: an apartment, or a building
+     }
+   });
+   test('the word she searches for is letters and digits only, 2 to 40 characters — anything else is not a list', () => {
+@@ -157,8 +203,13 @@
+     expect(ask('כל התוכניות של הפרויקט').url).toBe('/projects/P/plans');
+     expect(ask('בניין 2 דירה 1 כל הקיר רטוב').kind).toBe('later');   // in the text of a defect "כל" is a word like any other
+   });
+-  test('a filter word with no "defects", and a trade next to another page, are not lists', () => {
+-    for (const text of ['חשמל', 'פתוחים', 'באיחור', 'האינסטלטור']) expect([text, ask(text).kind]).toEqual([text, 'ask']);
++  test('nothing but the words of a filter is a list too — a trade next to another page, or next to words she does not know, is not', () => {
++    for (const [text, f] of [['חשמל', { bucket: 'electrical' }], ['פתוחים', { statusChip: 'open' }], ['באיחור', { overdue: 'true' }], ['האינסטלטור', { bucket: 'plumbing' }], ['טיח', { q: 'טיח' }],
++      ['קחי אותי לאינסטלטור', { bucket: 'plumbing' }], ['תראי לי חשמל', { bucket: 'electrical' }], ['מה פתוח אצל האינסטלטור', { statusChip: 'open', bucket: 'plumbing' }], ['חפשי טיח', { q: 'טיח' }]]) expect([text, filter(ask(text))]).toEqual([text, f]);
++    for (const text of ['כבל חשמל קרוע', 'ריצוף שבור בסלון', 'חשמל שקע שרוף', 'לוח חשמל פתוח']) expect([text, ask(text)]).toMatchObject([text, { kind: 'ask', guess: null }]);   // it may be a defect that someone describes: her question of before
++    expect(ask('תראי לי חשמל שקע שרוף')).toMatchObject({ kind: 'ask', said: 'שקע שרוף', guess: { url: `${LIST}bucket=electrical` } });                                           // "תראי לי" asks for a list
++    expect(filter(ask('בניין 2 דירה 1 אינסטלטור'))).toEqual({ bucket: 'plumbing', unit: 'b2-u1' });                                                                              // a place and a trade, and nothing else
++    expect(ask('בניין 2, דירה 1, אינסטלטור, ברז דולף').kind).toBe('later');                                                                                                       // … with a description: a defect
+     expect(ask('בקרת ביצוע של החשמלאי')).toMatchObject({ kind: 'ask', guess: { url: '/projects/P/qc' } });
+     expect(ask('ליקויי בטיחות')).toMatchObject({ kind: 'ask', guess: { url: '/projects/P/safety' } });
+     expect(listRequest('קחי אותי לדף הבטיחות', { buildings: S.buildings, learned: [] }, 'P')).toBe(null);
+(exit 1)
+$ diff -u /tmp/batch639/before/assistantAsk.test.js frontend/src/utils/__tests__/assistantAsk.test.js
+--- /tmp/batch639/before/assistantAsk.test.js	2026-12-02 11:42:20.621505673 +0000
++++ frontend/src/utils/__tests__/assistantAsk.test.js	2026-12-02 11:43:21.204791290 +0000
+@@ -25,7 +25,7 @@
+ describe('a word she could not place: she asks', () => {
+   test('the sentence that started it — "קח אותי לדף הליקויים הכללי": she quotes the word, and offers the page she did understand', () => {
+     expect(ask('קח אותי לדף הליקויים הכללי')).toMatchObject({ kind: 'ask', said: 'הכללי', guess: { url: DEFECTS, where: 'הליקויים של הפרויקט' }, kinds: ['page', 'building'] });
+-    expect(ask('הליקויים הראשי')).toMatchObject({ kind: 'ask', said: 'הראשי', guess: { url: DEFECTS } });   // ("הליקויים הפתוחים" was the example here until #637 made it a filtered list)
++    expect(ask('הליקויים הראשי')).toMatchObject({ kind: 'ask', said: 'הראשי', guess: { url: DEFECTS } });   // ("הליקויים הפתוחים" was the example here until #638 made it a filtered list)
+     expect(ask('קחי אותי לבקרת ביצוע המלאה של בניין 2')).toMatchObject({ said: 'המלאה', guess: { url: '/projects/P/buildings/b2/qc' }, kinds: ['page'] });   // the building was said: the word is not a building
+   });
+   test('no page in the sentence: she asks what the word is — a page or a building — and offers the buildings of the project', () => {
+@@ -43,7 +43,7 @@
+     expect(ask('קחי אותי לבניין')).toMatchObject({ said: null, guess: null, kinds: ['building'] });
+   });
+   test('nothing to quote: she asks where to, with the pages; a go-sentence she is not sure of she offers to open', () => {
+-    for (const text of ['קחי אותי', 'שלום', 'תודה', 'קחי אותי לאינסטלטור']) expect(ask(text)).toMatchObject({ kind: 'ask', said: null, guess: null, kinds: ['page'] });
++    for (const text of ['קחי אותי', 'שלום', 'תודה', 'קחי אותי בבקשה']) expect(ask(text)).toMatchObject({ kind: 'ask', said: null, guess: null, kinds: ['page'] });   // ("קחי אותי לאינסטלטור" was here until #639 made it the list of his defects)
+     expect(ask('בטיחות דחוף')).toMatchObject({ kind: 'ask', said: null, guess: { url: '/projects/P/safety' }, kinds: ['page'] });
+     expect(ask('אחת שתיים שלוש ארבע חמש נסיון')).toMatchObject({ kind: 'ask', said: null });   // a whole sentence is not "a word she does not know"
+   });
+(exit 1)
+$ head -n 12 frontend/src/utils/taskPlace.js
+// A place in the list of all the project's defects (#639). That list (ProjectTasksPage, /projects/<id>/tasks) can be narrowed to one building
+// or to one apartment: ?building=<id> or ?unit=<id> in its address. The id goes to the server as it is — the server decides what the user
+// may see — and the name that is shown comes from the structure of the project (GET /projects/<id>/hierarchy).
+// Pure functions, shared by the page (hooks/useTaskPlace.js) and by Viola (assistantHere.js), so that both name a place with the same words.
+export const unitsOf = (building) => (building && Array.isArray(building.floors) ? building.floors : []).flatMap((f) => f.units || []);
+
+// -> { building, unit } for the two ids. An apartment decides its building; an id that is not in the structure gives nulls.
+export function findPlace(structure, buildingId, unitId) {
+  const buildings = structure && Array.isArray(structure.buildings) ? structure.buildings : [];
+  if (unitId) {
+    for (const b of buildings) { const u = unitsOf(b).find((x) => x.id === unitId); if (u) return { building: b, unit: u }; }
+    return { building: null, unit: null };
+19 frontend/src/utils/taskPlace.js
+1554 frontend/src/utils/taskPlace.js
+cb4f1c452f22c8487594014c3cbbd2aa  frontend/src/utils/taskPlace.js
+$ head -n 12 frontend/src/hooks/useTaskPlace.js
+import { useEffect, useState } from 'react';
+import { projectService } from '../services/api';
+import { findPlace, placeLabel } from '../utils/taskPlace';
+
+// The place the list of all the project's defects is narrowed to (#639): ?unit=<id> or ?building=<id> in the address of ProjectTasksPage.
+//   -> { unitId, buildingId, label }   the id for the request to the server (an apartment wins over a building), and the name for "מסונן לפי: …"
+// The structure of the project is asked for only when there is a place in the address (the same cached request the project page makes).
+// Until it arrives — and for an id that is not in it — the name is just "דירה" / "בניין": the server filters by the id it was given either way,
+// so the page always says that its list is narrowed (and "נקה" is there to undo it).
+export default function useTaskPlace(projectId, searchParams) {
+  const unitId = searchParams.get('unit') || '';
+  const buildingId = unitId ? '' : (searchParams.get('building') || '');
+22 frontend/src/hooks/useTaskPlace.js
+1570 frontend/src/hooks/useTaskPlace.js
+9db3fb275f0ba8c4bfa84f997807b2df  frontend/src/hooks/useTaskPlace.js
+$ head -n 12 frontend/src/utils/assistantHere.js
+// Where Viola stands, and what she is asked on top of it (#639): "רק הפתוחים", "בדירה 2", "בהמשך לזה …".
+// The filtered list she opens is a page with its filter in the address, so the address of the page that is open IS what she remembers of the
+// sentence before: nothing is kept anywhere. Here that address is read — and written — in one place:
+//   a filter = { status, bucket, late, q, building, unit }   (building / unit = the objects of the project's structure, or null)
+// Pure functions, no React, no network.
+import { BUCKET_LABELS, getBucketLabel } from './categoryBuckets';
+import { findPlace, placeLabel } from './taskPlace';
+
+// the status chips of that page: the key it reads from the address -> how she says it
+export const STATUS_LABELS = {
+  pending_manager_approval: 'ממתינים לאישור מנהל', pending_contractor_proof: 'ממתינים להוכחת קבלן', returned_to_contractor: 'הוחזרו לקבלן', reopened: 'נפתחו מחדש',
+  in_progress: 'בביצוע', assigned: 'שויכו', closed: 'סגורים', open: 'פתוחים',
+56 frontend/src/utils/assistantHere.js
+4382 frontend/src/utils/assistantHere.js
+9d1151c1b689dd33b2c6fb27251242bf  frontend/src/utils/assistantHere.js
+$ head -n 12 frontend/src/utils/__tests__/assistantHere.test.js
+// Tests of where Viola stands (#639): the list of the project's defects is open, and what is said to her goes on top of the filter it shows —
+// "רק הפתוחים", "בדירה 2", "בהמשך לזה …". Nothing is remembered between sentences: the address of the page that is open is all she knows.
+//   the address of that list, written and read back (utils/assistantHere.js); a place in it (utils/taskPlace.js);
+//   her answers with the page that is open (utils/assistantGo.js: answer, teach, examples); and the three small additions to the parser.
+// Run in the plain Node environment:
+//   cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantHere.test.js
+import { parseCommand, wordKind } from '../assistantParser';
+import { answer, teach, examples, TEXT } from '../assistantGo';
+import { LIST_TEXT } from '../assistantList';
+import { STATUS_LABELS, SEARCHABLE, NO_FILTER, isEmpty, listAddress, hereFilter, merge } from '../assistantHere';
+import { unitsOf, findPlace, placeLabel } from '../taskPlace';
+import { BUCKET_LABELS } from '../categoryBuckets';
+226 frontend/src/utils/__tests__/assistantHere.test.js
+28085 frontend/src/utils/__tests__/assistantHere.test.js
+7a34b857f8b8c39745069608ace703e0  frontend/src/utils/__tests__/assistantHere.test.js
+
+--------------------------------------------------------------------------------
+V2 lines added/removed (no git; counted from diff -u)
+--------------------------------------------------------------------------------
+taskPlace.js NEW +19
+useTaskPlace.js NEW +22
+assistantHere.js NEW +56
+assistantHere.test.js NEW +226
+assistantList.js +154/-61 (140 -> 233 lines)
+assistantGo.js +20/-13 (98 -> 105 lines)
+assistantParser.js +5/-3 (403 -> 405 lines)
+AssistantSheet.jsx +7/-4 (177 -> 180 lines)
+ProjectTasksPage.js +10/-3 (601 -> 608 lines)
+assistantList.test.js +73/-22 (198 -> 249 lines)
+assistantAsk.test.js +2/-2 (237 -> 237 lines)
+All eleven equal the expected values.
+
+--------------------------------------------------------------------------------
+V3 what was run
+--------------------------------------------------------------------------------
+T1 md5sum (all 30 equal the expected values):
+  cb4f1c452f22c8487594014c3cbbd2aa  frontend/src/utils/taskPlace.js
+  9db3fb275f0ba8c4bfa84f997807b2df  frontend/src/hooks/useTaskPlace.js
+  9d1151c1b689dd33b2c6fb27251242bf  frontend/src/utils/assistantHere.js
+  7a34b857f8b8c39745069608ace703e0  frontend/src/utils/__tests__/assistantHere.test.js
+  4957e674f7345a4f593b735842a316b1  frontend/src/utils/assistantList.js
+  edb1ac0fc3477e9c4b4ebb2ee7e74090  frontend/src/utils/assistantGo.js
+  14daa41e3da3f20ac18ea32e65281c94  frontend/src/utils/assistantParser.js
+  f41a4637d307e66db599c05424a6c80e  frontend/src/components/assistant/AssistantSheet.jsx
+  10a6c81d3bc00b9e72e3d174c4e83d39  frontend/src/pages/ProjectTasksPage.js
+  0ffd434ff1c641d73958d0d1cfceece0  frontend/src/utils/__tests__/assistantList.test.js
+  d1ccf9e1aaa96ea298d97fb0c9963c16  frontend/src/utils/__tests__/assistantAsk.test.js
+  2c8f921c2aad3b746736520ca0641b3d  frontend/src/utils/categoryBuckets.js
+  8645e41e0e98d99113cf183c86c375b5  frontend/src/utils/assistantAsk.js
+  6ba0c3057cc0e8d1be0cde8b11f6c81f  frontend/src/utils/assistantNotebook.js
+  e150a485ceccba812dc4abe1b30413ed  frontend/src/utils/assistantSwitch.js
+  05a3dd8ff476d52ff77d4d57e0485c48  frontend/src/components/assistant/AssistantReply.jsx
+  c1a871cf31a06c114fa7cf960f31e301  frontend/src/components/assistant/AssistantHost.jsx
+  46ffbfece2a1cfd7b9093dda105c3ddb  frontend/src/components/assistant/AssistantButton.jsx
+  29bef7f1f772e5fb0f9ffe774b4ff7ee  frontend/src/components/assistant/useAssistantMode.js
+  33ae5e69664aa4f45408fec78f85635e  frontend/src/components/assistant/violaPicture.js
+  1e19a1cce1e95d2de3e14a6f24c79291  frontend/src/utils/__tests__/assistantViola.test.js
+  22018f3badaa3e10aedce674b663e983  frontend/src/utils/__tests__/assistantParser.test.js
+  eb889d249e075b6f54227b1306bac778  frontend/src/pages/WorkDiaryPage.js
+  c5c140509215570b1cee7c6d28ffb2a0  frontend/src/App.js
+  d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+  bc01e811e52c5366e1e20f967b5c93eb  frontend/src/contexts/AuthContext.js
+  267bf6ab4aa5e330571dc1f56a9f0edb  frontend/src/index.css
+  fb988c90d47aa18c08449788cfecd039  frontend/public/index.html
+  d01d89c23d5a2221e92b51bc71444385  frontend/package.json
+  e3a7a6c4c818cbefd0d1fa588de62aae  frontend/tailwind.config.js
+  md5sum -c -> 30 OK, exit 0
+
+T2 wc -l:
+      19 frontend/src/utils/taskPlace.js
+      22 frontend/src/hooks/useTaskPlace.js
+      56 frontend/src/utils/assistantHere.js
+     226 frontend/src/utils/__tests__/assistantHere.test.js
+     233 frontend/src/utils/assistantList.js
+     105 frontend/src/utils/assistantGo.js
+     405 frontend/src/utils/assistantParser.js
+     180 frontend/src/components/assistant/AssistantSheet.jsx
+     608 frontend/src/pages/ProjectTasksPage.js
+     249 frontend/src/utils/__tests__/assistantList.test.js
+     237 frontend/src/utils/__tests__/assistantAsk.test.js
+    2340 total
+
+T3 the nine greps, from the workspace root, as written:
+  $ grep -rlE --include='*.js' --include='*.jsx' "(assistantHere|taskPlace|useTaskPlace)'" frontend/src | LC_ALL=C sort
+  frontend/src/hooks/useTaskPlace.js
+  frontend/src/pages/ProjectTasksPage.js
+  frontend/src/utils/__tests__/assistantHere.test.js
+  frontend/src/utils/assistantGo.js
+  frontend/src/utils/assistantHere.js
+  frontend/src/utils/assistantList.js
+  (exit 0)
+  $ grep -c '^export ' frontend/src/utils/assistantHere.js frontend/src/utils/taskPlace.js frontend/src/hooks/useTaskPlace.js frontend/src/utils/assistantList.js frontend/src/utils/assistantGo.js frontend/src/utils/assistantParser.js
+  frontend/src/utils/assistantHere.js:7
+  frontend/src/utils/taskPlace.js:3
+  frontend/src/hooks/useTaskPlace.js:1
+  frontend/src/utils/assistantList.js:3
+  frontend/src/utils/assistantGo.js:5
+  frontend/src/utils/assistantParser.js:10
+  (exit 0)
+  $ grep -o "p.set('[a-zA-Z]*'" frontend/src/utils/assistantHere.js | LC_ALL=C sort
+  p.set('bucket'
+  p.set('building'
+  p.set('overdue'
+  p.set('q'
+  p.set('statusChip'
+  p.set('unit'
+  (exit 0)
+  $ grep -c '/tasks?' frontend/src/utils/assistantHere.js frontend/src/utils/assistantList.js
+  frontend/src/utils/assistantHere.js:1
+  frontend/src/utils/assistantList.js:0
+  (exit 0)
+  $ grep -cE 'useTaskPlace|sentQueryRef|place\.(unitId|buildingId|label)' frontend/src/pages/ProjectTasksPage.js
+  10
+  (exit 0)
+  $ grep -cw 'here' frontend/src/components/assistant/AssistantSheet.jsx
+  4
+  (exit 0)
+  $ grep -cE 'fetch\(|axios|XMLHttpRequest|localStorage|sessionStorage|navigate\(|window\.|document\.' frontend/src/utils/assistantHere.js frontend/src/utils/taskPlace.js frontend/src/utils/assistantList.js
+  frontend/src/utils/assistantHere.js:0
+  frontend/src/utils/taskPlace.js:0
+  frontend/src/utils/assistantList.js:0
+  (exit 1)
+  $ grep -rlE 'localStorage|sessionStorage|indexedDB' frontend/src/components/assistant frontend/src/utils/assistantSwitch.js frontend/src/utils/assistantGo.js frontend/src/utils/assistantAsk.js frontend/src/utils/assistantNotebook.js frontend/src/utils/assistantParser.js frontend/src/utils/assistantList.js frontend/src/utils/assistantHere.js frontend/src/utils/taskPlace.js
+  frontend/src/utils/assistantNotebook.js
+  (exit 0)
+  $ grep -c 'AssistantHost' frontend/src/App.js
+  2
+  (exit 0)
+  (a grep -c that prints 0 ends with exit status 1 — the expected result; here the grep -c over three files, all :0, exit 1.)
+
+T4 cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantHere.test.js src/utils/__tests__/assistantList.test.js src/utils/__tests__/assistantAsk.test.js src/utils/__tests__/assistantViola.test.js src/utils/__tests__/assistantParser.test.js
+  PASS src/utils/__tests__/assistantViola.test.js
+  PASS src/utils/__tests__/assistantHere.test.js
+  PASS src/utils/__tests__/assistantList.test.js
+  PASS src/utils/__tests__/assistantParser.test.js
+  PASS src/utils/__tests__/assistantAsk.test.js
+  Test Suites: 5 passed, 5 total
+  Tests:       441 passed, 441 total
+  (jest exit 0)
+
+T5 cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch639/verified-build npm run build
+  Compiled successfully.   (build exit 0)
+  find /tmp/batch639/verified-build -type f | wc -l -> 350   (expected 350)
+  ls static/js | grep '^main.*js$' -> main.f4b7d8d5.js
+  ls static/css -> main.867bd95e.css
+  Browser: not run — local harness.
+
+T6 files created or edited in this run:
+  frontend/src/utils/taskPlace.js                          (new)
+  frontend/src/hooks/useTaskPlace.js                       (new)
+  frontend/src/utils/assistantHere.js                      (new)
+  frontend/src/utils/__tests__/assistantHere.test.js       (new)
+  frontend/src/utils/assistantList.js                      (replaced)
+  frontend/src/utils/assistantGo.js                        (replaced)
+  frontend/src/utils/assistantParser.js                    (replaced)
+  frontend/src/components/assistant/AssistantSheet.jsx     (replaced)
+  frontend/src/pages/ProjectTasksPage.js                   (replaced)
+  frontend/src/utils/__tests__/assistantList.test.js       (replaced)
+  frontend/src/utils/__tests__/assistantAsk.test.js        (replaced)
+  attached_assets/batch639-review-section.txt              (this section)
+  plus scratch under /tmp/batch639 (before/, new/, verified-build/, logs). Nothing else.
+
+Extra checks (read-only):
+  review.txt sha256 before: c063f53984b6d3484a632916dced25c675b04a8bfe6adb9a3657d841f5df142a
+  review.txt sha256 after:  c063f53984b6d3484a632916dced25c675b04a8bfe6adb9a3657d841f5df142a   -> sha256sum -c: review.txt: OK (the same; untouched)
+  md5 tree comparison of frontend/ and backend/ (node_modules and __pycache__ excluded), before (2906 files)
+  vs after the run (2910 files): exactly eleven differences — 4 added, 7 changed, nothing else:
+    added frontend/src/hooks/useTaskPlace.js
+    added frontend/src/utils/assistantHere.js
+    added frontend/src/utils/taskPlace.js
+    added frontend/src/utils/__tests__/assistantHere.test.js
+    changed frontend/src/components/assistant/AssistantSheet.jsx
+    changed frontend/src/pages/ProjectTasksPage.js
+    changed frontend/src/utils/assistantGo.js
+    changed frontend/src/utils/assistantList.js
+    changed frontend/src/utils/assistantParser.js
+    changed frontend/src/utils/__tests__/assistantAsk.test.js
+    changed frontend/src/utils/__tests__/assistantList.test.js
+
+--------------------------------------------------------------------------------
+V4 (nothing to answer).
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
