@@ -75,7 +75,8 @@ const PAGE_WORD = S('דף', 'עמוד', 'מסך', 'רשימת', 'לשונית', 
 const NAV_ONLY = S('תעביר', 'העבר', 'תעבירי', 'העבירי', 'קח', 'תיקח', 'תקח', 'קחי', 'תיקחי', 'תקחי', 'תביא', 'תביאי', 'לך', 'תלך', 'לכי', 'תלכי', 'כנס', 'תיכנס', 'היכנס', 'כנסי', 'תיכנסי', 'היכנסי',
   'הצג', 'תציג', 'הציגי', 'תציגי', 'תראה', 'הראה', 'תראי', 'הראי', 'עבור', 'תעבור', 'לעבור', 'עברי', 'תעברי', 'נווט', 'תנווט', 'נווטי', 'תנווטי');
 const NAV_SHARED = S('פתח', 'תפתח', 'פתחי', 'תפתחי', 'לפתוח');   // "פתח ליקוי" = a new defect, "פתח את דף הליקויים" = go there
-const NAV_FILL = S('אותי', 'לי', 'את', 'דווקא', 'אל', 'של', 'בבקשה', 'נא', 'רגע', 'עכשיו', 'כל', 'כלל', 'הפרויקט', 'בפרויקט');   // "את כל הליקויים", "הליקויים של הפרויקט"
+const NAV_FILL = S('אותי', 'לי', 'את', 'דווקא', 'אל', 'של', 'בבקשה', 'נא', 'רגע', 'עכשיו', 'כל', 'כלל', 'הפרויקט', 'בפרויקט', 'נושא', 'הנושא', 'בנושא', 'לנושא', 'רק');   // "את כל הליקויים", "הליקויים של הפרויקט", "לנושא הבטיחות", "רק את הבטיחות"
+const TODAY = S('היום');   // "יומן העבודה של היום": the diary opens on today, so the word carries nothing — next to that page only
 // words a defect text may begin with although they look like a command ("תריס שבור", "תקרה סדוקה")
 const T_NOUN = S('תקרה', 'תקרת', 'תקרות', 'תריס', 'תריסים', 'תאורה', 'תאורת', 'תיקון', 'תיקוני', 'תקע', 'תעלה', 'תעלת', 'תקלה', 'תפר', 'תוספת', 'תחתית', 'תא', 'תשתית', 'תנור', 'תמיכה', 'תליה', 'תלייה', 'תשתיות', 'תרמוסטט');
 const UNKNOWN_START = S('מה', 'כמה', 'מי', 'איזה', 'אילו', 'איזו', 'למה', 'מתי', 'איפה', 'האם', 'שלח', 'תשלח', 'שלחי', 'תשלחי', 'סגור', 'תסגור', 'סגרי', 'תסגרי', 'אשר', 'תאשר', 'אשרי', 'תאשרי',
@@ -278,8 +279,8 @@ export function parseCommand(text, project) {
     for (let i = 0; i < t.length && !pageSaid; i++) { if (used[i]) continue; const hasWord = !!isAny(t[i], PAGE_WORD); const r = pageAt(hasWord ? i + 1 : i); if (r && (hasWord || NAV_ONLY.has(first) || NAV_SHARED.has(first))) { pageSaid = r[0]; usedLesson(r[2]); take(i, (hasWord ? 1 : 0) + r[1], 'page'); } }
     nav = !!pageSaid || NAV_ONLY.has(first) || NAV_SHARED.has(first);
     if (!nav) {   // nothing but the name of a page and / or a place — "בטיחות", "הליקויים של בניין 2 דירה 1", "בניין 2 דירה 1": that is where the manager wants to go
-      const onlyPlaces = (a, n) => t.every((w, i) => (i >= a && i < a + n) || w === ',' || (used[i] ? tag[i] === 'place' || tag[i] === 'fill' : FILLER.has(w) || NAV_FILL.has(w)));
-      let at = null; for (let i = 0; i < t.length && !at; i++) { if (used[i]) continue; const r = pageAt(i); if (r && onlyPlaces(i, r[1])) at = [i, r]; }
+      const onlyPlaces = (a, n, page) => t.every((w, i) => (i >= a && i < a + n) || w === ',' || (used[i] ? tag[i] === 'place' || tag[i] === 'fill' : FILLER.has(w) || NAV_FILL.has(w) || (page === 'diary' && TODAY.has(w))));
+      let at = null; for (let i = 0; i < t.length && !at; i++) { if (used[i]) continue; const r = pageAt(i); if (r && onlyPlaces(i, r[1], r[0])) at = [i, r]; }
       if (at) { pageSaid = at[1][0]; usedLesson(at[1][2]); take(at[0], at[1][1], 'page'); nav = true; }
       else if ((said.building || said.unit != null || out.building) && onlyPlaces(0, 0)) nav = true;
     }
@@ -299,6 +300,7 @@ export function parseCommand(text, project) {
     else if (!said.building) { const m = allUnits.filter((x) => String(x.unit_no) === said.unit); if (m.length === 1) { out.unit = m[0]; out.building = m[0].building; } else out.questions.push(m.length ? { about: 'building', unit: said.unit } : { about: 'unit', said: said.unit }); }   // the apartment number exists in several buildings / in none
   }
   if (out.intent === 'go') {
+    if (out.page === 'diary') t.forEach((w, i) => { if (!used[i] && TODAY.has(w)) take(i); });
     const rest = t.filter((w, i) => !used[i] && w !== ',' && !FILLER.has(w) && !NAV_FILL.has(w));   // words it could not place: then it did not really understand
     out.intent = rest.length ? null : out.page ? 'page' : out.unit ? 'unit' : ((out.building || said.building) && said.unit == null ? 'building' : (said.unit != null ? 'unit' : null));
   }

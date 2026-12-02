@@ -15,6 +15,7 @@ import { Card } from '../components/ui/card';
 import { tCategory } from '../i18n';
 import ProjectSwitcher from '../components/ProjectSwitcher';
 import { getProjectBackPath } from '../utils/navigation';
+import useTaskPlace from '../hooks/useTaskPlace';
 
 const PAGE_SIZE = 50;
 
@@ -85,6 +86,9 @@ const ProjectTasksPage = () => {
   const searchQuery = searchParams.get('q') || '';
   const [searchInput, setSearchInput] = useState(searchQuery);
   const searchTimerRef = useRef(null);
+  const place = useTaskPlace(projectId, searchParams);
+  const sentQueryRef = useRef(searchQuery);
+  useEffect(() => { if (searchQuery !== sentQueryRef.current) { sentQueryRef.current = searchQuery; setSearchInput(searchQuery); } }, [searchQuery]);
 
   const updateParams = useCallback((key, value) => {
     setSearchParams(prev => {
@@ -104,6 +108,7 @@ const ProjectTasksPage = () => {
     setSearchInput(value);
     if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
     searchTimerRef.current = setTimeout(() => {
+      sentQueryRef.current = value;
       updateParams('q', value);
     }, 350);
   }, [updateParams]);
@@ -169,8 +174,9 @@ const ProjectTasksPage = () => {
     if (searchQuery) {
       params.q = searchQuery;
     }
+    if (place.unitId) params.unit_id = place.unitId; else if (place.buildingId) params.building_id = place.buildingId;
     return params;
-  }, [projectId, statusChip, bucketFilter, assigneeFilter, overdueFilter, searchQuery, getStatusParams]);
+  }, [projectId, statusChip, bucketFilter, assigneeFilter, overdueFilter, searchQuery, place.unitId, place.buildingId, getStatusParams]);
 
   const loadMoreRef = useRef(false);
   const loadMore = useCallback(async (fromOffset = 0, projIsContractor = null) => {
@@ -269,7 +275,7 @@ const ProjectTasksPage = () => {
     init();
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [projectId, statusChip, bucketFilter, assigneeFilter, overdueFilter, searchQuery, getStatusParams, navigate]);
+  }, [projectId, statusChip, bucketFilter, assigneeFilter, overdueFilter, searchQuery, place.unitId, place.buildingId, getStatusParams, navigate]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => {
@@ -316,7 +322,7 @@ const ProjectTasksPage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.key, project?.id]);
 
-  const hasActiveFilter = statusChip || bucketFilter !== 'all' || searchQuery || overdueFilter;
+  const hasActiveFilter = statusChip || bucketFilter !== 'all' || searchQuery || overdueFilter || place.unitId || place.buildingId;
 
   const getActiveFilterLabel = () => {
     const parts = [];
@@ -329,6 +335,7 @@ const ProjectTasksPage = () => {
       const bucket = (bucketData?.buckets || []).find(b => b.bucket_key === bucketFilter);
       if (bucket) parts.push(bucket.label_he);
     }
+    if (place.label) parts.push(place.label);
     if (overdueFilter) {
       parts.push('באיחור');
     }

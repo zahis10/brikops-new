@@ -1,18 +1,21 @@
 // What Viola does with a sentence in this step of hers: she takes the manager to a page of the project. Pure functions, no React, no network.
 // The understanding itself is assistantParser.js; here its result is turned into one of six answers:
 //   { kind: 'go', url, where, note? }         go there now (nothing is created, so nothing has to be approved first) — a page, or a filtered list of defects (assistantList.js)
-//   { kind: 'pick', text, options: [{ label, url, where, note? }] }   one question with buttons: an apartment number that several buildings have; a filtered list when a place was said too
+//   { kind: 'pick', text, options: [{ label, url, where, note? }] }   one question with buttons: an apartment number that several buildings have — for a page, or for a filtered list
 //   { kind: 'say', text, head? }               she cannot go, and says why (no such building / apartment, two apartments, the buildings were not loaded;
 //                                              the manager answered her question with "none of these" — then `head` names the word she still does not know;
-//                                              or a list was asked for with two trades, or two statuses)
+//                                              or a list was asked for with two trades, two statuses, or with what is "not")
 //   { kind: 'later', text, guess? }            she understood a NEW DEFECT — that is her next step, not this one; guess = the defects page of the place that was said
 //   { kind: 'ask', said, guess, kinds, … }     she could not place a word: she asks what it is, and learns from the answer (assistantAsk.js, teach below);
 //                                              in a sentence that asks for a list the guess she offers is the list without that word (assistantList.js)
 //   { kind: 'unknown', text }                  she did not understand, and has nothing to ask about (an empty sentence)
 // `learned` = her notebook (assistantNotebook.js): what a person taught her. A "go" that leaned on it carries `used` — the taught words.
+// `here` = { pathname, search } of the page that is open (#639): when it is the list of the project's defects, what is said goes on top of the filter
+// that list already shows ("רק הפתוחים", "בדירה 2"). Nothing is remembered between sentences: the address of the page is all she knows of the one before.
 import { parseCommand, pageAddress, addLesson } from './assistantParser';
 import { question, lessonFor, fallback } from './assistantAsk';
 import { listRequest, listQuestion } from './assistantList';
+import { hereFilter } from './assistantHere';
 
 export const TEXT = {
   later: 'לפתוח ליקוי בשבילך אלמד בקרוב. בינתיים אני יודעת להעביר אותך לכל דף בפרויקט.',
@@ -25,22 +28,24 @@ export const TEXT = {
 const MAX_NAMES = 6;
 export const MAX_TEXT = 300;   // a sentence to her is short. A longer text is cut: a huge paste must not hold the screen while it is read
 
-export function answer(given, structure, projectId, learned) {
+export function answer(given, structure, projectId, learned, here) {
   const text = String(given == null ? '' : given).slice(0, MAX_TEXT);
   const ready = !!(structure && Array.isArray(structure.buildings));
   const buildings = ready ? structure.buildings : [];
   const project = { buildings, companies: [], contractors: [], learned: learned || [], habits: {} };
   const r = parseCommand(text, project);
   // "the open defects of the plumber": a filtered list (assistantList.js). Her own filter words win over a taught phrase ("הליקויים הפתוחים" taught as a name of a page)
-  const list = listRequest(text, { ...project, learned: [] }, projectId) || (project.learned.length ? listRequest(text, project, projectId) : null);
-  if (list) return list;
+  const list = listRequest(text, { ...project, learned: [] }, projectId, here) || (project.learned.length ? listRequest(text, project, projectId, here) : null);
+  if (list) return list.kind === 'place' ? answer(list.rest, structure, projectId, learned) : list;   // the place that was said for the list is not in the project: she says so, as for any page
+  if (r.intent == null || r.intent === 'new') {   // a list, with a word she does not know ("הליקויים הפתוחים של אלקטרה בבניין 2"): she asks about that word, and offers the list without it
+    const about = listQuestion(text, project, projectId, here);
+    if (about) return { kind: 'ask', ...about };
+  }
   if (r.intent === 'new') {   // not yet — but the place was said, so she offers its defects page (that is where a defect is opened by hand)
     const at = r.building && !r.questions.some((x) => x.about === 'building' || x.about === 'unit') ? pageAddress({ intent: 'page', page: 'defects', building: r.building, unit: r.unit, questions: [] }, projectId) : null;
     return at ? { kind: 'later', text: TEXT.later, guess: at } : { kind: 'later', text: TEXT.later };
   }
   if (r.intent == null) {
-    const about = listQuestion(text, project, projectId);   // a list, with a word she does not know: she asks about that word, and offers the list without it
-    if (about) return { kind: 'ask', ...about };
     if (r.cannot) return { kind: 'say', text: TEXT.cannot };   // a question, or an action on a defect that exists: not yet
     const ask = question(text, project, projectId);
     if (!ask) return { kind: 'unknown', text: TEXT.unknown };
@@ -74,11 +79,11 @@ export function answer(given, structure, projectId, learned) {
 // (to the page, or to her next question). When no lesson fits she simply goes where he pointed, and learns nothing.
 // "None of these" ({ kind: 'none' }) is an answer too: nothing is learned and she goes nowhere — she says that she does not know the word yet.
 //   -> { lesson | null, learned: the notebook after the answer, next: her next answer }
-export function teach(text, structure, projectId, learned, ask, choice) {
+export function teach(text, structure, projectId, learned, ask, choice, here) {
   if (choice && choice.kind === 'none') return { lesson: null, learned: learned || [], next: { kind: 'say', head: ask && ask.said ? `את "${ask.said}" אני עוד לא מכירה.` : null, text: TEXT.none } };
   const lesson = lessonFor(ask, choice);
   if (lesson) {
-    const all = addLesson(learned, lesson), next = answer(text, structure, projectId, all);
+    const all = addLesson(learned, lesson), next = answer(text, structure, projectId, all, here);
     const ok = choice.kind === 'guess' ? next.kind === 'go' && next.url === ask.guess.url : ['go', 'pick', 'say'].includes(next.kind) || (next.kind === 'ask' && next.said !== ask.said);
     if (ok) return { lesson, learned: all, next: next.kind === 'go' ? { kind: 'go', url: next.url, where: next.where, note: next.note } : next };
   }
@@ -86,13 +91,15 @@ export function teach(text, structure, projectId, learned, ask, choice) {
   return { lesson: null, learned: learned || [], next: to ? { kind: 'go', ...to } : { kind: 'unknown', text: TEXT.unknown } };
 }
 
-// Three things one can say to her, with a real building and apartment of this project when they are known
-export function examples(structure) {
+// Three things one can say to her, with a real building and apartment of this project when they are known.
+// When the list of the project's defects is the page that is open, they are three ways to go on from it.
+export function examples(structure, projectId, here) {
   const first = 'קחי אותי לדף הבטיחות';
+  const onList = !!hereFilter(here, structure, projectId);
   const b = ((structure && structure.buildings) || []).find((x) => (x.floors || []).some((f) => (f.units || []).length));
-  if (!b) return [first, 'דף התוכניות', 'בקרת ביצוע'];
+  if (!b) return onList ? ['רק הפתוחים', 'רק באיחור', 'רק חשמל'] : [first, 'דף התוכניות', 'בקרת ביצוע'];
   const u = b.floors.find((f) => (f.units || []).length).units[0];
   const name = String(b.name || '').trim();
   const said = !/\s/.test(name) && (/^\d+[א-ת]?$/.test(name) || name.length < 3) ? `בניין ${name}` : name;   // a building called just "2" or "B" is said "בניין 2", "בניין B"
-  return [first, `הליקויים של ${said} דירה ${u.unit_no}`, `בקרת ביצוע של ${said}`];
+  return onList ? ['רק הפתוחים', `רק ב${said}`, 'רק באיחור'] : [first, `הליקויים של ${said} דירה ${u.unit_no}`, `בקרת ביצוע של ${said}`];
 }

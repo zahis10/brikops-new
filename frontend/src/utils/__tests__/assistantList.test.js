@@ -1,6 +1,7 @@
-// Tests of Viola's lists (#638): a sentence that asks for some of the project's defects — by trade, by status, late, or with a word —
-// opens the list of all the project's defects (/projects/<id>/tasks) with its filter already in the address.
+// Tests of Viola's lists (#638, #639): a sentence that asks for some of the project's defects — by trade, by status, late, with a word,
+// of one building or of one apartment — opens the list of all the project's defects (/projects/<id>/tasks) with its filter already in the address.
 //   the words of a filter (utils/assistantList.js), her answer (utils/assistantGo.js: answer, teach, MAX_TEXT), and what must stay as it was.
+// What she is asked while that list is open — "רק הפתוחים", "בדירה 2" — is tested in assistantHere.test.js.
 // Run in the plain Node environment:
 //   cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantList.test.js
 import { answer, teach, MAX_TEXT, TEXT } from '../assistantGo';
@@ -12,7 +13,7 @@ const mk = (id, name) => ({ id, name, floors: [1, 2].map((f) => ({ id: `${id}-f$
 const S = { buildings: [mk('b1', 'בניין 1'), mk('b2', 'בניין 2'), mk('b3', 'מגדל המשרדים')] };   // as GET /projects/<id>/hierarchy gives it
 const ask = (text, learned) => answer(text, S, 'P', learned);
 const LIST = '/projects/P/tasks?';
-// the filter of a "go" answer, as the page will read it from the address: { statusChip, bucket, overdue, q }
+// the filter of a "go" answer, as the page will read it from the address: { statusChip, bucket, overdue, q, building | unit }
 const filter = (a) => { expect(a.kind).toBe('go'); expect(a.url.startsWith(LIST)).toBe(true); return Object.fromEntries(new URLSearchParams(a.url.slice(LIST.length))); };
 const STATUS_KEYS = ['open', 'assigned', 'in_progress', 'pending_contractor_proof', 'pending_manager_approval', 'returned_to_contractor', 'closed', 'reopened'];   // the chips of ProjectTasksPage
 
@@ -71,6 +72,9 @@ describe('a filtered list of defects: the page of all the defects, with the filt
       ['תוכלי לסנן לי את הליקויים של החשמלאי', { bucket: 'electrical' }], ['תסנני לי את הליקויים הפתוחים', { statusChip: 'open' }], ['חפשי את המילה טיח בליקויים', { q: 'טיח' }],
       ['תני לי רשימה של הליקויים שבטיפול', { statusChip: 'in_progress' }], ['אני רוצה לראות את הליקויים הסגורים', { statusChip: 'closed' }],
       ['הליקויים של חברת החשמל', { bucket: 'electrical' }], ['הליקויים בקטגוריית ריצוף', { bucket: 'flooring' }], ['תראי לי את כל הליקויים הפתוחים בפרויקט', { statusChip: 'open' }],
+      ['עכשיו תראי לי את הליקויים הפתוחים', { statusChip: 'open' }], ['טוב, אז תראי לי את הליקויים של הצבעי', { bucket: 'painting' }], ['תסנני לפי אינסטלציה', { bucket: 'plumbing' }],   // a word a sentence opens with; "לפי"
+      ['הליקויים שעדיין פתוחים', { statusChip: 'open' }], ['מה שנשאר פתוח אצל החשמלאי', { statusChip: 'open', bucket: 'electrical' }], ['הליקויים שיש כרגע באיחור', { overdue: 'true' }],                  // words that only tie
+      ['אז מה פתוח?', { statusChip: 'open' }], ['טוב, ומה הליקויים של החשמלאי?', { bucket: 'electrical' }], ['היי ויולה, עכשיו מה באיחור?', { overdue: 'true' }], ['וגם תראי לי את הליקויים הסגורים', { statusChip: 'closed' }],   // … before a question word
       ['תוכלי לפתוח לי את הליקויים של החשמלאי', { bucket: 'electrical' }], ['אפשר לפתוח את הליקויים של הצבעי', { bucket: 'painting' }],   // "לפתוח" is the verb, not the status "פתוח"
     ]) expect([text, filter(ask(text))]).toEqual([text, f]);
   });
@@ -79,14 +83,53 @@ describe('a filtered list of defects: the page of all the defects, with the filt
     expect(ask('הליקויים הפתוחים והסגורים')).toEqual({ kind: 'say', text: LIST_TEXT.oneStatus });
     expect(ask('ליקויי טיח עם המילה סדק')).toEqual({ kind: 'say', text: LIST_TEXT.oneWord });
   });
-  test('a place was said too: that page does not filter by place yet — she says so, and offers what she can open', () => {
-    expect(ask('תראי לי את כל הליקויים של האינסטלטור בבניין 2')).toEqual({ kind: 'pick', text: LIST_TEXT.place, options: [
-      { label: 'אינסטלטור — בכל הפרויקט', url: `${LIST}bucket=plumbing`, where: 'רשימת הליקויים: אינסטלטור' },
-      { label: 'הליקויים של בניין 2', url: '/projects/P/buildings/b2/defects', where: 'הליקויים של בניין 2' },
-    ] });
-    expect(ask('הליקויים הפתוחים של בניין 2 דירה 1').options.map((o) => o.url)).toEqual([`${LIST}statusChip=open`, '/projects/P/units/b2-u1/defects']);
-    for (const text of ['קחי אותי לליקויים של דירה 5 שקשורים לצבע', 'הליקויים של הצבעי בבניין 7'])   // an apartment that several buildings have; a building that is not there
-      expect([text, ask(text)]).toEqual([text, { kind: 'pick', text: LIST_TEXT.place, options: [{ label: 'צבעי — בכל הפרויקט', url: `${LIST}bucket=painting`, where: 'רשימת הליקויים: צבעי' }] }]);
+  test('what is "not", and a floor, are not filters she has: she says so, and does not open the opposite', () => {
+    for (const text of ['הליקויים שלא סגורים', 'תראי לי את הליקויים שאינם פתוחים', 'ליקויי חשמל שלא נסגרו']) expect([text, ask(text)]).toEqual([text, { kind: 'say', text: LIST_TEXT.not }]);
+    for (const text of ['הליקויים הפתוחים בקומה 2 של בניין 2', 'תראי לי את ליקויי החשמל בקומת קרקע']) expect([text, ask(text)]).toEqual([text, { kind: 'say', text: LIST_TEXT.floor }]);
+    expect(ask('הליקויים של בניין 2 קומה 2').url).toBe('/projects/P/buildings/b2/defects');   // no filter in it: her usual way to the page of that building
+  });
+  test('"כל מה שקשור ל…", "הכל על …", "מה ש…": the defects, said with no noun', () => {
+    for (const [text, f] of [
+      ['תראי לי כל מה שקשור לטיח', { q: 'טיח' }], ['תראי לי כל מה שקשור לחשמל', { bucket: 'electrical' }], ['כל מה שקשור לאינסטלציה', { bucket: 'plumbing' }], ['הכל על חשמל', { bucket: 'electrical' }],
+      ['הכול של האינסטלטור', { bucket: 'plumbing' }], ['מה שפתוח', { statusChip: 'open' }], ['תראי לי מה שבאיחור', { overdue: 'true' }], ['היי ויולה, תראי לי את כל מה ששייך לצבעי', { bucket: 'painting' }],
+      ['כל מה שקשור לחשמל ופתוח', { statusChip: 'open', bucket: 'electrical' }], ['מה שיש באיחור אצל החשמלאי', { bucket: 'electrical', overdue: 'true' }],
+    ]) expect([text, filter(ask(text))]).toEqual([text, f]);
+    for (const text of ['מה שלומך', 'מה שלום הפרויקט', 'מה שצריך', 'כל מה שצריך לעשות היום']) expect([text, ask(text)]).toEqual([text, { kind: 'say', text: TEXT.cannot }]);   // no filter in it: a question, as before
+  });
+  test('"… שקשור ל<מילה>": a word she does not know is the word to search for, without its "ל" — and she says that she searched', () => {
+    for (const [text, q] of [['תראי לי כל מה שקשור לקרמיקה', 'קרמיקה'], ['כל הליקויים שקשורים לנזילות', 'נזילות'], ['הליקויים הקשורים לאיטום', 'איטום'], ['כל מה ששייך ללובי', 'לובי'], ['כל מה שנוגע להארקה', 'הארקה'],
+      ['כל מה שקשור Schindler', 'Schindler']]) {
+      const a = ask(text);
+      expect([text, filter(a), a.where, a.note]).toEqual([text, { q }, `רשימת הליקויים: "${q}"`, LIST_TEXT.searched]);
+    }
+    expect(ask('הליקויים הפתוחים שקשורים לקרמיקה')).toEqual({ kind: 'go', url: `${LIST}statusChip=open&q=${encodeURIComponent('קרמיקה')}`, where: 'רשימת הליקויים: פתוחים · "קרמיקה"', note: LIST_TEXT.searched });
+    expect(ask('כל מה שקשור לטיח').note).toBe(undefined);                 // a word of her own
+    expect(ask('הליקויים עם המילה קרמיקה').note).toBe(undefined);         // the manager himself said "the word"
+    expect(ask('כל מה שקשור לחשמלאי').note).toBe(undefined);
+    expect(ask('כל מה שקשור לקרמיקה ולנזילות').kind).toBe('ask');          // one word: the second is asked about
+    expect(ask('כל מה שקשור לקרמיקה ולטיח')).toEqual({ kind: 'say', text: LIST_TEXT.oneWord });
+    for (const word of ['<b>', '$ne', 'ל<script>', 'a', '%00']) expect(JSON.stringify(ask(`כל מה שקשור ${word}`))).not.toMatch(/[<>$%]/);   // only a plain word is searched for
+    expect(ask('הליקויים של אלקטרה')).toMatchObject({ kind: 'ask', said: 'אלקטרה' });   // "של" is not "שקשור ל": a name is asked about, as before
+  });
+  test('of one building, of one apartment: the same list, narrowed to that place', () => {
+    expect(ask('תראי לי את כל הליקויים של האינסטלטור בבניין 2')).toEqual({ kind: 'go', url: `${LIST}bucket=plumbing&building=b2`, where: 'רשימת הליקויים: אינסטלטור · בניין 2' });
+    expect(ask('הליקויים הפתוחים של בניין 2 דירה 1')).toEqual({ kind: 'go', url: `${LIST}statusChip=open&unit=b2-u1`, where: 'רשימת הליקויים: פתוחים · דירה 1, בניין 2' });   // an apartment is written alone: it decides its building
+    expect(ask('ליקויים באיחור במגדל המשרדים עם המילה נזילה')).toEqual({ kind: 'go', url: `${LIST}overdue=true&q=${encodeURIComponent('נזילה')}&building=b3`, where: 'רשימת הליקויים: מגדל המשרדים · באיחור · "נזילה"' });
+    expect(filter(ask('כל מה שקשור לחשמל בדירה 3 בבניין 1'))).toEqual({ bucket: 'electrical', unit: 'b1-u3' });
+    expect(filter(ask('תראי לי חשמל בבניין 1'))).toEqual({ bucket: 'electrical', building: 'b1' });
+  });
+  test('an apartment number that several buildings have: she asks which building — every answer is that list', () => {
+    expect(ask('קחי אותי לליקויים של דירה 5 שקשורים לצבע')).toEqual({ kind: 'pick', text: 'דירה 5 יש בכמה בניינים. באיזה בניין?', options: S.buildings.map((b) => (
+      { label: b.name, url: `${LIST}bucket=painting&unit=${b.id}-u5`, where: `רשימת הליקויים: צבעי · דירה 5, ${b.name}` })) });
+    const searched = ask('כל מה שקשור לקרמיקה בדירה 2');
+    expect(searched.options.map((o) => [o.where, o.note])).toEqual(S.buildings.map((b) => [`רשימת הליקויים: דירה 2, ${b.name} · "קרמיקה"`, LIST_TEXT.searched]));
+  });
+  test('a place that is not in the project, two apartments: she says so, as she does for any page', () => {
+    expect(ask('הליקויים של הצבעי בבניין 7')).toEqual({ kind: 'say', text: 'לא מצאתי בניין 7 בפרויקט. הבניינים כאן: בניין 1, בניין 2, מגדל המשרדים.' });
+    expect(ask('הליקויים הפתוחים של דירה 99')).toEqual({ kind: 'say', text: 'לא מצאתי דירה 99 בפרויקט.' });
+    expect(ask('הליקויים הפתוחים של בניין 1 דירה 99')).toEqual({ kind: 'say', text: 'לא מצאתי דירה 99 בבניין 1.' });
+    expect(ask('הליקויים הפתוחים של דירה 1 ודירה 2')).toEqual({ kind: 'say', text: TEXT.twoUnits });
+    expect(answer('הליקויים הפתוחים של בניין 2', null, 'P')).toEqual({ kind: 'say', text: TEXT.notLoaded });   // the buildings were not loaded: no list of a place she cannot find
   });
   test('a word she does not know in such a sentence: she asks about that word — not about her own — and offers the list without it', () => {
     const BLD = S.buildings.map((b) => ({ id: b.id, label: b.name }));
@@ -101,7 +144,8 @@ describe('a filtered list of defects: the page of all the defects, with the filt
     expect(ask('הליקויים של אלקטרה')).toMatchObject({ kind: 'ask', said: 'אלקטרה', guess: { url: '/projects/P/control?workMode=defects' } });   // no filter in it: her question of before
     expect(ask('הבטיחות הפתוחים')).toMatchObject({ kind: 'ask', said: 'הפתוחים', guess: { url: '/projects/P/safety' } });                     // another page: not a list
     expect(listQuestion('הליקויים הפתוחים של החשמלאי', { buildings: S.buildings, learned: [] }, 'P')).toBe(null);                              // nothing she does not know
-    expect(listQuestion('הליקויים הפתוחים של בניין 2 של אלקטרה', { buildings: S.buildings, learned: [] }, 'P')).toBe(null);                    // with a place there is no one list to offer
+    expect(ask('הליקויים הפתוחים של בניין 2 של אלקטרה')).toMatchObject({ kind: 'ask', said: 'אלקטרה', guess: { url: `${LIST}statusChip=open&building=b2`, where: 'רשימת הליקויים: פתוחים · בניין 2' } });   // the place stays in what she offers
+    expect(listQuestion('הליקויים הפתוחים של דירה 5 של אלקטרה', { buildings: S.buildings, learned: [] }, 'P')).toBe(null);                     // an apartment she must ask about first: no one list to offer
     expect(listQuestion('סגרי את הליקויים הפתוחים של אלקטרה', { buildings: S.buildings, learned: [] }, 'P')).toBe(null);                       // an action is never a list
   });
   test('… and what the manager answers: "yes" opens the list and teaches nothing, a building is learned, "none of these" teaches nothing', () => {
@@ -110,22 +154,24 @@ describe('a filtered list of defects: the page of all the defects, with the filt
     expect(teach(text, S, 'P', [], q, { kind: 'guess' })).toEqual({ lesson: null, learned: [], next: { kind: 'go', url: `${LIST}statusChip=open`, where: 'רשימת הליקויים: פתוחים' } });
     const t = teach(text, S, 'P', [], q, { kind: 'building', id: 'b2' });
     expect(t.lesson).toMatchObject({ phrase: 'הצפוני', kind: 'building', id: 'b2' });
-    expect(t.next).toEqual({ kind: 'pick', text: LIST_TEXT.place, options: [
-      { label: 'פתוחים — בכל הפרויקט', url: `${LIST}statusChip=open`, where: 'רשימת הליקויים: פתוחים' },
-      { label: 'הליקויים של בניין 2', url: '/projects/P/buildings/b2/defects', where: 'הליקויים של בניין 2' },
-    ] });
-    expect(ask(text, t.learned)).toEqual(t.next);   // and from then on: the same choice at once, with no question
+    expect(t.next).toEqual({ kind: 'go', url: `${LIST}statusChip=open&building=b2`, where: 'רשימת הליקויים: פתוחים · בניין 2' });   // the list of that building
+    expect(ask(text, t.learned)).toEqual({ ...t.next, used: ['הצפוני'] });   // and from then on: the same list at once, with no question — and she says that she leaned on it
     expect(teach(text, S, 'P', [], q, { kind: 'none' })).toEqual({ lesson: null, learned: [], next: { kind: 'say', head: 'את "הצפוני" אני עוד לא מכירה.', text: TEXT.none } });
   });
-  test('every address she builds is that page of this project, with those four fields only', () => {
-    const texts = ['הליקויים של החשמלאי', 'ליקויים פתוחים באיחור של אינסטלציה', 'הליקויים הסגורים של הצבעי עם המילה סדק', 'ליקויי טיח', 'הליקויים עם המילה O\'Brien', 'ליקויים שכתוב בהם 220V'];
+  test('every address she builds is that page of this project, with those six fields only — and a place is an id of this project', () => {
+    const texts = ['הליקויים של החשמלאי', 'ליקויים פתוחים באיחור של אינסטלציה', 'הליקויים הסגורים של הצבעי עם המילה סדק', 'ליקויי טיח', 'הליקויים עם המילה O\'Brien', 'ליקויים שכתוב בהם 220V',
+      'הליקויים הפתוחים של בניין 2', 'ליקויי חשמל באיחור בבניין 1 דירה 3 עם המילה שקע', 'כל מה שקשור לקרמיקה במגדל המשרדים'];
+    const ids = { building: S.buildings.map((b) => b.id), unit: S.buildings.flatMap((b) => b.floors.flatMap((fl) => fl.units.map((u) => u.id))) };
     for (const text of texts) {
       const a = ask(text); const f = filter(a);
       expect(a.url).toMatch(/^\/projects\/P\/tasks\?[A-Za-z0-9_=&%.*+'-]+$/);
-      expect(Object.keys(f).every((k) => ['statusChip', 'bucket', 'overdue', 'q'].includes(k))).toBe(true);
+      expect(Object.keys(f).every((k) => ['statusChip', 'bucket', 'overdue', 'q', 'building', 'unit'].includes(k))).toBe(true);
       if (f.statusChip) expect(STATUS_KEYS).toContain(f.statusChip);
       if (f.bucket) expect(Object.keys(BUCKET_LABELS)).toContain(f.bucket);
       if (f.overdue) expect(f.overdue).toBe('true');
+      if (f.building) expect(ids.building).toContain(f.building);
+      if (f.unit) expect(ids.unit).toContain(f.unit);
+      expect(!!f.building && !!f.unit).toBe(false);   // one place: an apartment, or a building
     }
   });
   test('the word she searches for is letters and digits only, 2 to 40 characters — anything else is not a list', () => {
@@ -157,8 +203,13 @@ describe('what is not a list stays exactly as it was', () => {
     expect(ask('כל התוכניות של הפרויקט').url).toBe('/projects/P/plans');
     expect(ask('בניין 2 דירה 1 כל הקיר רטוב').kind).toBe('later');   // in the text of a defect "כל" is a word like any other
   });
-  test('a filter word with no "defects", and a trade next to another page, are not lists', () => {
-    for (const text of ['חשמל', 'פתוחים', 'באיחור', 'האינסטלטור']) expect([text, ask(text).kind]).toEqual([text, 'ask']);
+  test('nothing but the words of a filter is a list too — a trade next to another page, or next to words she does not know, is not', () => {
+    for (const [text, f] of [['חשמל', { bucket: 'electrical' }], ['פתוחים', { statusChip: 'open' }], ['באיחור', { overdue: 'true' }], ['האינסטלטור', { bucket: 'plumbing' }], ['טיח', { q: 'טיח' }],
+      ['קחי אותי לאינסטלטור', { bucket: 'plumbing' }], ['תראי לי חשמל', { bucket: 'electrical' }], ['מה פתוח אצל האינסטלטור', { statusChip: 'open', bucket: 'plumbing' }], ['חפשי טיח', { q: 'טיח' }]]) expect([text, filter(ask(text))]).toEqual([text, f]);
+    for (const text of ['כבל חשמל קרוע', 'ריצוף שבור בסלון', 'חשמל שקע שרוף', 'לוח חשמל פתוח']) expect([text, ask(text)]).toMatchObject([text, { kind: 'ask', guess: null }]);   // it may be a defect that someone describes: her question of before
+    expect(ask('תראי לי חשמל שקע שרוף')).toMatchObject({ kind: 'ask', said: 'שקע שרוף', guess: { url: `${LIST}bucket=electrical` } });                                           // "תראי לי" asks for a list
+    expect(filter(ask('בניין 2 דירה 1 אינסטלטור'))).toEqual({ bucket: 'plumbing', unit: 'b2-u1' });                                                                              // a place and a trade, and nothing else
+    expect(ask('בניין 2, דירה 1, אינסטלטור, ברז דולף').kind).toBe('later');                                                                                                       // … with a description: a defect
     expect(ask('בקרת ביצוע של החשמלאי')).toMatchObject({ kind: 'ask', guess: { url: '/projects/P/qc' } });
     expect(ask('ליקויי בטיחות')).toMatchObject({ kind: 'ask', guess: { url: '/projects/P/safety' } });
     expect(listRequest('קחי אותי לדף הבטיחות', { buildings: S.buildings, learned: [] }, 'P')).toBe(null);

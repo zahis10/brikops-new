@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Loader2, Mic, X } from 'lucide-react';
 import { toast } from 'sonner';
@@ -14,8 +14,11 @@ import VIOLA from './violaPicture';
 // Viola's window: one field. The manager writes — or dictates with the keyboard's microphone — where he wants to go, and she takes him there.
 // Going to a page happens at once (nothing is created). When she could not place a word she asks what it is, and what she is told she remembers
 // (her notebook, assistantNotebook.js); what she cannot do yet she says.
+// She is told which page is open (its address): on the list of the project's defects, what is said goes on top of the filter that list already shows.
 const AssistantSheet = ({ projectId, onClose }) => {
   const navigate = useNavigate();
+  const { pathname, search } = useLocation();
+  const here = { pathname, search };
   const { user } = useAuth();
   const userId = user ? user.id : null;
   const frame = useRef(null);
@@ -73,12 +76,12 @@ const AssistantSheet = ({ projectId, onClose }) => {
     setBusy(true);
     const known = structure === undefined ? await loading.current : structure;
     setBusy(false);
-    const a = answer(said, known, projectId, learned);
+    const a = answer(said, known, projectId, learned, here);
     if (a.kind === 'go') go(a); else show(a);
   };
   // the manager answered her question: she learns from it (when what he said can be a lesson), and goes on — to the page, or to her next question
   const answered = (choice) => {
-    const t = teach(text.trim(), structure || null, projectId, learned, reply, choice);
+    const t = teach(text.trim(), structure || null, projectId, learned, reply, choice, here);
     if (t.lesson) { taught.current.push(t.lesson); setLearned(t.learned); keepLesson(userId, projectId, t.lesson); }
     if (t.next.kind === 'go') go(t.next); else show(t.next);
   };
@@ -90,7 +93,7 @@ const AssistantSheet = ({ projectId, onClose }) => {
     else if (frame.current) { e.preventDefault(); frame.current.focus(); }
   };
 
-  const tries = examples(structure);
+  const tries = examples(structure, projectId, here);
   const asking = !!reply && (reply.kind === 'ask' || reply.kind === 'pick');   // her question is open: the answer is one of her buttons (or a new sentence)
   return (
     <Dialog.Root open onOpenChange={(next) => { if (!next) onClose(); }}>

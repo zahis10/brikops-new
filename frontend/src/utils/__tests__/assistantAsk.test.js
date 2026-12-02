@@ -25,7 +25,7 @@ const DEFECTS = '/projects/P/control?workMode=defects';
 describe('a word she could not place: she asks', () => {
   test('the sentence that started it — "קח אותי לדף הליקויים הכללי": she quotes the word, and offers the page she did understand', () => {
     expect(ask('קח אותי לדף הליקויים הכללי')).toMatchObject({ kind: 'ask', said: 'הכללי', guess: { url: DEFECTS, where: 'הליקויים של הפרויקט' }, kinds: ['page', 'building'] });
-    expect(ask('הליקויים הראשי')).toMatchObject({ kind: 'ask', said: 'הראשי', guess: { url: DEFECTS } });   // ("הליקויים הפתוחים" was the example here until #637 made it a filtered list)
+    expect(ask('הליקויים הראשי')).toMatchObject({ kind: 'ask', said: 'הראשי', guess: { url: DEFECTS } });   // ("הליקויים הפתוחים" was the example here until #638 made it a filtered list)
     expect(ask('קחי אותי לבקרת ביצוע המלאה של בניין 2')).toMatchObject({ said: 'המלאה', guess: { url: '/projects/P/buildings/b2/qc' }, kinds: ['page'] });   // the building was said: the word is not a building
   });
   test('no page in the sentence: she asks what the word is — a page or a building — and offers the buildings of the project', () => {
@@ -43,7 +43,7 @@ describe('a word she could not place: she asks', () => {
     expect(ask('קחי אותי לבניין')).toMatchObject({ said: null, guess: null, kinds: ['building'] });
   });
   test('nothing to quote: she asks where to, with the pages; a go-sentence she is not sure of she offers to open', () => {
-    for (const text of ['קחי אותי', 'שלום', 'תודה', 'קחי אותי לאינסטלטור']) expect(ask(text)).toMatchObject({ kind: 'ask', said: null, guess: null, kinds: ['page'] });
+    for (const text of ['קחי אותי', 'שלום', 'תודה', 'קחי אותי בבקשה']) expect(ask(text)).toMatchObject({ kind: 'ask', said: null, guess: null, kinds: ['page'] });   // ("קחי אותי לאינסטלטור" was here until #639 made it the list of his defects)
     expect(ask('בטיחות דחוף')).toMatchObject({ kind: 'ask', said: null, guess: { url: '/projects/P/safety' }, kinds: ['page'] });
     expect(ask('אחת שתיים שלוש ארבע חמש נסיון')).toMatchObject({ kind: 'ask', said: null });   // a whole sentence is not "a word she does not know"
   });
