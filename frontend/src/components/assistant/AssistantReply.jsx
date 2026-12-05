@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { PAGES } from '../../utils/assistantAsk';
 import VIOLA from './violaPicture';
+import AssistantHelp from './AssistantHelp';
 
 // What Viola says back inside her window — always in the same clear box, with her face, so that it is not missed.
 // When she could not place a word she asks: first whether she guessed right ("לפתוח את …?"), and if not, or when she has no guess —
@@ -10,7 +11,7 @@ const CHIP = 'min-h-[44px] rounded-xl border border-slate-300 bg-white px-3.5 te
 const YES = 'min-h-[44px] rounded-xl bg-amber-500 px-5 text-sm font-semibold text-white hover:bg-amber-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2';
 const NONE = 'min-h-[44px] rounded-xl border border-dashed border-slate-400 px-3.5 text-sm font-medium text-slate-700 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400';
 
-const AssistantReply = ({ reply, onGo, onAnswer }) => {
+const AssistantReply = ({ reply, onGo, onAnswer, onTry }) => {
   const box = useRef(null);
   const [refused, setRefused] = useState(null);   // the question whose guess was answered "no, something else"
   const other = refused === reply;
@@ -37,6 +38,7 @@ const AssistantReply = ({ reply, onGo, onAnswer }) => {
         </div>
       </div>
 
+      {reply.kind === 'help' && <AssistantHelp items={reply.items} note={reply.note} onTry={onTry} />}
       {reply.kind === 'pick' && (
         <div className="mt-3 flex flex-wrap gap-2">
           {reply.options.map((option) => <button key={option.url} type="button" onClick={() => onGo(option)} className={CHIP}>{option.label}</button>)}

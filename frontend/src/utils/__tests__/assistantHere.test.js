@@ -163,7 +163,7 @@ describe('the list is open: what is said goes on top of what it shows', () => {
       expect(ask('בניין 2')).toEqual({ kind: 'go', url: '/projects/P/buildings/b2', where: 'בניין 2' });
       expect(ask('בדירה 77').url).toBe('/projects/P/units/b3-u77/defects');
       expect(ask('דירה 5').options.map((o) => o.url)).toEqual(S.buildings.map((b) => `/projects/P/units/${b.id}-u5/defects`));
-      expect(ask('מתוכם הליקויים של דירה 77').kind).not.toBe('go');
+      expect(ask('מתוכם הליקויים של דירה 77')).toMatchObject({ kind: 'go', url: '/projects/P/units/b3-u77/defects' });   // no list is open: the opening word is dropped, and what is left is her usual way to that page (#640; until then she asked about "מתוכם")
     }
   });
   test('a word she does not know: with a word of going on, or one that asks for a list, she asks about it and offers the list on top — otherwise her question of before', () => {
@@ -215,7 +215,7 @@ describe('three small additions to the parser', () => {
   test('"היום" next to the work diary carries nothing — the diary opens on today; anywhere else it is a word', () => {
     for (const text of ['היי ויולה, תעבירי אותי ליומן עבודה של היום', 'יומן העבודה של היום', 'קחי אותי ליומן של היום', 'היומן היום']) expect([text, answer(text, S, 'P')]).toEqual([text, { kind: 'go', url: '/projects/P/diary', where: 'יומן העבודה' }]);
     expect(answer('קחי אותי לבטיחות של היום', S, 'P')).toMatchObject({ kind: 'ask', said: 'היום', guess: { url: '/projects/P/safety' } });
-    expect(answer('יומן העבודה של אתמול', S, 'P')).toMatchObject({ kind: 'ask', said: 'אתמול', guess: { url: '/projects/P/diary' } });
+    expect(answer('יומן העבודה של מחר', S, 'P')).toMatchObject({ kind: 'ask', said: 'מחר', guess: { url: '/projects/P/diary' } });   // ("אתמול" was the example here until #640 made it the diary of the day before — assistantHelp.test.js)
     expect(parseCommand('בניין 2 דירה 1 היום התגלתה נזילה', P).title).toBe('היום התגלתה נזילה');
   });
   test('"רק" carries nothing in a sentence that goes to a page', () => {

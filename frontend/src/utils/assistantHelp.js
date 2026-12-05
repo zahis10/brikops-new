@@ -1,0 +1,41 @@
+// "מה את יודעת לעשות?", "במה את יכולה לעזור לי?", "עזרה" (#640): Viola says what she can do today — and what not yet — with one sentence to try
+// next to each thing. A fixed answer: it is kept in step with what she really does (the tests run every sentence she offers here through her own answer()).
+// Pure functions, no React, no network.
+const GREETING = /^(?:(?:היי|הי|הלו|שלום|ויולה|אז|טוב|אוקיי|אוקי|עכשיו|ועכשיו|רגע|תגידי|תגיד|ספרי|תספרי|הסבירי|תסבירי|תראי|הראי|לי)\s+)+/;   // a greeting, her name, a word a sentence opens with ("אז מה את יודעת לעשות", "תגידי לי …")
+// the sentence as it is compared: no punctuation, no greeting in front, no "please" / her name at the end
+const plain = (text) => String(text == null ? '' : text).normalize('NFC').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\u0591-\u05c7]/g, '').replace(/[?!.,:;"'`׳״…]/g, ' ').replace(/\s+/g, ' ').trim()
+  .replace(GREETING, '').replace(/(?:\s+(?:ויולה|בבקשה|תודה))+$/, '').trim();
+const ASKS = [
+  /^(?:עזרה|אפשר עזרה|(?:אני )?(?:צריך|צריכה|רוצה|מבקש|מבקשת) עזרה|עזרי לי|תעזרי לי|תעזור לי)$/,
+  /^(?:מה|במה|איך|כיצד) (?:עוד )?(?:את|אתה) (?:יודעת|יודע|יכולה|יכול|מסוגלת|מסוגל)(?: |$)/,   // "מה את יודעת לעשות", "איך את יכולה להקל על חיי"
+  /^(?:מה|במה) (?:אפשר|ניתן) (?:לבקש|לשאול|לעשות|להגיד|לומר|להיעזר)(?: |$)/,                    // "מה אפשר לבקש ממך"
+  /^(?:מי|מה) (?:את|אתה)$/,
+  /^מה (?:את|אתה) עושה(?: (?:פה|כאן|בשבילי|עבורי))?$/,                                           // "מה את עושה?"
+  /^(?:בשביל מה|למה) (?:את|אתה) (?:פה|כאן|טובה|טוב|משמשת|משמש)$/,
+  /^מה (?:היכולות|התפקיד) שלך(?: |$)/,
+  /^(?:מה|אילו|איזה) (?:הפקודות|פקודות|האפשרויות|אפשרויות)(?: |$)/,
+  /^(?:איך|כיצד) (?:אני )?(?:משתמש|משתמשת|משתמשים|להשתמש|עובד|עובדת|עובדים|לעבוד) (?:בך|איתך|אתך|בזה|עם זה)(?: |$)/,
+  /^(?:איך|כיצד) (?:זה עובד|את עובדת)$/,
+];
+export const isHelp = (text) => { const t = plain(text); return !!t && ASKS.some((re) => re.test(t)); };
+
+export const HELP = {
+  head: 'מה אני יודעת לעשות',
+  text: 'לחיצה על דוגמה מעתיקה אותה לשורה שלמעלה.',
+  go: 'להעביר אותך לכל דף בפרויקט, לבניין או לדירה',
+  list: 'לפתוח רשימת ליקויים מסוננת: לפי תחום, מצב, איחור, מילה, בניין או דירה',
+  more: 'להמשיך מרשימה שכבר פתוחה',
+  learn: 'ללמוד מילים שלך: כשאני לא מכירה מילה אני שואלת, וזוכרת לפעם הבאה',
+  note: 'עוד לא: לפתוח ליקוי בשבילך, ולענות על "כמה…?". אלמד בקרוב.',
+};
+// -> her answer: { kind: 'help', head, text, items: [{ text, example | null }], note }.  `tries` = the three sentences she offers under her field (assistantGo.examples),
+// so that the place in the first example is a real building and apartment of this project when they are known
+export function helpAnswer(tries) {
+  const place = (tries || []).find((s) => /דירה/.test(s)) || (tries || [])[0] || 'קחי אותי לדף הבטיחות';
+  return { kind: 'help', head: HELP.head, text: HELP.text, note: HELP.note, items: [
+    { text: HELP.go, example: place },
+    { text: HELP.list, example: 'הליקויים הפתוחים של החשמלאי' },
+    { text: HELP.more, example: 'רק הפתוחים' },
+    { text: HELP.learn, example: null },
+  ] };
+}

@@ -77,6 +77,7 @@ const NAV_ONLY = S('תעביר', 'העבר', 'תעבירי', 'העבירי', 'ק
 const NAV_SHARED = S('פתח', 'תפתח', 'פתחי', 'תפתחי', 'לפתוח');   // "פתח ליקוי" = a new defect, "פתח את דף הליקויים" = go there
 const NAV_FILL = S('אותי', 'לי', 'את', 'דווקא', 'אל', 'של', 'בבקשה', 'נא', 'רגע', 'עכשיו', 'כל', 'כלל', 'הפרויקט', 'בפרויקט', 'נושא', 'הנושא', 'בנושא', 'לנושא', 'רק');   // "את כל הליקויים", "הליקויים של הפרויקט", "לנושא הבטיחות", "רק את הבטיחות"
 const TODAY = S('היום');   // "יומן העבודה של היום": the diary opens on today, so the word carries nothing — next to that page only
+const YESTERDAY = S('אתמול');   // "יומן העבודה של אתמול": the diary of the day before — next to that page only (the result then carries day: -1)
 // words a defect text may begin with although they look like a command ("תריס שבור", "תקרה סדוקה")
 const T_NOUN = S('תקרה', 'תקרת', 'תקרות', 'תריס', 'תריסים', 'תאורה', 'תאורת', 'תיקון', 'תיקוני', 'תקע', 'תעלה', 'תעלת', 'תקלה', 'תפר', 'תוספת', 'תחתית', 'תא', 'תשתית', 'תנור', 'תמיכה', 'תליה', 'תלייה', 'תשתיות', 'תרמוסטט');
 const UNKNOWN_START = S('מה', 'כמה', 'מי', 'איזה', 'אילו', 'איזו', 'למה', 'מתי', 'איפה', 'האם', 'שלח', 'תשלח', 'שלחי', 'תשלחי', 'סגור', 'תסגור', 'סגרי', 'תסגרי', 'אשר', 'תאשר', 'אשרי', 'תאשרי',
@@ -89,7 +90,7 @@ const PREFIXES = ['וב', 'ול', 'ומ', 'וש', 'וה', 'של', 'שב', 'מה'
 const W_DEFECT = fold('ליקוי'), W_NUMBER = S('מספר', 'מס');
 
 // ---------------------------------------------------------------- text helpers
-const pieces = (s) => String(s == null ? '' : s).normalize('NFC').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/([א-תa-z0-9]{3})[.!?]+(?=\s|$)/gi, '$1 , ').replace(/[,:;]/g, ' , ').replace(/\s[-–—]\s/g, ' , ').replace(/[-–—/\\()]/g, ' ').split(/\s+/).filter(Boolean);
+const pieces = (s) => String(s == null ? '' : s).normalize('NFC').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/([א-תa-z0-9]{3})[.!?]+(?=\s|$)/gi, '$1 , ').replace(/[!?]+/g, ' , ').replace(/[,:;]/g, ' , ').replace(/\s[-–—]\s/g, ' , ').replace(/[-–—/\\()]/g, ' ').split(/\s+/).filter(Boolean);
 const clean = (w) => fold(w.replace(/[\u0591-\u05C7]/g, '').replace(/["'`׳״”“’‘.]/g, '').toLowerCase());
 const tok = (s) => { const raw = [], t = []; for (const p of pieces(s)) { const c = p === ',' ? ',' : clean(p); if (c) { raw.push(p); t.push(c); } } return { raw, t }; };   // one tokenizer for the sentence and for the names; raw = the words as typed, for the text of the defect
 const words = (s) => tok(s).t;
@@ -228,7 +229,7 @@ export function parseCommand(text, project) {
   for (let i = 0; i < t.length; i++) {
     if (used[i]) continue;
     const skip = (j) => { while (W_NUMBER.has(t[j])) j++; return j; };
-    if (isAny(t[i], B_KEY) && !out.building) { const j = skip(i + 1); const r = numAt(t, j); if (r || (t[j] && t[j].length <= 2)) { said.building = r ? r[0] : raw[j]; take(i, (r ? j + r[1] : j + 1) - i, 'place'); } continue; }
+    if (isAny(t[i], B_KEY) && !out.building) { const j = skip(i + 1); const r = numAt(t, j); if (r || (t[j] && t[j] !== ',' && t[j].length <= 2)) { said.building = r ? r[0] : raw[j]; take(i, (r ? j + r[1] : j + 1) - i, 'place'); } continue; }   // a short word after "בניין" is its name ("בניין ב") — the end of a sentence is not ("לבניין?")
     if (isAny(t[i], F_KEY)) { const j = skip(i + 1); const r = numAt(t, j) || (t[j] in ORD ? [String(ORD[t[j]]), 1] : null); if (r) take(i, j + r[1] - i, 'place'); continue; }
     if (isAny(t[i], U_KEY)) { const j = skip(i + 1); const r = numAt(t, j); if (r) { if (said.unit != null && said.unit !== r[0]) said.many = true; said.unit = r[0]; take(i, j + r[1] - i, 'place'); } continue; }
     if (isAny(t[i], PRI_KEY)) { const r = !used[i + 1] && priAt(i + 1); if (r) { out.priority = r[0]; take(i, 1 + r[1], 'pri'); usedLesson(r[2]); } continue; }
@@ -279,7 +280,7 @@ export function parseCommand(text, project) {
     for (let i = 0; i < t.length && !pageSaid; i++) { if (used[i]) continue; const hasWord = !!isAny(t[i], PAGE_WORD); const r = pageAt(hasWord ? i + 1 : i); if (r && (hasWord || NAV_ONLY.has(first) || NAV_SHARED.has(first))) { pageSaid = r[0]; usedLesson(r[2]); take(i, (hasWord ? 1 : 0) + r[1], 'page'); } }
     nav = !!pageSaid || NAV_ONLY.has(first) || NAV_SHARED.has(first);
     if (!nav) {   // nothing but the name of a page and / or a place — "בטיחות", "הליקויים של בניין 2 דירה 1", "בניין 2 דירה 1": that is where the manager wants to go
-      const onlyPlaces = (a, n, page) => t.every((w, i) => (i >= a && i < a + n) || w === ',' || (used[i] ? tag[i] === 'place' || tag[i] === 'fill' : FILLER.has(w) || NAV_FILL.has(w) || (page === 'diary' && TODAY.has(w))));
+      const onlyPlaces = (a, n, page) => t.every((w, i) => (i >= a && i < a + n) || w === ',' || (used[i] ? tag[i] === 'place' || tag[i] === 'fill' : FILLER.has(w) || NAV_FILL.has(w) || (page === 'diary' && (TODAY.has(w) || YESTERDAY.has(w)))));
       let at = null; for (let i = 0; i < t.length && !at; i++) { if (used[i]) continue; const r = pageAt(i); if (r && onlyPlaces(i, r[1], r[0])) at = [i, r]; }
       if (at) { pageSaid = at[1][0]; usedLesson(at[1][2]); take(at[0], at[1][1], 'page'); nav = true; }
       else if ((said.building || said.unit != null || out.building) && onlyPlaces(0, 0)) nav = true;
@@ -300,7 +301,7 @@ export function parseCommand(text, project) {
     else if (!said.building) { const m = allUnits.filter((x) => String(x.unit_no) === said.unit); if (m.length === 1) { out.unit = m[0]; out.building = m[0].building; } else out.questions.push(m.length ? { about: 'building', unit: said.unit } : { about: 'unit', said: said.unit }); }   // the apartment number exists in several buildings / in none
   }
   if (out.intent === 'go') {
-    if (out.page === 'diary') t.forEach((w, i) => { if (!used[i] && TODAY.has(w)) take(i); });
+    if (out.page === 'diary') t.forEach((w, i) => { if (!used[i] && (TODAY.has(w) || YESTERDAY.has(w))) { if (YESTERDAY.has(w)) out.day = -1; take(i); } });
     const rest = t.filter((w, i) => !used[i] && w !== ',' && !FILLER.has(w) && !NAV_FILL.has(w));   // words it could not place: then it did not really understand
     out.intent = rest.length ? null : out.page ? 'page' : out.unit ? 'unit' : ((out.building || said.building) && said.unit == null ? 'building' : (said.unit != null ? 'unit' : null));
   }
@@ -367,8 +368,14 @@ export function parseCommand(text, project) {
   return done(out);
 }
 
-// where a "go" result leads, with the real addresses of the app
-export function pageAddress(r, projectId) {
+// The calendar day in Israel as the work diary writes it in its address (YYYY-MM-DD, as WorkDiaryPage's todayIL does): today, or `offset` days from it
+export function israelDay(offset, now) {
+  const [y, m, d] = (now || new Date()).toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' }).split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + (offset || 0))).toISOString().slice(0, 10);
+}
+
+// where a "go" result leads, with the real addresses of the app (`now`: the clock, for a test)
+export function pageAddress(r, projectId, now) {
   if (!r || (r.questions && r.questions.length)) return null;   // something is still open: ask first, then go
   const P = `/projects/${projectId}`, b = r.building, u = r.unit; const floor = u && b ? (b.floors || []).find((f) => (f.units || []).some((x) => x.id === u.id)) : null;
   if (r.intent === 'unit') return u && b ? { url: `${P}/units/${u.id}/defects`, where: `הליקויים של דירה ${u.unit_no}, ${b.name}` } : null;
@@ -381,7 +388,7 @@ export function pageAddress(r, projectId) {
     case 'plans': return u ? { url: `${P}/units/${u.id}/plans`, where: `התוכניות של דירה ${u.unit_no}, ${b.name}` } : { url: `${P}/plans`, where: 'התוכניות של הפרויקט' };
     case 'safety': return { url: `${P}/safety`, where: 'הבטיחות של הפרויקט', note: (u || b) ? 'דף הבטיחות הוא של כל הפרויקט' : undefined };
     case 'dashboard': return { url: `${P}/dashboard`, where: 'הדשבורד' };
-    case 'diary': return { url: `${P}/diary`, where: 'יומן העבודה' };
+    case 'diary': return r.day === -1 ? { url: `${P}/diary?date=${israelDay(-1, now)}`, where: 'יומן העבודה של אתמול' } : { url: `${P}/diary`, where: 'יומן העבודה' };
     case 'matrix': return { url: `${P}/execution-matrix`, where: 'מטריצת הביצוע' };
     case 'accounts': return { url: `${P}/monthly-close`, where: 'החשבון החודשי' };
     case 'structure': return b ? { url: `${P}/buildings/${b.id}`, where: b.name } : { url: `${P}/control?workMode=structure`, where: 'מבנה הפרויקט' };

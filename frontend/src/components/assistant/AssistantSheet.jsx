@@ -69,7 +69,7 @@ const AssistantSheet = ({ projectId, onClose }) => {
     toast.success('פתחתי את ' + a.where, { description, duration: fresh.length ? 9000 : 6000, action: { label: fresh.length ? 'ביטול' : 'לא נכון', onClick: () => { dropLessons(userId, projectId, phrases); toast('שכחתי. בפעם הבאה אשאל שוב.'); } } });
   };
   // an answer with buttons has to be seen whole: the keyboard closes
-  const show = (a) => { setReply(a); if ((a.kind === 'ask' || a.kind === 'pick') && frame.current) frame.current.focus(); };
+  const show = (a) => { setReply(a); if ((a.kind === 'ask' || a.kind === 'pick' || a.kind === 'help') && frame.current) frame.current.focus(); };
   const send = async () => {
     const said = text.trim();
     if (!said || busy) return;
@@ -143,11 +143,11 @@ const AssistantSheet = ({ projectId, onClose }) => {
                 </p>
               </div>
 
-              {reply && <AssistantReply reply={reply} onGo={go} onAnswer={answered} />}
+              {reply && <AssistantReply reply={reply} onGo={go} onAnswer={answered} onTry={pickExample} />}
 
               {!asking && (
                 <>
-                  <div>
+                  <div hidden={!!reply && reply.kind === 'help'}>
                     <p className="mb-1.5 text-xs text-slate-500">אפשר למשל:</p>
                     <div className="flex flex-wrap gap-2">
                       {tries.map((sentence) => (

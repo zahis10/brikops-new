@@ -50,11 +50,30 @@ const LINK = S('כל', 'כלל', 'רק', 'גם', 'וגם', 'לפי', 'תחום',
 // "… and from these": the manager goes on from the list that is open. OPENERS = words such a sentence may begin with, before its go-word ("ועכשיו תראי לי רק …")
 const ONLY = words('רק')[0];
 const ON_TOP = ['בהמשך לזה', 'בהמשך לכך', 'בהמשך', 'מתוך הרשימה', 'מהרשימה', 'ברשימה הזאת', 'ברשימה הזו', 'מתוכם', 'מתוכן', 'מתוך אלה', 'מתוך אלו', 'מהם', 'מהן', 'מאלה', 'מאלו', 'האלה', 'האלו', 'הללו', 'אלה', 'אלו', 'בנוסף'].map(words);
-const OPENERS = S('עכשיו', 'ועכשיו', 'אז', 'ואז', 'טוב', 'אוקיי', 'אוקי', 'יופי', 'מעולה', 'גם', 'וגם');
+const OPENERS = S('עכשיו', 'ועכשיו', 'אז', 'ואז', 'טוב', 'אוקיי', 'אוקי', 'יופי', 'מעולה', 'גם', 'וגם'), TO_SEE = words('לראות')[0];
+// "רק ליקוי חשמל של דירה 2", "תראי לי ליקוי חשמל בדירה 2" (#640): said in the singular it is still the defects — when "רק" stands right before it
+// ("תפתחי רק ליקוי חשמל …"), or when a word that asks to see, to filter or to search, a question word, or a word of going on, comes before it (asDefects below).
+// A sentence that says a new one is made stays what it is — a new defect: "תפתחי ליקוי חשמל בדירה 2", "תני לי לפתוח ליקוי", "ליקוי חדש …" —
+// and so does a defect that is described: in "ליקוי חשמל בדירה 2, רק שקע שבור" those words come after it
+const ONE_DEFECT = S('ליקוי'), SHOW = S('תראי', 'תראה', 'הראי', 'הראה', 'הציגי', 'הצג', 'תציגי', 'תציג'), AT_WORD = words('את')[0], JUST_ONE = S('אחד');
+const OPEN = S('פתח', 'תפתח', 'פתחי', 'תפתחי', 'לפתוח');   // "open": a new defect — or a list, when "רק" says so
+const MAKE = S('צור', 'תיצור', 'צרי', 'תיצרי', 'ליצור', 'הוסף', 'תוסיף', 'הוסיפי', 'תוסיפי', 'להוסיף', 'רשום', 'תרשום', 'רשמי', 'תרשמי', 'לרשום', 'דווח', 'תדווח', 'דווחי', 'תדווחי', 'לדווח',
+  'חדש', 'חדשה', 'נוסף', 'בנוסף');
 const NOT = S('לא', 'שלא', 'בלי', 'ללא', 'חוץ', 'מלבד', 'אינם', 'שאינם', 'אינן', 'שאינן');   // "הליקויים שלא סגורים": a filter of what is NOT — she does not have one
 const CLOSED_ONE = words('סגור')[0], FLOOR = S('קומה');
 const at = (t, i, list) => { for (const name of list) { const n = seqAt(t, i, name); if (n) return n; } return 0; };
 const carriesNothing = (x) => x.k === 'cmd' || x.k === 'fill' || x.k === 'sep' || (x.k === 'text' && wordKind(x.w) === 'fill');
+// -> for each word of the sentence: is it "ליקוי" said of the defects (see ONE_DEFECT above)
+function asDefects(clean) {
+  const make = clean.some((w) => MAKE.has(w)), open = clean.some((w) => OPEN.has(w));
+  let before = false;   // a word that asks to see / to filter / to search, a question word ("מה הליקוי של …"), or a word of going on, was already said
+  return clean.map((w, i) => {
+    const only = clean[i - 1] === ONLY || (clean[i - 1] === AT_WORD && clean[i - 2] === ONLY);
+    const yes = !!w && !!isAny(w, ONE_DEFECT) && !make && ((only && !JUST_ONE.has(clean[i + 1])) || (before && !open));
+    if (w && (SHOW.has(w) || ASK.has(w) || WHICH.has(w) || at(clean, i, ON_TOP))) before = true;
+    return yes;
+  });
+}
 
 export const LIST_TEXT = {
   oneTrade: 'אפשר לסנן לפי תחום אחד בכל פעם. כתוב שוב עם תחום אחד.',
@@ -78,7 +97,8 @@ function scan(text, project, onList) {
   // "כל מה שקשור ל…" / "הכל על …" = the defects …
   const typed = String(text == null ? '' : text).split(/\s+/).filter(Boolean).map((w) => AND_WHICH[words(w)[0]] || w), clean = typed.map((w) => words(w)[0]);
   const what = (i) => clean[i] === WHAT && /^ש./.test(clean[i + 1] || '');
-  let given = typed.map((w, i) => (clean[i] && isAny(clean[i], LIST_WORD) ? 'הליקויים' : clean[i] === CLOSED_ONE && STATE_KEY.has(clean[i - 1]) ? 'סגורים'
+  const many = asDefects(clean);
+  let given = typed.map((w, i) => (many[i] || (clean[i] && isAny(clean[i], LIST_WORD)) ? 'הליקויים' : clean[i] === CLOSED_ONE && STATE_KEY.has(clean[i - 1]) ? 'סגורים'
     : what(i) || (ALL.has(clean[i]) && ABOUT.has(clean[i + 1])) ? 'הליקויים' : w)).join(' ');
   let onTop = typed.some((w, i) => what(i) && !EVERY.has(clean[i - 1]));
   let first = parseCommand(given, project);
@@ -230,4 +250,33 @@ export function listQuestion(text, project, projectId, here) {
   if (!list || list.kind !== 'go') return null;
   const buildings = (project.buildings || []).slice(0, MAX_BUILDINGS).map((b) => ({ id: b.id, label: b.name }));
   return { said: said.join(' '), guess: { url: list.url, where: list.where }, kinds: buildings.length ? ['page', 'building'] : ['page'], buildings, hasPage: false, span: null, guessPage: null, place: { building: null, unit: null } };
+}
+
+// "ועכשיו קחי אותי לבטיחות", "אז ליומן העבודה", "בהמשך לזה תעבירי אותי לתוכניות" (#640): the words a sentence may open with come before a sentence
+// that goes to a page too — and so does a word that asks for a list, when the sentence is no list after all ("תני לי את הליקויים של דירה 2 בניין 1",
+// "אפשר לראות את הליקויים של בניין 2": no filter, so it is the defects page of that place).
+//   -> the sentence without them (after the greeting, which stays) | null when it opens with none of them
+export function withoutOpening(text, project) {
+  const given = String(text == null ? '' : text), first = parseCommand(given, project), t0 = words(given);
+  if (t0.length !== first.tokens.length) return null;
+  let a = 0; while (a < t0.length && (first.tokens[a].k === 'fill' || first.tokens[a].k === 'sep')) a++;
+  let b = a;
+  for (;;) { const n = at(t0, b, ON_TOP); if (n) b += n; else if (OPENERS.has(t0[b]) || ASK.has(t0[b]) || t0[b] === TO_SEE || (b > a && t0[b] === ',')) b++; else break; }
+  return b > a && b < t0.length ? first.tokens.filter((x, i) => i < a || i >= b).map((x) => x.w).join(' ') : null;
+}
+
+// "מה הליקויים של דירה 2 בניין 1?", "אילו ליקויים יש בבניין 2?" (#640): which defects a place has, with no filter — that is the defects page of the place.
+//   -> the sentence without its question word | null when it is not such a question (any other question stays what she cannot do yet)
+export function withoutWhich(text, project) {
+  const first = parseCommand(String(text == null ? '' : text), project);
+  if (!first.cannot) return null;
+  const which = first.tokens.findIndex((x) => x.k !== 'fill' && x.k !== 'sep');
+  return which >= 0 && WHICH.has(words(first.tokens[which].w)[0]) ? first.tokens.filter((x, i) => i !== which).map((x) => x.w).join(' ') : null;
+}
+
+// "תראי לי את הליקוי בדירה 2 בניין 1" (#640): a place and no filter is not a list — it is the defects page of that place. The singular is read
+// there as it is read in a list. -> the sentence with that word said as "הליקויים" | null when nothing in it is read so
+export function inPlural(text) {
+  const typed = String(text == null ? '' : text).split(/\s+/).filter(Boolean), many = asDefects(typed.map((w) => words(w)[0]));
+  return many.some(Boolean) ? typed.map((w, i) => (many[i] ? 'הליקויים' : w)).join(' ') : null;
 }

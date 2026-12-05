@@ -192,8 +192,9 @@ describe('what is not a list stays exactly as it was', () => {
     expect(ask('בניין 2 דירה 1 חלון שבור')).toMatchObject({ kind: 'later', guess: { url: '/projects/P/units/b2-u1/defects' } });
     expect(ask('פתחי ליקוי בבניין 2, חשמל, שקע לא עובד').kind).toBe('later');
     expect(ask('בניין 2, דירה 1, אינסטלטור, ברז דולף').kind).toBe('later');
-    for (const text of ['כמה ליקויים פתוחים יש אצל החשמלאי', 'כמה ליקויים באיחור?', 'סגור את הליקויים של החשמלאי', 'תסגרי את הליקויים של החשמלאי', 'סגרי את הליקויים הפתוחים של אלקטרה', 'תאשרי את ליקוי 12', 'מה הליקויים?',
+    for (const text of ['כמה ליקויים פתוחים יש אצל החשמלאי', 'כמה ליקויים באיחור?', 'סגור את הליקויים של החשמלאי', 'תסגרי את הליקויים של החשמלאי', 'סגרי את הליקויים הפתוחים של אלקטרה', 'תאשרי את ליקוי 12',
       'מי אחראי על הליקויים הפתוחים', 'מהדירות שבמצב חמור תוכלי לסנן לי איזה מהם קשורים לחברת החשמל']) expect([text, ask(text)]).toEqual([text, { kind: 'say', text: TEXT.cannot }]);
+    expect(ask('מה הליקויים?')).toEqual({ kind: 'go', url: '/projects/P/control?workMode=defects', where: 'הליקויים של הפרויקט' });   // #640: which defects there are — their page (until #640 she said she cannot)
     expect(ask('הליקויים הראשי')).toMatchObject({ kind: 'ask', said: 'הראשי' });
     expect(ask('תראי לי את כל הדירות שחסר לי בהם קרמיקה').kind).toBe('ask');
   });
