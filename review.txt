@@ -23321,3 +23321,455 @@ V4 (nothing to answer).
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#643 (06.12)
+================================================================================
+The first real request to the AI model: a connection test on the admin page, the ledger of the month and the cap
+Backend + frontend. 5 new files, 3 replaced (F1–F8, extracted by script). No git, no deploy, deploy.sh not run.
+
+STEP 0 (before any edit; read-only, no git)
+$ wc -c review.txt
+1386882 review.txt
+8bf8ff671fee2649d33ca17155085405c9c831445789f6bf9fe70a10c3a91281  review.txt
+$ wc -c attached_assets/Pasted--643-The-first-real-request-to-the-AI-model-a-connectio_1796566734974.txt; md5sum attached_assets/Pasted--643-The-first-real-request-to-the-AI-model-a-connectio_1796566734974.txt
+92746 attached_assets/Pasted--643-The-first-real-request-to-the-AI-model-a-connectio_1796566734974.txt
+603a93509f8cc774c2b5f8935c372e5f  attached_assets/Pasted--643-The-first-real-request-to-the-AI-model-a-connectio_1796566734974.txt
+$ md5sum -c (3 + 14 CONTEXT values)
+backend/contractor_ops/config_router.py: OK
+frontend/src/components/admin/AssistantModelRow.jsx: OK
+frontend/src/services/assistantModelService.js: OK
+backend/contractor_ops/assistant_model.py: OK
+backend/contractor_ops/rate_limit.py: OK
+backend/contractor_ops/platform_flags.py: OK
+backend/contractor_ops/router.py: OK
+backend/tests/test_assistant_model.py: OK
+backend/tests/test_assistant_mode.py: OK
+backend/tests/test_platform_flags.py: OK
+backend/requirements.txt: OK
+frontend/src/components/admin/PlatformFeatureToggles.js: OK
+frontend/src/components/admin/AssistantModeRow.jsx: OK
+frontend/src/services/api.js: OK
+frontend/src/index.css: OK
+frontend/package.json: OK
+frontend/tailwind.config.js: OK
+(exit 0)
+$ ls of the five new paths
+ls: cannot access 'backend/contractor_ops/assistant_model_usage.py': No such file or directory
+ls: cannot access 'backend/contractor_ops/assistant_model_client.py': No such file or directory
+ls: cannot access 'backend/tests/test_assistant_model_usage.py': No such file or directory
+ls: cannot access 'backend/tests/test_assistant_model_client.py': No such file or directory
+ls: cannot access 'frontend/src/components/admin/AssistantModelCheck.jsx': No such file or directory
+(exit 2)
+review.txt: 1386882 bytes (expected 1386882; < 2 MB). Spec file: 92746 bytes, md5 603a93509f8cc774c2b5f8935c372e5f (as expected).
+Copies of the three replaced files kept under /tmp/batch643/before/ (md5 = the CONTEXT BEFORE values).
+
+Extraction: F1–F8 extracted by a python script to /tmp/batch643/new — every block from the line after the dashed
+line under its title to the empty line before the next dashed line (F8 too: it ends before the dashed line above
+"END OF SPEC"). Checked there (md5, lines, bytes; 0 tabs, 0 trailing spaces), then copied into place as whole files:
+  F1 backend/contractor_ops/assistant_model_usage.py 137 6864 bd4bf340ee235dc1e51a2dc85a697984
+  F2 backend/contractor_ops/assistant_model_client.py 139 7273 9b0d7715688b855d5d9db71ede9ca505
+  F3 backend/tests/test_assistant_model_usage.py 315 13684 cbaebe61add51f6948b98b5fbb6578cd
+  F4 backend/tests/test_assistant_model_client.py 176 10417 b517cc0078b845935b9b6983dd54967f
+  F5 frontend/src/components/admin/AssistantModelCheck.jsx 82 4847 9323fda2683f2785fcf82d0f02c9ab17
+  F6 backend/contractor_ops/config_router.py 162 8614 c528081fbab17e007aed769f2380f387
+  F7 frontend/src/components/admin/AssistantModelRow.jsx 111 6103 1e11c9cd26b555a510a73b57bb0f2e33
+  F8 frontend/src/services/assistantModelService.js 22 1206 f863c2c04f525712ee3784a01a1496f0
+
+--------------------------------------------------------------------------------
+V1 the code
+--------------------------------------------------------------------------------
+$ diff -u /tmp/batch643/before/config_router.py backend/contractor_ops/config_router.py
+--- /tmp/batch643/before/config_router.py	2026-12-06 12:42:31.089509272 +0000
++++ backend/contractor_ops/config_router.py	2026-12-06 14:58:43.665468926 +0000
+@@ -67,8 +67,9 @@
+     return {'ok': True, 'mode': mode, 'updated_at': stored['updated_at'], 'updated_by': user['id']}
+ 
+ 
+-# The AI model behind the assistant: its own switch (off / admin) and which model is used. Super admin only.
+-# The key of the provider never leaves the server: these answers say only whether one is configured.
++# The AI model behind the assistant: its own switch (off / admin), which model is used, the cap of the month, and a
++# connection test. Super admin only. The key of the provider never leaves the server: these answers say only
++# whether one is configured.
+ def _model_answer(settings: dict) -> dict:
+     from contractor_ops.assistant_model import MODELS, MODEL_MODES, DEFAULT_MODEL, key_configured
+     return {**settings, 'modes': list(MODEL_MODES), 'models': list(MODELS), 'default_model': DEFAULT_MODEL,
+@@ -79,33 +80,83 @@
+ async def admin_get_assistant_model(user: dict = Depends(require_super_admin)):
+     from contractor_ops.router import get_db
+     from contractor_ops.assistant_model import get_model_settings
+-    return _model_answer(await get_model_settings(get_db()))
++    from contractor_ops.assistant_model_usage import month_summary
++    db = get_db()
++    return {**_model_answer(await get_model_settings(db)), 'usage': await month_summary(db)}
+ 
+ 
+ @router.patch("/admin/config/assistant-model")
+ async def admin_set_assistant_model(request: Request, user: dict = Depends(require_super_admin)):
+     import uuid
++    from datetime import datetime, timezone
+     from contractor_ops.router import get_db
+-    from contractor_ops.assistant_model import MODELS, MODEL_MODES, key_configured, set_model_settings
++    from contractor_ops.assistant_model import MODELS, MODEL_MODES, get_model_settings, key_configured, set_model_settings
++    from contractor_ops.assistant_model_usage import CAPS_USD, month_summary, set_cap_usd
+     try:
+         body = await request.json()
+     except Exception:
+         body = None
+     mode = body.get('mode') if isinstance(body, dict) else None
+     model = body.get('model') if isinstance(body, dict) else None
+-    if mode is None and model is None:
+-        raise HTTPException(status_code=400, detail='mode or model is required')
++    cap = body.get('cap_usd') if isinstance(body, dict) else None
++    if mode is None and model is None and cap is None:
++        raise HTTPException(status_code=400, detail='mode, model or cap_usd is required')
+     if mode is not None and (not isinstance(mode, str) or mode not in MODEL_MODES):
+         raise HTTPException(status_code=400, detail='mode must be one of: off, admin')
+     if model is not None and (not isinstance(model, str) or model not in MODELS):
+         raise HTTPException(status_code=400, detail='unknown model')
++    if cap is not None and (type(cap) is not int or cap not in CAPS_USD):
++        raise HTTPException(status_code=400, detail='cap_usd must be one of: 1, 2, 5, 10, 20')
+     if mode is not None and mode != 'off' and not key_configured():
+         raise HTTPException(status_code=409, detail='אי אפשר להפעיל את המודל: בשרת לא מוגדר מפתח.')
+     db = get_db()
+-    settings = await set_model_settings(db, user['id'], mode=mode, model=model)
++    if mode is not None or model is not None:
++        await set_model_settings(db, user['id'], mode=mode, model=model)
++    if cap is not None:
++        await set_cap_usd(db, cap, user['id'])
++    sent = (('mode', mode), ('model', model), ('cap_usd', cap))
+     await db.audit_events.insert_one({
+         'id': str(uuid.uuid4()), 'event_type': 'set_assistant_model', 'entity_type': 'platform',
+-        'actor_id': user['id'], 'payload': {k: v for k, v in (('mode', mode), ('model', model)) if v is not None},
+-        'created_at': settings['updated_at'],
++        'actor_id': user['id'], 'payload': {k: v for k, v in sent if v is not None},
++        'created_at': datetime.now(timezone.utc).isoformat(),
+     })
+-    return {'ok': True, **_model_answer(settings)}
++    return {'ok': True, **_model_answer(await get_model_settings(db)), 'usage': await month_summary(db)}
++
++
++# The connection test: one small real request to the model that is chosen now. It sends a fixed text — nothing of a
++# user, nothing of the app. The guards, in this order: the model's own switch, the key, the pace (5 a minute), and
++# the cap of the month (the worst case of the call is reserved before it goes out).
++_TEST_SYSTEM = 'This is a connection test. Reply with the single word: OK'
++_TEST_USER = 'ping'
++_TEST_MAX_TOKENS = 64
++_TEST_MAX_INPUT_TOKENS = 200
++_TEST_PER_MINUTE = 5
++
++
++@router.post("/admin/config/assistant-model/test")
++async def admin_test_assistant_model(user: dict = Depends(require_super_admin)):
++    from contractor_ops.router import get_db
++    from contractor_ops.assistant_model import get_model_settings, key_configured
++    from contractor_ops.assistant_model_client import ask, explain
++    from contractor_ops.assistant_model_usage import month_summary, run_guarded
++    from contractor_ops.rate_limit import check_reminder_rate_limit
++    db = get_db()
++    settings = await get_model_settings(db)
++    if settings['mode'] == 'off':
++        raise HTTPException(status_code=409, detail='המודל כבוי. כדי לבדוק חיבור צריך להדליק "רק אני".')
++    if not key_configured():
++        raise HTTPException(status_code=409, detail='אי אפשר לבדוק חיבור: בשרת לא מוגדר מפתח.')
++    if not await check_reminder_rate_limit('assistant_model_test', user['id'], _TEST_PER_MINUTE, 60):
++        raise HTTPException(status_code=429, detail='יותר מדי בדיקות. נסה שוב בעוד דקה.')
++    model = settings['model']
++    answer = await run_guarded(
++        db, kind='test', actor_id=user['id'], model=model,
++        max_input_tokens=_TEST_MAX_INPUT_TOKENS, max_tokens=_TEST_MAX_TOKENS,
++        call=lambda: ask(model, _TEST_SYSTEM, _TEST_USER, _TEST_MAX_TOKENS),
++    )
++    if answer is None:
++        raise HTTPException(status_code=429, detail='הגעת לתקרה החודשית. השרת לא פונה למודל עד שהחודש יתחלף או שהתקרה תעלה.')
++    failed = None if answer['ok'] else {k: answer[k] for k in ('status', 'error', 'message', 'request_id')}
++    return {'ok': answer['ok'], 'model': model, 'message': explain(answer), 'duration_ms': answer['duration_ms'],
++            'input_tokens': answer['input_tokens'], 'output_tokens': answer['output_tokens'],
++            'cost_usd': answer['cost_usd'], 'provider': failed, 'usage': await month_summary(db)}
+(exit 1)
+$ diff -u /tmp/batch643/before/AssistantModelRow.jsx frontend/src/components/admin/AssistantModelRow.jsx
+--- /tmp/batch643/before/AssistantModelRow.jsx	2026-12-06 12:42:31.089509272 +0000
++++ frontend/src/components/admin/AssistantModelRow.jsx	2026-12-06 14:58:43.667565667 +0000
+@@ -1,11 +1,13 @@
+ // The AI model behind the assistant, inside the admin card "הגדרות פלטפורמה": its own switch (off / only the super admins), which model is used,
+ // and whether the server has a key for it. Viola's own switch is the row above this one; with the model off she works with her fixed rules alone.
+ // "כולם" is not offered yet: it comes with the consent screen. Without a key on the server the model cannot be turned on.
++// Under the line about the key: the connection test, the calls of the month and the cap (AssistantModelCheck.jsx).
+ // The row loads and saves by itself (services/assistantModelService.js).
+ import React, { useEffect, useState } from 'react';
+ import { AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react';
+ import { toast } from 'sonner';
+ import { assistantModelService } from '../../services/assistantModelService';
++import AssistantModelCheck from './AssistantModelCheck';
+ 
+ const MODES = [
+   { mode: 'off', label: 'כבוי', status: 'כבוי — ויולה עובדת רק עם הכללים הקבועים שלה', saved: 'המודל כבוי' },
+@@ -92,6 +94,14 @@
+             {hasKey ? <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" aria-hidden="true" /> : <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />}
+             <span>{hasKey ? 'מפתח בשרת: מוגדר' : 'מפתח בשרת: חסר. בלי מפתח אי אפשר להפעיל את המודל.'}</span>
+           </div>
++          <AssistantModelCheck
++            key={`${config.mode}|${config.model}`}
++            config={config}
++            busy={saving}
++            modelName={(NAMES[config.model] || config.model).split(' — ')[0]}
++            onSave={save}
++            onUsage={(usage) => setConfig((c) => ({ ...c, usage }))}
++          />
+           <div className="text-xs text-slate-400 mt-2">"כולם" ייפתח אחרי שיהיה מסך הסכמה למשתמשים.</div>
+           {config?.updated_at && <div className="text-xs text-slate-400 mt-1">עודכן {new Date(config.updated_at).toLocaleString('he-IL')}</div>}
+         </>
+(exit 1)
+$ diff -u /tmp/batch643/before/assistantModelService.js frontend/src/services/assistantModelService.js
+--- /tmp/batch643/before/assistantModelService.js	2026-12-06 12:42:31.089509272 +0000
++++ frontend/src/services/assistantModelService.js	2026-12-06 14:58:43.669049840 +0000
+@@ -1,5 +1,6 @@
+ // The AI model behind the assistant (super admin only): its own switch ('off' | 'admin'), which model is used, and whether the server has a key for it.
+-// Server: GET / PATCH /api/admin/config/assistant-model. The key itself never reaches the browser — only "there is one" / "there is none".
++// Also: the cap of the month, the calls of the month, and a connection test (one small real request to the model).
++// Server: GET / PATCH /api/admin/config/assistant-model, POST …/test. The key itself never reaches the browser — only "there is one" / "there is none".
+ import axios from 'axios';
+ import { API, getAuthHeader } from './api';
+ 
+@@ -8,9 +9,14 @@
+     const response = await axios.get(`${API}/admin/config/assistant-model`, { headers: getAuthHeader() });
+     return response.data;
+   },
+-  // change = { mode } | { model } | both
++  // change = { mode } | { model } | { cap_usd }, or several of them
+   async set(change) {
+     const response = await axios.patch(`${API}/admin/config/assistant-model`, change, { headers: getAuthHeader() });
+     return response.data;
+   },
++  // one small fixed request to the model that is chosen now: did the provider answer, and what did it cost
++  async test() {
++    const response = await axios.post(`${API}/admin/config/assistant-model/test`, {}, { headers: getAuthHeader() });
++    return response.data;
++  },
+ };
+(exit 1)
+$ head -n 12 backend/contractor_ops/assistant_model_usage.py
+"""What the AI model costs: the price list, the cap of the month, and the ledger of calls.
+
+Money is counted in whole numbers of micro-cents (a cent is 1,000,000 of them, a dollar 100,000,000): a price in
+cents per million tokens times a number of tokens is exactly a number of micro-cents. Before a call goes out its
+worst case is RESERVED against the cap of the month, in one atomic update; when the answer arrives the reservation
+is settled to what the call really cost. So a month never goes over its cap, also when calls run side by side, and
+a call whose fate is not known keeps its whole reservation: the mistake is always on the safe side.
+Nothing of what was asked or answered is kept here — numbers only."""
+import logging
+import uuid
+from datetime import datetime, timezone
+137 backend/contractor_ops/assistant_model_usage.py
+6864 backend/contractor_ops/assistant_model_usage.py
+bd4bf340ee235dc1e51a2dc85a697984  backend/contractor_ops/assistant_model_usage.py
+$ head -n 12 backend/contractor_ops/assistant_model_client.py
+"""The one place that talks to the provider of the AI model.
+
+One request, one answer: no streaming, no tools, no retries, no redirects. What goes out: the model, a limit on the
+answer, the system text and the user's text. What comes back to the caller: whether it worked, the text, the token
+counts the provider reports, and — when it did not work — the provider's status and the type of its error.
+The key is read from the environment of the server at the moment of the call. It goes into the Authorization header
+of that one request and nowhere else: it is never returned, stored or logged, and a message of the provider is
+scrubbed of anything that is or looks like a key before it leaves this module."""
+import json
+import os
+import re
+import time
+139 backend/contractor_ops/assistant_model_client.py
+7273 backend/contractor_ops/assistant_model_client.py
+9b0d7715688b855d5d9db71ede9ca505  backend/contractor_ops/assistant_model_client.py
+$ head -n 12 backend/tests/test_assistant_model_usage.py
+import asyncio
+from datetime import datetime, timezone
+
+import pytest
+
+from contractor_ops import assistant_model_usage as usage
+from contractor_ops.assistant_model import MODELS
+
+SONNET = 'claude-sonnet-5-5'
+USD = usage.MICROCENTS_PER_USD
+315 backend/tests/test_assistant_model_usage.py
+13684 backend/tests/test_assistant_model_usage.py
+cbaebe61add51f6948b98b5fbb6578cd  backend/tests/test_assistant_model_usage.py
+$ head -n 12 backend/tests/test_assistant_model_client.py
+import asyncio
+import json
+
+import httpx
+import pytest
+
+from contractor_ops import assistant_model
+from contractor_ops import assistant_model_client as client
+
+MARK = 'TEST-KEY-MARKER-0123456789'
+LOOKS_LIKE_A_KEY = 'sk-' + 'ant-' + 'api03-AAAA_bbbb-1234'   # put together here, so that no file holds anything in the shape of a key
+SONNET = 'claude-sonnet-5-5'
+176 backend/tests/test_assistant_model_client.py
+10417 backend/tests/test_assistant_model_client.py
+b517cc0078b845935b9b6983dd54967f  backend/tests/test_assistant_model_client.py
+$ head -n 12 frontend/src/components/admin/AssistantModelCheck.jsx
+// The connection test and the money of the month, inside the row of the model on the admin page (AssistantModelRow.jsx).
+// "בדיקת חיבור" sends one small fixed request to the model that is chosen now: the only thing on this page that costs money, and very little.
+// Under it: the calls of this month and what they cost, against the cap of the month, and the list the cap is chosen from.
+// The server refuses a test when the model is off, when it has no key, when tests come too fast and when the cap is reached: here its sentence is shown.
+import React, { useState } from 'react';
+import { AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react';
+import { assistantModelService } from '../../services/assistantModelService';
+
+const money = (usd) => '$' + (usd > 0 && usd < 0.01 ? usd.toFixed(4) : usd.toFixed(2));
+const calls = (n) => (n === 1 ? 'קריאה אחת' : `${n} קריאות`);
+const hebrew = (text) => typeof text === 'string' && /[א-ת]/.test(text);
+82 frontend/src/components/admin/AssistantModelCheck.jsx
+4847 frontend/src/components/admin/AssistantModelCheck.jsx
+9323fda2683f2785fcf82d0f02c9ab17  frontend/src/components/admin/AssistantModelCheck.jsx
+
+--------------------------------------------------------------------------------
+V2 lines added/removed (no git; counted from diff -u)
+--------------------------------------------------------------------------------
+assistant_model_usage.py NEW +137
+assistant_model_client.py NEW +139
+test_assistant_model_usage.py NEW +315
+test_assistant_model_client.py NEW +176
+AssistantModelCheck.jsx NEW +82
+config_router.py +61/-10 (111 -> 162 lines)
+AssistantModelRow.jsx +10/-0 (101 -> 111 lines)
+assistantModelService.js +8/-2 (16 -> 22 lines)
+All eight equal the expected values.
+
+--------------------------------------------------------------------------------
+V3 what was run
+--------------------------------------------------------------------------------
+T1 md5sum (all 22 equal the expected values):
+  bd4bf340ee235dc1e51a2dc85a697984  backend/contractor_ops/assistant_model_usage.py
+  9b0d7715688b855d5d9db71ede9ca505  backend/contractor_ops/assistant_model_client.py
+  cbaebe61add51f6948b98b5fbb6578cd  backend/tests/test_assistant_model_usage.py
+  b517cc0078b845935b9b6983dd54967f  backend/tests/test_assistant_model_client.py
+  9323fda2683f2785fcf82d0f02c9ab17  frontend/src/components/admin/AssistantModelCheck.jsx
+  c528081fbab17e007aed769f2380f387  backend/contractor_ops/config_router.py
+  1e11c9cd26b555a510a73b57bb0f2e33  frontend/src/components/admin/AssistantModelRow.jsx
+  f863c2c04f525712ee3784a01a1496f0  frontend/src/services/assistantModelService.js
+  55407e1af34ee79e08728ba3c2024a2f  backend/contractor_ops/assistant_model.py
+  124a4957da796c884813e904f8bc706e  backend/contractor_ops/rate_limit.py
+  b067f6c95b47abe9e9eab911f5a621ed  backend/contractor_ops/platform_flags.py
+  0dc019153058f2f2f8c5a5aa9c82ade8  backend/contractor_ops/router.py
+  92157dcfb61fa2e25fad338c03e95924  backend/tests/test_assistant_model.py
+  61a58b95efda29c0d2d9beebd74411ef  backend/tests/test_assistant_mode.py
+  e5f72d443f2ca1fb0561307859a11115  backend/tests/test_platform_flags.py
+  1ced35f6f8639013771892f611b9d9fb  backend/requirements.txt
+  194b699ed0c055de52bcafd776b7b990  frontend/src/components/admin/PlatformFeatureToggles.js
+  316a0b81f386725640b76c7093b32cee  frontend/src/components/admin/AssistantModeRow.jsx
+  d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+  267bf6ab4aa5e330571dc1f56a9f0edb  frontend/src/index.css
+  d01d89c23d5a2221e92b51bc71444385  frontend/package.json
+  e3a7a6c4c818cbefd0d1fa588de62aae  frontend/tailwind.config.js
+  md5sum -c -> 22 OK, exit 0
+
+T2 wc -l:
+  137 backend/contractor_ops/assistant_model_usage.py
+  139 backend/contractor_ops/assistant_model_client.py
+  315 backend/tests/test_assistant_model_usage.py
+  176 backend/tests/test_assistant_model_client.py
+   82 frontend/src/components/admin/AssistantModelCheck.jsx
+  162 backend/contractor_ops/config_router.py
+  111 frontend/src/components/admin/AssistantModelRow.jsx
+   22 frontend/src/services/assistantModelService.js
+ 1144 total
+
+T3 the ten greps, from the workspace root, as written (run before compileall and pytest):
+  $ grep -rlE 'assistant_model_usage|assistant_model_client|AssistantModelCheck|assistant-model/test|api\.anthropic\.com' --include='*.py' --include='*.js' --include='*.jsx' backend/contractor_ops backend/tests frontend/src/services frontend/src/components/admin | LC_ALL=C sort
+  backend/contractor_ops/assistant_model_client.py
+  backend/contractor_ops/assistant_model_usage.py
+  backend/contractor_ops/config_router.py
+  backend/tests/test_assistant_model_client.py
+  backend/tests/test_assistant_model_usage.py
+  frontend/src/components/admin/AssistantModelCheck.jsx
+  frontend/src/components/admin/AssistantModelRow.jsx
+  frontend/src/services/assistantModelService.js
+  (exit 0)
+  $ grep -c '@router\.' backend/contractor_ops/config_router.py
+  6
+  (exit 0)
+  $ grep -c 'Depends(require_super_admin)' backend/contractor_ops/config_router.py
+  5
+  (exit 0)
+  $ grep -c 'os.environ' backend/contractor_ops/assistant_model.py backend/contractor_ops/assistant_model_client.py backend/contractor_ops/assistant_model_usage.py backend/contractor_ops/config_router.py
+  backend/contractor_ops/assistant_model.py:1
+  backend/contractor_ops/assistant_model_client.py:2
+  backend/contractor_ops/assistant_model_usage.py:0
+  backend/contractor_ops/config_router.py:0
+  (exit 0)
+  $ grep -l 'Bearer' backend/contractor_ops/assistant_model_client.py backend/contractor_ops/assistant_model_usage.py backend/contractor_ops/config_router.py frontend/src/components/admin/AssistantModelCheck.jsx frontend/src/services/assistantModelService.js
+  backend/contractor_ops/assistant_model_client.py
+  (exit 0)
+  $ grep -cE 'temperature|top_p|top_k|x-api-key' backend/contractor_ops/assistant_model_client.py
+  0
+  (exit 1)
+  $ grep -n 'logger\.' backend/contractor_ops/assistant_model_usage.py backend/contractor_ops/assistant_model_client.py
+  backend/contractor_ops/assistant_model_usage.py:134:        logger.info('[ASSISTANT_MODEL] kind=%s actor=%s model=%s ok=%s status=%s error=%s in=%s out=%s microcents=%s ms=%s',
+  (exit 0)
+  $ grep -c 'check_reminder_rate_limit' backend/contractor_ops/config_router.py
+  2
+  (exit 0)
+  $ grep -cE 'localStorage|sessionStorage|document\.cookie|innerHTML' frontend/src/components/admin/AssistantModelCheck.jsx frontend/src/components/admin/AssistantModelRow.jsx frontend/src/services/assistantModelService.js
+  frontend/src/components/admin/AssistantModelCheck.jsx:0
+  frontend/src/components/admin/AssistantModelRow.jsx:0
+  frontend/src/services/assistantModelService.js:0
+  (exit 1)
+  $ grep -c 'AssistantModelCheck' frontend/src/components/admin/AssistantModelRow.jsx
+  3
+  (exit 0)
+  (a grep -c that prints 0 ends with exit status 1 — the expected result; here T3.6 and T3.9 print 0, exit 1.)
+
+T4 python3 -m compileall backend/ -q ; echo "compileall exit: $?"
+  compileall exit: 0
+
+T5 python3 -c "import httpx; print(httpx.__version__)" && cd backend && python3 -m pytest tests/test_assistant_model_client.py tests/test_assistant_model_usage.py tests/test_assistant_model.py tests/test_assistant_mode.py tests/test_platform_flags.py -q
+  httpx.__version__ -> 0.28.1
+  ........................................................................ [ 36%]
+  ........................................................................ [ 73%]
+  ...................................................                      [100%]
+  195 passed in 1.95s
+  (pytest exit 0)
+
+T6 GET /api/config/features (only if backend already runs; POST .../assistant-model/test not called):
+  backend not running in the workspace
+
+T7 cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch643/verified-build npm run build
+  Compiled successfully.   (build exit 0)
+  find /tmp/batch643/verified-build -type f | wc -l -> 350   (expected 350)
+  ls static/js | grep '^main.*js$' -> main.70c7dfc4.js
+  ls static/css -> main.867bd95e.css
+  Browser: not run — local harness.
+
+T8 files created or edited in this run:
+  backend/contractor_ops/assistant_model_usage.py            (new)
+  backend/contractor_ops/assistant_model_client.py           (new)
+  backend/tests/test_assistant_model_usage.py                (new)
+  backend/tests/test_assistant_model_client.py               (new)
+  frontend/src/components/admin/AssistantModelCheck.jsx      (new)
+  backend/contractor_ops/config_router.py                    (replaced)
+  frontend/src/components/admin/AssistantModelRow.jsx        (replaced)
+  frontend/src/services/assistantModelService.js             (replaced)
+  attached_assets/batch643-review-section.txt                (this section)
+  plus scratch under /tmp/batch643 (before/, new/, verified-build/, logs). Nothing else.
+
+Extra checks (read-only):
+  review.txt sha256 before: 8bf8ff671fee2649d33ca17155085405c9c831445789f6bf9fe70a10c3a91281
+  review.txt sha256 after:  8bf8ff671fee2649d33ca17155085405c9c831445789f6bf9fe70a10c3a91281   -> sha256sum -c: review.txt: OK (the same; untouched)
+  md5 tree comparison of frontend/ and backend/ (node_modules, __pycache__, *.pyc and .pytest_cache excluded),
+  before (2920 files) vs after the run (2925 files): exactly eight differences — 5 added, 3 changed, nothing else:
+    added backend/contractor_ops/assistant_model_client.py
+    added backend/contractor_ops/assistant_model_usage.py
+    added backend/tests/test_assistant_model_client.py
+    added backend/tests/test_assistant_model_usage.py
+    added frontend/src/components/admin/AssistantModelCheck.jsx
+    changed backend/contractor_ops/config_router.py
+    changed frontend/src/components/admin/AssistantModelRow.jsx
+    changed frontend/src/services/assistantModelService.js
+
+--------------------------------------------------------------------------------
+V4 (nothing to answer).
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
