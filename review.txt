@@ -23773,3 +23773,445 @@ V4 (nothing to answer).
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#644 (06.12)
+================================================================================
+Viola asks the AI model which page was meant, when her own rules did not understand (super admins only)
+Backend + frontend. 5 new files, 3 replaced (F1–F8, extracted by script). No git, no deploy, deploy.sh not run.
+
+STEP 0 (before any edit; read-only, no git)
+$ wc -c review.txt
+1414761 review.txt
+0cdb21cb2373e074659a66d94603963227bb4090f42d9a522628cc50eef8c589  review.txt
+$ wc -c attached_assets/Pasted--644-Viola-asks-the-AI-model-which-page-was-meant-when-_1796585092360.txt; md5sum attached_assets/Pasted--644-Viola-asks-the-AI-model-which-page-was-meant-when-_1796585092360.txt
+97949 attached_assets/Pasted--644-Viola-asks-the-AI-model-which-page-was-meant-when-_1796585092360.txt
+ed5e4df3df47657f80edbca50871281f  attached_assets/Pasted--644-Viola-asks-the-AI-model-which-page-was-meant-when-_1796585092360.txt
+$ md5sum -c (3 + 31 CONTEXT values)
+backend/contractor_ops/config_router.py: OK
+frontend/src/components/assistant/AssistantSheet.jsx: OK
+frontend/src/components/admin/AssistantModelCheck.jsx: OK
+backend/contractor_ops/assistant_model.py: OK
+backend/contractor_ops/assistant_model_client.py: OK
+backend/contractor_ops/assistant_model_usage.py: OK
+backend/tests/test_assistant_model_client.py: OK
+backend/tests/test_assistant_model_usage.py: OK
+backend/tests/test_assistant_model.py: OK
+backend/tests/test_assistant_mode.py: OK
+backend/tests/test_platform_flags.py: OK
+backend/requirements.txt: OK
+frontend/src/utils/assistantGo.js: OK
+frontend/src/utils/assistantAsk.js: OK
+frontend/src/utils/assistantParser.js: OK
+frontend/src/utils/assistantNotebook.js: OK
+frontend/src/components/assistant/AssistantReply.jsx: OK
+frontend/src/components/assistant/AssistantButton.jsx: OK
+frontend/src/components/assistant/useArrival.js: OK
+frontend/src/services/api.js: OK
+frontend/src/components/admin/AssistantModelRow.jsx: OK
+frontend/src/services/assistantModelService.js: OK
+frontend/src/utils/__tests__/assistantParser.test.js: OK
+frontend/src/utils/__tests__/assistantAsk.test.js: OK
+frontend/src/utils/__tests__/assistantHelp.test.js: OK
+frontend/src/utils/__tests__/assistantHere.test.js: OK
+frontend/src/utils/__tests__/assistantList.test.js: OK
+frontend/src/utils/__tests__/assistantViola.test.js: OK
+frontend/src/utils/__tests__/assistantArrival.test.js: OK
+frontend/src/index.css: OK
+frontend/package.json: OK
+frontend/tailwind.config.js: OK
+backend/contractor_ops/rate_limit.py: OK
+backend/contractor_ops/router.py: OK
+(exit 0)
+$ ls of the five new paths
+ls: cannot access 'backend/contractor_ops/assistant_understand.py': No such file or directory
+ls: cannot access 'backend/tests/test_assistant_understand.py': No such file or directory
+ls: cannot access 'frontend/src/utils/assistantModel.js': No such file or directory
+ls: cannot access 'frontend/src/services/assistantUnderstandService.js': No such file or directory
+ls: cannot access 'frontend/src/utils/__tests__/assistantModel.test.js': No such file or directory
+(exit 2)
+review.txt: 1414761 bytes (expected 1414761; < 2 MB). Spec file: 97949 bytes, md5 ed5e4df3df47657f80edbca50871281f (as expected).
+Copies of the three replaced files kept under /tmp/batch644/before/ (md5 = the CONTEXT BEFORE values).
+
+Extraction: F1–F8 extracted by a python script to /tmp/batch644/new — every block from the line after the dashed
+line under its title to the empty line before the next dashed line (F8 too: it ends before the dashed line above
+"END OF SPEC"). Checked there (md5, lines, bytes; 0 tabs, 0 trailing spaces), then copied into place as whole files:
+  F1 backend/contractor_ops/assistant_understand.py 114 6671 9e36f4a9f40e2b3bc5a9e806bf44691b
+  F2 backend/tests/test_assistant_understand.py 242 12957 42bd3e148e7f9493c4516efad4cc24e4
+  F3 frontend/src/utils/assistantModel.js 29 2447 f4d6030d5ad29ae28107d0fd12813403
+  F4 frontend/src/services/assistantUnderstandService.js 24 1481 918a27298b25af691b18b0c52c96d8d5
+  F5 frontend/src/utils/__tests__/assistantModel.test.js 90 7477 200bdb3865d0b86d484efc813fbf6cac
+  F6 backend/contractor_ops/config_router.py 191 10513 810f948b93bf63cfa555739a875c831b
+  F7 frontend/src/components/assistant/AssistantSheet.jsx 191 11547 f60dfad57de095671f0b856e01a6170e
+  F8 frontend/src/components/admin/AssistantModelCheck.jsx 83 4980 5a0f4397f78e70a1e55fe949ab4c11f3
+
+--------------------------------------------------------------------------------
+V1 the code
+--------------------------------------------------------------------------------
+$ diff -u /tmp/batch644/before/config_router.py backend/contractor_ops/config_router.py
+--- /tmp/batch644/before/config_router.py	2026-12-06 17:11:00.635600146 +0000
++++ backend/contractor_ops/config_router.py	2026-12-06 19:42:32.546047084 +0000
+@@ -160,3 +160,32 @@
+     return {'ok': answer['ok'], 'model': model, 'message': explain(answer), 'duration_ms': answer['duration_ms'],
+             'input_tokens': answer['input_tokens'], 'output_tokens': answer['output_tokens'],
+             'cost_usd': answer['cost_usd'], 'provider': failed, 'usage': await month_summary(db)}
++
++
++# What Viola asks the model when her own rules did not understand a sentence: which page of the project was meant.
++# For super admins only, for now — the model's switch is 'off' or 'admin'. The guards, in this order: the sentence
++# itself (one line, 1 to 300 characters), the model's switch and the key, the pace of this user (10 a minute, 200 a
++# day), what is remembered of the same sentence — and only then the model, inside the cap of the month.
++@router.post("/admin/assistant/understand")
++async def admin_assistant_understand(request: Request, user: dict = Depends(require_super_admin)):
++    from contractor_ops.router import get_db
++    from contractor_ops.assistant_model import get_model_settings, key_configured
++    from contractor_ops.assistant_model_client import ask
++    from contractor_ops.assistant_model_usage import run_guarded
++    from contractor_ops.assistant_understand import PER_DAY, PER_MINUTE, clean_text, understand
++    from contractor_ops.rate_limit import check_reminder_rate_limit
++    try:
++        body = await request.json()
++    except Exception:
++        body = None
++    text = clean_text(body.get('text') if isinstance(body, dict) else None)
++    if text is None:
++        raise HTTPException(status_code=400, detail='text must be one sentence of 1 to 300 characters')
++    db = get_db()
++    settings = await get_model_settings(db)
++    if settings['mode'] == 'off' or not key_configured():
++        raise HTTPException(status_code=409, detail='the model is off')
++    if not (await check_reminder_rate_limit('assistant_understand_minute', user['id'], PER_MINUTE, 60)
++            and await check_reminder_rate_limit('assistant_understand_day', user['id'], PER_DAY, 86400)):
++        raise HTTPException(status_code=429, detail='too many questions')
++    return await understand(db, actor_id=user['id'], model=settings['model'], text=text, ask=ask, run_guarded=run_guarded)
+(exit 1)
+$ diff -u /tmp/batch644/before/AssistantSheet.jsx frontend/src/components/assistant/AssistantSheet.jsx
+--- /tmp/batch644/before/AssistantSheet.jsx	2026-12-06 08:27:44.291224152 +0000
++++ frontend/src/components/assistant/AssistantSheet.jsx	2026-12-06 19:42:32.548693822 +0000
+@@ -8,6 +8,8 @@
+ import { answer, examples, teach, MAX_TEXT } from '../../utils/assistantGo';
+ import { learnedText, usedText } from '../../utils/assistantAsk';
+ import { readNotebook, keepLesson, dropLessons } from '../../utils/assistantNotebook';
++import { mayAsk, worthAsking, byModel, THINKING } from '../../utils/assistantModel';
++import { understand } from '../../services/assistantUnderstandService';
+ import AssistantReply from './AssistantReply';
+ import VIOLA from './violaPicture';
+ 
+@@ -15,6 +17,7 @@
+ // Going to a page happens at once (nothing is created). When she could not place a word she asks what it is, and what she is told she remembers
+ // (her notebook, assistantNotebook.js); what she cannot do yet she says.
+ // She is told which page is open (its address): on the list of the project's defects, what is said goes on top of the filter that list already shows.
++// When her own rules did not understand, the AI model is asked which page was meant (assistantModel.js) — for the users it is turned on for; with no answer she goes on by herself.
+ const AssistantSheet = ({ projectId, onClose, onGo }) => {
+   const { pathname, search } = useLocation();
+   const here = { pathname, search };
+@@ -27,6 +30,7 @@
+   const [text, setText] = useState('');
+   const [reply, setReply] = useState(null);
+   const [busy, setBusy] = useState(false);
++  const [thinking, setThinking] = useState(false);   // the model is being asked
+   const [learned, setLearned] = useState(() => readNotebook(userId, projectId));   // what she was taught before
+   const taught = useRef([]);                                                        // what she was taught just now, while this sentence was open
+ 
+@@ -73,9 +77,18 @@
+     if (!said || busy) return;
+     setBusy(true);
+     const known = structure === undefined ? await loading.current : structure;
+-    setBusy(false);
+     const a = answer(said, known, projectId, learned, here);
+-    if (a.kind === 'go') go(a); else show(a);
++    let to = null;
++    if (mayAsk(user) && worthAsking(a)) {
++      setThinking(true);
++      const key = await understand(said);
++      if (!field.current) return;                                            // her window was closed meanwhile: nothing happens
++      setThinking(false);
++      if (field.current.value.trim() !== said) { setBusy(false); return; }   // the sentence was changed meanwhile: the answer to the old one is dropped
++      to = byModel(a, key, projectId);
++    }
++    setBusy(false);
++    if (to) go(to); else if (a.kind === 'go') go(a); else show(a);
+   };
+   // the manager answered her question: she learns from it (when what he said can be a lesson), and goes on — to the page, or to her next question
+   const answered = (choice) => {
+@@ -163,7 +176,7 @@
+                     className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-amber-500 text-base font-semibold text-white hover:bg-amber-600 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2"
+                   >
+                     {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+-                    המשך
++                    {thinking ? THINKING : 'המשך'}
+                   </button>
+                 </>
+               )}
+(exit 1)
+$ diff -u /tmp/batch644/before/AssistantModelCheck.jsx frontend/src/components/admin/AssistantModelCheck.jsx
+--- /tmp/batch644/before/AssistantModelCheck.jsx	2026-12-06 17:11:00.639600146 +0000
++++ frontend/src/components/admin/AssistantModelCheck.jsx	2026-12-06 19:42:32.550548021 +0000
+@@ -6,7 +6,8 @@
+ import { AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react';
+ import { assistantModelService } from '../../services/assistantModelService';
+ 
+-const money = (usd) => '$' + (usd > 0 && usd < 0.01 ? usd.toFixed(4) : usd.toFixed(2));
++// a sum too small for four digits is not shown as "$0.0000": it is not nothing
++const money = (usd) => (usd > 0 && usd < 0.00005 ? 'פחות מ-$0.0001' : '$' + (usd > 0 && usd < 0.01 ? usd.toFixed(4) : usd.toFixed(2)));
+ const calls = (n) => (n === 1 ? 'קריאה אחת' : `${n} קריאות`);
+ const hebrew = (text) => typeof text === 'string' && /[א-ת]/.test(text);
+(exit 1)
+$ head -n 12 backend/contractor_ops/assistant_understand.py
+"""Which page did a sentence mean? — the one question Viola asks the AI model when her own rules did not understand.
+
+The model gets a fixed instruction, the closed list of the pages of a project, and the sentence. It may answer one
+thing only: the key of one of those pages, or "none". Whatever else comes back is thrown away here — so a sentence
+that tries to give the model orders can at most make it name another page of the list, a page the user could open
+anyway. Nothing of a project's data is sent. Nothing of the sentence is stored: an answer is remembered under a
+hash of the sentence, so that the same sentence is not sent, and not paid for, twice."""
+import hashlib
+import json
+import re
+import unicodedata
+from datetime import datetime, timezone
+114 backend/contractor_ops/assistant_understand.py
+6671 backend/contractor_ops/assistant_understand.py
+9e36f4a9f40e2b3bc5a9e806bf44691b  backend/contractor_ops/assistant_understand.py
+$ head -n 12 backend/tests/test_assistant_understand.py
+import asyncio
+import json
+
+import pytest
+
+from contractor_ops import assistant_model_usage as usage
+from contractor_ops import assistant_understand as und
+
+SONNET = 'claude-sonnet-5-5'
+SENTENCE = 'איפה רואים מי עוד לא עבר הדרכה'
+ZERO_WIDTH, RIGHT_TO_LEFT_MARK, OVERRIDE, BOM = chr(0x200b), chr(0x200f), chr(0x202e), chr(0xfeff)
+242 backend/tests/test_assistant_understand.py
+12957 backend/tests/test_assistant_understand.py
+42bd3e148e7f9493c4516efad4cc24e4  backend/tests/test_assistant_understand.py
+$ head -n 12 frontend/src/utils/assistantModel.js
+// When her own rules did not understand a sentence, Viola may ask the AI model which page of the project was meant
+// (services/assistantUnderstandService.js). Here: when that is worth asking, and what she does with the answer. Pure functions — no React, no network.
+// The model answers with the key of one of the pages she already knows (assistantAsk.PAGES) or with nothing; any other answer is treated as nothing.
+// She goes to that page at once — the same place a press on the page's button in her own question would have taken her — and says how she understood.
+// Nothing is learned from the model: a lesson of her notebook is made only of what a person told her.
+import { PAGES, fallback } from './assistantAsk';
+import { pageAddress } from './assistantParser';
+import { TEXT } from './assistantGo';
+
+export const THINKING = 'חושבת…';
+
+// who may use the model: for now the platform's super admins only (on the admin page the model's own switch is "כבוי" or "רק אני")
+29 frontend/src/utils/assistantModel.js
+2447 frontend/src/utils/assistantModel.js
+f4d6030d5ad29ae28107d0fd12813403  frontend/src/utils/assistantModel.js
+$ head -n 12 frontend/src/services/assistantUnderstandService.js
+// One question to the AI model, through our own server: which page of the project did this sentence mean?
+// The answer is the key of a page (a short word the app itself knows) or null. Any failure — no reception, the model is off, the cap of the month,
+// too many questions, a slow answer — is simply "no answer": Viola goes on by herself, exactly as she did before there was a model.
+// Server: POST /api/admin/assistant/understand { text } -> { page, source } (super admins only, for now).
+import axios from 'axios';
+import { API, getAuthHeader } from './api';
+
+const WAIT_MS = 8000;             // she does not keep a person waiting longer than this for the model
+const PAUSE_MS = 5 * 60 * 1000;   // after the server said the address is not for this user, it is not asked again for a few minutes
+let pausedUntil = 0;
+
+export async function understand(text) {
+24 frontend/src/services/assistantUnderstandService.js
+1481 frontend/src/services/assistantUnderstandService.js
+918a27298b25af691b18b0c52c96d8d5  frontend/src/services/assistantUnderstandService.js
+$ head -n 12 frontend/src/utils/__tests__/assistantModel.test.js
+// Tests of what Viola does with the answer of the AI model (#644): utils/assistantModel.js — when a sentence is worth a question to the model,
+// and where she goes when the model named a page. The model itself is not here: its answer is a plain string, as the server gives it.
+// Run in the plain Node environment:
+//   cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantModel.test.js
+import { answer, TEXT } from '../assistantGo';
+import { PAGES } from '../assistantAsk';
+import { mayAsk, worthAsking, byModel, THINKING } from '../assistantModel';
+
+// two floors in every building, four apartments on a floor: apartments 1-8, the same numbers in every building
+const mk = (id, name) => ({ id, name, floors: [1, 2].map((f) => ({ id: `${id}-f${f}`, name: `קומה ${f}`, units: [1, 2, 3, 4].map((k) => ({ id: `${id}-u${(f - 1) * 4 + k}`, unit_no: String((f - 1) * 4 + k) })) })) });
+const S = { buildings: [mk('b1', 'בניין 1'), mk('b2', 'בניין 2'), mk('b3', 'מגדל המשרדים')] };   // as GET /projects/<id>/hierarchy gives it
+const hers = (text) => answer(text, S, 'P', [], { pathname: '/projects/P/dashboard', search: '' });
+90 frontend/src/utils/__tests__/assistantModel.test.js
+7477 frontend/src/utils/__tests__/assistantModel.test.js
+200bdb3865d0b86d484efc813fbf6cac  frontend/src/utils/__tests__/assistantModel.test.js
+
+--------------------------------------------------------------------------------
+V2 lines added/removed (no git; counted from diff -u)
+--------------------------------------------------------------------------------
+assistant_understand.py NEW +114
+test_assistant_understand.py NEW +242
+assistantModel.js NEW +29
+assistantUnderstandService.js NEW +24
+assistantModel.test.js NEW +90
+config_router.py +29/-0 (162 -> 191 lines)
+AssistantSheet.jsx +16/-3 (178 -> 191 lines)
+AssistantModelCheck.jsx +2/-1 (82 -> 83 lines)
+All eight equal the expected values.
+
+--------------------------------------------------------------------------------
+V3 what was run
+--------------------------------------------------------------------------------
+T1 md5sum (all 39 equal the expected values):
+  9e36f4a9f40e2b3bc5a9e806bf44691b  backend/contractor_ops/assistant_understand.py
+  42bd3e148e7f9493c4516efad4cc24e4  backend/tests/test_assistant_understand.py
+  f4d6030d5ad29ae28107d0fd12813403  frontend/src/utils/assistantModel.js
+  918a27298b25af691b18b0c52c96d8d5  frontend/src/services/assistantUnderstandService.js
+  200bdb3865d0b86d484efc813fbf6cac  frontend/src/utils/__tests__/assistantModel.test.js
+  810f948b93bf63cfa555739a875c831b  backend/contractor_ops/config_router.py
+  f60dfad57de095671f0b856e01a6170e  frontend/src/components/assistant/AssistantSheet.jsx
+  5a0f4397f78e70a1e55fe949ab4c11f3  frontend/src/components/admin/AssistantModelCheck.jsx
+  55407e1af34ee79e08728ba3c2024a2f  backend/contractor_ops/assistant_model.py
+  9b0d7715688b855d5d9db71ede9ca505  backend/contractor_ops/assistant_model_client.py
+  bd4bf340ee235dc1e51a2dc85a697984  backend/contractor_ops/assistant_model_usage.py
+  b517cc0078b845935b9b6983dd54967f  backend/tests/test_assistant_model_client.py
+  cbaebe61add51f6948b98b5fbb6578cd  backend/tests/test_assistant_model_usage.py
+  92157dcfb61fa2e25fad338c03e95924  backend/tests/test_assistant_model.py
+  61a58b95efda29c0d2d9beebd74411ef  backend/tests/test_assistant_mode.py
+  e5f72d443f2ca1fb0561307859a11115  backend/tests/test_platform_flags.py
+  1ced35f6f8639013771892f611b9d9fb  backend/requirements.txt
+  112ed1fea26b0a45c28057f7764b9855  frontend/src/utils/assistantGo.js
+  8645e41e0e98d99113cf183c86c375b5  frontend/src/utils/assistantAsk.js
+  d013f641a195d16663a4fb6619846d3f  frontend/src/utils/assistantParser.js
+  6ba0c3057cc0e8d1be0cde8b11f6c81f  frontend/src/utils/assistantNotebook.js
+  02a050e55a690a076d5e3fa2fea970b8  frontend/src/components/assistant/AssistantReply.jsx
+  737b67641ec8625735451bfd61cea78c  frontend/src/components/assistant/AssistantButton.jsx
+  f7b5298072ef0374111b656ce43f18f7  frontend/src/components/assistant/useArrival.js
+  d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+  1e11c9cd26b555a510a73b57bb0f2e33  frontend/src/components/admin/AssistantModelRow.jsx
+  f863c2c04f525712ee3784a01a1496f0  frontend/src/services/assistantModelService.js
+  22018f3badaa3e10aedce674b663e983  frontend/src/utils/__tests__/assistantParser.test.js
+  d1ccf9e1aaa96ea298d97fb0c9963c16  frontend/src/utils/__tests__/assistantAsk.test.js
+  3a0c81dbb2477338d6362b0e926c19df  frontend/src/utils/__tests__/assistantHelp.test.js
+  54b17d6ba5ca8e3aebec8a09e560812d  frontend/src/utils/__tests__/assistantHere.test.js
+  b01b4f1ba2e3d632b7682316c94b8ad7  frontend/src/utils/__tests__/assistantList.test.js
+  1e19a1cce1e95d2de3e14a6f24c79291  frontend/src/utils/__tests__/assistantViola.test.js
+  3ff6c5feefea980f6bde0517b9ad5c4a  frontend/src/utils/__tests__/assistantArrival.test.js
+  267bf6ab4aa5e330571dc1f56a9f0edb  frontend/src/index.css
+  d01d89c23d5a2221e92b51bc71444385  frontend/package.json
+  e3a7a6c4c818cbefd0d1fa588de62aae  frontend/tailwind.config.js
+  124a4957da796c884813e904f8bc706e  backend/contractor_ops/rate_limit.py
+  0dc019153058f2f2f8c5a5aa9c82ade8  backend/contractor_ops/router.py
+  md5sum -c -> 39 OK, exit 0
+
+T2 wc -l:
+  114 backend/contractor_ops/assistant_understand.py
+  242 backend/tests/test_assistant_understand.py
+   29 frontend/src/utils/assistantModel.js
+   24 frontend/src/services/assistantUnderstandService.js
+   90 frontend/src/utils/__tests__/assistantModel.test.js
+  191 backend/contractor_ops/config_router.py
+  191 frontend/src/components/assistant/AssistantSheet.jsx
+   83 frontend/src/components/admin/AssistantModelCheck.jsx
+  964 total
+
+T3 the ten greps, from the workspace root, as written (run before compileall and pytest):
+  $ grep -rlE 'assistant_understand|assistant/understand|assistantUnderstandService|/assistantModel\b|assistant_model_cache' --include='*.py' --include='*.js' --include='*.jsx' backend frontend/src | LC_ALL=C sort
+  backend/contractor_ops/assistant_understand.py
+  backend/contractor_ops/config_router.py
+  backend/tests/test_assistant_understand.py
+  frontend/src/components/assistant/AssistantSheet.jsx
+  frontend/src/services/assistantUnderstandService.js
+  frontend/src/utils/__tests__/assistantModel.test.js
+  frontend/src/utils/assistantModel.js
+  (exit 0)
+  $ grep -c '@router\.' backend/contractor_ops/config_router.py
+  7
+  (exit 0)
+  $ grep -c 'Depends(require_super_admin)' backend/contractor_ops/config_router.py
+  6
+  (exit 0)
+  $ grep -cE 'os\.environ|logger|logging|print\(|import httpx' backend/contractor_ops/assistant_understand.py
+  0
+  (exit 1)
+  $ grep -n 'assistant_model_cache\.' backend/contractor_ops/assistant_understand.py
+  93:    kept = await db.assistant_model_cache.find_one({'_id': key})
+  95:        await db.assistant_model_cache.update_one({'_id': key}, {'$inc': {'hits': 1}})
+  108:    await db.assistant_model_cache.update_one(
+  (exit 0)
+  $ grep -c 'check_reminder_rate_limit' backend/contractor_ops/config_router.py
+  5
+  (exit 0)
+  $ grep -cE 'localStorage|sessionStorage|document\.cookie|innerHTML' frontend/src/utils/assistantModel.js frontend/src/services/assistantUnderstandService.js frontend/src/components/assistant/AssistantSheet.jsx
+  frontend/src/utils/assistantModel.js:0
+  frontend/src/services/assistantUnderstandService.js:0
+  frontend/src/components/assistant/AssistantSheet.jsx:0
+  (exit 1)
+  $ grep -c 'keepLesson' frontend/src/components/assistant/AssistantSheet.jsx
+  2
+  (exit 0)
+  $ grep -n 'understand(' frontend/src/components/assistant/AssistantSheet.jsx
+  84:      const key = await understand(said);
+  (exit 0)
+  $ grep -c "platform_role === 'super_admin'" frontend/src/utils/assistantModel.js
+  1
+  (exit 0)
+  (a grep -c that prints 0 ends with exit status 1 — the expected result; here T3.4 and T3.7 print 0, exit 1.)
+
+T4 python3 -m compileall backend/ -q ; echo "compileall exit: $?"
+  compileall exit: 0
+
+T5 python3 -c "import httpx; print(httpx.__version__)" && cd backend && python3 -m pytest tests/test_assistant_understand.py tests/test_assistant_model_client.py tests/test_assistant_model_usage.py tests/test_assistant_model.py tests/test_assistant_mode.py tests/test_platform_flags.py -q
+  httpx.__version__ -> 0.28.1
+  ........................................................................ [ 22%]
+  ........................................................................ [ 45%]
+  ........................................................................ [ 68%]
+  ........................................................................ [ 91%]
+  ...........................                                              [100%]
+  315 passed in 2.48s
+  (pytest exit 0)
+
+T6 cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantModel.test.js src/utils/__tests__/assistantParser.test.js src/utils/__tests__/assistantAsk.test.js src/utils/__tests__/assistantHelp.test.js src/utils/__tests__/assistantHere.test.js src/utils/__tests__/assistantList.test.js src/utils/__tests__/assistantViola.test.js src/utils/__tests__/assistantArrival.test.js
+  PASS src/utils/__tests__/assistantModel.test.js
+  PASS src/utils/__tests__/assistantViola.test.js
+  PASS src/utils/__tests__/assistantArrival.test.js
+  PASS src/utils/__tests__/assistantHelp.test.js
+  PASS src/utils/__tests__/assistantAsk.test.js
+  PASS src/utils/__tests__/assistantHere.test.js
+  PASS src/utils/__tests__/assistantList.test.js
+  PASS src/utils/__tests__/assistantParser.test.js
+  Test Suites: 8 passed, 8 total
+  Tests:       489 passed, 489 total
+  (jest exit 0)
+
+T7 GET /api/config/features (only if backend already runs; POST .../assistant/understand and POST .../assistant-model/test not called):
+  backend not running in the workspace
+
+T8 cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch644/verified-build npm run build
+  Compiled successfully.   (build exit 0)
+  find /tmp/batch644/verified-build -type f | wc -l -> 350   (expected 350)
+  ls static/js | grep '^main.*js$' -> main.fb0cde8c.js
+  ls static/css -> main.867bd95e.css
+  Browser: not run — local harness.
+
+T9 files created or edited in this run:
+  backend/contractor_ops/assistant_understand.py             (new)
+  backend/tests/test_assistant_understand.py                 (new)
+  frontend/src/utils/assistantModel.js                       (new)
+  frontend/src/services/assistantUnderstandService.js        (new)
+  frontend/src/utils/__tests__/assistantModel.test.js        (new)
+  backend/contractor_ops/config_router.py                    (replaced)
+  frontend/src/components/assistant/AssistantSheet.jsx       (replaced)
+  frontend/src/components/admin/AssistantModelCheck.jsx      (replaced)
+  attached_assets/batch644-review-section.txt                (this section)
+  plus scratch under /tmp/batch644 (before/, new/, verified-build/, logs). Nothing else.
+
+Extra checks (read-only):
+  review.txt sha256 before: 0cdb21cb2373e074659a66d94603963227bb4090f42d9a522628cc50eef8c589
+  review.txt sha256 after:  0cdb21cb2373e074659a66d94603963227bb4090f42d9a522628cc50eef8c589   -> sha256sum -c: review.txt: OK (the same; untouched)
+  md5 tree comparison of frontend/ and backend/ (node_modules, __pycache__, *.pyc and .pytest_cache excluded),
+  before (2925 files) vs after the run (2930 files): exactly eight differences — 5 added, 3 changed, nothing else:
+    added backend/contractor_ops/assistant_understand.py
+    added backend/tests/test_assistant_understand.py
+    added frontend/src/services/assistantUnderstandService.js
+    added frontend/src/utils/__tests__/assistantModel.test.js
+    added frontend/src/utils/assistantModel.js
+    changed backend/contractor_ops/config_router.py
+    changed frontend/src/components/admin/AssistantModelCheck.jsx
+    changed frontend/src/components/assistant/AssistantSheet.jsx
+
+--------------------------------------------------------------------------------
+V4 (nothing to answer).
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
