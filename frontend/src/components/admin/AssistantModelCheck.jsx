@@ -6,7 +6,8 @@ import React, { useState } from 'react';
 import { AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react';
 import { assistantModelService } from '../../services/assistantModelService';
 
-const money = (usd) => '$' + (usd > 0 && usd < 0.01 ? usd.toFixed(4) : usd.toFixed(2));
+// a sum too small for four digits is not shown as "$0.0000": it is not nothing
+const money = (usd) => (usd > 0 && usd < 0.00005 ? 'פחות מ-$0.0001' : '$' + (usd > 0 && usd < 0.01 ? usd.toFixed(4) : usd.toFixed(2)));
 const calls = (n) => (n === 1 ? 'קריאה אחת' : `${n} קריאות`);
 const hebrew = (text) => typeof text === 'string' && /[א-ת]/.test(text);
 

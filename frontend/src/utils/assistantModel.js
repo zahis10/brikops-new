@@ -1,0 +1,29 @@
+// When her own rules did not understand a sentence, Viola may ask the AI model which page of the project was meant
+// (services/assistantUnderstandService.js). Here: when that is worth asking, and what she does with the answer. Pure functions — no React, no network.
+// The model answers with the key of one of the pages she already knows (assistantAsk.PAGES) or with nothing; any other answer is treated as nothing.
+// She goes to that page at once — the same place a press on the page's button in her own question would have taken her — and says how she understood.
+// Nothing is learned from the model: a lesson of her notebook is made only of what a person told her.
+import { PAGES, fallback } from './assistantAsk';
+import { pageAddress } from './assistantParser';
+import { TEXT } from './assistantGo';
+
+export const THINKING = 'חושבת…';
+
+// who may use the model: for now the platform's super admins only (on the admin page the model's own switch is "כבוי" or "רק אני")
+export const mayAsk = (user) => !!user && user.platform_role === 'super_admin';
+
+// which of her answers are worth a question to the model: she did not understand at all; she was going to ask the person which page was meant;
+// or the sentence is a question or an action she cannot do yet ("איפה רואים מי לא עבר הדרכה?") — the page where it is done is the next best thing
+export const worthAsking = (a) => !!a && (a.kind === 'unknown' || (a.kind === 'ask' && Array.isArray(a.kinds) && a.kinds.includes('page'))
+  || (a.kind === 'say' && a.text === TEXT.cannot));
+
+// the model named a page -> her "go" answer; null when the answer is not a page she knows, or when her own answer was not one of the three above
+export function byModel(a, key, projectId) {
+  const page = typeof key === 'string' ? PAGES.find((p) => p[0] === key) : null;
+  if (!page || !worthAsking(a)) return null;
+  const to = a.kind !== 'ask' ? pageAddress({ intent: 'page', page: key, building: null, unit: null, questions: [] }, projectId)
+    : a.guess && a.guessPage === key ? a.guess : fallback(a, { kind: 'page', key }, projectId);   // her own guess keeps what it knew (a day of the diary, a place)
+  if (!to) return null;
+  const said = a.kind === 'ask' && a.said ? `הבנתי ש"${a.said}" זה ${page[2]}` : `כך הבנתי: ${page[2]}`;
+  return { kind: 'go', url: to.url, where: to.where, note: [to.note, said].filter(Boolean).join('. ') };
+}

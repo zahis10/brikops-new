@@ -160,3 +160,32 @@ async def admin_test_assistant_model(user: dict = Depends(require_super_admin)):
     return {'ok': answer['ok'], 'model': model, 'message': explain(answer), 'duration_ms': answer['duration_ms'],
             'input_tokens': answer['input_tokens'], 'output_tokens': answer['output_tokens'],
             'cost_usd': answer['cost_usd'], 'provider': failed, 'usage': await month_summary(db)}
+
+
+# What Viola asks the model when her own rules did not understand a sentence: which page of the project was meant.
+# For super admins only, for now — the model's switch is 'off' or 'admin'. The guards, in this order: the sentence
+# itself (one line, 1 to 300 characters), the model's switch and the key, the pace of this user (10 a minute, 200 a
+# day), what is remembered of the same sentence — and only then the model, inside the cap of the month.
+@router.post("/admin/assistant/understand")
+async def admin_assistant_understand(request: Request, user: dict = Depends(require_super_admin)):
+    from contractor_ops.router import get_db
+    from contractor_ops.assistant_model import get_model_settings, key_configured
+    from contractor_ops.assistant_model_client import ask
+    from contractor_ops.assistant_model_usage import run_guarded
+    from contractor_ops.assistant_understand import PER_DAY, PER_MINUTE, clean_text, understand
+    from contractor_ops.rate_limit import check_reminder_rate_limit
+    try:
+        body = await request.json()
+    except Exception:
+        body = None
+    text = clean_text(body.get('text') if isinstance(body, dict) else None)
+    if text is None:
+        raise HTTPException(status_code=400, detail='text must be one sentence of 1 to 300 characters')
+    db = get_db()
+    settings = await get_model_settings(db)
+    if settings['mode'] == 'off' or not key_configured():
+        raise HTTPException(status_code=409, detail='the model is off')
+    if not (await check_reminder_rate_limit('assistant_understand_minute', user['id'], PER_MINUTE, 60)
+            and await check_reminder_rate_limit('assistant_understand_day', user['id'], PER_DAY, 86400)):
+        raise HTTPException(status_code=429, detail='too many questions')
+    return await understand(db, actor_id=user['id'], model=settings['model'], text=text, ask=ask, run_guarded=run_guarded)

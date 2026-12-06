@@ -8,6 +8,8 @@ import { projectService } from '../../services/api';
 import { answer, examples, teach, MAX_TEXT } from '../../utils/assistantGo';
 import { learnedText, usedText } from '../../utils/assistantAsk';
 import { readNotebook, keepLesson, dropLessons } from '../../utils/assistantNotebook';
+import { mayAsk, worthAsking, byModel, THINKING } from '../../utils/assistantModel';
+import { understand } from '../../services/assistantUnderstandService';
 import AssistantReply from './AssistantReply';
 import VIOLA from './violaPicture';
 
@@ -15,6 +17,7 @@ import VIOLA from './violaPicture';
 // Going to a page happens at once (nothing is created). When she could not place a word she asks what it is, and what she is told she remembers
 // (her notebook, assistantNotebook.js); what she cannot do yet she says.
 // She is told which page is open (its address): on the list of the project's defects, what is said goes on top of the filter that list already shows.
+// When her own rules did not understand, the AI model is asked which page was meant (assistantModel.js) — for the users it is turned on for; with no answer she goes on by herself.
 const AssistantSheet = ({ projectId, onClose, onGo }) => {
   const { pathname, search } = useLocation();
   const here = { pathname, search };
@@ -27,6 +30,7 @@ const AssistantSheet = ({ projectId, onClose, onGo }) => {
   const [text, setText] = useState('');
   const [reply, setReply] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [thinking, setThinking] = useState(false);   // the model is being asked
   const [learned, setLearned] = useState(() => readNotebook(userId, projectId));   // what she was taught before
   const taught = useRef([]);                                                        // what she was taught just now, while this sentence was open
 
@@ -73,9 +77,18 @@ const AssistantSheet = ({ projectId, onClose, onGo }) => {
     if (!said || busy) return;
     setBusy(true);
     const known = structure === undefined ? await loading.current : structure;
-    setBusy(false);
     const a = answer(said, known, projectId, learned, here);
-    if (a.kind === 'go') go(a); else show(a);
+    let to = null;
+    if (mayAsk(user) && worthAsking(a)) {
+      setThinking(true);
+      const key = await understand(said);
+      if (!field.current) return;                                            // her window was closed meanwhile: nothing happens
+      setThinking(false);
+      if (field.current.value.trim() !== said) { setBusy(false); return; }   // the sentence was changed meanwhile: the answer to the old one is dropped
+      to = byModel(a, key, projectId);
+    }
+    setBusy(false);
+    if (to) go(to); else if (a.kind === 'go') go(a); else show(a);
   };
   // the manager answered her question: she learns from it (when what he said can be a lesson), and goes on — to the page, or to her next question
   const answered = (choice) => {
@@ -163,7 +176,7 @@ const AssistantSheet = ({ projectId, onClose, onGo }) => {
                     className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-amber-500 text-base font-semibold text-white hover:bg-amber-600 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2"
                   >
                     {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-                    המשך
+                    {thinking ? THINKING : 'המשך'}
                   </button>
                 </>
               )}
