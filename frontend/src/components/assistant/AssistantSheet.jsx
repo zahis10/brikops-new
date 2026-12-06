@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Loader2, Mic, X } from 'lucide-react';
 import { toast } from 'sonner';
@@ -15,8 +15,7 @@ import VIOLA from './violaPicture';
 // Going to a page happens at once (nothing is created). When she could not place a word she asks what it is, and what she is told she remembers
 // (her notebook, assistantNotebook.js); what she cannot do yet she says.
 // She is told which page is open (its address): on the list of the project's defects, what is said goes on top of the filter that list already shows.
-const AssistantSheet = ({ projectId, onClose }) => {
-  const navigate = useNavigate();
+const AssistantSheet = ({ projectId, onClose, onGo }) => {
   const { pathname, search } = useLocation();
   const here = { pathname, search };
   const { user } = useAuth();
@@ -56,7 +55,7 @@ const AssistantSheet = ({ projectId, onClose }) => {
     return () => { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); };
   }, [fit]);
 
-  // She goes, and says where she went. When she has just been taught, or leaned on something she was taught before, she says that too —
+  // She goes, and says where she went — when the page is on the screen (#641: onGo is useArrival's). When she has just been taught, or leaned on something she was taught before, she says that too —
   // with one button that makes her forget it (a wrong lesson must never be a trap).
   const go = (a) => {
     const fresh = taught.current; taught.current = [];
@@ -64,9 +63,8 @@ const AssistantSheet = ({ projectId, onClose }) => {
     const said = fresh.length ? learnedText(fresh, structure && Array.isArray(structure.buildings) ? structure.buildings : []) : usedText(a.used);
     const description = [a.note, said].filter(Boolean).join('. ');
     onClose();
-    navigate(a.url);
-    if (!phrases.length) { toast.success('פתחתי את ' + a.where, description ? { description } : undefined); return; }
-    toast.success('פתחתי את ' + a.where, { description, duration: fresh.length ? 9000 : 6000, action: { label: fresh.length ? 'ביטול' : 'לא נכון', onClick: () => { dropLessons(userId, projectId, phrases); toast('שכחתי. בפעם הבאה אשאל שוב.'); } } });
+    if (!phrases.length) { onGo(a.url, a.where, 'פתחתי את ' + a.where, description ? { description } : undefined); return; }
+    onGo(a.url, a.where, 'פתחתי את ' + a.where, { description, duration: fresh.length ? 9000 : 6000, action: { label: fresh.length ? 'ביטול' : 'לא נכון', onClick: () => { dropLessons(userId, projectId, phrases); toast('שכחתי. בפעם הבאה אשאל שוב.'); } } });
   };
   // an answer with buttons has to be seen whole: the keyboard closes
   const show = (a) => { setReply(a); if ((a.kind === 'ask' || a.kind === 'pick' || a.kind === 'help') && frame.current) frame.current.focus(); };

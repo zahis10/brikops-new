@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import AssistantSheet from './AssistantSheet';
+import useArrival from './useArrival';
 import VIOLA from './violaPicture';
 import { greeting } from '../../utils/assistantSwitch';
 
@@ -49,6 +50,7 @@ const AssistantButton = ({ projectId }) => {
   const [typing, setTyping] = useState(false);
   const [hello, setHello] = useState(false);
   const [open, setOpen] = useState(false);
+  const go = useArrival();   // she goes to a page, and says so when it is on the screen (#641) — also after her window has closed
   const out = place.hidden || typing || open;
 
   useEffect(() => {
@@ -121,7 +123,7 @@ const AssistantButton = ({ projectId }) => {
           </button>
         )}
       </div>
-      {open && <AssistantSheet projectId={projectId} onClose={() => setOpen(false)} />}
+      {open && <AssistantSheet projectId={projectId} onClose={() => setOpen(false)} onGo={go} />}
     </>
   );
 };

@@ -1593,3 +1593,17 @@ mtime_ms = 1796499801104
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/eb7fbdf6-468f-4358-9427-145a7178a28a/ce830684-faff-4fa9-a474-9155022c299e"
 storage_version_token = "1796499820155059"
 content_type = "text/plain"
+
+[[outputs]]
+id = "KsxdLXV3eCsmEWo1whQ7J"
+uri = "file://attached_assets/batch641-review-section.txt"
+type = "text"
+title = "Batch #641 Review Section"
+description = "Complete review report (STEP 0, V1–V5) for #641 — awaiting Zahi approval."
+logical_id = "a82a6570-6816-436e-9c7a-5cfe7ea158a5"
+content_hash = "sha256:b24d38ab42c493bc8b37f01a6bcd1080889bdff48ec6ccc10cbb1cb89274a53e"
+size = 25909
+mtime_ms = 1796542402476
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/a82a6570-6816-436e-9c7a-5cfe7ea158a5/594806f5-3163-4d23-9b8b-0249e78f4675"
+storage_version_token = "1796542416908734"
+content_type = "text/plain"
