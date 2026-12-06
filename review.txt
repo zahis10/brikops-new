@@ -22641,3 +22641,369 @@ V4 (nothing to answer).
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#641 (06.12)
+================================================================================
+Viola says "פתחתי את …" when the page is on the screen, and knows the word "בלבד"
+Frontend only. 3 new files, 4 replaced (F1–F7, extracted by script). No git, no deploy, deploy.sh not run.
+
+STEP 0 (before any edit; read-only, no git)
+$ wc -c review.txt
+1343651 review.txt
+28fce5af98ba30eeaa192cb362574e07ada980772d53fb6e6ae1130bad96d86e  review.txt
+$ wc -c attached_assets/Pasted--641-Viola-says-when-the-page-is-on-the-screen-and-know_1796541886724.txt; md5sum attached_assets/Pasted--641-Viola-says-when-the-page-is-on-the-screen-and-know_1796541886724.txt
+127066 attached_assets/Pasted--641-Viola-says-when-the-page-is-on-the-screen-and-know_1796541886724.txt
+22c786a42b1a2808428d3fab4c50c331  attached_assets/Pasted--641-Viola-says-when-the-page-is-on-the-screen-and-know_1796541886724.txt
+$ md5sum -c (4 + 29 CONTEXT values)
+frontend/src/components/assistant/AssistantSheet.jsx: OK
+frontend/src/components/assistant/AssistantButton.jsx: OK
+frontend/src/utils/assistantList.js: OK
+frontend/src/utils/assistantParser.js: OK
+frontend/src/utils/assistantHelp.js: OK
+frontend/src/components/assistant/AssistantHelp.jsx: OK
+frontend/src/utils/__tests__/assistantHelp.test.js: OK
+frontend/src/utils/assistantGo.js: OK
+frontend/src/components/assistant/AssistantReply.jsx: OK
+frontend/src/utils/__tests__/assistantHere.test.js: OK
+frontend/src/utils/__tests__/assistantList.test.js: OK
+frontend/src/utils/assistantHere.js: OK
+frontend/src/utils/taskPlace.js: OK
+frontend/src/hooks/useTaskPlace.js: OK
+frontend/src/utils/categoryBuckets.js: OK
+frontend/src/utils/assistantAsk.js: OK
+frontend/src/utils/assistantNotebook.js: OK
+frontend/src/utils/assistantSwitch.js: OK
+frontend/src/components/assistant/AssistantHost.jsx: OK
+frontend/src/components/assistant/useAssistantMode.js: OK
+frontend/src/components/assistant/violaPicture.js: OK
+frontend/src/utils/__tests__/assistantViola.test.js: OK
+frontend/src/utils/__tests__/assistantParser.test.js: OK
+frontend/src/utils/__tests__/assistantAsk.test.js: OK
+frontend/src/pages/ProjectTasksPage.js: OK
+frontend/src/pages/WorkDiaryPage.js: OK
+frontend/src/App.js: OK
+frontend/src/services/api.js: OK
+frontend/src/contexts/AuthContext.js: OK
+frontend/src/index.css: OK
+frontend/public/index.html: OK
+frontend/package.json: OK
+frontend/tailwind.config.js: OK
+(exit 0)
+$ ls of the three new paths
+ls: cannot access 'frontend/src/utils/assistantArrival.js': No such file or directory
+ls: cannot access 'frontend/src/components/assistant/useArrival.js': No such file or directory
+ls: cannot access 'frontend/src/utils/__tests__/assistantArrival.test.js': No such file or directory
+(exit 2)
+review.txt: 1343651 bytes (expected 1343651; < 2 MB). Spec file: 127066 bytes, md5 22c786a42b1a2808428d3fab4c50c331 (as expected).
+Copies of the four files kept under /tmp/batch641/before/ (md5 = the CONTEXT BEFORE values).
+
+Extraction: F1–F7 extracted by a python script to /tmp/batch641/new — every block from the line after the dashed
+line under its title to the empty line before the next dashed line (F7 too: it ends before the dashed line above
+"END OF SPEC"). Checked there (md5, lines, bytes; 0 tabs, 0 trailing spaces), then copied into place as whole files:
+  F1 frontend/src/utils/assistantArrival.js 16 1125 ec2690c2cf8764c3c945ac348814c45b
+  F2 frontend/src/components/assistant/useArrival.js 35 2345 f7b5298072ef0374111b656ce43f18f7
+  F3 frontend/src/utils/__tests__/assistantArrival.test.js 65 6349 3ff6c5feefea980f6bde0517b9ad5c4a
+  F4 frontend/src/components/assistant/AssistantSheet.jsx 178 10598 fb8ff483734beacacba744c7b0c9744e
+  F5 frontend/src/components/assistant/AssistantButton.jsx 131 6645 737b67641ec8625735451bfd61cea78c
+  F6 frontend/src/utils/assistantList.js 282 27047 fe0e2802a6ff8e10664959335208ef74
+  F7 frontend/src/utils/assistantParser.js 412 42773 d013f641a195d16663a4fb6619846d3f
+
+--------------------------------------------------------------------------------
+V1 the code
+--------------------------------------------------------------------------------
+$ diff -u /tmp/batch641/before/AssistantSheet.jsx frontend/src/components/assistant/AssistantSheet.jsx
+--- /tmp/batch641/before/AssistantSheet.jsx	2026-12-06 06:21:44.530495032 +0000
++++ frontend/src/components/assistant/AssistantSheet.jsx	2026-12-06 07:31:17.592045946 +0000
+@@ -1,5 +1,5 @@
+ import React, { useCallback, useEffect, useRef, useState } from 'react';
+-import { useLocation, useNavigate } from 'react-router-dom';
++import { useLocation } from 'react-router-dom';
+ import * as Dialog from '@radix-ui/react-dialog';
+ import { Loader2, Mic, X } from 'lucide-react';
+ import { toast } from 'sonner';
+@@ -15,8 +15,7 @@
+ // Going to a page happens at once (nothing is created). When she could not place a word she asks what it is, and what she is told she remembers
+ // (her notebook, assistantNotebook.js); what she cannot do yet she says.
+ // She is told which page is open (its address): on the list of the project's defects, what is said goes on top of the filter that list already shows.
+-const AssistantSheet = ({ projectId, onClose }) => {
+-  const navigate = useNavigate();
++const AssistantSheet = ({ projectId, onClose, onGo }) => {
+   const { pathname, search } = useLocation();
+   const here = { pathname, search };
+   const { user } = useAuth();
+@@ -56,7 +55,7 @@
+     return () => { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); };
+   }, [fit]);
+ 
+-  // She goes, and says where she went. When she has just been taught, or leaned on something she was taught before, she says that too —
++  // She goes, and says where she went — when the page is on the screen (#641: onGo is useArrival's). When she has just been taught, or leaned on something she was taught before, she says that too —
+   // with one button that makes her forget it (a wrong lesson must never be a trap).
+   const go = (a) => {
+     const fresh = taught.current; taught.current = [];
+@@ -64,9 +63,8 @@
+     const said = fresh.length ? learnedText(fresh, structure && Array.isArray(structure.buildings) ? structure.buildings : []) : usedText(a.used);
+     const description = [a.note, said].filter(Boolean).join('. ');
+     onClose();
+-    navigate(a.url);
+-    if (!phrases.length) { toast.success('פתחתי את ' + a.where, description ? { description } : undefined); return; }
+-    toast.success('פתחתי את ' + a.where, { description, duration: fresh.length ? 9000 : 6000, action: { label: fresh.length ? 'ביטול' : 'לא נכון', onClick: () => { dropLessons(userId, projectId, phrases); toast('שכחתי. בפעם הבאה אשאל שוב.'); } } });
++    if (!phrases.length) { onGo(a.url, a.where, 'פתחתי את ' + a.where, description ? { description } : undefined); return; }
++    onGo(a.url, a.where, 'פתחתי את ' + a.where, { description, duration: fresh.length ? 9000 : 6000, action: { label: fresh.length ? 'ביטול' : 'לא נכון', onClick: () => { dropLessons(userId, projectId, phrases); toast('שכחתי. בפעם הבאה אשאל שוב.'); } } });
+   };
+   // an answer with buttons has to be seen whole: the keyboard closes
+   const show = (a) => { setReply(a); if ((a.kind === 'ask' || a.kind === 'pick' || a.kind === 'help') && frame.current) frame.current.focus(); };
+(exit 1)
+$ diff -u /tmp/batch641/before/AssistantButton.jsx frontend/src/components/assistant/AssistantButton.jsx
+--- /tmp/batch641/before/AssistantButton.jsx	2026-12-01 11:12:03.013161195 +0000
++++ frontend/src/components/assistant/AssistantButton.jsx	2026-12-06 07:31:17.593878384 +0000
+@@ -1,6 +1,7 @@
+ import React, { useEffect, useRef, useState } from 'react';
+ import { useLocation } from 'react-router-dom';
+ import AssistantSheet from './AssistantSheet';
++import useArrival from './useArrival';
+ import VIOLA from './violaPicture';
+ import { greeting } from '../../utils/assistantSwitch';
+ 
+@@ -49,6 +50,7 @@
+   const [typing, setTyping] = useState(false);
+   const [hello, setHello] = useState(false);
+   const [open, setOpen] = useState(false);
++  const go = useArrival();   // she goes to a page, and says so when it is on the screen (#641) — also after her window has closed
+   const out = place.hidden || typing || open;
+ 
+   useEffect(() => {
+@@ -121,7 +123,7 @@
+           </button>
+         )}
+       </div>
+-      {open && <AssistantSheet projectId={projectId} onClose={() => setOpen(false)} />}
++      {open && <AssistantSheet projectId={projectId} onClose={() => setOpen(false)} onGo={go} />}
+     </>
+   );
+ };
+(exit 1)
+$ diff -u /tmp/batch641/before/assistantList.js frontend/src/utils/assistantList.js
+--- /tmp/batch641/before/assistantList.js	2026-12-06 06:21:44.534495032 +0000
++++ frontend/src/utils/assistantList.js	2026-12-06 07:31:17.596015343 +0000
+@@ -45,7 +45,7 @@
+ const ASK = S('סנני', 'תסנני', 'סנן', 'תסנן', 'לסנן', 'חפשי', 'תחפשי', 'חפש', 'תחפש', 'לחפש', 'מצאי', 'תמצאי', 'מצא', 'תמצא', 'למצוא', 'תני', 'תן');
+ // "… שקשור ל<word>": after one of these a word she does not know is the word to search for (without its "ל")
+ const TIED_TO = S('קשור', 'שקשור', 'הקשור', 'קשורה', 'שקשורה', 'קשורים', 'שקשורים', 'הקשורים', 'קשורות', 'שקשורות', 'שייך', 'ששייך', 'שייכים', 'ששייכים', 'השייכים', 'נוגע', 'שנוגע', 'נוגעים', 'שנוגעים');
+-const LINK = S('כל', 'כלל', 'רק', 'גם', 'וגם', 'לפי', 'תחום', 'בתחום', 'קטגוריה', 'בקטגוריה', 'קטגוריית', 'בקטגוריית', 'מקצוע', 'קבלן', 'הקבלן', 'לקבלן', 'קבלני', 'חברה', 'החברה', 'לחברה', 'חברת', 'לחברת',
++const LINK = S('כל', 'כלל', 'רק', 'בלבד', 'גם', 'וגם', 'לפי', 'תחום', 'בתחום', 'קטגוריה', 'בקטגוריה', 'קטגוריית', 'בקטגוריית', 'מקצוע', 'קבלן', 'הקבלן', 'לקבלן', 'קבלני', 'חברה', 'החברה', 'לחברה', 'חברת', 'לחברת',
+   'אצל', 'של', 'עם', 'לגבי', 'בעניין', 'מצב', 'במצב', 'סטטוס', 'בסטטוס', 'שהם', 'שהן', 'שיש', 'שנמצא', 'שנמצאים', 'עדיין', 'שעדיין', 'כרגע', 'שנשאר', 'שנשארו', 'שנותר', 'שנותרו', 'לראות', 'לפתוח', 'תוכלי', 'תוכל', 'רשימה', ...TIED_TO, ...ASK);
+ // "… and from these": the manager goes on from the list that is open. OPENERS = words such a sentence may begin with, before its go-word ("ועכשיו תראי לי רק …")
+ const ONLY = words('רק')[0];
+(exit 1)
+$ diff -u /tmp/batch641/before/assistantParser.js frontend/src/utils/assistantParser.js
+--- /tmp/batch641/before/assistantParser.js	2026-12-06 06:21:44.538495032 +0000
++++ frontend/src/utils/assistantParser.js	2026-12-06 07:31:17.598157016 +0000
+@@ -75,7 +75,7 @@
+ const NAV_ONLY = S('תעביר', 'העבר', 'תעבירי', 'העבירי', 'קח', 'תיקח', 'תקח', 'קחי', 'תיקחי', 'תקחי', 'תביא', 'תביאי', 'לך', 'תלך', 'לכי', 'תלכי', 'כנס', 'תיכנס', 'היכנס', 'כנסי', 'תיכנסי', 'היכנסי',
+   'הצג', 'תציג', 'הציגי', 'תציגי', 'תראה', 'הראה', 'תראי', 'הראי', 'עבור', 'תעבור', 'לעבור', 'עברי', 'תעברי', 'נווט', 'תנווט', 'נווטי', 'תנווטי');
+ const NAV_SHARED = S('פתח', 'תפתח', 'פתחי', 'תפתחי', 'לפתוח');   // "פתח ליקוי" = a new defect, "פתח את דף הליקויים" = go there
+-const NAV_FILL = S('אותי', 'לי', 'את', 'דווקא', 'אל', 'של', 'בבקשה', 'נא', 'רגע', 'עכשיו', 'כל', 'כלל', 'הפרויקט', 'בפרויקט', 'נושא', 'הנושא', 'בנושא', 'לנושא', 'רק');   // "את כל הליקויים", "הליקויים של הפרויקט", "לנושא הבטיחות", "רק את הבטיחות"
++const NAV_FILL = S('אותי', 'לי', 'את', 'דווקא', 'אל', 'של', 'בבקשה', 'נא', 'רגע', 'עכשיו', 'כל', 'כלל', 'הפרויקט', 'בפרויקט', 'נושא', 'הנושא', 'בנושא', 'לנושא', 'רק', 'בלבד');   // "את כל הליקויים", "הליקויים של הפרויקט", "לנושא הבטיחות", "רק את הבטיחות"
+ const TODAY = S('היום');   // "יומן העבודה של היום": the diary opens on today, so the word carries nothing — next to that page only
+ const YESTERDAY = S('אתמול');   // "יומן העבודה של אתמול": the diary of the day before — next to that page only (the result then carries day: -1)
+ // words a defect text may begin with although they look like a command ("תריס שבור", "תקרה סדוקה")
+(exit 1)
+$ head -n 12 frontend/src/utils/assistantArrival.js
+// What Viola says while a page she was asked for is on its way (#641). Pure functions, no React, no network.
+// The app keeps the page that is open on the screen until the code of the next one has arrived. On a slow connection that takes seconds — and
+// until #641 she had already said "פתחתי את …" by then. Now she says it when the page is there (components/assistant/useArrival.js), and until then:
+//   nothing, for a moment — a page usually comes at once, and then all she says is "פתחתי את …", as before;
+//   "פותחת את …", when it did not;
+//   and after a long wait, with it, that the connection is slow.
+export const SOON = 400;
+export const SLOW = 8000;
+export const TEXT = { slow: 'החיבור איטי. הדף עוד נטען.' };
+export const opening = (where) => `פותחת את ${where}…`;
+
+// -> what her toast shows `ms` after she set out for the page: null (nothing yet) | { title, description? }
+16 frontend/src/utils/assistantArrival.js
+1125 frontend/src/utils/assistantArrival.js
+ec2690c2cf8764c3c945ac348814c45b  frontend/src/utils/assistantArrival.js
+$ head -n 12 frontend/src/components/assistant/useArrival.js
+import { useCallback, useEffect, useRef } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
+import { SOON, SLOW, waiting } from '../../utils/assistantArrival';
+
+// Viola goes to a page, and says "פתחתי את …" when that page is really on the screen (#641).
+// The address changes at once, but the app keeps the page that was open until the code of the next one has arrived; `key` of useLocation()
+// changes only then. So she waits for it — and what she says in the meantime is assistantArrival.js: nothing for a moment, then "פותחת את …",
+// and after a long wait that the connection is slow. The toast of the arrival (its title, and its options: the note, "ביטול" / "לא נכון")
+// is the one AssistantSheet has always built.
+//   -> go(url, where, title, options)
+let count = 0;
+35 frontend/src/components/assistant/useArrival.js
+2345 frontend/src/components/assistant/useArrival.js
+f7b5298072ef0374111b656ce43f18f7  frontend/src/components/assistant/useArrival.js
+$ head -n 12 frontend/src/utils/__tests__/assistantArrival.test.js
+// Tests of #641: what Viola says while a page she was asked for is on its way (assistantArrival.js) — and the word "בלבד": "only", said after
+// the thing ("של דירה 2 בלבד", "הפתוחים בלבד"), which she did not know.
+// Run in the plain Node environment:
+//   cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantArrival.test.js
+import { answer } from '../assistantGo';
+import { SOON, SLOW, TEXT, opening, waiting } from '../assistantArrival';
+
+const mk = (id, name) => ({ id, name, floors: [1, 2].map((f) => ({ id: `${id}-f${f}`, name: `קומה ${f}`, units: [1, 2, 3, 4].map((k) => ({ id: `${id}-u${(f - 1) * 4 + k}`, unit_no: String((f - 1) * 4 + k) })) })) });
+const S = { buildings: [mk('b1', 'בניין 1'), mk('b2', 'בניין 2'), mk('b3', 'מגדל המשרדים')] };   // as GET /projects/<id>/hierarchy gives it
+S.buildings[2].floors[1].units.push({ id: 'b3-u77', unit_no: '77' });   // an apartment number that only one building has
+const ask = (text, here) => answer(text, S, 'P', [], here);
+const LIST = '/projects/P/tasks?';
+65 frontend/src/utils/__tests__/assistantArrival.test.js
+6349 frontend/src/utils/__tests__/assistantArrival.test.js
+3ff6c5feefea980f6bde0517b9ad5c4a  frontend/src/utils/__tests__/assistantArrival.test.js
+
+--------------------------------------------------------------------------------
+V2 lines added/removed (no git; counted from diff -u)
+--------------------------------------------------------------------------------
+assistantArrival.js NEW +16
+useArrival.js NEW +35
+assistantArrival.test.js NEW +65
+AssistantSheet.jsx +5/-7 (180 -> 178 lines)
+AssistantButton.jsx +3/-1 (129 -> 131 lines)
+assistantList.js +1/-1 (282 -> 282 lines)
+assistantParser.js +1/-1 (412 -> 412 lines)
+All seven equal the expected values.
+
+--------------------------------------------------------------------------------
+V3 what was run
+--------------------------------------------------------------------------------
+T1 md5sum (all 36 equal the expected values):
+  ec2690c2cf8764c3c945ac348814c45b  frontend/src/utils/assistantArrival.js
+  f7b5298072ef0374111b656ce43f18f7  frontend/src/components/assistant/useArrival.js
+  3ff6c5feefea980f6bde0517b9ad5c4a  frontend/src/utils/__tests__/assistantArrival.test.js
+  fb8ff483734beacacba744c7b0c9744e  frontend/src/components/assistant/AssistantSheet.jsx
+  737b67641ec8625735451bfd61cea78c  frontend/src/components/assistant/AssistantButton.jsx
+  fe0e2802a6ff8e10664959335208ef74  frontend/src/utils/assistantList.js
+  d013f641a195d16663a4fb6619846d3f  frontend/src/utils/assistantParser.js
+  40dfb279d62a91218b5c9a70160bd392  frontend/src/utils/assistantHelp.js
+  8321b0830e062c7284f25127480612ab  frontend/src/components/assistant/AssistantHelp.jsx
+  3a0c81dbb2477338d6362b0e926c19df  frontend/src/utils/__tests__/assistantHelp.test.js
+  112ed1fea26b0a45c28057f7764b9855  frontend/src/utils/assistantGo.js
+  02a050e55a690a076d5e3fa2fea970b8  frontend/src/components/assistant/AssistantReply.jsx
+  54b17d6ba5ca8e3aebec8a09e560812d  frontend/src/utils/__tests__/assistantHere.test.js
+  b01b4f1ba2e3d632b7682316c94b8ad7  frontend/src/utils/__tests__/assistantList.test.js
+  9d1151c1b689dd33b2c6fb27251242bf  frontend/src/utils/assistantHere.js
+  cb4f1c452f22c8487594014c3cbbd2aa  frontend/src/utils/taskPlace.js
+  9db3fb275f0ba8c4bfa84f997807b2df  frontend/src/hooks/useTaskPlace.js
+  2c8f921c2aad3b746736520ca0641b3d  frontend/src/utils/categoryBuckets.js
+  8645e41e0e98d99113cf183c86c375b5  frontend/src/utils/assistantAsk.js
+  6ba0c3057cc0e8d1be0cde8b11f6c81f  frontend/src/utils/assistantNotebook.js
+  e150a485ceccba812dc4abe1b30413ed  frontend/src/utils/assistantSwitch.js
+  c1a871cf31a06c114fa7cf960f31e301  frontend/src/components/assistant/AssistantHost.jsx
+  29bef7f1f772e5fb0f9ffe774b4ff7ee  frontend/src/components/assistant/useAssistantMode.js
+  33ae5e69664aa4f45408fec78f85635e  frontend/src/components/assistant/violaPicture.js
+  1e19a1cce1e95d2de3e14a6f24c79291  frontend/src/utils/__tests__/assistantViola.test.js
+  22018f3badaa3e10aedce674b663e983  frontend/src/utils/__tests__/assistantParser.test.js
+  d1ccf9e1aaa96ea298d97fb0c9963c16  frontend/src/utils/__tests__/assistantAsk.test.js
+  10a6c81d3bc00b9e72e3d174c4e83d39  frontend/src/pages/ProjectTasksPage.js
+  eb889d249e075b6f54227b1306bac778  frontend/src/pages/WorkDiaryPage.js
+  c5c140509215570b1cee7c6d28ffb2a0  frontend/src/App.js
+  d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+  bc01e811e52c5366e1e20f967b5c93eb  frontend/src/contexts/AuthContext.js
+  267bf6ab4aa5e330571dc1f56a9f0edb  frontend/src/index.css
+  fb988c90d47aa18c08449788cfecd039  frontend/public/index.html
+  d01d89c23d5a2221e92b51bc71444385  frontend/package.json
+  e3a7a6c4c818cbefd0d1fa588de62aae  frontend/tailwind.config.js
+  md5sum -c -> 36 OK, exit 0
+
+T2 wc -l:
+   16 frontend/src/utils/assistantArrival.js
+   35 frontend/src/components/assistant/useArrival.js
+   65 frontend/src/utils/__tests__/assistantArrival.test.js
+  178 frontend/src/components/assistant/AssistantSheet.jsx
+  131 frontend/src/components/assistant/AssistantButton.jsx
+  282 frontend/src/utils/assistantList.js
+  412 frontend/src/utils/assistantParser.js
+ 1119 total
+
+T3 the nine greps, from the workspace root, as written:
+  $ grep -rlE --include='*.js' --include='*.jsx' "/(assistantArrival|useArrival)'" frontend/src | LC_ALL=C sort
+  frontend/src/components/assistant/AssistantButton.jsx
+  frontend/src/components/assistant/useArrival.js
+  frontend/src/utils/__tests__/assistantArrival.test.js
+  (exit 0)
+  $ grep -c '^export ' frontend/src/utils/assistantArrival.js frontend/src/components/assistant/useArrival.js
+  frontend/src/utils/assistantArrival.js:5
+  frontend/src/components/assistant/useArrival.js:1
+  (exit 0)
+  $ grep -c 'onGo' frontend/src/components/assistant/AssistantSheet.jsx frontend/src/components/assistant/AssistantButton.jsx
+  frontend/src/components/assistant/AssistantSheet.jsx:5
+  frontend/src/components/assistant/AssistantButton.jsx:1
+  (exit 0)
+  $ grep -cE 'useNavigate|navigate\(' frontend/src/components/assistant/AssistantSheet.jsx frontend/src/components/assistant/useArrival.js
+  frontend/src/components/assistant/AssistantSheet.jsx:0
+  frontend/src/components/assistant/useArrival.js:3
+  (exit 0)
+  $ grep -c 'toast\.success(' frontend/src/components/assistant/AssistantSheet.jsx frontend/src/components/assistant/useArrival.js
+  frontend/src/components/assistant/AssistantSheet.jsx:0
+  frontend/src/components/assistant/useArrival.js:1
+  (exit 0)
+  $ grep -c "'בלבד'" frontend/src/utils/assistantList.js frontend/src/utils/assistantParser.js
+  frontend/src/utils/assistantList.js:1
+  frontend/src/utils/assistantParser.js:1
+  (exit 0)
+  $ grep -cE 'fetch\(|axios|XMLHttpRequest|localStorage|sessionStorage|window\.|document\.|innerHTML' frontend/src/utils/assistantArrival.js frontend/src/components/assistant/useArrival.js
+  frontend/src/utils/assistantArrival.js:0
+  frontend/src/components/assistant/useArrival.js:0
+  (exit 1)
+  $ grep -rlE 'localStorage|sessionStorage|indexedDB' frontend/src/components/assistant frontend/src/utils/assistantSwitch.js frontend/src/utils/assistantGo.js frontend/src/utils/assistantAsk.js frontend/src/utils/assistantNotebook.js frontend/src/utils/assistantParser.js frontend/src/utils/assistantList.js frontend/src/utils/assistantHere.js frontend/src/utils/assistantHelp.js frontend/src/utils/assistantArrival.js frontend/src/utils/taskPlace.js
+  frontend/src/utils/assistantNotebook.js
+  (exit 0)
+  $ grep -c 'AssistantHost' frontend/src/App.js
+  2
+  (exit 0)
+  (a grep -c that prints 0 ends with exit status 1 — the expected result; here the grep -c over two files, both :0, exit 1.)
+
+T4 cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantArrival.test.js src/utils/__tests__/assistantHelp.test.js src/utils/__tests__/assistantHere.test.js src/utils/__tests__/assistantList.test.js src/utils/__tests__/assistantAsk.test.js src/utils/__tests__/assistantViola.test.js src/utils/__tests__/assistantParser.test.js
+  PASS src/utils/__tests__/assistantViola.test.js
+  PASS src/utils/__tests__/assistantArrival.test.js
+  PASS src/utils/__tests__/assistantHelp.test.js
+  PASS src/utils/__tests__/assistantAsk.test.js
+  PASS src/utils/__tests__/assistantHere.test.js
+  PASS src/utils/__tests__/assistantList.test.js
+  PASS src/utils/__tests__/assistantParser.test.js
+  Test Suites: 7 passed, 7 total
+  Tests:       472 passed, 472 total
+  (jest exit 0)
+
+T5 cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch641/verified-build npm run build
+  Compiled successfully.   (build exit 0)
+  find /tmp/batch641/verified-build -type f | wc -l -> 350   (expected 350)
+  ls static/js | grep '^main.*js$' -> main.df91bf4f.js
+  ls static/css -> main.867bd95e.css
+  Browser: not run — local harness.
+
+T6 files created or edited in this run:
+  frontend/src/utils/assistantArrival.js                   (new)
+  frontend/src/components/assistant/useArrival.js          (new)
+  frontend/src/utils/__tests__/assistantArrival.test.js    (new)
+  frontend/src/components/assistant/AssistantSheet.jsx     (replaced)
+  frontend/src/components/assistant/AssistantButton.jsx    (replaced)
+  frontend/src/utils/assistantList.js                      (replaced)
+  frontend/src/utils/assistantParser.js                    (replaced)
+  attached_assets/batch641-review-section.txt              (this section)
+  plus scratch under /tmp/batch641 (before/, new/, verified-build/, logs). Nothing else.
+
+Extra checks (read-only):
+  review.txt sha256 before: 28fce5af98ba30eeaa192cb362574e07ada980772d53fb6e6ae1130bad96d86e
+  review.txt sha256 after:  28fce5af98ba30eeaa192cb362574e07ada980772d53fb6e6ae1130bad96d86e   -> sha256sum -c: review.txt: OK (the same; untouched)
+  md5 tree comparison of frontend/ and backend/ (node_modules and __pycache__ excluded), before (2913 files)
+  vs after the run (2916 files): exactly seven differences — 3 added, 4 changed, nothing else:
+    added frontend/src/components/assistant/useArrival.js
+    added frontend/src/utils/__tests__/assistantArrival.test.js
+    added frontend/src/utils/assistantArrival.js
+    changed frontend/src/components/assistant/AssistantButton.jsx
+    changed frontend/src/components/assistant/AssistantSheet.jsx
+    changed frontend/src/utils/assistantList.js
+    changed frontend/src/utils/assistantParser.js
+
+--------------------------------------------------------------------------------
+V4 (nothing to answer).
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
