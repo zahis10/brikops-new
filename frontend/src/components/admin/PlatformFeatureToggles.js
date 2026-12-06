@@ -4,6 +4,7 @@ import { Loader2, Settings2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { billingService } from '../../services/api';
 import AssistantModeRow from './AssistantModeRow';
+import AssistantModelRow from './AssistantModelRow';
 
 export default function PlatformFeatureToggles() {
   const [config, setConfig] = useState(null);
@@ -49,6 +50,7 @@ export default function PlatformFeatureToggles() {
         </div>
       )}
       <AssistantModeRow />
+      <AssistantModelRow />
     </div>
   );
 }
