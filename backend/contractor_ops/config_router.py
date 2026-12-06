@@ -67,8 +67,9 @@ async def admin_set_assistant_mode(request: Request, user: dict = Depends(requir
     return {'ok': True, 'mode': mode, 'updated_at': stored['updated_at'], 'updated_by': user['id']}
 
 
-# The AI model behind the assistant: its own switch (off / admin) and which model is used. Super admin only.
-# The key of the provider never leaves the server: these answers say only whether one is configured.
+# The AI model behind the assistant: its own switch (off / admin), which model is used, the cap of the month, and a
+# connection test. Super admin only. The key of the provider never leaves the server: these answers say only
+# whether one is configured.
 def _model_answer(settings: dict) -> dict:
     from contractor_ops.assistant_model import MODELS, MODEL_MODES, DEFAULT_MODEL, key_configured
     return {**settings, 'modes': list(MODEL_MODES), 'models': list(MODELS), 'default_model': DEFAULT_MODEL,
@@ -79,33 +80,83 @@ def _model_answer(settings: dict) -> dict:
 async def admin_get_assistant_model(user: dict = Depends(require_super_admin)):
     from contractor_ops.router import get_db
     from contractor_ops.assistant_model import get_model_settings
-    return _model_answer(await get_model_settings(get_db()))
+    from contractor_ops.assistant_model_usage import month_summary
+    db = get_db()
+    return {**_model_answer(await get_model_settings(db)), 'usage': await month_summary(db)}
 
 
 @router.patch("/admin/config/assistant-model")
 async def admin_set_assistant_model(request: Request, user: dict = Depends(require_super_admin)):
     import uuid
+    from datetime import datetime, timezone
     from contractor_ops.router import get_db
-    from contractor_ops.assistant_model import MODELS, MODEL_MODES, key_configured, set_model_settings
+    from contractor_ops.assistant_model import MODELS, MODEL_MODES, get_model_settings, key_configured, set_model_settings
+    from contractor_ops.assistant_model_usage import CAPS_USD, month_summary, set_cap_usd
     try:
         body = await request.json()
     except Exception:
         body = None
     mode = body.get('mode') if isinstance(body, dict) else None
     model = body.get('model') if isinstance(body, dict) else None
-    if mode is None and model is None:
-        raise HTTPException(status_code=400, detail='mode or model is required')
+    cap = body.get('cap_usd') if isinstance(body, dict) else None
+    if mode is None and model is None and cap is None:
+        raise HTTPException(status_code=400, detail='mode, model or cap_usd is required')
     if mode is not None and (not isinstance(mode, str) or mode not in MODEL_MODES):
         raise HTTPException(status_code=400, detail='mode must be one of: off, admin')
     if model is not None and (not isinstance(model, str) or model not in MODELS):
         raise HTTPException(status_code=400, detail='unknown model')
+    if cap is not None and (type(cap) is not int or cap not in CAPS_USD):
+        raise HTTPException(status_code=400, detail='cap_usd must be one of: 1, 2, 5, 10, 20')
     if mode is not None and mode != 'off' and not key_configured():
         raise HTTPException(status_code=409, detail='אי אפשר להפעיל את המודל: בשרת לא מוגדר מפתח.')
     db = get_db()
-    settings = await set_model_settings(db, user['id'], mode=mode, model=model)
+    if mode is not None or model is not None:
+        await set_model_settings(db, user['id'], mode=mode, model=model)
+    if cap is not None:
+        await set_cap_usd(db, cap, user['id'])
+    sent = (('mode', mode), ('model', model), ('cap_usd', cap))
     await db.audit_events.insert_one({
         'id': str(uuid.uuid4()), 'event_type': 'set_assistant_model', 'entity_type': 'platform',
-        'actor_id': user['id'], 'payload': {k: v for k, v in (('mode', mode), ('model', model)) if v is not None},
-        'created_at': settings['updated_at'],
+        'actor_id': user['id'], 'payload': {k: v for k, v in sent if v is not None},
+        'created_at': datetime.now(timezone.utc).isoformat(),
     })
-    return {'ok': True, **_model_answer(settings)}
+    return {'ok': True, **_model_answer(await get_model_settings(db)), 'usage': await month_summary(db)}
+
+
+# The connection test: one small real request to the model that is chosen now. It sends a fixed text — nothing of a
+# user, nothing of the app. The guards, in this order: the model's own switch, the key, the pace (5 a minute), and
+# the cap of the month (the worst case of the call is reserved before it goes out).
+_TEST_SYSTEM = 'This is a connection test. Reply with the single word: OK'
+_TEST_USER = 'ping'
+_TEST_MAX_TOKENS = 64
+_TEST_MAX_INPUT_TOKENS = 200
+_TEST_PER_MINUTE = 5
+
+
+@router.post("/admin/config/assistant-model/test")
+async def admin_test_assistant_model(user: dict = Depends(require_super_admin)):
+    from contractor_ops.router import get_db
+    from contractor_ops.assistant_model import get_model_settings, key_configured
+    from contractor_ops.assistant_model_client import ask, explain
+    from contractor_ops.assistant_model_usage import month_summary, run_guarded
+    from contractor_ops.rate_limit import check_reminder_rate_limit
+    db = get_db()
+    settings = await get_model_settings(db)
+    if settings['mode'] == 'off':
+        raise HTTPException(status_code=409, detail='המודל כבוי. כדי לבדוק חיבור צריך להדליק "רק אני".')
+    if not key_configured():
+        raise HTTPException(status_code=409, detail='אי אפשר לבדוק חיבור: בשרת לא מוגדר מפתח.')
+    if not await check_reminder_rate_limit('assistant_model_test', user['id'], _TEST_PER_MINUTE, 60):
+        raise HTTPException(status_code=429, detail='יותר מדי בדיקות. נסה שוב בעוד דקה.')
+    model = settings['model']
+    answer = await run_guarded(
+        db, kind='test', actor_id=user['id'], model=model,
+        max_input_tokens=_TEST_MAX_INPUT_TOKENS, max_tokens=_TEST_MAX_TOKENS,
+        call=lambda: ask(model, _TEST_SYSTEM, _TEST_USER, _TEST_MAX_TOKENS),
+    )
+    if answer is None:
+        raise HTTPException(status_code=429, detail='הגעת לתקרה החודשית. השרת לא פונה למודל עד שהחודש יתחלף או שהתקרה תעלה.')
+    failed = None if answer['ok'] else {k: answer[k] for k in ('status', 'error', 'message', 'request_id')}
+    return {'ok': answer['ok'], 'model': model, 'message': explain(answer), 'duration_ms': answer['duration_ms'],
+            'input_tokens': answer['input_tokens'], 'output_tokens': answer['output_tokens'],
+            'cost_usd': answer['cost_usd'], 'provider': failed, 'usage': await month_summary(db)}

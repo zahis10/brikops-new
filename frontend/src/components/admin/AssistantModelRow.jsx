@@ -1,11 +1,13 @@
 // The AI model behind the assistant, inside the admin card "הגדרות פלטפורמה": its own switch (off / only the super admins), which model is used,
 // and whether the server has a key for it. Viola's own switch is the row above this one; with the model off she works with her fixed rules alone.
 // "כולם" is not offered yet: it comes with the consent screen. Without a key on the server the model cannot be turned on.
+// Under the line about the key: the connection test, the calls of the month and the cap (AssistantModelCheck.jsx).
 // The row loads and saves by itself (services/assistantModelService.js).
 import React, { useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { assistantModelService } from '../../services/assistantModelService';
+import AssistantModelCheck from './AssistantModelCheck';
 
 const MODES = [
   { mode: 'off', label: 'כבוי', status: 'כבוי — ויולה עובדת רק עם הכללים הקבועים שלה', saved: 'המודל כבוי' },
@@ -92,6 +94,14 @@ export default function AssistantModelRow() {
             {hasKey ? <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" aria-hidden="true" /> : <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />}
             <span>{hasKey ? 'מפתח בשרת: מוגדר' : 'מפתח בשרת: חסר. בלי מפתח אי אפשר להפעיל את המודל.'}</span>
           </div>
+          <AssistantModelCheck
+            key={`${config.mode}|${config.model}`}
+            config={config}
+            busy={saving}
+            modelName={(NAMES[config.model] || config.model).split(' — ')[0]}
+            onSave={save}
+            onUsage={(usage) => setConfig((c) => ({ ...c, usage }))}
+          />
           <div className="text-xs text-slate-400 mt-2">"כולם" ייפתח אחרי שיהיה מסך הסכמה למשתמשים.</div>
           {config?.updated_at && <div className="text-xs text-slate-400 mt-1">עודכן {new Date(config.updated_at).toLocaleString('he-IL')}</div>}
         </>
