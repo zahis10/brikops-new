@@ -23007,3 +23007,317 @@ V4 (nothing to answer).
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#642 (06.12)
+================================================================================
+The AI model behind Viola: its own switch, which model, and whether the server has a key — a row on the admin page
+Backend + frontend. 4 new files, 2 replaced (F1–F6, extracted by script). No git, no deploy, deploy.sh not run.
+
+STEP 0 (before any edit; read-only, no git)
+$ wc -c review.txt
+1369561 review.txt
+0aad67d4d671324771cc03c4e12256f7a94c41f182b312f17e28aceaee9fdf52  review.txt
+$ wc -c attached_assets/Pasted--642-The-AI-model-behind-Viola-its-own-switch-which-mod_1796552113933.txt; md5sum attached_assets/Pasted--642-The-AI-model-behind-Viola-its-own-switch-which-mod_1796552113933.txt
+48306 attached_assets/Pasted--642-The-AI-model-behind-Viola-its-own-switch-which-mod_1796552113933.txt
+78b9bbee3ea621d7c40d2fb26f7e57f0  attached_assets/Pasted--642-The-AI-model-behind-Viola-its-own-switch-which-mod_1796552113933.txt
+$ md5sum -c (2 + 12 CONTEXT values)
+backend/contractor_ops/config_router.py: OK
+frontend/src/components/admin/PlatformFeatureToggles.js: OK
+backend/contractor_ops/platform_flags.py: OK
+backend/contractor_ops/router.py: OK
+backend/tests/test_assistant_mode.py: OK
+backend/tests/test_platform_flags.py: OK
+backend/requirements.txt: OK
+frontend/src/components/admin/AssistantModeRow.jsx: OK
+frontend/src/services/assistantModeService.js: OK
+frontend/src/services/api.js: OK
+frontend/src/App.js: OK
+frontend/src/index.css: OK
+frontend/package.json: OK
+frontend/tailwind.config.js: OK
+(exit 0)
+$ ls of the four new paths
+ls: cannot access 'backend/contractor_ops/assistant_model.py': No such file or directory
+ls: cannot access 'backend/tests/test_assistant_model.py': No such file or directory
+ls: cannot access 'frontend/src/services/assistantModelService.js': No such file or directory
+ls: cannot access 'frontend/src/components/admin/AssistantModelRow.jsx': No such file or directory
+(exit 2)
+review.txt: 1369561 bytes (expected 1369561; < 2 MB). Spec file: 48306 bytes, md5 78b9bbee3ea621d7c40d2fb26f7e57f0 (as expected).
+Copies of the two replaced files kept under /tmp/batch642/before/ (md5 = the CONTEXT BEFORE values).
+
+Extraction: F1–F6 extracted by a python script to /tmp/batch642/new — every block from the line after the dashed
+line under its title to the empty line before the next dashed line (F6 too: it ends before the dashed line above
+"END OF SPEC"). Checked there (md5, lines, bytes; 0 tabs, 0 trailing spaces), then copied into place as whole files:
+  F1 backend/contractor_ops/assistant_model.py 63 3269 55407e1af34ee79e08728ba3c2024a2f
+  F2 backend/tests/test_assistant_model.py 123 5738 92157dcfb61fa2e25fad338c03e95924
+  F3 frontend/src/services/assistantModelService.js 16 775 c3a8eb1d19bb230abc1cd5be7b16db4a
+  F4 frontend/src/components/admin/AssistantModelRow.jsx 101 5606 d93008fdd4f3c4383cdb96d9c26c841b
+  F5 backend/contractor_ops/config_router.py 111 5350 2092213a609363fdf8ca5be24aa3840e
+  F6 frontend/src/components/admin/PlatformFeatureToggles.js 56 2750 194b699ed0c055de52bcafd776b7b990
+
+--------------------------------------------------------------------------------
+V1 the code
+--------------------------------------------------------------------------------
+$ diff -u /tmp/batch642/before/config_router.py backend/contractor_ops/config_router.py
+--- /tmp/batch642/before/config_router.py	2026-12-01 07:24:48.628580619 +0000
++++ backend/contractor_ops/config_router.py	2026-12-06 11:02:32.272676977 +0000
+@@ -65,3 +65,47 @@
+         'created_at': stored['updated_at'],
+     })
+     return {'ok': True, 'mode': mode, 'updated_at': stored['updated_at'], 'updated_by': user['id']}
++
++
++# The AI model behind the assistant: its own switch (off / admin) and which model is used. Super admin only.
++# The key of the provider never leaves the server: these answers say only whether one is configured.
++def _model_answer(settings: dict) -> dict:
++    from contractor_ops.assistant_model import MODELS, MODEL_MODES, DEFAULT_MODEL, key_configured
++    return {**settings, 'modes': list(MODEL_MODES), 'models': list(MODELS), 'default_model': DEFAULT_MODEL,
++            'key_configured': key_configured()}
++
++
++@router.get("/admin/config/assistant-model")
++async def admin_get_assistant_model(user: dict = Depends(require_super_admin)):
++    from contractor_ops.router import get_db
++    from contractor_ops.assistant_model import get_model_settings
++    return _model_answer(await get_model_settings(get_db()))
++
++
++@router.patch("/admin/config/assistant-model")
++async def admin_set_assistant_model(request: Request, user: dict = Depends(require_super_admin)):
++    import uuid
++    from contractor_ops.router import get_db
++    from contractor_ops.assistant_model import MODELS, MODEL_MODES, key_configured, set_model_settings
++    try:
++        body = await request.json()
++    except Exception:
++        body = None
++    mode = body.get('mode') if isinstance(body, dict) else None
++    model = body.get('model') if isinstance(body, dict) else None
++    if mode is None and model is None:
++        raise HTTPException(status_code=400, detail='mode or model is required')
++    if mode is not None and (not isinstance(mode, str) or mode not in MODEL_MODES):
++        raise HTTPException(status_code=400, detail='mode must be one of: off, admin')
++    if model is not None and (not isinstance(model, str) or model not in MODELS):
++        raise HTTPException(status_code=400, detail='unknown model')
++    if mode is not None and mode != 'off' and not key_configured():
++        raise HTTPException(status_code=409, detail='אי אפשר להפעיל את המודל: בשרת לא מוגדר מפתח.')
++    db = get_db()
++    settings = await set_model_settings(db, user['id'], mode=mode, model=model)
++    await db.audit_events.insert_one({
++        'id': str(uuid.uuid4()), 'event_type': 'set_assistant_model', 'entity_type': 'platform',
++        'actor_id': user['id'], 'payload': {k: v for k, v in (('mode', mode), ('model', model)) if v is not None},
++        'created_at': settings['updated_at'],
++    })
++    return {'ok': True, **_model_answer(settings)}
+(exit 1)
+$ diff -u /tmp/batch642/before/PlatformFeatureToggles.js frontend/src/components/admin/PlatformFeatureToggles.js
+--- /tmp/batch642/before/PlatformFeatureToggles.js	2026-12-01 07:24:48.628580619 +0000
++++ frontend/src/components/admin/PlatformFeatureToggles.js	2026-12-06 11:02:32.274311297 +0000
+@@ -4,6 +4,7 @@
+ import { toast } from 'sonner';
+ import { billingService } from '../../services/api';
+ import AssistantModeRow from './AssistantModeRow';
++import AssistantModelRow from './AssistantModelRow';
+ 
+ export default function PlatformFeatureToggles() {
+   const [config, setConfig] = useState(null);
+@@ -49,6 +50,7 @@
+         </div>
+       )}
+       <AssistantModeRow />
++      <AssistantModelRow />
+     </div>
+   );
+ }
+(exit 1)
+$ head -n 12 backend/contractor_ops/assistant_model.py
+"""The AI model behind the assistant (Viola): its own switch, and which model is used.
+
+Kept apart from the assistant's own switch (platform_flags.ASSISTANT_MODE_KEY): the model can be turned off
+while Viola keeps working with her fixed rules. Missing or malformed stored values read as: switch off,
+default model. The key of the provider is read from the environment of the server only, and nothing in this
+module ever returns it — only whether there is one."""
+import os
+from datetime import datetime, timezone
+
+MODEL_MODE_KEY = 'assistant_model_mode'
+MODEL_ID_KEY = 'assistant_model_id'
+# off = nobody; admin = super admins only. "all" is not here yet: it comes with the consent screen,
+63 backend/contractor_ops/assistant_model.py
+3269 backend/contractor_ops/assistant_model.py
+55407e1af34ee79e08728ba3c2024a2f  backend/contractor_ops/assistant_model.py
+$ head -n 12 backend/tests/test_assistant_model.py
+import asyncio
+
+import pytest
+
+from contractor_ops import assistant_model as am
+from contractor_ops.platform_flags import ASSISTANT_MODE_KEY, DEFECT_AI_MODE_KEY
+
+
+class FakeCollection:
+    """The two calls the settings make on app_config, kept in a dict."""
+
+    def __init__(self):
+123 backend/tests/test_assistant_model.py
+5738 backend/tests/test_assistant_model.py
+92157dcfb61fa2e25fad338c03e95924  backend/tests/test_assistant_model.py
+$ head -n 12 frontend/src/services/assistantModelService.js
+// The AI model behind the assistant (super admin only): its own switch ('off' | 'admin'), which model is used, and whether the server has a key for it.
+// Server: GET / PATCH /api/admin/config/assistant-model. The key itself never reaches the browser — only "there is one" / "there is none".
+import axios from 'axios';
+import { API, getAuthHeader } from './api';
+
+export const assistantModelService = {
+  async get() {
+    const response = await axios.get(`${API}/admin/config/assistant-model`, { headers: getAuthHeader() });
+    return response.data;
+  },
+  // change = { mode } | { model } | both
+  async set(change) {
+16 frontend/src/services/assistantModelService.js
+775 frontend/src/services/assistantModelService.js
+c3a8eb1d19bb230abc1cd5be7b16db4a  frontend/src/services/assistantModelService.js
+$ head -n 12 frontend/src/components/admin/AssistantModelRow.jsx
+// The AI model behind the assistant, inside the admin card "הגדרות פלטפורמה": its own switch (off / only the super admins), which model is used,
+// and whether the server has a key for it. Viola's own switch is the row above this one; with the model off she works with her fixed rules alone.
+// "כולם" is not offered yet: it comes with the consent screen. Without a key on the server the model cannot be turned on.
+// The row loads and saves by itself (services/assistantModelService.js).
+import React, { useEffect, useState } from 'react';
+import { AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { assistantModelService } from '../../services/assistantModelService';
+
+const MODES = [
+  { mode: 'off', label: 'כבוי', status: 'כבוי — ויולה עובדת רק עם הכללים הקבועים שלה', saved: 'המודל כבוי' },
+  { mode: 'admin', label: 'רק אני', status: 'רק אני — המודל פועל רק אצל מנהלי המערכת', saved: 'המודל פועל רק אצל מנהלי המערכת' },
+101 frontend/src/components/admin/AssistantModelRow.jsx
+5606 frontend/src/components/admin/AssistantModelRow.jsx
+d93008fdd4f3c4383cdb96d9c26c841b  frontend/src/components/admin/AssistantModelRow.jsx
+
+--------------------------------------------------------------------------------
+V2 lines added/removed (no git; counted from diff -u)
+--------------------------------------------------------------------------------
+assistant_model.py NEW +63
+test_assistant_model.py NEW +123
+assistantModelService.js NEW +16
+AssistantModelRow.jsx NEW +101
+config_router.py +44/-0 (67 -> 111 lines)
+PlatformFeatureToggles.js +2/-0 (54 -> 56 lines)
+All six equal the expected values.
+
+--------------------------------------------------------------------------------
+V3 what was run
+--------------------------------------------------------------------------------
+T1 md5sum (all 18 equal the expected values):
+  55407e1af34ee79e08728ba3c2024a2f  backend/contractor_ops/assistant_model.py
+  92157dcfb61fa2e25fad338c03e95924  backend/tests/test_assistant_model.py
+  c3a8eb1d19bb230abc1cd5be7b16db4a  frontend/src/services/assistantModelService.js
+  d93008fdd4f3c4383cdb96d9c26c841b  frontend/src/components/admin/AssistantModelRow.jsx
+  2092213a609363fdf8ca5be24aa3840e  backend/contractor_ops/config_router.py
+  194b699ed0c055de52bcafd776b7b990  frontend/src/components/admin/PlatformFeatureToggles.js
+  b067f6c95b47abe9e9eab911f5a621ed  backend/contractor_ops/platform_flags.py
+  0dc019153058f2f2f8c5a5aa9c82ade8  backend/contractor_ops/router.py
+  61a58b95efda29c0d2d9beebd74411ef  backend/tests/test_assistant_mode.py
+  e5f72d443f2ca1fb0561307859a11115  backend/tests/test_platform_flags.py
+  1ced35f6f8639013771892f611b9d9fb  backend/requirements.txt
+  316a0b81f386725640b76c7093b32cee  frontend/src/components/admin/AssistantModeRow.jsx
+  39bf6cc54e77dd59960d5f6a50f4ab32  frontend/src/services/assistantModeService.js
+  d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+  c5c140509215570b1cee7c6d28ffb2a0  frontend/src/App.js
+  267bf6ab4aa5e330571dc1f56a9f0edb  frontend/src/index.css
+  d01d89c23d5a2221e92b51bc71444385  frontend/package.json
+  e3a7a6c4c818cbefd0d1fa588de62aae  frontend/tailwind.config.js
+  md5sum -c -> 18 OK, exit 0
+
+T2 wc -l:
+   63 backend/contractor_ops/assistant_model.py
+  123 backend/tests/test_assistant_model.py
+   16 frontend/src/services/assistantModelService.js
+  101 frontend/src/components/admin/AssistantModelRow.jsx
+  111 backend/contractor_ops/config_router.py
+   56 frontend/src/components/admin/PlatformFeatureToggles.js
+  470 total
+
+T3 the eight greps, from the workspace root, as written:
+  $ grep -rlE 'assistant-model|assistant_model|AssistantModelRow|assistantModelService' backend/contractor_ops backend/tests frontend/src/services frontend/src/components/admin | LC_ALL=C sort
+  backend/contractor_ops/assistant_model.py
+  backend/contractor_ops/config_router.py
+  backend/tests/test_assistant_model.py
+  frontend/src/components/admin/AssistantModelRow.jsx
+  frontend/src/components/admin/PlatformFeatureToggles.js
+  frontend/src/services/assistantModelService.js
+  (exit 0)
+  $ grep -c '@router\.' backend/contractor_ops/config_router.py
+  5
+  (exit 0)
+  $ grep -c 'Depends(require_super_admin)' backend/contractor_ops/config_router.py
+  4
+  (exit 0)
+  $ grep -c 'os.environ' backend/contractor_ops/assistant_model.py backend/contractor_ops/config_router.py
+  backend/contractor_ops/assistant_model.py:1
+  backend/contractor_ops/config_router.py:0
+  (exit 0)
+  $ grep -rl 'ANTHROPIC_API_KEY' backend/contractor_ops backend/tests frontend/src/services frontend/src/components/admin | LC_ALL=C sort
+  backend/contractor_ops/assistant_model.py
+  backend/tests/test_assistant_model.py
+  (exit 0)
+  $ grep -c 'key_configured' backend/contractor_ops/config_router.py frontend/src/components/admin/AssistantModelRow.jsx
+  backend/contractor_ops/config_router.py:4
+  frontend/src/components/admin/AssistantModelRow.jsx:1
+  (exit 0)
+  $ grep -cE 'localStorage|sessionStorage|document\.cookie|innerHTML' frontend/src/components/admin/AssistantModelRow.jsx frontend/src/services/assistantModelService.js
+  frontend/src/components/admin/AssistantModelRow.jsx:0
+  frontend/src/services/assistantModelService.js:0
+  (exit 1)
+  $ grep -c 'AssistantModelRow' frontend/src/components/admin/PlatformFeatureToggles.js
+  2
+  (exit 0)
+  (a grep -c that prints 0 ends with exit status 1 — the expected result; here T3.7 prints :0 on both files, exit 1.)
+
+T4 python3 -m compileall backend/ -q ; echo "compileall exit: $?"
+  compileall exit: 0
+
+T5 cd backend && python3 -m pytest tests/test_assistant_model.py tests/test_assistant_mode.py tests/test_platform_flags.py -q
+  ........................................................................ [ 83%]
+  ..............                                                           [100%]
+  86 passed in 0.70s
+  (pytest exit 0)
+
+T6 GET /api/config/features (only if backend already runs):
+  backend not running in the workspace
+
+T7 cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch642/verified-build npm run build
+  Compiled successfully.   (build exit 0)
+  find /tmp/batch642/verified-build -type f | wc -l -> 350   (expected 350)
+  ls static/js | grep '^main.*js$' -> main.89666dd0.js
+  ls static/css -> main.867bd95e.css
+  Browser: not run — local harness.
+
+T8 files created or edited in this run:
+  backend/contractor_ops/assistant_model.py                  (new)
+  backend/tests/test_assistant_model.py                      (new)
+  frontend/src/services/assistantModelService.js             (new)
+  frontend/src/components/admin/AssistantModelRow.jsx        (new)
+  backend/contractor_ops/config_router.py                    (replaced)
+  frontend/src/components/admin/PlatformFeatureToggles.js    (replaced)
+  attached_assets/batch642-review-section.txt                (this section)
+  plus scratch under /tmp/batch642 (before/, new/, verified-build/, logs). Nothing else.
+
+Extra checks (read-only):
+  review.txt sha256 before: 0aad67d4d671324771cc03c4e12256f7a94c41f182b312f17e28aceaee9fdf52
+  review.txt sha256 after:  0aad67d4d671324771cc03c4e12256f7a94c41f182b312f17e28aceaee9fdf52   -> sha256sum -c: review.txt: OK (the same; untouched)
+  md5 tree comparison of frontend/ and backend/ (node_modules, __pycache__, *.pyc and .pytest_cache excluded),
+  before (2916 files) vs after the run (2920 files): exactly six differences — 4 added, 2 changed, nothing else:
+    added backend/contractor_ops/assistant_model.py
+    added backend/tests/test_assistant_model.py
+    added frontend/src/components/admin/AssistantModelRow.jsx
+    added frontend/src/services/assistantModelService.js
+    changed backend/contractor_ops/config_router.py
+    changed frontend/src/components/admin/PlatformFeatureToggles.js
+
+--------------------------------------------------------------------------------
+V4 (nothing to answer).
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
