@@ -22055,3 +22055,589 @@ V4 (nothing to answer).
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#640 (02.12)
+================================================================================
+Viola says what she can do ("מה את יודעת לעשות?"), and reads the sentences of a manager that she misread
+Frontend only. 3 new files, 7 replaced (F1–F10, extracted by script). No git, no deploy, deploy.sh not run.
+
+STEP 0 (before any edit; read-only, no git)
+$ wc -c review.txt
+1294329 review.txt
+33db13cc64f51a1a452b1ba731f57e1e52bb9136c565105fb35e4ba2400b1175  review.txt
+$ wc -c attached_assets/Pasted--640-Viola-says-what-she-can-do-and-reads-the-sentences_1796493833584.txt; md5sum attached_assets/Pasted--640-Viola-says-what-she-can-do-and-reads-the-sentences_1796493833584.txt
+227118 attached_assets/Pasted--640-Viola-says-what-she-can-do-and-reads-the-sentences_1796493833584.txt
+bfd706d3a0538d76b5c8319b13a0bcdf  attached_assets/Pasted--640-Viola-says-what-she-can-do-and-reads-the-sentences_1796493833584.txt
+$ md5sum -c (7 + 23 CONTEXT values)
+frontend/src/utils/assistantList.js: OK
+frontend/src/utils/assistantGo.js: OK
+frontend/src/utils/assistantParser.js: OK
+frontend/src/components/assistant/AssistantReply.jsx: OK
+frontend/src/components/assistant/AssistantSheet.jsx: OK
+frontend/src/utils/__tests__/assistantHere.test.js: OK
+frontend/src/utils/__tests__/assistantList.test.js: OK
+frontend/src/utils/assistantHere.js: OK
+frontend/src/utils/taskPlace.js: OK
+frontend/src/hooks/useTaskPlace.js: OK
+frontend/src/utils/categoryBuckets.js: OK
+frontend/src/utils/assistantAsk.js: OK
+frontend/src/utils/assistantNotebook.js: OK
+frontend/src/utils/assistantSwitch.js: OK
+frontend/src/components/assistant/AssistantHost.jsx: OK
+frontend/src/components/assistant/AssistantButton.jsx: OK
+frontend/src/components/assistant/useAssistantMode.js: OK
+frontend/src/components/assistant/violaPicture.js: OK
+frontend/src/utils/__tests__/assistantViola.test.js: OK
+frontend/src/utils/__tests__/assistantParser.test.js: OK
+frontend/src/utils/__tests__/assistantAsk.test.js: OK
+frontend/src/pages/ProjectTasksPage.js: OK
+frontend/src/pages/WorkDiaryPage.js: OK
+frontend/src/App.js: OK
+frontend/src/services/api.js: OK
+frontend/src/contexts/AuthContext.js: OK
+frontend/src/index.css: OK
+frontend/public/index.html: OK
+frontend/package.json: OK
+frontend/tailwind.config.js: OK
+(exit 0)
+$ ls of the three new paths
+ls: cannot access 'frontend/src/utils/assistantHelp.js': No such file or directory
+ls: cannot access 'frontend/src/components/assistant/AssistantHelp.jsx': No such file or directory
+ls: cannot access 'frontend/src/utils/__tests__/assistantHelp.test.js': No such file or directory
+(exit 2)
+review.txt: 1294329 bytes (expected 1294329; < 2 MB). Spec file: 227118 bytes, md5 bfd706d3a0538d76b5c8319b13a0bcdf (as expected).
+Copies of the seven files kept under /tmp/batch640/before/ (md5 = the CONTEXT BEFORE values).
+
+Extraction: F1–F10 extracted by a python script to /tmp/batch640/new — every block from the line after the dashed
+line under its title to the empty line before the next dashed line (F10 too: it ends before the dashed line above
+"END OF SPEC"). Checked there (md5, lines, bytes; 0 tabs, 0 trailing spaces), then copied into place as whole files:
+  F1 frontend/src/utils/assistantHelp.js 41 3955 40dfb279d62a91218b5c9a70160bd392
+  F2 frontend/src/components/assistant/AssistantHelp.jsx 24 1230 8321b0830e062c7284f25127480612ab
+  F3 frontend/src/utils/__tests__/assistantHelp.test.js 211 24892 3a0c81dbb2477338d6362b0e926c19df
+  F4 frontend/src/utils/assistantList.js 282 27035 71961178b7257ff1464bc5cb247287e5
+  F5 frontend/src/utils/assistantGo.js 120 11555 112ed1fea26b0a45c28057f7764b9855
+  F6 frontend/src/utils/assistantParser.js 412 42761 408d1b39dc97f93e32680d541a16e282
+  F7 frontend/src/components/assistant/AssistantReply.jsx 83 5237 02a050e55a690a076d5e3fa2fea970b8
+  F8 frontend/src/components/assistant/AssistantSheet.jsx 180 10582 31d345e1815a7b3debb20451df5458e8
+  F9 frontend/src/utils/__tests__/assistantHere.test.js 226 28388 54b17d6ba5ca8e3aebec8a09e560812d
+  F10 frontend/src/utils/__tests__/assistantList.test.js 250 31333 b01b4f1ba2e3d632b7682316c94b8ad7
+
+--------------------------------------------------------------------------------
+V1 the code
+--------------------------------------------------------------------------------
+$ diff -u /tmp/batch640/before/assistantList.js frontend/src/utils/assistantList.js
+--- /tmp/batch640/before/assistantList.js	2026-12-02 14:47:33.220747364 +0000
++++ frontend/src/utils/assistantList.js	2026-12-05 19:40:04.292653385 +0000
+@@ -50,11 +50,30 @@
+ // "… and from these": the manager goes on from the list that is open. OPENERS = words such a sentence may begin with, before its go-word ("ועכשיו תראי לי רק …")
+ const ONLY = words('רק')[0];
+ const ON_TOP = ['בהמשך לזה', 'בהמשך לכך', 'בהמשך', 'מתוך הרשימה', 'מהרשימה', 'ברשימה הזאת', 'ברשימה הזו', 'מתוכם', 'מתוכן', 'מתוך אלה', 'מתוך אלו', 'מהם', 'מהן', 'מאלה', 'מאלו', 'האלה', 'האלו', 'הללו', 'אלה', 'אלו', 'בנוסף'].map(words);
+-const OPENERS = S('עכשיו', 'ועכשיו', 'אז', 'ואז', 'טוב', 'אוקיי', 'אוקי', 'יופי', 'מעולה', 'גם', 'וגם');
++const OPENERS = S('עכשיו', 'ועכשיו', 'אז', 'ואז', 'טוב', 'אוקיי', 'אוקי', 'יופי', 'מעולה', 'גם', 'וגם'), TO_SEE = words('לראות')[0];
++// "רק ליקוי חשמל של דירה 2", "תראי לי ליקוי חשמל בדירה 2" (#640): said in the singular it is still the defects — when "רק" stands right before it
++// ("תפתחי רק ליקוי חשמל …"), or when a word that asks to see, to filter or to search, a question word, or a word of going on, comes before it (asDefects below).
++// A sentence that says a new one is made stays what it is — a new defect: "תפתחי ליקוי חשמל בדירה 2", "תני לי לפתוח ליקוי", "ליקוי חדש …" —
++// and so does a defect that is described: in "ליקוי חשמל בדירה 2, רק שקע שבור" those words come after it
++const ONE_DEFECT = S('ליקוי'), SHOW = S('תראי', 'תראה', 'הראי', 'הראה', 'הציגי', 'הצג', 'תציגי', 'תציג'), AT_WORD = words('את')[0], JUST_ONE = S('אחד');
++const OPEN = S('פתח', 'תפתח', 'פתחי', 'תפתחי', 'לפתוח');   // "open": a new defect — or a list, when "רק" says so
++const MAKE = S('צור', 'תיצור', 'צרי', 'תיצרי', 'ליצור', 'הוסף', 'תוסיף', 'הוסיפי', 'תוסיפי', 'להוסיף', 'רשום', 'תרשום', 'רשמי', 'תרשמי', 'לרשום', 'דווח', 'תדווח', 'דווחי', 'תדווחי', 'לדווח',
++  'חדש', 'חדשה', 'נוסף', 'בנוסף');
+ const NOT = S('לא', 'שלא', 'בלי', 'ללא', 'חוץ', 'מלבד', 'אינם', 'שאינם', 'אינן', 'שאינן');   // "הליקויים שלא סגורים": a filter of what is NOT — she does not have one
+ const CLOSED_ONE = words('סגור')[0], FLOOR = S('קומה');
+ const at = (t, i, list) => { for (const name of list) { const n = seqAt(t, i, name); if (n) return n; } return 0; };
+ const carriesNothing = (x) => x.k === 'cmd' || x.k === 'fill' || x.k === 'sep' || (x.k === 'text' && wordKind(x.w) === 'fill');
++// -> for each word of the sentence: is it "ליקוי" said of the defects (see ONE_DEFECT above)
++function asDefects(clean) {
++  const make = clean.some((w) => MAKE.has(w)), open = clean.some((w) => OPEN.has(w));
++  let before = false;   // a word that asks to see / to filter / to search, a question word ("מה הליקוי של …"), or a word of going on, was already said
++  return clean.map((w, i) => {
++    const only = clean[i - 1] === ONLY || (clean[i - 1] === AT_WORD && clean[i - 2] === ONLY);
++    const yes = !!w && !!isAny(w, ONE_DEFECT) && !make && ((only && !JUST_ONE.has(clean[i + 1])) || (before && !open));
++    if (w && (SHOW.has(w) || ASK.has(w) || WHICH.has(w) || at(clean, i, ON_TOP))) before = true;
++    return yes;
++  });
++}
+ 
+ export const LIST_TEXT = {
+   oneTrade: 'אפשר לסנן לפי תחום אחד בכל פעם. כתוב שוב עם תחום אחד.',
+@@ -78,7 +97,8 @@
+   // "כל מה שקשור ל…" / "הכל על …" = the defects …
+   const typed = String(text == null ? '' : text).split(/\s+/).filter(Boolean).map((w) => AND_WHICH[words(w)[0]] || w), clean = typed.map((w) => words(w)[0]);
+   const what = (i) => clean[i] === WHAT && /^ש./.test(clean[i + 1] || '');
+-  let given = typed.map((w, i) => (clean[i] && isAny(clean[i], LIST_WORD) ? 'הליקויים' : clean[i] === CLOSED_ONE && STATE_KEY.has(clean[i - 1]) ? 'סגורים'
++  const many = asDefects(clean);
++  let given = typed.map((w, i) => (many[i] || (clean[i] && isAny(clean[i], LIST_WORD)) ? 'הליקויים' : clean[i] === CLOSED_ONE && STATE_KEY.has(clean[i - 1]) ? 'סגורים'
+     : what(i) || (ALL.has(clean[i]) && ABOUT.has(clean[i + 1])) ? 'הליקויים' : w)).join(' ');
+   let onTop = typed.some((w, i) => what(i) && !EVERY.has(clean[i - 1]));
+   let first = parseCommand(given, project);
+@@ -231,3 +251,32 @@
+   const buildings = (project.buildings || []).slice(0, MAX_BUILDINGS).map((b) => ({ id: b.id, label: b.name }));
+   return { said: said.join(' '), guess: { url: list.url, where: list.where }, kinds: buildings.length ? ['page', 'building'] : ['page'], buildings, hasPage: false, span: null, guessPage: null, place: { building: null, unit: null } };
+ }
++
++// "ועכשיו קחי אותי לבטיחות", "אז ליומן העבודה", "בהמשך לזה תעבירי אותי לתוכניות" (#640): the words a sentence may open with come before a sentence
++// that goes to a page too — and so does a word that asks for a list, when the sentence is no list after all ("תני לי את הליקויים של דירה 2 בניין 1",
++// "אפשר לראות את הליקויים של בניין 2": no filter, so it is the defects page of that place).
++//   -> the sentence without them (after the greeting, which stays) | null when it opens with none of them
++export function withoutOpening(text, project) {
++  const given = String(text == null ? '' : text), first = parseCommand(given, project), t0 = words(given);
++  if (t0.length !== first.tokens.length) return null;
++  let a = 0; while (a < t0.length && (first.tokens[a].k === 'fill' || first.tokens[a].k === 'sep')) a++;
++  let b = a;
++  for (;;) { const n = at(t0, b, ON_TOP); if (n) b += n; else if (OPENERS.has(t0[b]) || ASK.has(t0[b]) || t0[b] === TO_SEE || (b > a && t0[b] === ',')) b++; else break; }
++  return b > a && b < t0.length ? first.tokens.filter((x, i) => i < a || i >= b).map((x) => x.w).join(' ') : null;
++}
++
++// "מה הליקויים של דירה 2 בניין 1?", "אילו ליקויים יש בבניין 2?" (#640): which defects a place has, with no filter — that is the defects page of the place.
++//   -> the sentence without its question word | null when it is not such a question (any other question stays what she cannot do yet)
++export function withoutWhich(text, project) {
++  const first = parseCommand(String(text == null ? '' : text), project);
++  if (!first.cannot) return null;
++  const which = first.tokens.findIndex((x) => x.k !== 'fill' && x.k !== 'sep');
++  return which >= 0 && WHICH.has(words(first.tokens[which].w)[0]) ? first.tokens.filter((x, i) => i !== which).map((x) => x.w).join(' ') : null;
++}
++
++// "תראי לי את הליקוי בדירה 2 בניין 1" (#640): a place and no filter is not a list — it is the defects page of that place. The singular is read
++// there as it is read in a list. -> the sentence with that word said as "הליקויים" | null when nothing in it is read so
++export function inPlural(text) {
++  const typed = String(text == null ? '' : text).split(/\s+/).filter(Boolean), many = asDefects(typed.map((w) => words(w)[0]));
++  return many.some(Boolean) ? typed.map((w, i) => (many[i] ? 'הליקויים' : w)).join(' ') : null;
++}
+(exit 1)
+$ diff -u /tmp/batch640/before/assistantGo.js frontend/src/utils/assistantGo.js
+--- /tmp/batch640/before/assistantGo.js	2026-12-02 14:47:33.220747364 +0000
++++ frontend/src/utils/assistantGo.js	2026-12-05 19:40:04.294842713 +0000
+@@ -1,5 +1,5 @@
+ // What Viola does with a sentence in this step of hers: she takes the manager to a page of the project. Pure functions, no React, no network.
+-// The understanding itself is assistantParser.js; here its result is turned into one of six answers:
++// The understanding itself is assistantParser.js; here its result is turned into one of seven answers:
+ //   { kind: 'go', url, where, note? }         go there now (nothing is created, so nothing has to be approved first) — a page, or a filtered list of defects (assistantList.js)
+ //   { kind: 'pick', text, options: [{ label, url, where, note? }] }   one question with buttons: an apartment number that several buildings have — for a page, or for a filtered list
+ //   { kind: 'say', text, head? }               she cannot go, and says why (no such building / apartment, two apartments, the buildings were not loaded;
+@@ -9,13 +9,15 @@
+ //   { kind: 'ask', said, guess, kinds, … }     she could not place a word: she asks what it is, and learns from the answer (assistantAsk.js, teach below);
+ //                                              in a sentence that asks for a list the guess she offers is the list without that word (assistantList.js)
+ //   { kind: 'unknown', text }                  she did not understand, and has nothing to ask about (an empty sentence)
++//   { kind: 'help', head, text, items, note }  she was asked what she can do ("מה את יודעת לעשות?"): a short list, with a sentence to try next to each thing (assistantHelp.js)
+ // `learned` = her notebook (assistantNotebook.js): what a person taught her. A "go" that leaned on it carries `used` — the taught words.
+ // `here` = { pathname, search } of the page that is open (#639): when it is the list of the project's defects, what is said goes on top of the filter
+ // that list already shows ("רק הפתוחים", "בדירה 2"). Nothing is remembered between sentences: the address of the page is all she knows of the one before.
+ import { parseCommand, pageAddress, addLesson } from './assistantParser';
+ import { question, lessonFor, fallback } from './assistantAsk';
+-import { listRequest, listQuestion } from './assistantList';
++import { listRequest, listQuestion, withoutOpening, inPlural, withoutWhich } from './assistantList';
+ import { hereFilter } from './assistantHere';
++import { isHelp, helpAnswer } from './assistantHelp';
+ 
+ export const TEXT = {
+   later: 'לפתוח ליקוי בשבילך אלמד בקרוב. בינתיים אני יודעת להעביר אותך לכל דף בפרויקט.',
+@@ -27,9 +29,11 @@
+ };
+ const MAX_NAMES = 6;
+ export const MAX_TEXT = 300;   // a sentence to her is short. A longer text is cut: a huge paste must not hold the screen while it is read
++const MAX_AGAIN = 3;           // … and a sentence is read again at most three times (an opening word, the singular, a question word — below)
+ 
+-export function answer(given, structure, projectId, learned, here) {
+-  const text = String(given == null ? '' : given).slice(0, MAX_TEXT);
++export function answer(given, structure, projectId, learned, here, again) {
++  const text = String(given == null ? '' : given).slice(0, MAX_TEXT), tries = again || { left: MAX_AGAIN };   // `again` is hers alone: the count of the readings that are left, when she reads a sentence again
++  if (isHelp(text)) return helpAnswer(examples(structure, projectId));   // "מה את יודעת לעשות?": she says what she can do today, with a sentence to try next to each thing
+   const ready = !!(structure && Array.isArray(structure.buildings));
+   const buildings = ready ? structure.buildings : [];
+   const project = { buildings, companies: [], contractors: [], learned: learned || [], habits: {} };
+@@ -40,6 +44,17 @@
+   if (r.intent == null || r.intent === 'new') {   // a list, with a word she does not know ("הליקויים הפתוחים של אלקטרה בבניין 2"): she asks about that word, and offers the list without it
+     const about = listQuestion(text, project, projectId, here);
+     if (about) return { kind: 'ask', ...about };
++    // She reads the sentence again — at most MAX_AGAIN times in all:
++    //   without the words it opens with ("ועכשיו ליומן העבודה", "אז קחי אותי לבטיחות", "ועכשיו בניין 2 דירה 1") — whatever her answer then is;
++    //   and in two more ways, taken only when she then knows where to go: "תראי לי את הליקוי בדירה 2 בניין 1" (the singular, said of the defects),
++    //   and "מה הליקויים של דירה 2 בניין 1?" (which defects a place has — its defects page)
++    const reread = (other) => { if (other == null || tries.left <= 0) return null; tries.left -= 1; return answer(other, structure, projectId, learned, here, tries); };
++    const opened = reread(withoutOpening(text, project));
++    if (opened) return opened;
++    for (const other of [inPlural(text), withoutWhich(text, project)]) {
++      const a = reread(other);
++      if (a && (a.kind === 'go' || a.kind === 'pick')) return a;
++    }
+   }
+   if (r.intent === 'new') {   // not yet — but the place was said, so she offers its defects page (that is where a defect is opened by hand)
+     const at = r.building && !r.questions.some((x) => x.about === 'building' || x.about === 'unit') ? pageAddress({ intent: 'page', page: 'defects', building: r.building, unit: r.unit, questions: [] }, projectId) : null;
+(exit 1)
+$ diff -u /tmp/batch640/before/assistantParser.js frontend/src/utils/assistantParser.js
+--- /tmp/batch640/before/assistantParser.js	2026-12-02 14:47:33.220747364 +0000
++++ frontend/src/utils/assistantParser.js	2026-12-05 19:40:04.296917513 +0000
+@@ -77,6 +77,7 @@
+ const NAV_SHARED = S('פתח', 'תפתח', 'פתחי', 'תפתחי', 'לפתוח');   // "פתח ליקוי" = a new defect, "פתח את דף הליקויים" = go there
+ const NAV_FILL = S('אותי', 'לי', 'את', 'דווקא', 'אל', 'של', 'בבקשה', 'נא', 'רגע', 'עכשיו', 'כל', 'כלל', 'הפרויקט', 'בפרויקט', 'נושא', 'הנושא', 'בנושא', 'לנושא', 'רק');   // "את כל הליקויים", "הליקויים של הפרויקט", "לנושא הבטיחות", "רק את הבטיחות"
+ const TODAY = S('היום');   // "יומן העבודה של היום": the diary opens on today, so the word carries nothing — next to that page only
++const YESTERDAY = S('אתמול');   // "יומן העבודה של אתמול": the diary of the day before — next to that page only (the result then carries day: -1)
+ // words a defect text may begin with although they look like a command ("תריס שבור", "תקרה סדוקה")
+ const T_NOUN = S('תקרה', 'תקרת', 'תקרות', 'תריס', 'תריסים', 'תאורה', 'תאורת', 'תיקון', 'תיקוני', 'תקע', 'תעלה', 'תעלת', 'תקלה', 'תפר', 'תוספת', 'תחתית', 'תא', 'תשתית', 'תנור', 'תמיכה', 'תליה', 'תלייה', 'תשתיות', 'תרמוסטט');
+ const UNKNOWN_START = S('מה', 'כמה', 'מי', 'איזה', 'אילו', 'איזו', 'למה', 'מתי', 'איפה', 'האם', 'שלח', 'תשלח', 'שלחי', 'תשלחי', 'סגור', 'תסגור', 'סגרי', 'תסגרי', 'אשר', 'תאשר', 'אשרי', 'תאשרי',
+@@ -89,7 +90,7 @@
+ const W_DEFECT = fold('ליקוי'), W_NUMBER = S('מספר', 'מס');
+ 
+ // ---------------------------------------------------------------- text helpers
+-const pieces = (s) => String(s == null ? '' : s).normalize('NFC').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/([א-תa-z0-9]{3})[.!?]+(?=\s|$)/gi, '$1 , ').replace(/[,:;]/g, ' , ').replace(/\s[-–—]\s/g, ' , ').replace(/[-–—/\\()]/g, ' ').split(/\s+/).filter(Boolean);
++const pieces = (s) => String(s == null ? '' : s).normalize('NFC').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/([א-תa-z0-9]{3})[.!?]+(?=\s|$)/gi, '$1 , ').replace(/[!?]+/g, ' , ').replace(/[,:;]/g, ' , ').replace(/\s[-–—]\s/g, ' , ').replace(/[-–—/\\()]/g, ' ').split(/\s+/).filter(Boolean);
+ const clean = (w) => fold(w.replace(/[\u0591-\u05C7]/g, '').replace(/["'`׳״”“’‘.]/g, '').toLowerCase());
+ const tok = (s) => { const raw = [], t = []; for (const p of pieces(s)) { const c = p === ',' ? ',' : clean(p); if (c) { raw.push(p); t.push(c); } } return { raw, t }; };   // one tokenizer for the sentence and for the names; raw = the words as typed, for the text of the defect
+ const words = (s) => tok(s).t;
+@@ -228,7 +229,7 @@
+   for (let i = 0; i < t.length; i++) {
+     if (used[i]) continue;
+     const skip = (j) => { while (W_NUMBER.has(t[j])) j++; return j; };
+-    if (isAny(t[i], B_KEY) && !out.building) { const j = skip(i + 1); const r = numAt(t, j); if (r || (t[j] && t[j].length <= 2)) { said.building = r ? r[0] : raw[j]; take(i, (r ? j + r[1] : j + 1) - i, 'place'); } continue; }
++    if (isAny(t[i], B_KEY) && !out.building) { const j = skip(i + 1); const r = numAt(t, j); if (r || (t[j] && t[j] !== ',' && t[j].length <= 2)) { said.building = r ? r[0] : raw[j]; take(i, (r ? j + r[1] : j + 1) - i, 'place'); } continue; }   // a short word after "בניין" is its name ("בניין ב") — the end of a sentence is not ("לבניין?")
+     if (isAny(t[i], F_KEY)) { const j = skip(i + 1); const r = numAt(t, j) || (t[j] in ORD ? [String(ORD[t[j]]), 1] : null); if (r) take(i, j + r[1] - i, 'place'); continue; }
+     if (isAny(t[i], U_KEY)) { const j = skip(i + 1); const r = numAt(t, j); if (r) { if (said.unit != null && said.unit !== r[0]) said.many = true; said.unit = r[0]; take(i, j + r[1] - i, 'place'); } continue; }
+     if (isAny(t[i], PRI_KEY)) { const r = !used[i + 1] && priAt(i + 1); if (r) { out.priority = r[0]; take(i, 1 + r[1], 'pri'); usedLesson(r[2]); } continue; }
+@@ -279,7 +280,7 @@
+     for (let i = 0; i < t.length && !pageSaid; i++) { if (used[i]) continue; const hasWord = !!isAny(t[i], PAGE_WORD); const r = pageAt(hasWord ? i + 1 : i); if (r && (hasWord || NAV_ONLY.has(first) || NAV_SHARED.has(first))) { pageSaid = r[0]; usedLesson(r[2]); take(i, (hasWord ? 1 : 0) + r[1], 'page'); } }
+     nav = !!pageSaid || NAV_ONLY.has(first) || NAV_SHARED.has(first);
+     if (!nav) {   // nothing but the name of a page and / or a place — "בטיחות", "הליקויים של בניין 2 דירה 1", "בניין 2 דירה 1": that is where the manager wants to go
+-      const onlyPlaces = (a, n, page) => t.every((w, i) => (i >= a && i < a + n) || w === ',' || (used[i] ? tag[i] === 'place' || tag[i] === 'fill' : FILLER.has(w) || NAV_FILL.has(w) || (page === 'diary' && TODAY.has(w))));
++      const onlyPlaces = (a, n, page) => t.every((w, i) => (i >= a && i < a + n) || w === ',' || (used[i] ? tag[i] === 'place' || tag[i] === 'fill' : FILLER.has(w) || NAV_FILL.has(w) || (page === 'diary' && (TODAY.has(w) || YESTERDAY.has(w)))));
+       let at = null; for (let i = 0; i < t.length && !at; i++) { if (used[i]) continue; const r = pageAt(i); if (r && onlyPlaces(i, r[1], r[0])) at = [i, r]; }
+       if (at) { pageSaid = at[1][0]; usedLesson(at[1][2]); take(at[0], at[1][1], 'page'); nav = true; }
+       else if ((said.building || said.unit != null || out.building) && onlyPlaces(0, 0)) nav = true;
+@@ -300,7 +301,7 @@
+     else if (!said.building) { const m = allUnits.filter((x) => String(x.unit_no) === said.unit); if (m.length === 1) { out.unit = m[0]; out.building = m[0].building; } else out.questions.push(m.length ? { about: 'building', unit: said.unit } : { about: 'unit', said: said.unit }); }   // the apartment number exists in several buildings / in none
+   }
+   if (out.intent === 'go') {
+-    if (out.page === 'diary') t.forEach((w, i) => { if (!used[i] && TODAY.has(w)) take(i); });
++    if (out.page === 'diary') t.forEach((w, i) => { if (!used[i] && (TODAY.has(w) || YESTERDAY.has(w))) { if (YESTERDAY.has(w)) out.day = -1; take(i); } });
+     const rest = t.filter((w, i) => !used[i] && w !== ',' && !FILLER.has(w) && !NAV_FILL.has(w));   // words it could not place: then it did not really understand
+     out.intent = rest.length ? null : out.page ? 'page' : out.unit ? 'unit' : ((out.building || said.building) && said.unit == null ? 'building' : (said.unit != null ? 'unit' : null));
+   }
+@@ -367,8 +368,14 @@
+   return done(out);
+ }
+ 
+-// where a "go" result leads, with the real addresses of the app
+-export function pageAddress(r, projectId) {
++// The calendar day in Israel as the work diary writes it in its address (YYYY-MM-DD, as WorkDiaryPage's todayIL does): today, or `offset` days from it
++export function israelDay(offset, now) {
++  const [y, m, d] = (now || new Date()).toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' }).split('-').map(Number);
++  return new Date(Date.UTC(y, m - 1, d + (offset || 0))).toISOString().slice(0, 10);
++}
++
++// where a "go" result leads, with the real addresses of the app (`now`: the clock, for a test)
++export function pageAddress(r, projectId, now) {
+   if (!r || (r.questions && r.questions.length)) return null;   // something is still open: ask first, then go
+   const P = `/projects/${projectId}`, b = r.building, u = r.unit; const floor = u && b ? (b.floors || []).find((f) => (f.units || []).some((x) => x.id === u.id)) : null;
+   if (r.intent === 'unit') return u && b ? { url: `${P}/units/${u.id}/defects`, where: `הליקויים של דירה ${u.unit_no}, ${b.name}` } : null;
+@@ -381,7 +388,7 @@
+     case 'plans': return u ? { url: `${P}/units/${u.id}/plans`, where: `התוכניות של דירה ${u.unit_no}, ${b.name}` } : { url: `${P}/plans`, where: 'התוכניות של הפרויקט' };
+     case 'safety': return { url: `${P}/safety`, where: 'הבטיחות של הפרויקט', note: (u || b) ? 'דף הבטיחות הוא של כל הפרויקט' : undefined };
+     case 'dashboard': return { url: `${P}/dashboard`, where: 'הדשבורד' };
+-    case 'diary': return { url: `${P}/diary`, where: 'יומן העבודה' };
++    case 'diary': return r.day === -1 ? { url: `${P}/diary?date=${israelDay(-1, now)}`, where: 'יומן העבודה של אתמול' } : { url: `${P}/diary`, where: 'יומן העבודה' };
+     case 'matrix': return { url: `${P}/execution-matrix`, where: 'מטריצת הביצוע' };
+     case 'accounts': return { url: `${P}/monthly-close`, where: 'החשבון החודשי' };
+     case 'structure': return b ? { url: `${P}/buildings/${b.id}`, where: b.name } : { url: `${P}/control?workMode=structure`, where: 'מבנה הפרויקט' };
+(exit 1)
+$ diff -u /tmp/batch640/before/AssistantReply.jsx frontend/src/components/assistant/AssistantReply.jsx
+--- /tmp/batch640/before/AssistantReply.jsx	2026-12-01 17:53:33.862860342 +0000
++++ frontend/src/components/assistant/AssistantReply.jsx	2026-12-05 19:40:04.298989699 +0000
+@@ -1,6 +1,7 @@
+ import React, { useEffect, useRef, useState } from 'react';
+ import { PAGES } from '../../utils/assistantAsk';
+ import VIOLA from './violaPicture';
++import AssistantHelp from './AssistantHelp';
+ 
+ // What Viola says back inside her window — always in the same clear box, with her face, so that it is not missed.
+ // When she could not place a word she asks: first whether she guessed right ("לפתוח את …?"), and if not, or when she has no guess —
+@@ -10,7 +11,7 @@
+ const YES = 'min-h-[44px] rounded-xl bg-amber-500 px-5 text-sm font-semibold text-white hover:bg-amber-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2';
+ const NONE = 'min-h-[44px] rounded-xl border border-dashed border-slate-400 px-3.5 text-sm font-medium text-slate-700 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400';
+ 
+-const AssistantReply = ({ reply, onGo, onAnswer }) => {
++const AssistantReply = ({ reply, onGo, onAnswer, onTry }) => {
+   const box = useRef(null);
+   const [refused, setRefused] = useState(null);   // the question whose guess was answered "no, something else"
+   const other = refused === reply;
+@@ -37,6 +38,7 @@
+         </div>
+       </div>
+ 
++      {reply.kind === 'help' && <AssistantHelp items={reply.items} note={reply.note} onTry={onTry} />}
+       {reply.kind === 'pick' && (
+         <div className="mt-3 flex flex-wrap gap-2">
+           {reply.options.map((option) => <button key={option.url} type="button" onClick={() => onGo(option)} className={CHIP}>{option.label}</button>)}
+(exit 1)
+$ diff -u /tmp/batch640/before/AssistantSheet.jsx frontend/src/components/assistant/AssistantSheet.jsx
+--- /tmp/batch640/before/AssistantSheet.jsx	2026-12-02 14:47:33.220747364 +0000
++++ frontend/src/components/assistant/AssistantSheet.jsx	2026-12-05 19:40:04.302055316 +0000
+@@ -69,7 +69,7 @@
+     toast.success('פתחתי את ' + a.where, { description, duration: fresh.length ? 9000 : 6000, action: { label: fresh.length ? 'ביטול' : 'לא נכון', onClick: () => { dropLessons(userId, projectId, phrases); toast('שכחתי. בפעם הבאה אשאל שוב.'); } } });
+   };
+   // an answer with buttons has to be seen whole: the keyboard closes
+-  const show = (a) => { setReply(a); if ((a.kind === 'ask' || a.kind === 'pick') && frame.current) frame.current.focus(); };
++  const show = (a) => { setReply(a); if ((a.kind === 'ask' || a.kind === 'pick' || a.kind === 'help') && frame.current) frame.current.focus(); };
+   const send = async () => {
+     const said = text.trim();
+     if (!said || busy) return;
+@@ -143,11 +143,11 @@
+                 </p>
+               </div>
+ 
+-              {reply && <AssistantReply reply={reply} onGo={go} onAnswer={answered} />}
++              {reply && <AssistantReply reply={reply} onGo={go} onAnswer={answered} onTry={pickExample} />}
+ 
+               {!asking && (
+                 <>
+-                  <div>
++                  <div hidden={!!reply && reply.kind === 'help'}>
+                     <p className="mb-1.5 text-xs text-slate-500">אפשר למשל:</p>
+                     <div className="flex flex-wrap gap-2">
+                       {tries.map((sentence) => (
+(exit 1)
+$ diff -u /tmp/batch640/before/assistantHere.test.js frontend/src/utils/__tests__/assistantHere.test.js
+--- /tmp/batch640/before/assistantHere.test.js	2026-12-02 14:47:33.220747364 +0000
++++ frontend/src/utils/__tests__/assistantHere.test.js	2026-12-05 19:40:04.304223181 +0000
+@@ -163,7 +163,7 @@
+       expect(ask('בניין 2')).toEqual({ kind: 'go', url: '/projects/P/buildings/b2', where: 'בניין 2' });
+       expect(ask('בדירה 77').url).toBe('/projects/P/units/b3-u77/defects');
+       expect(ask('דירה 5').options.map((o) => o.url)).toEqual(S.buildings.map((b) => `/projects/P/units/${b.id}-u5/defects`));
+-      expect(ask('מתוכם הליקויים של דירה 77').kind).not.toBe('go');
++      expect(ask('מתוכם הליקויים של דירה 77')).toMatchObject({ kind: 'go', url: '/projects/P/units/b3-u77/defects' });   // no list is open: the opening word is dropped, and what is left is her usual way to that page (#640; until then she asked about "מתוכם")
+     }
+   });
+   test('a word she does not know: with a word of going on, or one that asks for a list, she asks about it and offers the list on top — otherwise her question of before', () => {
+@@ -215,7 +215,7 @@
+   test('"היום" next to the work diary carries nothing — the diary opens on today; anywhere else it is a word', () => {
+     for (const text of ['היי ויולה, תעבירי אותי ליומן עבודה של היום', 'יומן העבודה של היום', 'קחי אותי ליומן של היום', 'היומן היום']) expect([text, answer(text, S, 'P')]).toEqual([text, { kind: 'go', url: '/projects/P/diary', where: 'יומן העבודה' }]);
+     expect(answer('קחי אותי לבטיחות של היום', S, 'P')).toMatchObject({ kind: 'ask', said: 'היום', guess: { url: '/projects/P/safety' } });
+-    expect(answer('יומן העבודה של אתמול', S, 'P')).toMatchObject({ kind: 'ask', said: 'אתמול', guess: { url: '/projects/P/diary' } });
++    expect(answer('יומן העבודה של מחר', S, 'P')).toMatchObject({ kind: 'ask', said: 'מחר', guess: { url: '/projects/P/diary' } });   // ("אתמול" was the example here until #640 made it the diary of the day before — assistantHelp.test.js)
+     expect(parseCommand('בניין 2 דירה 1 היום התגלתה נזילה', P).title).toBe('היום התגלתה נזילה');
+   });
+   test('"רק" carries nothing in a sentence that goes to a page', () => {
+(exit 1)
+$ diff -u /tmp/batch640/before/assistantList.test.js frontend/src/utils/__tests__/assistantList.test.js
+--- /tmp/batch640/before/assistantList.test.js	2026-12-02 14:47:33.220747364 +0000
++++ frontend/src/utils/__tests__/assistantList.test.js	2026-12-05 19:40:04.305745087 +0000
+@@ -192,8 +192,9 @@
+     expect(ask('בניין 2 דירה 1 חלון שבור')).toMatchObject({ kind: 'later', guess: { url: '/projects/P/units/b2-u1/defects' } });
+     expect(ask('פתחי ליקוי בבניין 2, חשמל, שקע לא עובד').kind).toBe('later');
+     expect(ask('בניין 2, דירה 1, אינסטלטור, ברז דולף').kind).toBe('later');
+-    for (const text of ['כמה ליקויים פתוחים יש אצל החשמלאי', 'כמה ליקויים באיחור?', 'סגור את הליקויים של החשמלאי', 'תסגרי את הליקויים של החשמלאי', 'סגרי את הליקויים הפתוחים של אלקטרה', 'תאשרי את ליקוי 12', 'מה הליקויים?',
++    for (const text of ['כמה ליקויים פתוחים יש אצל החשמלאי', 'כמה ליקויים באיחור?', 'סגור את הליקויים של החשמלאי', 'תסגרי את הליקויים של החשמלאי', 'סגרי את הליקויים הפתוחים של אלקטרה', 'תאשרי את ליקוי 12',
+       'מי אחראי על הליקויים הפתוחים', 'מהדירות שבמצב חמור תוכלי לסנן לי איזה מהם קשורים לחברת החשמל']) expect([text, ask(text)]).toEqual([text, { kind: 'say', text: TEXT.cannot }]);
++    expect(ask('מה הליקויים?')).toEqual({ kind: 'go', url: '/projects/P/control?workMode=defects', where: 'הליקויים של הפרויקט' });   // #640: which defects there are — their page (until #640 she said she cannot)
+     expect(ask('הליקויים הראשי')).toMatchObject({ kind: 'ask', said: 'הראשי' });
+     expect(ask('תראי לי את כל הדירות שחסר לי בהם קרמיקה').kind).toBe('ask');
+   });
+(exit 1)
+$ head -n 12 frontend/src/utils/assistantHelp.js
+// "מה את יודעת לעשות?", "במה את יכולה לעזור לי?", "עזרה" (#640): Viola says what she can do today — and what not yet — with one sentence to try
+// next to each thing. A fixed answer: it is kept in step with what she really does (the tests run every sentence she offers here through her own answer()).
+// Pure functions, no React, no network.
+const GREETING = /^(?:(?:היי|הי|הלו|שלום|ויולה|אז|טוב|אוקיי|אוקי|עכשיו|ועכשיו|רגע|תגידי|תגיד|ספרי|תספרי|הסבירי|תסבירי|תראי|הראי|לי)\s+)+/;   // a greeting, her name, a word a sentence opens with ("אז מה את יודעת לעשות", "תגידי לי …")
+// the sentence as it is compared: no punctuation, no greeting in front, no "please" / her name at the end
+const plain = (text) => String(text == null ? '' : text).normalize('NFC').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\u0591-\u05c7]/g, '').replace(/[?!.,:;"'`׳״…]/g, ' ').replace(/\s+/g, ' ').trim()
+  .replace(GREETING, '').replace(/(?:\s+(?:ויולה|בבקשה|תודה))+$/, '').trim();
+const ASKS = [
+  /^(?:עזרה|אפשר עזרה|(?:אני )?(?:צריך|צריכה|רוצה|מבקש|מבקשת) עזרה|עזרי לי|תעזרי לי|תעזור לי)$/,
+  /^(?:מה|במה|איך|כיצד) (?:עוד )?(?:את|אתה) (?:יודעת|יודע|יכולה|יכול|מסוגלת|מסוגל)(?: |$)/,   // "מה את יודעת לעשות", "איך את יכולה להקל על חיי"
+  /^(?:מה|במה) (?:אפשר|ניתן) (?:לבקש|לשאול|לעשות|להגיד|לומר|להיעזר)(?: |$)/,                    // "מה אפשר לבקש ממך"
+  /^(?:מי|מה) (?:את|אתה)$/,
+41 frontend/src/utils/assistantHelp.js
+3955 frontend/src/utils/assistantHelp.js
+40dfb279d62a91218b5c9a70160bd392  frontend/src/utils/assistantHelp.js
+$ head -n 12 frontend/src/components/assistant/AssistantHelp.jsx
+import React from 'react';
+
+// What Viola can do today, inside her answer box (#640): a short list, and next to each thing one sentence to try.
+// Pressing a sentence puts it in her field — as the examples under the field do — and the manager sends it.
+const TRY = 'mt-1.5 min-h-[44px] rounded-full border border-amber-300 bg-white px-3.5 text-sm text-slate-800 hover:bg-amber-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400';
+
+const AssistantHelp = ({ items, note, onTry }) => (
+  <div className="mt-3" data-assistant-help>
+    <ul className="space-y-2.5">
+      {items.map((item) => (
+        <li key={item.text} className="flex gap-2">
+          <span aria-hidden="true" className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+24 frontend/src/components/assistant/AssistantHelp.jsx
+1230 frontend/src/components/assistant/AssistantHelp.jsx
+8321b0830e062c7284f25127480612ab  frontend/src/components/assistant/AssistantHelp.jsx
+$ head -n 12 frontend/src/utils/__tests__/assistantHelp.test.js
+// Tests of #640: what Viola says when she is asked what she can do ("מה את יודעת לעשות?") — and small things a manager said to her that she misread:
+//   the singular "ליקוי" in a sentence that goes on or asks to see ("רק ליקוי חשמל של דירה 2"), a word a sentence opens with before a page
+//   ("ועכשיו קחי אותי לבטיחות", "תני לי את הליקויים של בניין 2"), which defects a place has ("מה הליקויים בבניין 2?"), a question mark right after
+//   a number ("בניין 1?"), and the work diary of yesterday ("יומן עבודה של אתמול").
+// Run in the plain Node environment:
+//   cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantHelp.test.js
+import { answer, examples, TEXT } from '../assistantGo';
+import { isHelp, helpAnswer, HELP } from '../assistantHelp';
+import { withoutOpening, withoutWhich, inPlural } from '../assistantList';
+import { parseCommand, pageAddress, israelDay } from '../assistantParser';
+
+const mk = (id, name) => ({ id, name, floors: [1, 2].map((f) => ({ id: `${id}-f${f}`, name: `קומה ${f}`, units: [1, 2, 3, 4].map((k) => ({ id: `${id}-u${(f - 1) * 4 + k}`, unit_no: String((f - 1) * 4 + k) })) })) });
+211 frontend/src/utils/__tests__/assistantHelp.test.js
+24892 frontend/src/utils/__tests__/assistantHelp.test.js
+3a0c81dbb2477338d6362b0e926c19df  frontend/src/utils/__tests__/assistantHelp.test.js
+
+--------------------------------------------------------------------------------
+V2 lines added/removed (no git; counted from diff -u)
+--------------------------------------------------------------------------------
+assistantHelp.js NEW +41
+AssistantHelp.jsx NEW +24
+assistantHelp.test.js NEW +211
+assistantList.js +51/-2 (233 -> 282 lines)
+assistantGo.js +19/-4 (105 -> 120 lines)
+assistantParser.js +14/-7 (405 -> 412 lines)
+AssistantReply.jsx +3/-1 (81 -> 83 lines)
+AssistantSheet.jsx +3/-3 (180 -> 180 lines)
+assistantHere.test.js +2/-2 (226 -> 226 lines)
+assistantList.test.js +2/-1 (249 -> 250 lines)
+All ten equal the expected values.
+
+--------------------------------------------------------------------------------
+V3 what was run
+--------------------------------------------------------------------------------
+T1 md5sum (all 33 equal the expected values):
+  40dfb279d62a91218b5c9a70160bd392  frontend/src/utils/assistantHelp.js
+  8321b0830e062c7284f25127480612ab  frontend/src/components/assistant/AssistantHelp.jsx
+  3a0c81dbb2477338d6362b0e926c19df  frontend/src/utils/__tests__/assistantHelp.test.js
+  71961178b7257ff1464bc5cb247287e5  frontend/src/utils/assistantList.js
+  112ed1fea26b0a45c28057f7764b9855  frontend/src/utils/assistantGo.js
+  408d1b39dc97f93e32680d541a16e282  frontend/src/utils/assistantParser.js
+  02a050e55a690a076d5e3fa2fea970b8  frontend/src/components/assistant/AssistantReply.jsx
+  31d345e1815a7b3debb20451df5458e8  frontend/src/components/assistant/AssistantSheet.jsx
+  54b17d6ba5ca8e3aebec8a09e560812d  frontend/src/utils/__tests__/assistantHere.test.js
+  b01b4f1ba2e3d632b7682316c94b8ad7  frontend/src/utils/__tests__/assistantList.test.js
+  9d1151c1b689dd33b2c6fb27251242bf  frontend/src/utils/assistantHere.js
+  cb4f1c452f22c8487594014c3cbbd2aa  frontend/src/utils/taskPlace.js
+  9db3fb275f0ba8c4bfa84f997807b2df  frontend/src/hooks/useTaskPlace.js
+  2c8f921c2aad3b746736520ca0641b3d  frontend/src/utils/categoryBuckets.js
+  8645e41e0e98d99113cf183c86c375b5  frontend/src/utils/assistantAsk.js
+  6ba0c3057cc0e8d1be0cde8b11f6c81f  frontend/src/utils/assistantNotebook.js
+  e150a485ceccba812dc4abe1b30413ed  frontend/src/utils/assistantSwitch.js
+  c1a871cf31a06c114fa7cf960f31e301  frontend/src/components/assistant/AssistantHost.jsx
+  46ffbfece2a1cfd7b9093dda105c3ddb  frontend/src/components/assistant/AssistantButton.jsx
+  29bef7f1f772e5fb0f9ffe774b4ff7ee  frontend/src/components/assistant/useAssistantMode.js
+  33ae5e69664aa4f45408fec78f85635e  frontend/src/components/assistant/violaPicture.js
+  1e19a1cce1e95d2de3e14a6f24c79291  frontend/src/utils/__tests__/assistantViola.test.js
+  22018f3badaa3e10aedce674b663e983  frontend/src/utils/__tests__/assistantParser.test.js
+  d1ccf9e1aaa96ea298d97fb0c9963c16  frontend/src/utils/__tests__/assistantAsk.test.js
+  10a6c81d3bc00b9e72e3d174c4e83d39  frontend/src/pages/ProjectTasksPage.js
+  eb889d249e075b6f54227b1306bac778  frontend/src/pages/WorkDiaryPage.js
+  c5c140509215570b1cee7c6d28ffb2a0  frontend/src/App.js
+  d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+  bc01e811e52c5366e1e20f967b5c93eb  frontend/src/contexts/AuthContext.js
+  267bf6ab4aa5e330571dc1f56a9f0edb  frontend/src/index.css
+  fb988c90d47aa18c08449788cfecd039  frontend/public/index.html
+  d01d89c23d5a2221e92b51bc71444385  frontend/package.json
+  e3a7a6c4c818cbefd0d1fa588de62aae  frontend/tailwind.config.js
+  md5sum -c -> 33 OK, exit 0
+
+T2 wc -l:
+    41 frontend/src/utils/assistantHelp.js
+    24 frontend/src/components/assistant/AssistantHelp.jsx
+   211 frontend/src/utils/__tests__/assistantHelp.test.js
+   282 frontend/src/utils/assistantList.js
+   120 frontend/src/utils/assistantGo.js
+   412 frontend/src/utils/assistantParser.js
+    83 frontend/src/components/assistant/AssistantReply.jsx
+   180 frontend/src/components/assistant/AssistantSheet.jsx
+   226 frontend/src/utils/__tests__/assistantHere.test.js
+   250 frontend/src/utils/__tests__/assistantList.test.js
+  1829 total
+
+T3 the nine greps, from the workspace root, as written:
+  $ grep -rlE --include='*.js' --include='*.jsx' "/[aA]ssistantHelp'" frontend/src | LC_ALL=C sort
+  frontend/src/components/assistant/AssistantReply.jsx
+  frontend/src/utils/__tests__/assistantHelp.test.js
+  frontend/src/utils/assistantGo.js
+  (exit 0)
+  $ grep -c '^export ' frontend/src/utils/assistantHelp.js frontend/src/components/assistant/AssistantHelp.jsx frontend/src/utils/assistantList.js frontend/src/utils/assistantGo.js frontend/src/utils/assistantParser.js
+  frontend/src/utils/assistantHelp.js:3
+  frontend/src/components/assistant/AssistantHelp.jsx:1
+  frontend/src/utils/assistantList.js:6
+  frontend/src/utils/assistantGo.js:5
+  frontend/src/utils/assistantParser.js:11
+  (exit 0)
+  $ grep -c "kind === 'help'" frontend/src/components/assistant/AssistantReply.jsx frontend/src/components/assistant/AssistantSheet.jsx
+  frontend/src/components/assistant/AssistantReply.jsx:1
+  frontend/src/components/assistant/AssistantSheet.jsx:2
+  (exit 0)
+  $ grep -c 'onTry' frontend/src/components/assistant/AssistantHelp.jsx frontend/src/components/assistant/AssistantReply.jsx frontend/src/components/assistant/AssistantSheet.jsx
+  frontend/src/components/assistant/AssistantHelp.jsx:2
+  frontend/src/components/assistant/AssistantReply.jsx:2
+  frontend/src/components/assistant/AssistantSheet.jsx:1
+  (exit 0)
+  $ grep -cE 'YESTERDAY|israelDay' frontend/src/utils/assistantParser.js
+  5
+  (exit 0)
+  $ grep -c '\[!?]+/g' frontend/src/utils/assistantParser.js
+  1
+  (exit 0)
+  $ grep -cE 'fetch\(|axios|XMLHttpRequest|localStorage|sessionStorage|navigate\(|window\.|document\.|innerHTML' frontend/src/utils/assistantHelp.js frontend/src/components/assistant/AssistantHelp.jsx frontend/src/utils/assistantList.js
+  frontend/src/utils/assistantHelp.js:0
+  frontend/src/components/assistant/AssistantHelp.jsx:0
+  frontend/src/utils/assistantList.js:0
+  (exit 1)
+  $ grep -rlE 'localStorage|sessionStorage|indexedDB' frontend/src/components/assistant frontend/src/utils/assistantSwitch.js frontend/src/utils/assistantGo.js frontend/src/utils/assistantAsk.js frontend/src/utils/assistantNotebook.js frontend/src/utils/assistantParser.js frontend/src/utils/assistantList.js frontend/src/utils/assistantHere.js frontend/src/utils/assistantHelp.js frontend/src/utils/taskPlace.js
+  frontend/src/utils/assistantNotebook.js
+  (exit 0)
+  $ grep -c 'AssistantHost' frontend/src/App.js
+  2
+  (exit 0)
+  (a grep -c that prints 0 ends with exit status 1 — the expected result; here the grep -c over three files, all :0, exit 1.)
+
+T4 cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantHelp.test.js src/utils/__tests__/assistantHere.test.js src/utils/__tests__/assistantList.test.js src/utils/__tests__/assistantAsk.test.js src/utils/__tests__/assistantViola.test.js src/utils/__tests__/assistantParser.test.js
+  PASS src/utils/__tests__/assistantViola.test.js
+  PASS src/utils/__tests__/assistantHere.test.js
+  PASS src/utils/__tests__/assistantAsk.test.js
+  PASS src/utils/__tests__/assistantHelp.test.js
+  PASS src/utils/__tests__/assistantList.test.js
+  PASS src/utils/__tests__/assistantParser.test.js
+  Test Suites: 6 passed, 6 total
+  Tests:       464 passed, 464 total
+  (jest exit 0)
+
+T5 cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch640/verified-build npm run build
+  Compiled successfully.   (build exit 0)
+  find /tmp/batch640/verified-build -type f | wc -l -> 350   (expected 350)
+  ls static/js | grep '^main.*js$' -> main.e81a891f.js
+  ls static/css -> main.867bd95e.css
+  Browser: not run — local harness.
+
+T6 files created or edited in this run:
+  frontend/src/utils/assistantHelp.js                      (new)
+  frontend/src/components/assistant/AssistantHelp.jsx      (new)
+  frontend/src/utils/__tests__/assistantHelp.test.js       (new)
+  frontend/src/utils/assistantList.js                      (replaced)
+  frontend/src/utils/assistantGo.js                        (replaced)
+  frontend/src/utils/assistantParser.js                    (replaced)
+  frontend/src/components/assistant/AssistantReply.jsx     (replaced)
+  frontend/src/components/assistant/AssistantSheet.jsx     (replaced)
+  frontend/src/utils/__tests__/assistantHere.test.js       (replaced)
+  frontend/src/utils/__tests__/assistantList.test.js       (replaced)
+  attached_assets/batch640-review-section.txt              (this section)
+  plus scratch under /tmp/batch640 (before/, new/, verified-build/, logs). Nothing else.
+
+Extra checks (read-only):
+  review.txt sha256 before: 33db13cc64f51a1a452b1ba731f57e1e52bb9136c565105fb35e4ba2400b1175
+  review.txt sha256 after:  33db13cc64f51a1a452b1ba731f57e1e52bb9136c565105fb35e4ba2400b1175   -> sha256sum -c: review.txt: OK (the same; untouched)
+  md5 tree comparison of frontend/ and backend/ (node_modules and __pycache__ excluded), before (2910 files)
+  vs after the run (2913 files): exactly ten differences — 3 added, 7 changed, nothing else:
+    added frontend/src/components/assistant/AssistantHelp.jsx
+    added frontend/src/utils/__tests__/assistantHelp.test.js
+    added frontend/src/utils/assistantHelp.js
+    changed frontend/src/components/assistant/AssistantReply.jsx
+    changed frontend/src/components/assistant/AssistantSheet.jsx
+    changed frontend/src/utils/__tests__/assistantHere.test.js
+    changed frontend/src/utils/__tests__/assistantList.test.js
+    changed frontend/src/utils/assistantGo.js
+    changed frontend/src/utils/assistantList.js
+    changed frontend/src/utils/assistantParser.js
+
+--------------------------------------------------------------------------------
+V4 (nothing to answer).
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
