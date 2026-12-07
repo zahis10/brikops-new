@@ -25456,3 +25456,365 @@ V4 (nothing to answer).
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#647 (07.12)
+================================================================================
+The legal ending of a company's name ("בע״מ", "בעמ", "בע''מ"), however it is typed (frontend only)
+Frontend only. 4 files replaced (F1–F4, extracted by script). 0 new, 0 deleted. No backend file, no git, no deploy, deploy.sh not run.
+
+STEP 0 (before any edit; read-only, no git)
+$ wc -c review.txt
+1534799 review.txt
+3e03dc6a647ad6896bfd73f2b2b3bf7b1f9b4c7c51f4a66c5e7c5db2c6b7cdbc  review.txt
+$ wc -c attached_assets/Pasted--647-The-legal-ending-of-a-company-s-name-however-it-is_1796655839028.txt; md5sum attached_assets/Pasted--647-The-legal-ending-of-a-company-s-name-however-it-is_1796655839028.txt
+105451 attached_assets/Pasted--647-The-legal-ending-of-a-company-s-name-however-it-is_1796655839028.txt
+d36e002614c41c7809544540e758176c  attached_assets/Pasted--647-The-legal-ending-of-a-company-s-name-however-it-is_1796655839028.txt
+$ md5sum -c (4 + 35 CONTEXT values)
+frontend/src/utils/taskCompany.js: OK
+frontend/src/utils/assistantList.js: OK
+frontend/src/utils/assistantGo.js: OK
+frontend/src/utils/__tests__/assistantCompany.test.js: OK
+frontend/src/utils/assistantParser.js: OK
+frontend/src/utils/assistantAsk.js: OK
+frontend/src/utils/assistantNotebook.js: OK
+frontend/src/utils/assistantHelp.js: OK
+frontend/src/utils/assistantArrival.js: OK
+frontend/src/utils/assistantModel.js: OK
+frontend/src/utils/assistantFix.js: OK
+frontend/src/utils/assistantHere.js: OK
+frontend/src/utils/taskPlace.js: OK
+frontend/src/utils/categoryBuckets.js: OK
+frontend/src/hooks/useTaskPlace.js: OK
+frontend/src/hooks/useTaskCompany.js: OK
+frontend/src/services/api.js: OK
+frontend/src/services/assistantUnderstandService.js: OK
+frontend/src/components/assistant/AssistantSheet.jsx: OK
+frontend/src/components/assistant/AssistantButton.jsx: OK
+frontend/src/components/assistant/AssistantReply.jsx: OK
+frontend/src/components/assistant/AssistantThinking.jsx: OK
+frontend/src/components/assistant/AssistantHelp.jsx: OK
+frontend/src/components/assistant/AssistantHost.jsx: OK
+frontend/src/components/assistant/useArrival.js: OK
+frontend/src/components/assistant/violaPicture.js: OK
+frontend/src/pages/ProjectTasksPage.js: OK
+frontend/src/utils/__tests__/assistantParser.test.js: OK
+frontend/src/utils/__tests__/assistantAsk.test.js: OK
+frontend/src/utils/__tests__/assistantHelp.test.js: OK
+frontend/src/utils/__tests__/assistantHere.test.js: OK
+frontend/src/utils/__tests__/assistantList.test.js: OK
+frontend/src/utils/__tests__/assistantViola.test.js: OK
+frontend/src/utils/__tests__/assistantArrival.test.js: OK
+frontend/src/utils/__tests__/assistantFix.test.js: OK
+frontend/src/utils/__tests__/assistantModel.test.js: OK
+frontend/src/index.css: OK
+frontend/package.json: OK
+frontend/tailwind.config.js: OK
+(exit 0)
+review.txt: 1534799 bytes (expected 1534799; < 2 MB). Spec file as received: 105451 bytes, md5 d36e002614c41c7809544540e758176c (ends with dashed line, "END OF SPEC #647", dashed line).
+Copies of the four replaced files kept under /tmp/batch647/before/ (md5 = the CONTEXT BEFORE values).
+
+Extraction: F1–F4 extracted by a python script to /tmp/batch647/new — every block from the line after the dashed
+line under its title to the empty line before the next dashed line (F4 too: it ends before the dashed line above
+"END OF SPEC #647"). Checked there (md5, lines, bytes; 0 tabs, 0 trailing spaces), then copied into place as whole files:
+  F1 frontend/src/utils/taskCompany.js 41 3637 d1b20dfb13af965132678415ea1f776e
+  F2 frontend/src/utils/assistantList.js 326 31320 0ac84e008611a03009505340f064c08c
+  F3 frontend/src/utils/assistantGo.js 123 12011 fc973149c30824acf9aa89e9d6efba1d
+  F4 frontend/src/utils/__tests__/assistantCompany.test.js 289 28416 b364401a09b14e0753fb70562b65b962
+
+--------------------------------------------------------------------------------
+V1 the code
+--------------------------------------------------------------------------------
+$ diff -u /tmp/batch647/before/taskCompany.js frontend/src/utils/taskCompany.js
+--- /tmp/batch647/before/taskCompany.js	2026-12-07 12:49:19.737077461 +0000
++++ frontend/src/utils/taskCompany.js	2026-12-07 15:14:44.225169503 +0000
+@@ -8,9 +8,12 @@
+ const LOOKS_LIKE_ID = /^[A-Za-z0-9_-]{1,64}$/;   // the ids the server gives are uuids
+ const text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+ 
+-// the name of a company as people say it: without its legal ending ("בע״מ", "ושות׳", "Ltd") and without a year in brackets
+-const SAID_WITHOUT = /(^|\s)(בע["״'׳]?מ|ושות['׳]?|ltd\.?)(?=\s|$)/gi;
+-const spoken = (name) => name.replace(/\(\s*\d{4}\s*\)/g, ' ').replace(SAID_WITHOUT, ' ').replace(/\s+/g, ' ').trim() || name;
++// The legal ending of a company's name — "בע״מ", "ושות׳", "Ltd" — however it is written: with any quote mark (בע"מ, בע״מ, בע''מ), with none (בעמ), with dots,
++// in brackets, in any case. One rule for the names the server gives and for the words a person types (#647).
++const LEGAL = new Set(['בעמ', 'בעם', 'ושות', 'ltd']);
++export const isLegalEnding = (word) => typeof word === 'string' && LEGAL.has(word.toLowerCase().replace(/["'`׳״”“’‘.,()[\]]/g, ''));
++// the name of a company as people say it: without its legal ending and without a year in brackets
++const spoken = (name) => name.replace(/\(\s*\d{4}\s*\)/g, ' ').split(/\s+/).filter((w) => w && !isLegalEnding(w)).join(' ') || name;
+ 
+ // The companies of the project as the server gives them -> [{ id, name, label, trade, contact_name }]: only what is needed to recognize a company in a
+ // sentence (name = as people say it, contact_name) and to name it (label = its name as it is written in the app). Phone numbers and e-mail addresses
+(exit 1)
+$ diff -u /tmp/batch647/before/assistantList.js frontend/src/utils/assistantList.js
+--- /tmp/batch647/before/assistantList.js	2026-12-07 12:49:19.749653003 +0000
++++ frontend/src/utils/assistantList.js	2026-12-07 15:14:44.230200251 +0000
+@@ -11,7 +11,7 @@
+ import { parseCommand, wordKind, lex } from './assistantParser';
+ import { getBucketForTrade } from './categoryBuckets';
+ import { SEARCHABLE, NO_FILTER, isEmpty, listAddress, hereFilter, merge } from './assistantHere';
+-import { companyLabel } from './taskCompany';
++import { companyLabel, isLegalEnding } from './taskCompany';
+ import { unitsOf } from './taskPlace';
+ 
+ const { words, isAny, seqAt, S, tidy, TRADE } = lex;
+@@ -287,6 +287,15 @@
+   return { said: said.join(' '), guess: { url: list.url, where: list.where }, kinds: buildings.length ? ['page', 'building'] : ['page'], buildings, hasPage: false, span: null, guessPage: null, place: { building: null, unit: null } };
+ }
+ 
++// "הליקויים של מיזוג בע״מ", "… בעמ", '… בע"מ' (#647): the legal ending that comes right after a name she recognized — a company of the project, its contact — is
++// part of that name, however it is typed. The sentence is read without it; an ending after a word she does not know stays where it is (and is asked about, as before).
++//   -> the sentence without such endings | null when it has none
++export function withoutLegal(text, project) {
++  const tokens = parseCommand(String(text == null ? '' : text), project).tokens; let name = false, cut = false;
++  const kept = tokens.filter((x) => { const ending = name && isLegalEnding(x.w); if (ending) cut = true; else name = x.k === 'who'; return !ending; });
++  return cut ? kept.map((x) => x.w).join(' ') : null;
++}
++
+ // "ועכשיו קחי אותי לבטיחות", "אז ליומן העבודה", "בהמשך לזה תעבירי אותי לתוכניות" (#640): the words a sentence may open with come before a sentence
+ // that goes to a page too — and so does a word that asks for a list, when the sentence is no list after all ("תני לי את הליקויים של דירה 2 בניין 1",
+ // "אפשר לראות את הליקויים של בניין 2": no filter, so it is the defects page of that place).
+(exit 1)
+$ diff -u /tmp/batch647/before/assistantGo.js frontend/src/utils/assistantGo.js
+--- /tmp/batch647/before/assistantGo.js	2026-12-07 12:49:19.752535625 +0000
++++ frontend/src/utils/assistantGo.js	2026-12-07 15:14:44.232332806 +0000
+@@ -15,7 +15,7 @@
+ // that list already shows ("רק הפתוחים", "בדירה 2"). Nothing is remembered between sentences: the address of the page is all she knows of the one before.
+ import { parseCommand, pageAddress, addLesson } from './assistantParser';
+ import { question, lessonFor, fallback } from './assistantAsk';
+-import { listRequest, listQuestion, withoutOpening, inPlural, withoutWhich } from './assistantList';
++import { listRequest, listQuestion, withoutOpening, inPlural, withoutWhich, withoutLegal } from './assistantList';
+ import { hereFilter } from './assistantHere';
+ import { isHelp, helpAnswer } from './assistantHelp';
+ 
+@@ -38,6 +38,8 @@
+   const buildings = ready ? structure.buildings : [];
+   const companies = ready && Array.isArray(structure.companies) ? structure.companies : [];   // #646: the companies of the project (taskCompany.companiesOf), when her window loaded them
+   const project = { buildings, companies, contractors: [], learned: learned || [], habits: {} };
++  const plain = withoutLegal(text, project);   // #647: "… של מיזוג בע״מ" — the legal ending after a name she knows is part of the name, however it is typed
++  if (plain != null) return answer(plain, structure, projectId, learned, here, tries);
+   const r = parseCommand(text, project);
+   // "the open defects of the plumber": a filtered list (assistantList.js). Her own filter words win over a taught phrase ("הליקויים הפתוחים" taught as a name of a page)
+   const list = listRequest(text, { ...project, learned: [] }, projectId, here) || (project.learned.length ? listRequest(text, project, projectId, here) : null);
+(exit 1)
+$ diff -u /tmp/batch647/before/assistantCompany.test.js frontend/src/utils/__tests__/assistantCompany.test.js
+--- /tmp/batch647/before/assistantCompany.test.js	2026-12-07 12:49:19.739867371 +0000
++++ frontend/src/utils/__tests__/assistantCompany.test.js	2026-12-07 15:14:44.234291979 +0000
+@@ -1,11 +1,12 @@
+ // Tests of "Viola knows the companies of the project" (#646): utils/taskCompany.js, and what assistantHere.js / assistantList.js / assistantGo.js do with a
+ // company — "הליקויים הפתוחים של אלקטרה" is the list of the project's defects, narrowed to that company (?company=<id> in its address).
++// And (#647) the legal ending of a name — "בע״מ", "בעמ", 'בע"מ', "ושות׳", "Ltd" — however it is typed, and however the app has it.
+ // Run in the plain Node environment:
+ //   cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantCompany.test.js
+ import { answer, TEXT } from '../assistantGo';
+-import { LIST_TEXT } from '../assistantList';
++import { LIST_TEXT, withoutLegal } from '../assistantList';
+ import { listAddress, hereFilter, merge, isEmpty, NO_FILTER } from '../assistantHere';
+-import { companiesOf, findCompany, companyLabel, companyOfAddress, UNNAMED } from '../taskCompany';
++import { companiesOf, findCompany, companyLabel, companyOfAddress, isLegalEnding, UNNAMED } from '../taskCompany';
+ 
+ // two floors in every building, four apartments on a floor: apartments 1-8, the same numbers in every building
+ const mk = (id, name) => ({ id, name, floors: [1, 2].map((f) => ({ id: `${id}-f${f}`, name: `קומה ${f}`, units: [1, 2, 3, 4].map((k) => ({ id: `${id}-u${(f - 1) * 4 + k}`, unit_no: String((f - 1) * 4 + k) })) })) });
+@@ -192,6 +193,68 @@
+   });
+ });
+ 
++describe('the legal ending of a name, however it is typed (#647)', () => {
++  const list = (url, where) => ({ kind: 'go', url, where });
++  // every way the ending is written: with a quote mark of any kind, with two, with none, with dots, with a final letter, in English
++  const ENDINGS = ['בעמ', 'בע״מ', 'בע"מ', "בע'מ", 'בע׳מ', "בע''מ", 'בע׳׳מ', 'בע.מ', 'בע.מ.', 'בע״מ.', 'בעם', 'ושות', 'ושות׳', "ושות'", 'Ltd', 'ltd', 'LTD.'];
++  const project = { buildings: BUILDINGS, companies: COMPANIES, contractors: [], learned: [], habits: {} };
++
++  test('what a legal ending is: the same word whatever marks it is written with — and nothing else', () => {
++    for (const w of ENDINGS.concat(['(בע״מ)', '[Ltd]', 'בע״מ,'])) expect(isLegalEnding(w)).toBe(true);
++    for (const w of ['', 'מ', 'בע', 'בעמוד', 'בעמק', 'שות', 'ושותף', 'ושותפים', 'limited', 'ltda', 'אלקטרה', 'בע״מ-1', null, undefined, 5, {}, ['בעמ']]) expect(isLegalEnding(w)).toBe(false);
++  });
++
++  test('the name as people say it is the same however the app has the ending', () => {
++    const said = (name) => companiesOf([{ id: 'x', name }])[0].name;
++    for (const e of ENDINGS) expect(said(`מיזוג ${e}`)).toBe('מיזוג');
++    expect(said('לוינשטיין ושות׳ בע״מ')).toBe('לוינשטיין');
++    expect(said('Cool Air LTD.')).toBe('Cool Air');
++    expect(said('מיזוג (בע״מ)')).toBe('מיזוג');
++    expect(said('שיש הגליל (1998) בע״מ')).toBe('שיש הגליל');
++    for (const only of ['בע״מ', 'בעמ', 'ושות׳ בע״מ', 'Ltd.']) expect(said(only)).toBe(only);   // a name that is only an ending stays as it is: never an empty name
++    expect(companiesOf([{ id: 'x', name: "מיזוג בע''מ" }])[0].label).toBe("מיזוג בע''מ");       // … and it is shown as the app has it
++  });
++
++  test.each(ENDINGS)('"אלקטרה %s" is "אלקטרה": the same list, with no question', (ending) => {
++    expect(hers(`הליקויים הפתוחים של אלקטרה ${ending}`)).toEqual(list('/projects/P/tasks?statusChip=open&company=co1', 'רשימת הליקויים: פתוחים · אלקטרה'));
++    expect(hers(`הליקויים של גמר טוב ${ending}`)).toEqual(list('/projects/P/tasks?company=co4', 'רשימת הליקויים: גמר טוב בע"מ'));   // the app has it with another mark
++  });
++
++  test('the ending comes with whatever else is said: a lead word, the contact, a place, a comma, two endings — and on top of a list', () => {
++    expect(hers('הליקויים של חברת אלקטרה בע״מ בבניין 2')).toEqual(hers('הליקויים של חברת אלקטרה בבניין 2'));
++    expect(hers('הליקויים של אלקטרה בעמ, רק הפתוחים')).toEqual(hers('הליקויים של אלקטרה, רק הפתוחים'));
++    expect(hers('הליקויים של משה לוי בע״מ')).toEqual(list('/projects/P/tasks?company=co1', 'רשימת הליקויים: אלקטרה'));
++    expect(hers('הליקויים של שיש הגליל ושות׳ בע״מ')).toEqual(list('/projects/P/tasks?company=co5', 'רשימת הליקויים: שיש הגליל (1998) בע״מ'));
++    expect(hers('רק של אלקטרה בע"מ', LIST('?statusChip=open&building=b2'))).toEqual(list('/projects/P/tasks?statusChip=open&building=b2&company=co1', 'רשימת הליקויים: פתוחים · אלקטרה · בניין 2'));
++    expect(hers('אלקטרה בעמ')).toEqual(hers('אלקטרה'));
++    expect(hers('קחי אותי לדף הבטיחות של אלקטרה בע״מ')).toEqual(hers('קחי אותי לדף הבטיחות של אלקטרה'));
++    expect(hers('הליקויים של אלקטרה בע״מ ושל אור חשמל בעמ')).toEqual({ kind: 'say', text: LIST_TEXT.oneCompany });
++  });
++
++  test('only after a name she recognized: an ending after a word she does not know, or alone, stays in the sentence — and she asks as before', () => {
++    for (const text of ['הליקויים של סולל בונה בע״מ', 'בע״מ', 'בעמ', 'הליקויים של בע״מ', 'הליקויים הפתוחים בעמ']) {
++      expect(withoutLegal(text, project)).toBeNull();
++      expect(hers(text)).toEqual(hers(text, PAGE, BARE));
++    }
++    expect(hers('הליקויים של סולל בונה בע״מ')).toMatchObject({ kind: 'ask', said: 'סולל בונה בע״מ' });
++  });
++
++  test('the sentence without the ending: exactly the words that were typed, and null when there is nothing to take out', () => {
++    expect(withoutLegal('הליקויים הפתוחים של אלקטרה בע״מ', project)).toBe('הליקויים הפתוחים של אלקטרה');
++    expect(withoutLegal('הליקויים של אור חשמל ושות׳ בע"מ בבניין 2', project)).toBe('הליקויים של אור חשמל בבניין 2');
++    for (const text of ['הליקויים הפתוחים של אלקטרה', 'קחי אותי לדף הבטיחות', '', null, undefined]) expect(withoutLegal(text, project)).toBeNull();
++    expect(withoutLegal('הליקויים של אלקטרה בע״מ', { ...project, companies: [] })).toBeNull();   // without the companies of the project nothing is a name: nothing is taken out
++  });
++
++  test('without the companies of the project a sentence with an ending is what it was', () => {
++    for (const text of ['הליקויים של אלקטרה בע״מ', 'הליקויים הפתוחים של גמר טוב בעמ', 'קחי אותי לדף הבטיחות של אלקטרה בע״מ']) {
++      const a = hers(text, PAGE, BARE);
++      expect(a.kind).toBe('ask');
++      expect(a.said).toMatch(/בע״מ|בעמ/);   // the ending is still a word she does not know
++    }
++  });
++});
++
+ describe('everything else is as it was', () => {
+   test('without the companies of the project a sentence that names one is what it was before: a word she does not know', () => {
+     expect(hers('הליקויים של אלקטרה', PAGE, BARE).kind).toBe('ask');
+(exit 1)
+
+--------------------------------------------------------------------------------
+V2 lines added/removed (no git; counted from diff -u)
+--------------------------------------------------------------------------------
+taskCompany.js +6/-3 (38 -> 41 lines)
+assistantList.js +10/-1 (317 -> 326 lines)
+assistantGo.js +3/-1 (121 -> 123 lines)
+assistantCompany.test.js +65/-2 (226 -> 289 lines)
+All four equal the expected values.
+
+--------------------------------------------------------------------------------
+V3 what was run
+--------------------------------------------------------------------------------
+T1 md5sum (all 39 equal the expected values):
+  d1b20dfb13af965132678415ea1f776e  frontend/src/utils/taskCompany.js
+  0ac84e008611a03009505340f064c08c  frontend/src/utils/assistantList.js
+  fc973149c30824acf9aa89e9d6efba1d  frontend/src/utils/assistantGo.js
+  b364401a09b14e0753fb70562b65b962  frontend/src/utils/__tests__/assistantCompany.test.js
+  d013f641a195d16663a4fb6619846d3f  frontend/src/utils/assistantParser.js
+  8645e41e0e98d99113cf183c86c375b5  frontend/src/utils/assistantAsk.js
+  6ba0c3057cc0e8d1be0cde8b11f6c81f  frontend/src/utils/assistantNotebook.js
+  40dfb279d62a91218b5c9a70160bd392  frontend/src/utils/assistantHelp.js
+  ec2690c2cf8764c3c945ac348814c45b  frontend/src/utils/assistantArrival.js
+  77cefe984e5cac23850f6f1dba468e8f  frontend/src/utils/assistantModel.js
+  3c8fb670896fde30ff8dd3e73f866a4f  frontend/src/utils/assistantFix.js
+  8463023d160b5545916717546533e400  frontend/src/utils/assistantHere.js
+  cb4f1c452f22c8487594014c3cbbd2aa  frontend/src/utils/taskPlace.js
+  2c8f921c2aad3b746736520ca0641b3d  frontend/src/utils/categoryBuckets.js
+  9db3fb275f0ba8c4bfa84f997807b2df  frontend/src/hooks/useTaskPlace.js
+  15295e6203edb0df73e049d637729ed8  frontend/src/hooks/useTaskCompany.js
+  d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+  918a27298b25af691b18b0c52c96d8d5  frontend/src/services/assistantUnderstandService.js
+  798bc45d22e9411cbe27b72fdb6ad992  frontend/src/components/assistant/AssistantSheet.jsx
+  5edbe34e7b09ba78ecb0e1a80fda8680  frontend/src/components/assistant/AssistantButton.jsx
+  fd881301a07cdd976bc1baabb56dbd93  frontend/src/components/assistant/AssistantReply.jsx
+  fae0fee4dacde502557720877bc06602  frontend/src/components/assistant/AssistantThinking.jsx
+  8321b0830e062c7284f25127480612ab  frontend/src/components/assistant/AssistantHelp.jsx
+  c1a871cf31a06c114fa7cf960f31e301  frontend/src/components/assistant/AssistantHost.jsx
+  f7b5298072ef0374111b656ce43f18f7  frontend/src/components/assistant/useArrival.js
+  33ae5e69664aa4f45408fec78f85635e  frontend/src/components/assistant/violaPicture.js
+  65f4b0b512db0bbb079a0d939b1c7140  frontend/src/pages/ProjectTasksPage.js
+  22018f3badaa3e10aedce674b663e983  frontend/src/utils/__tests__/assistantParser.test.js
+  d1ccf9e1aaa96ea298d97fb0c9963c16  frontend/src/utils/__tests__/assistantAsk.test.js
+  3a0c81dbb2477338d6362b0e926c19df  frontend/src/utils/__tests__/assistantHelp.test.js
+  54b17d6ba5ca8e3aebec8a09e560812d  frontend/src/utils/__tests__/assistantHere.test.js
+  b01b4f1ba2e3d632b7682316c94b8ad7  frontend/src/utils/__tests__/assistantList.test.js
+  1e19a1cce1e95d2de3e14a6f24c79291  frontend/src/utils/__tests__/assistantViola.test.js
+  3ff6c5feefea980f6bde0517b9ad5c4a  frontend/src/utils/__tests__/assistantArrival.test.js
+  66f8bd4055cdd65fc8c3fa2b103bf090  frontend/src/utils/__tests__/assistantFix.test.js
+  7065b4ffae4a16420de5e0574e2bc074  frontend/src/utils/__tests__/assistantModel.test.js
+  267bf6ab4aa5e330571dc1f56a9f0edb  frontend/src/index.css
+  d01d89c23d5a2221e92b51bc71444385  frontend/package.json
+  e3a7a6c4c818cbefd0d1fa588de62aae  frontend/tailwind.config.js
+  md5sum -c -> 39 OK, exit 0
+
+T2 wc -l:
+   41 frontend/src/utils/taskCompany.js
+  326 frontend/src/utils/assistantList.js
+  123 frontend/src/utils/assistantGo.js
+  289 frontend/src/utils/__tests__/assistantCompany.test.js
+  779 total
+
+T3 the five checks, from the workspace root, as written:
+T3.1 $ grep -rlE 'isLegalEnding|withoutLegal' --include='*.js' --include='*.jsx' frontend/src | LC_ALL=C sort
+frontend/src/utils/__tests__/assistantCompany.test.js
+frontend/src/utils/assistantGo.js
+frontend/src/utils/assistantList.js
+frontend/src/utils/taskCompany.js
+  (exit 0)
+T3.2 $ grep -n 'withoutLegal' frontend/src/utils/assistantGo.js frontend/src/utils/assistantList.js
+frontend/src/utils/assistantGo.js:18:import { listRequest, listQuestion, withoutOpening, inPlural, withoutWhich, withoutLegal } from './assistantList';
+frontend/src/utils/assistantGo.js:41:  const plain = withoutLegal(text, project);   // #647: "… של מיזוג בע״מ" — the legal ending after a name she knows is part of the name, however it is typed
+frontend/src/utils/assistantList.js:293:export function withoutLegal(text, project) {
+  (exit 0)
+T3.3 $ grep -n 'isLegalEnding' frontend/src/utils/taskCompany.js frontend/src/utils/assistantList.js
+frontend/src/utils/taskCompany.js:14:export const isLegalEnding = (word) => typeof word === 'string' && LEGAL.has(word.toLowerCase().replace(/["'`׳״”“’‘.,()[\]]/g, ''));
+frontend/src/utils/taskCompany.js:16:const spoken = (name) => name.replace(/\(\s*\d{4}\s*\)/g, ' ').split(/\s+/).filter((w) => w && !isLegalEnding(w)).join(' ') || name;
+frontend/src/utils/assistantList.js:14:import { companyLabel, isLegalEnding } from './taskCompany';
+frontend/src/utils/assistantList.js:295:  const kept = tokens.filter((x) => { const ending = name && isLegalEnding(x.w); if (ending) cut = true; else name = x.k === 'who'; return !ending; });
+  (exit 0)
+T3.4 $ grep -c 'SAID_WITHOUT' frontend/src/utils/taskCompany.js
+0
+  (exit 1)
+T3.5 $ grep -cE 'localStorage|sessionStorage|document\.cookie|innerHTML|axios|fetch\(|XMLHttpRequest' frontend/src/utils/taskCompany.js frontend/src/utils/assistantList.js frontend/src/utils/assistantGo.js
+frontend/src/utils/taskCompany.js:0
+frontend/src/utils/assistantList.js:0
+frontend/src/utils/assistantGo.js:0
+  (exit 1)
+  (a grep -c that prints 0 ends with exit status 1 — the expected result; here T3.4 and T3.5 print 0, exit 1.)
+
+T4 cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantCompany.test.js src/utils/__tests__/assistantParser.test.js src/utils/__tests__/assistantAsk.test.js src/utils/__tests__/assistantHelp.test.js src/utils/__tests__/assistantHere.test.js src/utils/__tests__/assistantList.test.js src/utils/__tests__/assistantViola.test.js src/utils/__tests__/assistantArrival.test.js src/utils/__tests__/assistantFix.test.js src/utils/__tests__/assistantModel.test.js
+  PASS src/utils/__tests__/assistantViola.test.js
+  PASS src/utils/__tests__/assistantFix.test.js
+  PASS src/utils/__tests__/assistantAsk.test.js
+  PASS src/utils/__tests__/assistantModel.test.js
+  PASS src/utils/__tests__/assistantHelp.test.js
+  PASS src/utils/__tests__/assistantArrival.test.js
+  PASS src/utils/__tests__/assistantHere.test.js
+  PASS src/utils/__tests__/assistantCompany.test.js
+  PASS src/utils/__tests__/assistantList.test.js
+  PASS src/utils/__tests__/assistantParser.test.js
+  Test Suites: 10 passed, 10 total
+  Tests:       577 passed, 577 total
+  (jest exit 0)
+
+T5 cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch647/verified-build npm run build
+  Compiled successfully.   (build exit 0)
+  find /tmp/batch647/verified-build -type f | wc -l -> 350   (expected 350)
+  ls static/js | grep '^main.*js$' -> main.ba2de6be.js
+  ls static/css -> main.867bd95e.css
+  Browser: not run — local harness.
+
+T6 files created or edited in this run:
+  frontend/src/utils/taskCompany.js                             (replaced)
+  frontend/src/utils/assistantList.js                           (replaced)
+  frontend/src/utils/assistantGo.js                             (replaced)
+  frontend/src/utils/__tests__/assistantCompany.test.js         (replaced)
+  attached_assets/batch647-review-section.txt                   (this section)
+  plus scratch under /tmp/batch647 (before/, new/, verified-build/, logs). No backend file. Nothing else.
+
+Extra checks (read-only):
+  review.txt sha256 before: 3e03dc6a647ad6896bfd73f2b2b3bf7b1f9b4c7c51f4a66c5e7c5db2c6b7cdbc
+  review.txt sha256 after:  3e03dc6a647ad6896bfd73f2b2b3bf7b1f9b4c7c51f4a66c5e7c5db2c6b7cdbc   -> sha256sum -c: review.txt: OK (the same; untouched)
+  md5 tree comparison of frontend/ and backend/ (node_modules, __pycache__, *.pyc and .pytest_cache excluded),
+  before (2936 files) vs after the run (2936 files): exactly four differences — 0 added, 4 changed, nothing else:
+    changed frontend/src/utils/__tests__/assistantCompany.test.js
+    changed frontend/src/utils/assistantGo.js
+    changed frontend/src/utils/assistantList.js
+    changed frontend/src/utils/taskCompany.js
+
+--------------------------------------------------------------------------------
+V4 (nothing to answer).
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
