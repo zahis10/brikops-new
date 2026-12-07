@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { PAGES } from '../../utils/assistantAsk';
+import { TEXT as FIX } from '../../utils/assistantFix';
 import VIOLA from './violaPicture';
 import AssistantHelp from './AssistantHelp';
 
@@ -7,6 +8,8 @@ import AssistantHelp from './AssistantHelp';
 // When she could not place a word she asks: first whether she guessed right ("לפתוח את …?"), and if not, or when she has no guess —
 // what was meant: a page, or a building. The button that is pressed is the answer; the window teaches it to her (AssistantSheet).
 // There is always a way out of her question: "אף אחד מאלה" — she learns nothing, and says what she can do meanwhile.
+// Her question about a sentence she was corrected on (reply.fixing — assistantFix.js) is the same question, and the page that is pointed at she remembers for
+// that sentence; right after "לא נכון" (reply.wrong) it opens with "סליחה, טעיתי.".
 const CHIP = 'min-h-[44px] rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-800 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400';
 const YES = 'min-h-[44px] rounded-xl bg-amber-500 px-5 text-sm font-semibold text-white hover:bg-amber-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2';
 const NONE = 'min-h-[44px] rounded-xl border border-dashed border-slate-400 px-3.5 text-sm font-medium text-slate-700 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400';
@@ -22,10 +25,10 @@ const AssistantReply = ({ reply, onGo, onAnswer, onTry }) => {
   const guessing = ask && !!reply.guess && !other;
   const kinds = ask ? reply.kinds : [];
   const both = kinds.length > 1;
-  const head = !ask ? reply.head || null : reply.said ? `לא הכרתי את "${reply.said}".` : reply.guess ? 'לא בטוחה שהבנתי.' : 'לא הבנתי לאן.';
+  const head = !ask ? reply.head || null : reply.wrong ? FIX.sorry : reply.said ? `לא הכרתי את "${reply.said}".` : reply.guess ? 'לא בטוחה שהבנתי.' : 'לא הבנתי לאן.';
   const body = !ask ? reply.text
     : guessing ? `לפתוח את ${reply.guess.where}?`
-      : !reply.said ? (kinds[0] === 'building' ? 'איזה בניין?' : 'לאיזה דף לקחת אותך?')
+      : !reply.said && !reply.fixing ? (kinds[0] === 'building' ? 'איזה בניין?' : 'לאיזה דף לקחת אותך?')
         : `${both ? 'לאן התכוונת?' : kinds[0] === 'building' ? 'לאיזה בניין התכוונת?' : 'לאיזה דף התכוונת?'} בחר, ואזכור לפעם הבאה.`;
 
   return (

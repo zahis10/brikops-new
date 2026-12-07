@@ -8,9 +8,11 @@ import { projectService } from '../../services/api';
 import { answer, examples, teach, MAX_TEXT } from '../../utils/assistantGo';
 import { learnedText, usedText } from '../../utils/assistantAsk';
 import { readNotebook, keepLesson, dropLessons } from '../../utils/assistantNotebook';
-import { mayAsk, worthAsking, byModel, THINKING } from '../../utils/assistantModel';
+import { mayAsk, worthAsking, byModel } from '../../utils/assistantModel';
 import { understand } from '../../services/assistantUnderstandService';
+import { readFixes, keepFix, fixOf, askPage, wrongQuestion, byFix, NONE, TEXT as FIX } from '../../utils/assistantFix';
 import AssistantReply from './AssistantReply';
+import AssistantThinking from './AssistantThinking';
 import VIOLA from './violaPicture';
 
 // Viola's window: one field. The manager writes — or dictates with the keyboard's microphone — where he wants to go, and she takes him there.
@@ -18,7 +20,14 @@ import VIOLA from './violaPicture';
 // (her notebook, assistantNotebook.js); what she cannot do yet she says.
 // She is told which page is open (its address): on the list of the project's defects, what is said goes on top of the filter that list already shows.
 // When her own rules did not understand, the AI model is asked which page was meant (assistantModel.js) — for the users it is turned on for; with no answer she goes on by herself.
-const AssistantSheet = ({ projectId, onClose, onGo }) => {
+// While the model is asked she shows that she is thinking (AssistantThinking.jsx), in the place where her answer will come.
+// Her message about a page the model named has the button "לא נכון". It is a correction (assistantFix.js): the model is never asked about that sentence again, the
+// window opens again on it (`wrong`, from AssistantButton), she asks which page was meant — and the next time she goes there by herself.
+// The button of her message — "לא נכון", "ביטול" — is pressed with a thumb, on site: 44 px high, as every button of hers (the app's messages give theirs 24 px).
+// It is the message's own style for that one button (sonner's actionButtonStyle): no CSS is added, and no other message of the app changes.
+const PRESS = { height: 44, minWidth: 64, padding: '0 14px', fontSize: 14, borderRadius: 10 };
+
+const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
   const { pathname, search } = useLocation();
   const here = { pathname, search };
   const { user } = useAuth();
@@ -27,12 +36,13 @@ const AssistantSheet = ({ projectId, onClose, onGo }) => {
   const field = useRef(null);
   const loading = useRef(null);
   const [structure, setStructure] = useState(undefined);   // undefined = still loading; null = could not be loaded
-  const [text, setText] = useState('');
+  const [text, setText] = useState(wrong || '');
   const [reply, setReply] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(!!wrong);         // … and after "לא נכון": until her question is on the screen
   const [thinking, setThinking] = useState(false);   // the model is being asked
   const [learned, setLearned] = useState(() => readNotebook(userId, projectId));   // what she was taught before
   const taught = useRef([]);                                                        // what she was taught just now, while this sentence was open
+  const fixed = useRef(null);                                                       // the sentence she was told a page for just now, in her question about a correction
 
   // the buildings, floors and apartments of the project — the same request the project page makes (and caches)
   useEffect(() => {
@@ -41,6 +51,15 @@ const AssistantSheet = ({ projectId, onClose, onGo }) => {
     loading.current.then((data) => { if (alive) setStructure(data); });
     return () => { alive = false; };
   }, [projectId]);
+
+  // "לא נכון" was pressed: the window has just opened again with that sentence. She asks what was meant — her own question, never the model again.
+  useEffect(() => {
+    if (!wrong) return undefined;
+    let alive = true;
+    loading.current.then((known) => { if (alive) { setBusy(false); show(wrongQuestion(answer(wrong, known, projectId, learned, here))); } });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);   // once, when the window opens
 
   // The window always sits inside the part of the screen that is really visible — above the keyboard when it is open
   // (the same way the photo editor does it: the frame follows the visual viewport).
@@ -60,15 +79,21 @@ const AssistantSheet = ({ projectId, onClose, onGo }) => {
   }, [fit]);
 
   // She goes, and says where she went — when the page is on the screen (#641: onGo is useArrival's). When she has just been taught, or leaned on something she was taught before, she says that too —
-  // with one button that makes her forget it (a wrong lesson must never be a trap).
+  // with one button that makes her forget it (a wrong lesson must never be a trap). The same for the page of a sentence she was corrected on, when she was told it just now (`fixed`).
+  // A page the AI model named (a.model = the sentence), or one she went to by a correction (a.fix), comes with "לא נכון": she stops guessing that sentence at once,
+  // and her window opens on it again — she asks which page was meant.
   const go = (a) => {
     const fresh = taught.current; taught.current = [];
+    const now = fixed.current; fixed.current = null;
     const phrases = fresh.length ? fresh.map((l) => l.phrase) : (a.used || []);
     const said = fresh.length ? learnedText(fresh, structure && Array.isArray(structure.buildings) ? structure.buildings : []) : usedText(a.used);
-    const description = [a.note, said].filter(Boolean).join('. ');
+    const description = [a.note, said || (now ? FIX.kept : null)].filter(Boolean).join('. ');
     onClose();
-    if (!phrases.length) { onGo(a.url, a.where, 'פתחתי את ' + a.where, description ? { description } : undefined); return; }
-    onGo(a.url, a.where, 'פתחתי את ' + a.where, { description, duration: fresh.length ? 9000 : 6000, action: { label: fresh.length ? 'ביטול' : 'לא נכון', onClick: () => { dropLessons(userId, projectId, phrases); toast('שכחתי. בפעם הבאה אשאל שוב.'); } } });
+    const guessed = !fresh.length && !now ? a.model || a.fix || null : null;
+    if (guessed) { onGo(a.url, a.where, 'פתחתי את ' + a.where, { description, duration: 8000, actionButtonStyle: PRESS, action: { label: 'לא נכון', onClick: () => { keepFix(userId, guessed, NONE); onWrong(guessed); } } }); return; }
+    if (!phrases.length && !now) { onGo(a.url, a.where, 'פתחתי את ' + a.where, description ? { description } : undefined); return; }
+    const fromNow = fresh.length > 0 || !!now;   // taught, or told a page, a moment ago: "ביטול"; something from before: "לא נכון"
+    onGo(a.url, a.where, 'פתחתי את ' + a.where, { description, duration: fromNow ? 9000 : 6000, actionButtonStyle: PRESS, action: { label: fromNow ? 'ביטול' : 'לא נכון', onClick: () => { if (phrases.length) dropLessons(userId, projectId, phrases); if (now) keepFix(userId, now, NONE); toast('שכחתי. בפעם הבאה אשאל שוב.'); } } });
   };
   // an answer with buttons has to be seen whole: the keyboard closes
   const show = (a) => { setReply(a); if ((a.kind === 'ask' || a.kind === 'pick' || a.kind === 'help') && frame.current) frame.current.focus(); };
@@ -78,6 +103,9 @@ const AssistantSheet = ({ projectId, onClose, onGo }) => {
     setBusy(true);
     const known = structure === undefined ? await loading.current : structure;
     const a = answer(said, known, projectId, learned, here);
+    // she was corrected on this very sentence: the model is not asked again. She goes to the page she was told; as long as she was not told one, she asks the person.
+    const fix = worthAsking(a) ? fixOf(readFixes(userId), said) : null;
+    if (fix) { const page = byFix(a, fix, projectId); setBusy(false); if (page) go({ ...page, fix: said }); else show(askPage(a)); return; }
     let to = null;
     if (mayAsk(user) && worthAsking(a)) {
       setThinking(true);
@@ -85,18 +113,23 @@ const AssistantSheet = ({ projectId, onClose, onGo }) => {
       if (!field.current) return;                                            // her window was closed meanwhile: nothing happens
       setThinking(false);
       if (field.current.value.trim() !== said) { setBusy(false); return; }   // the sentence was changed meanwhile: the answer to the old one is dropped
-      to = byModel(a, key, projectId);
+      const page = byModel(a, key, projectId);
+      to = page && { ...page, model: said };
     }
     setBusy(false);
     if (to) go(to); else if (a.kind === 'go') go(a); else show(a);
   };
   // the manager answered her question: she learns from it (when what he said can be a lesson), and goes on — to the page, or to her next question
   const answered = (choice) => {
-    const t = teach(text.trim(), structure || null, projectId, learned, reply, choice, here);
+    const said = text.trim();
+    const t = teach(said, structure || null, projectId, learned, reply, choice, here);
     if (t.lesson) { taught.current.push(t.lesson); setLearned(t.learned); keepLesson(userId, projectId, t.lesson); }
+    // her question about a sentence she was corrected on: the page that was pointed at is remembered for that sentence — unless it became a lesson of her notebook, which says the same
+    const page = reply.fixing && !t.lesson && choice.kind === 'page' ? choice.key : null;
+    if (page) { keepFix(userId, said, page); fixed.current = said; }
     if (t.next.kind === 'go') go(t.next); else show(t.next);
   };
-  const pickExample = (sentence) => { setText(sentence); setReply(null); if (field.current) field.current.focus(); };
+  const pickExample = (sentence) => { setText(sentence); setReply(null); fixed.current = null; if (field.current) field.current.focus(); };
   // on a phone the keyboard should open only when the field is touched; with a mouse the field is ready at once
   const firstFocus = (e) => {
     const touch = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
@@ -141,7 +174,7 @@ const AssistantSheet = ({ projectId, onClose, onGo }) => {
                   rows={2}
                   maxLength={MAX_TEXT}
                   value={text}
-                  onChange={(e) => { setText(e.target.value); setReply(null); }}
+                  onChange={(e) => { setText(e.target.value); setReply(null); fixed.current = null; }}
                   onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
                   enterKeyHint="go"
                   aria-label="מה צריך?"
@@ -154,7 +187,7 @@ const AssistantSheet = ({ projectId, onClose, onGo }) => {
                 </p>
               </div>
 
-              {reply && <AssistantReply reply={reply} onGo={go} onAnswer={answered} onTry={pickExample} />}
+              {thinking ? <AssistantThinking /> : reply && <AssistantReply reply={reply} onGo={go} onAnswer={answered} onTry={pickExample} />}
 
               {!asking && (
                 <>
@@ -175,8 +208,8 @@ const AssistantSheet = ({ projectId, onClose, onGo }) => {
                     disabled={!text.trim() || busy}
                     className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-amber-500 text-base font-semibold text-white hover:bg-amber-600 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2"
                   >
-                    {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-                    {thinking ? THINKING : 'המשך'}
+                    {busy && !thinking && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                    המשך
                   </button>
                 </>
               )}

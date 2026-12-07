@@ -50,6 +50,7 @@ const AssistantButton = ({ projectId }) => {
   const [typing, setTyping] = useState(false);
   const [hello, setHello] = useState(false);
   const [open, setOpen] = useState(false);
+  const [again, setAgain] = useState(null);   // the sentence of a page the AI model named, when the person said "לא נכון": her window opens on it again
   const go = useArrival();   // she goes to a page, and says so when it is on the screen (#641) — also after her window has closed
   const out = place.hidden || typing || open;
 
@@ -73,7 +74,7 @@ const AssistantButton = ({ projectId }) => {
   }, [pathname]);
 
   // moving to another page — also with "back" — closes her window
-  useEffect(() => { setOpen(false); }, [pathname]);
+  useEffect(() => { setOpen(false); setAgain(null); }, [pathname]);
 
   // the greeting: once per entry into a project, a little after the button is really on the screen, for a few seconds
   useEffect(() => {
@@ -88,7 +89,8 @@ const AssistantButton = ({ projectId }) => {
     return () => window.clearTimeout(hide);
   }, [hello]);
 
-  const openWindow = () => { setHello(false); setOpen(true); };
+  const openWindow = () => { setHello(false); setAgain(null); setOpen(true); };
+  const openAgain = (sentence) => { setHello(false); setAgain(sentence); setOpen(true); };
 
   return (
     <>
@@ -123,7 +125,7 @@ const AssistantButton = ({ projectId }) => {
           </button>
         )}
       </div>
-      {open && <AssistantSheet projectId={projectId} onClose={() => setOpen(false)} onGo={go} />}
+      {open && <AssistantSheet key={again || ''} projectId={projectId} wrong={again} onWrong={openAgain} onClose={() => { setOpen(false); setAgain(null); }} onGo={go} />}
     </>
   );
 };

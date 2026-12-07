@@ -4,7 +4,7 @@
 //   cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantModel.test.js
 import { answer, TEXT } from '../assistantGo';
 import { PAGES } from '../assistantAsk';
-import { mayAsk, worthAsking, byModel, THINKING } from '../assistantModel';
+import { mayAsk, worthAsking, byModel, pageFor, THINKING } from '../assistantModel';
 
 // two floors in every building, four apartments on a floor: apartments 1-8, the same numbers in every building
 const mk = (id, name) => ({ id, name, floors: [1, 2].map((f) => ({ id: `${id}-f${f}`, name: `קומה ${f}`, units: [1, 2, 3, 4].map((k) => ({ id: `${id}-u${(f - 1) * 4 + k}`, unit_no: String((f - 1) * 4 + k) })) })) });
@@ -86,5 +86,14 @@ describe('the model named a page: where she goes, and what she says', () => {
   test('anything that is not the key of one of her pages is no answer', () => {
     const a = hers('קחי אותי לשרטוטים');
     for (const key of [null, undefined, '', 'none', 'admin', 'Plans', ' plans', 'plans ', 'תוכניות', '__proto__', 'constructor', 'toString', 5, 0, true, {}, [], ['plans'], { page: 'plans' }, '/projects/P/plans', 'https://evil.example', '<img src=x onerror=alert(1)>']) expect(byModel(a, key, 'P')).toBeNull();
+  });
+
+  test('pageFor — what both the answer of the model and a correction lean on (#645): the place, what the page says about it, and the name of the page inside a sentence', () => {
+    const a = hers('קחי אותי לחוסרים של בניין 2');
+    expect(pageFor(a, 'defects', 'P')).toEqual({ url: '/projects/P/buildings/b2/defects', where: 'הליקויים של בניין 2', note: null, name: 'דף הליקויים' });
+    expect(pageFor(a, 'safety', 'P')).toEqual({ url: '/projects/P/safety', where: 'הבטיחות של הפרויקט', note: 'דף הבטיחות הוא של כל הפרויקט', name: 'דף הבטיחות' });
+    expect(pageFor({ kind: 'unknown', text: TEXT.unknown }, 'plans', 'P')).toEqual({ url: '/projects/P/plans', where: 'התוכניות של הפרויקט', note: null, name: 'דף התוכניות' });
+    for (const key of [null, undefined, '', 'none', 'admin', '__proto__', 5, ['plans']]) expect(pageFor(a, key, 'P')).toBeNull();
+    expect(pageFor(hers('קחי אותי לדף הבטיחות'), 'plans', 'P')).toBeNull();
   });
 });

@@ -17,13 +17,20 @@ export const mayAsk = (user) => !!user && user.platform_role === 'super_admin';
 export const worthAsking = (a) => !!a && (a.kind === 'unknown' || (a.kind === 'ask' && Array.isArray(a.kinds) && a.kinds.includes('page'))
   || (a.kind === 'say' && a.text === TEXT.cannot));
 
-// the model named a page -> her "go" answer; null when the answer is not a page she knows, or when her own answer was not one of the three above
-export function byModel(a, key, projectId) {
+// where the key of a page leads from her answer `a` — the same place a press on that page's button in her own question would have led to.
+// null when it is not the key of a page she knows, or when her own answer was not one of the three above.
+export function pageFor(a, key, projectId) {
   const page = typeof key === 'string' ? PAGES.find((p) => p[0] === key) : null;
   if (!page || !worthAsking(a)) return null;
   const to = a.kind !== 'ask' ? pageAddress({ intent: 'page', page: key, building: null, unit: null, questions: [] }, projectId)
     : a.guess && a.guessPage === key ? a.guess : fallback(a, { kind: 'page', key }, projectId);   // her own guess keeps what it knew (a day of the diary, a place)
+  return to ? { url: to.url, where: to.where, note: to.note || null, name: page[2] } : null;
+}
+
+// the model named a page -> her "go" answer, with how she understood; null when there is nowhere to go (pageFor)
+export function byModel(a, key, projectId) {
+  const to = pageFor(a, key, projectId);
   if (!to) return null;
-  const said = a.kind === 'ask' && a.said ? `הבנתי ש"${a.said}" זה ${page[2]}` : `כך הבנתי: ${page[2]}`;
+  const said = a.kind === 'ask' && a.said ? `הבנתי ש"${a.said}" זה ${to.name}` : `כך הבנתי: ${to.name}`;
   return { kind: 'go', url: to.url, where: to.where, note: [to.note, said].filter(Boolean).join('. ') };
 }
