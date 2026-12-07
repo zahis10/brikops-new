@@ -36,7 +36,8 @@ export function answer(given, structure, projectId, learned, here, again) {
   if (isHelp(text)) return helpAnswer(examples(structure, projectId));   // "מה את יודעת לעשות?": she says what she can do today, with a sentence to try next to each thing
   const ready = !!(structure && Array.isArray(structure.buildings));
   const buildings = ready ? structure.buildings : [];
-  const project = { buildings, companies: [], contractors: [], learned: learned || [], habits: {} };
+  const companies = ready && Array.isArray(structure.companies) ? structure.companies : [];   // #646: the companies of the project (taskCompany.companiesOf), when her window loaded them
+  const project = { buildings, companies, contractors: [], learned: learned || [], habits: {} };
   const r = parseCommand(text, project);
   // "the open defects of the plumber": a filtered list (assistantList.js). Her own filter words win over a taught phrase ("הליקויים הפתוחים" taught as a name of a page)
   const list = listRequest(text, { ...project, learned: [] }, projectId, here) || (project.learned.length ? listRequest(text, project, projectId, here) : null);

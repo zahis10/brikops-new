@@ -4,13 +4,14 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { Loader2, Mic, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../../contexts/AuthContext';
-import { projectService } from '../../services/api';
+import { projectService, projectCompanyService } from '../../services/api';
 import { answer, examples, teach, MAX_TEXT } from '../../utils/assistantGo';
 import { learnedText, usedText } from '../../utils/assistantAsk';
 import { readNotebook, keepLesson, dropLessons } from '../../utils/assistantNotebook';
 import { mayAsk, worthAsking, byModel } from '../../utils/assistantModel';
 import { understand } from '../../services/assistantUnderstandService';
 import { readFixes, keepFix, fixOf, askPage, wrongQuestion, byFix, NONE, TEXT as FIX } from '../../utils/assistantFix';
+import { companiesOf } from '../../utils/taskCompany';
 import AssistantReply from './AssistantReply';
 import AssistantThinking from './AssistantThinking';
 import VIOLA from './violaPicture';
@@ -23,9 +24,13 @@ import VIOLA from './violaPicture';
 // While the model is asked she shows that she is thinking (AssistantThinking.jsx), in the place where her answer will come.
 // Her message about a page the model named has the button "לא נכון". It is a correction (assistantFix.js): the model is never asked about that sentence again, the
 // window opens again on it (`wrong`, from AssistantButton), she asks which page was meant — and the next time she goes there by herself.
+// She knows the companies of the project (#646): they are asked for when her window opens, next to its structure, so that a company named in a sentence — by its
+// name, or by the name of its contact — is understood: "הליקויים הפתוחים של אלקטרה". The list stays in her own rules: it is not sent anywhere, and it is not kept on the device.
 // The button of her message — "לא נכון", "ביטול" — is pressed with a thumb, on site: 44 px high, as every button of hers (the app's messages give theirs 24 px).
 // It is the message's own style for that one button (sonner's actionButtonStyle): no CSS is added, and no other message of the app changes.
 const PRESS = { height: 44, minWidth: 64, padding: '0 14px', fontSize: 14, borderRadius: 10 };
+const COMPANIES_WAIT_MS = 4000;   // a sentence that was sent does not wait longer than this for the companies: without them she works as she did before
+const within = (promise, ms, otherwise) => Promise.race([promise, new Promise((done) => { setTimeout(() => done(otherwise), ms); })]);
 
 const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
   const { pathname, search } = useLocation();
@@ -43,12 +48,20 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
   const [learned, setLearned] = useState(() => readNotebook(userId, projectId));   // what she was taught before
   const taught = useRef([]);                                                        // what she was taught just now, while this sentence was open
   const fixed = useRef(null);                                                       // the sentence she was told a page for just now, in her question about a correction
+  const asked = useRef(null);                                                       // the project as she knew it when she answered the sentence that is open: her question is answered with the same
 
-  // the buildings, floors and apartments of the project — the same request the project page makes (and caches)
+  // the buildings, floors and apartments of the project — the same request the project page makes (and caches) — and its companies
+  // (the request of the new-defect window, cached too): `companies` of the structure is null until they come.
+  // A sentence that is sent before they came waits for them, but no longer than COMPANIES_WAIT_MS: a project whose companies did not come is a project
+  // with none, for that sentence. When they come later she knows them from then on.
   useEffect(() => {
     let alive = true;
-    loading.current = projectService.getHierarchy(projectId).then((data) => data || null, () => null);
-    loading.current.then((data) => { if (alive) setStructure(data); });
+    const hierarchy = projectService.getHierarchy(projectId).then((data) => data || null, () => null);
+    const companies = projectCompanyService.list(projectId).then(companiesOf, () => []);
+    const withCompanies = (list) => hierarchy.then((data) => (data ? { ...data, companies: list } : null));
+    loading.current = () => within(companies, COMPANIES_WAIT_MS, null).then(withCompanies);
+    withCompanies(null).then((data) => { if (alive) setStructure((now) => (now === undefined ? data : now)); });
+    companies.then(withCompanies).then((data) => { if (alive) setStructure(data); });
     return () => { alive = false; };
   }, [projectId]);
 
@@ -56,7 +69,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
   useEffect(() => {
     if (!wrong) return undefined;
     let alive = true;
-    loading.current.then((known) => { if (alive) { setBusy(false); show(wrongQuestion(answer(wrong, known, projectId, learned, here))); } });
+    loading.current().then((known) => { if (alive) { asked.current = known; setBusy(false); show(wrongQuestion(answer(wrong, known, projectId, learned, here))); } });
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);   // once, when the window opens
@@ -101,7 +114,8 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
     const said = text.trim();
     if (!said || busy) return;
     setBusy(true);
-    const known = structure === undefined ? await loading.current : structure;
+    const known = structure === null || (structure && structure.companies) ? structure : await loading.current();
+    asked.current = known;
     const a = answer(said, known, projectId, learned, here);
     // she was corrected on this very sentence: the model is not asked again. She goes to the page she was told; as long as she was not told one, she asks the person.
     const fix = worthAsking(a) ? fixOf(readFixes(userId), said) : null;
@@ -122,7 +136,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
   // the manager answered her question: she learns from it (when what he said can be a lesson), and goes on — to the page, or to her next question
   const answered = (choice) => {
     const said = text.trim();
-    const t = teach(said, structure || null, projectId, learned, reply, choice, here);
+    const t = teach(said, asked.current || structure || null, projectId, learned, reply, choice, here);
     if (t.lesson) { taught.current.push(t.lesson); setLearned(t.learned); keepLesson(userId, projectId, t.lesson); }
     // her question about a sentence she was corrected on: the page that was pointed at is remembered for that sentence — unless it became a lesson of her notebook, which says the same
     const page = reply.fixing && !t.lesson && choice.kind === 'page' ? choice.key : null;
