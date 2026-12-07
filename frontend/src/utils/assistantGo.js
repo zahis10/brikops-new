@@ -15,7 +15,7 @@
 // that list already shows ("רק הפתוחים", "בדירה 2"). Nothing is remembered between sentences: the address of the page is all she knows of the one before.
 import { parseCommand, pageAddress, addLesson } from './assistantParser';
 import { question, lessonFor, fallback } from './assistantAsk';
-import { listRequest, listQuestion, withoutOpening, inPlural, withoutWhich } from './assistantList';
+import { listRequest, listQuestion, withoutOpening, inPlural, withoutWhich, withoutLegal } from './assistantList';
 import { hereFilter } from './assistantHere';
 import { isHelp, helpAnswer } from './assistantHelp';
 
@@ -38,6 +38,8 @@ export function answer(given, structure, projectId, learned, here, again) {
   const buildings = ready ? structure.buildings : [];
   const companies = ready && Array.isArray(structure.companies) ? structure.companies : [];   // #646: the companies of the project (taskCompany.companiesOf), when her window loaded them
   const project = { buildings, companies, contractors: [], learned: learned || [], habits: {} };
+  const plain = withoutLegal(text, project);   // #647: "… של מיזוג בע״מ" — the legal ending after a name she knows is part of the name, however it is typed
+  if (plain != null) return answer(plain, structure, projectId, learned, here, tries);
   const r = parseCommand(text, project);
   // "the open defects of the plumber": a filtered list (assistantList.js). Her own filter words win over a taught phrase ("הליקויים הפתוחים" taught as a name of a page)
   const list = listRequest(text, { ...project, learned: [] }, projectId, here) || (project.learned.length ? listRequest(text, project, projectId, here) : null);

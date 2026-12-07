@@ -1,11 +1,12 @@
 // Tests of "Viola knows the companies of the project" (#646): utils/taskCompany.js, and what assistantHere.js / assistantList.js / assistantGo.js do with a
 // company — "הליקויים הפתוחים של אלקטרה" is the list of the project's defects, narrowed to that company (?company=<id> in its address).
+// And (#647) the legal ending of a name — "בע״מ", "בעמ", 'בע"מ', "ושות׳", "Ltd" — however it is typed, and however the app has it.
 // Run in the plain Node environment:
 //   cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantCompany.test.js
 import { answer, TEXT } from '../assistantGo';
-import { LIST_TEXT } from '../assistantList';
+import { LIST_TEXT, withoutLegal } from '../assistantList';
 import { listAddress, hereFilter, merge, isEmpty, NO_FILTER } from '../assistantHere';
-import { companiesOf, findCompany, companyLabel, companyOfAddress, UNNAMED } from '../taskCompany';
+import { companiesOf, findCompany, companyLabel, companyOfAddress, isLegalEnding, UNNAMED } from '../taskCompany';
 
 // two floors in every building, four apartments on a floor: apartments 1-8, the same numbers in every building
 const mk = (id, name) => ({ id, name, floors: [1, 2].map((f) => ({ id: `${id}-f${f}`, name: `קומה ${f}`, units: [1, 2, 3, 4].map((k) => ({ id: `${id}-u${(f - 1) * 4 + k}`, unit_no: String((f - 1) * 4 + k) })) })) });
@@ -189,6 +190,68 @@ describe('a company in a sentence that asks for a list', () => {
     const short = { buildings: BUILDINGS, companies: companiesOf([{ id: 'co7', name: 'גל', contact_name: 'דן' }]) };
     expect(hers('הליקויים של גל', PAGE, short)).toEqual(hers('הליקויים של גל', PAGE, BARE));
     expect(hers('הליקויים של דן', PAGE, short)).toEqual(hers('הליקויים של דן', PAGE, BARE));
+  });
+});
+
+describe('the legal ending of a name, however it is typed (#647)', () => {
+  const list = (url, where) => ({ kind: 'go', url, where });
+  // every way the ending is written: with a quote mark of any kind, with two, with none, with dots, with a final letter, in English
+  const ENDINGS = ['בעמ', 'בע״מ', 'בע"מ', "בע'מ", 'בע׳מ', "בע''מ", 'בע׳׳מ', 'בע.מ', 'בע.מ.', 'בע״מ.', 'בעם', 'ושות', 'ושות׳', "ושות'", 'Ltd', 'ltd', 'LTD.'];
+  const project = { buildings: BUILDINGS, companies: COMPANIES, contractors: [], learned: [], habits: {} };
+
+  test('what a legal ending is: the same word whatever marks it is written with — and nothing else', () => {
+    for (const w of ENDINGS.concat(['(בע״מ)', '[Ltd]', 'בע״מ,'])) expect(isLegalEnding(w)).toBe(true);
+    for (const w of ['', 'מ', 'בע', 'בעמוד', 'בעמק', 'שות', 'ושותף', 'ושותפים', 'limited', 'ltda', 'אלקטרה', 'בע״מ-1', null, undefined, 5, {}, ['בעמ']]) expect(isLegalEnding(w)).toBe(false);
+  });
+
+  test('the name as people say it is the same however the app has the ending', () => {
+    const said = (name) => companiesOf([{ id: 'x', name }])[0].name;
+    for (const e of ENDINGS) expect(said(`מיזוג ${e}`)).toBe('מיזוג');
+    expect(said('לוינשטיין ושות׳ בע״מ')).toBe('לוינשטיין');
+    expect(said('Cool Air LTD.')).toBe('Cool Air');
+    expect(said('מיזוג (בע״מ)')).toBe('מיזוג');
+    expect(said('שיש הגליל (1998) בע״מ')).toBe('שיש הגליל');
+    for (const only of ['בע״מ', 'בעמ', 'ושות׳ בע״מ', 'Ltd.']) expect(said(only)).toBe(only);   // a name that is only an ending stays as it is: never an empty name
+    expect(companiesOf([{ id: 'x', name: "מיזוג בע''מ" }])[0].label).toBe("מיזוג בע''מ");       // … and it is shown as the app has it
+  });
+
+  test.each(ENDINGS)('"אלקטרה %s" is "אלקטרה": the same list, with no question', (ending) => {
+    expect(hers(`הליקויים הפתוחים של אלקטרה ${ending}`)).toEqual(list('/projects/P/tasks?statusChip=open&company=co1', 'רשימת הליקויים: פתוחים · אלקטרה'));
+    expect(hers(`הליקויים של גמר טוב ${ending}`)).toEqual(list('/projects/P/tasks?company=co4', 'רשימת הליקויים: גמר טוב בע"מ'));   // the app has it with another mark
+  });
+
+  test('the ending comes with whatever else is said: a lead word, the contact, a place, a comma, two endings — and on top of a list', () => {
+    expect(hers('הליקויים של חברת אלקטרה בע״מ בבניין 2')).toEqual(hers('הליקויים של חברת אלקטרה בבניין 2'));
+    expect(hers('הליקויים של אלקטרה בעמ, רק הפתוחים')).toEqual(hers('הליקויים של אלקטרה, רק הפתוחים'));
+    expect(hers('הליקויים של משה לוי בע״מ')).toEqual(list('/projects/P/tasks?company=co1', 'רשימת הליקויים: אלקטרה'));
+    expect(hers('הליקויים של שיש הגליל ושות׳ בע״מ')).toEqual(list('/projects/P/tasks?company=co5', 'רשימת הליקויים: שיש הגליל (1998) בע״מ'));
+    expect(hers('רק של אלקטרה בע"מ', LIST('?statusChip=open&building=b2'))).toEqual(list('/projects/P/tasks?statusChip=open&building=b2&company=co1', 'רשימת הליקויים: פתוחים · אלקטרה · בניין 2'));
+    expect(hers('אלקטרה בעמ')).toEqual(hers('אלקטרה'));
+    expect(hers('קחי אותי לדף הבטיחות של אלקטרה בע״מ')).toEqual(hers('קחי אותי לדף הבטיחות של אלקטרה'));
+    expect(hers('הליקויים של אלקטרה בע״מ ושל אור חשמל בעמ')).toEqual({ kind: 'say', text: LIST_TEXT.oneCompany });
+  });
+
+  test('only after a name she recognized: an ending after a word she does not know, or alone, stays in the sentence — and she asks as before', () => {
+    for (const text of ['הליקויים של סולל בונה בע״מ', 'בע״מ', 'בעמ', 'הליקויים של בע״מ', 'הליקויים הפתוחים בעמ']) {
+      expect(withoutLegal(text, project)).toBeNull();
+      expect(hers(text)).toEqual(hers(text, PAGE, BARE));
+    }
+    expect(hers('הליקויים של סולל בונה בע״מ')).toMatchObject({ kind: 'ask', said: 'סולל בונה בע״מ' });
+  });
+
+  test('the sentence without the ending: exactly the words that were typed, and null when there is nothing to take out', () => {
+    expect(withoutLegal('הליקויים הפתוחים של אלקטרה בע״מ', project)).toBe('הליקויים הפתוחים של אלקטרה');
+    expect(withoutLegal('הליקויים של אור חשמל ושות׳ בע"מ בבניין 2', project)).toBe('הליקויים של אור חשמל בבניין 2');
+    for (const text of ['הליקויים הפתוחים של אלקטרה', 'קחי אותי לדף הבטיחות', '', null, undefined]) expect(withoutLegal(text, project)).toBeNull();
+    expect(withoutLegal('הליקויים של אלקטרה בע״מ', { ...project, companies: [] })).toBeNull();   // without the companies of the project nothing is a name: nothing is taken out
+  });
+
+  test('without the companies of the project a sentence with an ending is what it was', () => {
+    for (const text of ['הליקויים של אלקטרה בע״מ', 'הליקויים הפתוחים של גמר טוב בעמ', 'קחי אותי לדף הבטיחות של אלקטרה בע״מ']) {
+      const a = hers(text, PAGE, BARE);
+      expect(a.kind).toBe('ask');
+      expect(a.said).toMatch(/בע״מ|בעמ/);   // the ending is still a word she does not know
+    }
   });
 });
 

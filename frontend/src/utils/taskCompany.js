@@ -8,9 +8,12 @@ export const UNNAMED = 'חברה';   // a company whose name is not known (yet):
 const LOOKS_LIKE_ID = /^[A-Za-z0-9_-]{1,64}$/;   // the ids the server gives are uuids
 const text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
-// the name of a company as people say it: without its legal ending ("בע״מ", "ושות׳", "Ltd") and without a year in brackets
-const SAID_WITHOUT = /(^|\s)(בע["״'׳]?מ|ושות['׳]?|ltd\.?)(?=\s|$)/gi;
-const spoken = (name) => name.replace(/\(\s*\d{4}\s*\)/g, ' ').replace(SAID_WITHOUT, ' ').replace(/\s+/g, ' ').trim() || name;
+// The legal ending of a company's name — "בע״מ", "ושות׳", "Ltd" — however it is written: with any quote mark (בע"מ, בע״מ, בע''מ), with none (בעמ), with dots,
+// in brackets, in any case. One rule for the names the server gives and for the words a person types (#647).
+const LEGAL = new Set(['בעמ', 'בעם', 'ושות', 'ltd']);
+export const isLegalEnding = (word) => typeof word === 'string' && LEGAL.has(word.toLowerCase().replace(/["'`׳״”“’‘.,()[\]]/g, ''));
+// the name of a company as people say it: without its legal ending and without a year in brackets
+const spoken = (name) => name.replace(/\(\s*\d{4}\s*\)/g, ' ').split(/\s+/).filter((w) => w && !isLegalEnding(w)).join(' ') || name;
 
 // The companies of the project as the server gives them -> [{ id, name, label, trade, contact_name }]: only what is needed to recognize a company in a
 // sentence (name = as people say it, contact_name) and to name it (label = its name as it is written in the app). Phone numbers and e-mail addresses

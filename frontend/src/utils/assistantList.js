@@ -11,7 +11,7 @@
 import { parseCommand, wordKind, lex } from './assistantParser';
 import { getBucketForTrade } from './categoryBuckets';
 import { SEARCHABLE, NO_FILTER, isEmpty, listAddress, hereFilter, merge } from './assistantHere';
-import { companyLabel } from './taskCompany';
+import { companyLabel, isLegalEnding } from './taskCompany';
 import { unitsOf } from './taskPlace';
 
 const { words, isAny, seqAt, S, tidy, TRADE } = lex;
@@ -285,6 +285,15 @@ export function listQuestion(text, project, projectId, here) {
   if (!list || list.kind !== 'go') return null;
   const buildings = (project.buildings || []).slice(0, MAX_BUILDINGS).map((b) => ({ id: b.id, label: b.name }));
   return { said: said.join(' '), guess: { url: list.url, where: list.where }, kinds: buildings.length ? ['page', 'building'] : ['page'], buildings, hasPage: false, span: null, guessPage: null, place: { building: null, unit: null } };
+}
+
+// "הליקויים של מיזוג בע״מ", "… בעמ", '… בע"מ' (#647): the legal ending that comes right after a name she recognized — a company of the project, its contact — is
+// part of that name, however it is typed. The sentence is read without it; an ending after a word she does not know stays where it is (and is asked about, as before).
+//   -> the sentence without such endings | null when it has none
+export function withoutLegal(text, project) {
+  const tokens = parseCommand(String(text == null ? '' : text), project).tokens; let name = false, cut = false;
+  const kept = tokens.filter((x) => { const ending = name && isLegalEnding(x.w); if (ending) cut = true; else name = x.k === 'who'; return !ending; });
+  return cut ? kept.map((x) => x.w).join(' ') : null;
 }
 
 // "ועכשיו קחי אותי לבטיחות", "אז ליומן העבודה", "בהמשך לזה תעבירי אותי לתוכניות" (#640): the words a sentence may open with come before a sentence
