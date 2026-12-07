@@ -24778,3 +24778,681 @@ V4 (nothing to answer).
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#646 (07.12)
+================================================================================
+Viola knows the companies of the project: "הליקויים הפתוחים של <חברה>" (frontend only)
+Frontend only. 3 new files, 5 replaced (F1–F8, extracted by script). No backend file, no git, no deploy, deploy.sh not run.
+
+STEP 0 (before any edit; read-only, no git)
+$ wc -c review.txt
+1482898 review.txt
+0565ff6f8dfa082ad9a6bdde18b9a4e75f9bf0aaaac923564c2081b0fb7569f1  review.txt
+$ wc -c attached_assets/Pasted--646-Viola-knows-the-companies-of-the-project-frontend-_1796646258910.txt; md5sum attached_assets/Pasted--646-Viola-knows-the-companies-of-the-project-frontend-_1796646258910.txt
+160502 attached_assets/Pasted--646-Viola-knows-the-companies-of-the-project-frontend-_1796646258910.txt
+b89a912ad45263c592965e4385f3d274  attached_assets/Pasted--646-Viola-knows-the-companies-of-the-project-frontend-_1796646258910.txt
+$ md5sum -c (5 + 33 CONTEXT values)
+frontend/src/utils/assistantHere.js: OK
+frontend/src/utils/assistantList.js: OK
+frontend/src/utils/assistantGo.js: OK
+frontend/src/components/assistant/AssistantSheet.jsx: OK
+frontend/src/pages/ProjectTasksPage.js: OK
+frontend/src/utils/assistantParser.js: OK
+frontend/src/utils/assistantAsk.js: OK
+frontend/src/utils/assistantNotebook.js: OK
+frontend/src/utils/assistantHelp.js: OK
+frontend/src/utils/assistantArrival.js: OK
+frontend/src/utils/assistantModel.js: OK
+frontend/src/utils/assistantFix.js: OK
+frontend/src/utils/taskPlace.js: OK
+frontend/src/utils/categoryBuckets.js: OK
+frontend/src/hooks/useTaskPlace.js: OK
+frontend/src/services/api.js: OK
+frontend/src/services/assistantUnderstandService.js: OK
+frontend/src/components/assistant/AssistantButton.jsx: OK
+frontend/src/components/assistant/AssistantReply.jsx: OK
+frontend/src/components/assistant/AssistantThinking.jsx: OK
+frontend/src/components/assistant/AssistantHelp.jsx: OK
+frontend/src/components/assistant/AssistantHost.jsx: OK
+frontend/src/components/assistant/useArrival.js: OK
+frontend/src/components/assistant/violaPicture.js: OK
+frontend/src/utils/__tests__/assistantParser.test.js: OK
+frontend/src/utils/__tests__/assistantAsk.test.js: OK
+frontend/src/utils/__tests__/assistantHelp.test.js: OK
+frontend/src/utils/__tests__/assistantHere.test.js: OK
+frontend/src/utils/__tests__/assistantList.test.js: OK
+frontend/src/utils/__tests__/assistantViola.test.js: OK
+frontend/src/utils/__tests__/assistantArrival.test.js: OK
+frontend/src/utils/__tests__/assistantFix.test.js: OK
+frontend/src/utils/__tests__/assistantModel.test.js: OK
+frontend/src/index.css: OK
+frontend/package.json: OK
+frontend/tailwind.config.js: OK
+backend/contractor_ops/tasks_router.py: OK
+backend/contractor_ops/companies_router.py: OK
+(exit 0)
+$ ls of the three new paths
+ls: cannot access 'frontend/src/utils/taskCompany.js': No such file or directory
+ls: cannot access 'frontend/src/hooks/useTaskCompany.js': No such file or directory
+ls: cannot access 'frontend/src/utils/__tests__/assistantCompany.test.js': No such file or directory
+(exit 2)
+review.txt: 1482898 bytes (expected 1482898; < 2 MB). Spec file as received: 160502 bytes, md5 b89a912ad45263c592965e4385f3d274 (ends with dashed line, "END OF SPEC #646", dashed line).
+Copies of the five replaced files kept under /tmp/batch646/before/ (md5 = the CONTEXT BEFORE values).
+
+Extraction: F1–F8 extracted by a python script to /tmp/batch646/new — every block from the line after the dashed
+line under its title to the empty line before the next dashed line (F8 too: it ends before the dashed line above
+"END OF SPEC #646"). Checked there (md5, lines, bytes; 0 tabs, 0 trailing spaces), then copied into place as whole files:
+  F1 frontend/src/utils/taskCompany.js 38 3243 7e6dfaf35b1b6e1bfdf67532597da51f
+  F2 frontend/src/hooks/useTaskCompany.js 20 1374 15295e6203edb0df73e049d637729ed8
+  F3 frontend/src/utils/__tests__/assistantCompany.test.js 226 22432 36c9b1e0c315491d86898af3bd9ed872
+  F4 frontend/src/utils/assistantHere.js 64 5128 8463023d160b5545916717546533e400
+  F5 frontend/src/utils/assistantList.js 317 30509 a863389398c4af218cdefa019d0bd1ae
+  F6 frontend/src/utils/assistantGo.js 121 11738 fcbaf5a3bf50fda259d4227eb79788c4
+  F7 frontend/src/components/assistant/AssistantSheet.jsx 238 17007 798bc45d22e9411cbe27b72fdb6ad992
+  F8 frontend/src/pages/ProjectTasksPage.js 612 26145 65f4b0b512db0bbb079a0d939b1c7140
+
+--------------------------------------------------------------------------------
+V1 the code
+--------------------------------------------------------------------------------
+$ diff -u /tmp/batch646/before/assistantHere.js frontend/src/utils/assistantHere.js
+--- /tmp/batch646/before/assistantHere.js	2026-12-02 14:47:33.220747364 +0000
++++ frontend/src/utils/assistantHere.js	2026-12-07 12:49:19.745620215 +0000
+@@ -2,9 +2,11 @@
+ // The filtered list she opens is a page with its filter in the address, so the address of the page that is open IS what she remembers of the
+ // sentence before: nothing is kept anywhere. Here that address is read — and written — in one place:
+ //   a filter = { status, bucket, late, q, building, unit }   (building / unit = the objects of the project's structure, or null)
++//   and, since #646, `company` — the company the list is narrowed to ({ id, name, … }, taskCompany.js) — only when it is narrowed to one: a filter with no company has no such field
+ // Pure functions, no React, no network.
+ import { BUCKET_LABELS, getBucketLabel } from './categoryBuckets';
+ import { findPlace, placeLabel } from './taskPlace';
++import { companyOfAddress, companyLabel } from './taskCompany';
+ 
+ // the status chips of that page: the key it reads from the address -> how she says it
+ export const STATUS_LABELS = {
+@@ -14,11 +16,12 @@
+ export const SEARCHABLE = /^[א-תa-zA-Z0-9][א-תa-zA-Z0-9'׳״"]{1,39}$/;   // the one word she searches for: letters and digits only, 2-40 characters
+ const MAX_KEPT = 100;   // the text of the page's own search box, when she goes on from a list that has one: kept as it is, up to this length
+ export const NO_FILTER = { status: null, bucket: null, late: false, q: null, building: null, unit: null };
+-export const isEmpty = (f) => !f || !(f.status || f.bucket || f.late || f.q || f.building || f.unit);
++export const isEmpty = (f) => !f || !(f.status || f.bucket || f.late || f.q || f.building || f.unit || f.company);
+ const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+ 
+ // The address of the list with this filter, and how she names it. The fields are always these, always in this order; an apartment is written
+-// by its id alone (it decides its building). The name follows the order the page itself writes "מסונן לפי: …": status, trade, place, late, word.
++// by its id alone (it decides its building); a company comes last, by its id. The name follows the order the page itself writes "מסונן לפי: …":
++// status, trade, company, place, late, word.
+ export function listAddress(f, projectId) {
+   const p = new URLSearchParams();
+   if (f.status) p.set('statusChip', f.status);
+@@ -26,21 +29,25 @@
+   if (f.late) p.set('overdue', 'true');
+   if (f.q) p.set('q', f.q);
+   if (f.unit) p.set('unit', f.unit.id); else if (f.building) p.set('building', f.building.id);
+-  const labels = [f.status && STATUS_LABELS[f.status], f.bucket && getBucketLabel(f.bucket), placeLabel(f.building, f.unit), f.late && 'באיחור', f.q && `"${f.q}"`].filter(Boolean).join(' · ');
++  if (f.company) p.set('company', f.company.id);
++  const labels = [f.status && STATUS_LABELS[f.status], f.bucket && getBucketLabel(f.bucket), companyLabel(f.company), placeLabel(f.building, f.unit), f.late && 'באיחור', f.q && `"${f.q}"`].filter(Boolean).join(' · ');
+   return { url: `/projects/${projectId}/tasks?${p.toString()}`, where: `רשימת הליקויים: ${labels}`, labels };
+ }
+ 
+ // The filter of the list she is asked from — only when the page that is open is that list of this project.
+ // Only what that page itself shows is read: one of the eight statuses, a bucket of the app, a building or an apartment that is in the
+-// structure of this project, and the text of its search box (which the manager may have typed himself — so it is kept as it is, as text,
+-// and written back encoded). Anything else in the address is simply not there for her.
++// structure of this project, the company the list is narrowed to (one of the companies of this project, structure.companies — or its id alone, named
++// "חברה", when it is not among them: see companyOfAddress), and the text of its search box (which the manager may have typed himself — so it is kept
++// as it is, as text, and written back encoded). Anything else in the address is simply not there for her.
+ //   -> a filter (it may be empty: the list with no filter) | null (another page)
+ export function hereFilter(here, structure, projectId) {
+   if (!here || here.pathname !== `/projects/${projectId}/tasks`) return null;
+   const p = new URLSearchParams(here.search || '');
+   const status = p.get('statusChip'), bucket = p.get('bucket'), q = p.get('q');
+   const { building, unit } = findPlace(structure, p.get('building'), p.get('unit'));
+-  return { status: status && has(STATUS_LABELS, status) ? status : null, bucket: bucket && has(BUCKET_LABELS, bucket) ? bucket : null, late: p.get('overdue') === 'true', q: q && q.trim() && q.length <= MAX_KEPT && !/[\u0000-\u001f\u007f]/.test(q) ? q : null, building, unit };
++  const company = companyOfAddress(structure && structure.companies, p.get('company'));
++  const f = { status: status && has(STATUS_LABELS, status) ? status : null, bucket: bucket && has(BUCKET_LABELS, bucket) ? bucket : null, late: p.get('overdue') === 'true', q: q && q.trim() && q.length <= MAX_KEPT && !/[\u0000-\u001f\u007f]/.test(q) ? q : null, building, unit };
++  return company ? { ...f, company } : f;
+ }
+ 
+ // What was asked now on top of what the list already shows: every kind that was said replaces that kind, and the rest stays.
+@@ -52,5 +59,6 @@
+   if (f.late) out.late = true;
+   if (f.q) out.q = f.q;
+   if (f.unit) { out.unit = f.unit; out.building = f.building || null; } else if (f.building) { out.building = f.building; out.unit = null; }
++  if (f.company) out.company = f.company;
+   return out;
+ }
+(exit 1)
+$ diff -u /tmp/batch646/before/assistantList.js frontend/src/utils/assistantList.js
+--- /tmp/batch646/before/assistantList.js	2026-12-06 08:27:44.319224152 +0000
++++ frontend/src/utils/assistantList.js	2026-12-07 12:49:19.749653003 +0000
+@@ -1,7 +1,8 @@
+ // Viola's lists (#638, #639): "תראי לי את הליקויים של האינסטלטור", "הליקויים הפתוחים", "ליקויים באיחור", "הליקויים עם המילה טיח",
+ // "כל מה שקשור לחשמל בדירה 2" — and, when the list is already open, what is said on top of it: "רק הפתוחים", "בדירה 2", "בהמשך לזה …".
++// Since #646 also the defects of one company of the project, said by its name or by the name of its contact: "הליקויים הפתוחים של אלקטרה".
+ // A filtered list of the project's defects is a page that already exists — the list of all the project's defects (ProjectTasksPage,
+-// /projects/<id>/tasks) — opened with its filter already set in the address: statusChip, bucket, overdue, q, and a building or an apartment.
++// /projects/<id>/tasks) — opened with its filter already set in the address: statusChip, bucket, overdue, q, a building or an apartment, and a company.
+ // She only goes there: nothing is fetched here and nothing is created, and what the manager sees is what that page (and the server behind it)
+ // lets him see. The address itself is read and written in assistantHere.js.
+ // A word she does not know inside such a sentence ("הליקויים הפתוחים של אלקטרה") is asked about — that word, not her own filter words —
+@@ -10,6 +11,7 @@
+ import { parseCommand, wordKind, lex } from './assistantParser';
+ import { getBucketForTrade } from './categoryBuckets';
+ import { SEARCHABLE, NO_FILTER, isEmpty, listAddress, hereFilter, merge } from './assistantHere';
++import { companyLabel } from './taskCompany';
+ import { unitsOf } from './taskPlace';
+ 
+ const { words, isAny, seqAt, S, tidy, TRADE } = lex;
+@@ -46,7 +48,7 @@
+ // "… שקשור ל<word>": after one of these a word she does not know is the word to search for (without its "ל")
+ const TIED_TO = S('קשור', 'שקשור', 'הקשור', 'קשורה', 'שקשורה', 'קשורים', 'שקשורים', 'הקשורים', 'קשורות', 'שקשורות', 'שייך', 'ששייך', 'שייכים', 'ששייכים', 'השייכים', 'נוגע', 'שנוגע', 'נוגעים', 'שנוגעים');
+ const LINK = S('כל', 'כלל', 'רק', 'בלבד', 'גם', 'וגם', 'לפי', 'תחום', 'בתחום', 'קטגוריה', 'בקטגוריה', 'קטגוריית', 'בקטגוריית', 'מקצוע', 'קבלן', 'הקבלן', 'לקבלן', 'קבלני', 'חברה', 'החברה', 'לחברה', 'חברת', 'לחברת',
+-  'אצל', 'של', 'עם', 'לגבי', 'בעניין', 'מצב', 'במצב', 'סטטוס', 'בסטטוס', 'שהם', 'שהן', 'שיש', 'שנמצא', 'שנמצאים', 'עדיין', 'שעדיין', 'כרגע', 'שנשאר', 'שנשארו', 'שנותר', 'שנותרו', 'לראות', 'לפתוח', 'תוכלי', 'תוכל', 'רשימה', ...TIED_TO, ...ASK);
++  'אצל', 'של', 'ושל', 'ואצל', 'עם', 'לגבי', 'בעניין', 'מצב', 'במצב', 'סטטוס', 'בסטטוס', 'שהם', 'שהן', 'שיש', 'שנמצא', 'שנמצאים', 'עדיין', 'שעדיין', 'כרגע', 'שנשאר', 'שנשארו', 'שנותר', 'שנותרו', 'לראות', 'לפתוח', 'תוכלי', 'תוכל', 'רשימה', ...TIED_TO, ...ASK);
+ // "… and from these": the manager goes on from the list that is open. OPENERS = words such a sentence may begin with, before its go-word ("ועכשיו תראי לי רק …")
+ const ONLY = words('רק')[0];
+ const ON_TOP = ['בהמשך לזה', 'בהמשך לכך', 'בהמשך', 'מתוך הרשימה', 'מהרשימה', 'ברשימה הזאת', 'ברשימה הזו', 'מתוכם', 'מתוכן', 'מתוך אלה', 'מתוך אלו', 'מהם', 'מהן', 'מאלה', 'מאלו', 'האלה', 'האלו', 'הללו', 'אלה', 'אלו', 'בנוסף'].map(words);
+@@ -81,14 +83,34 @@
+   oneWord: 'אפשר לחפש מילה אחת בכל פעם. כתוב שוב עם מילה אחת.',
+   not: 'לסנן לפי מה ש"לא" עוד לא למדתי. אפשר לבקש מצב אחד, למשל: הליקויים הפתוחים.',
+   floor: 'לסנן לפי קומה עוד לא למדתי. אפשר לסנן לפי בניין או לפי דירה.',
++  oneCompany: 'אפשר לסנן לפי חברה אחת בכל פעם. כתוב שוב עם חברה אחת.',
++  whichCompany: 'השם מתאים לכמה חברות בפרויקט. לאיזו התכוונת?',
++  whichBoth: 'השם מתאים לכמה חברות, והדירה נמצאת בכמה בניינים. כתוב שוב עם שם הבניין.',
+   searched: 'חיפשתי את המילה בכותרת ובתיאור של הליקויים',
+ };
+ 
++// Which companies of the project these words name — the words the parser itself marked as a name (assistantParser, step 1), with the word that leads to
++// them ("חברת …", "לקבלן …"). The parser is asked about every company by itself, so a name is read here exactly as it is read there: with its prefixes,
++// as dictation may have written it, and never a name too short to be sure of.
++//   -> { found: the companies that these words name — one, or several when the same name fits more than one; two: two different names were said }
++function companiesIn(said, project) {
++  const hits = [];
++  for (const c of project.companies || []) {
++    const at = parseCommand(said, { buildings: [], companies: [c], contractors: [], learned: [], habits: {} }).tokens.map((x, i) => (x.k === 'who' ? i : -1)).filter((i) => i >= 0);
++    if (at.length) hits.push({ c, at });
++  }
++  const inside = (a, b) => a.length < b.length && a.every((i) => b.includes(i));          // a shorter name inside a longer one that was said: the longer one is meant
++  const top = hits.filter((h) => !hits.some((o) => inside(h.at, o.at)));
++  const same = (a, b) => a.length === b.length && a.every((i) => b.includes(i));
++  return { found: top.map((h) => h.c), two: top.some((h) => !same(h.at, top[0].at)) };
++}
++
+ // Reads the words of a filter out of the sentence.
+ //   -> { f, tokens, drop, loose, onTop, verb, asked } | null (no filter in it — unless she stands on the list, where a place alone is something to add;
+ //      or it cannot be a list at all: an action, a number that is asked for, a word to search for that is not a plain word)
+ //      f = the filter that was said (f.guessed: the word to search for is a word she does not know, taken from "שקשור ל…";
+-//          f.many: what cannot be a filter — two of a kind, what is "not", a floor);
++//          f.many: what cannot be a filter — two of a kind, what is "not", a floor; f.company: a company of the project that was named;
++//          f.companies: the name that was said fits several of them);
+ //      drop = the words that are not part of what is left to read; loose = the places of the words that are no part of a filter and that she does not know;
+ //      onTop = a word of going on was said ("רק", "בהמשך לזה", "מתוכם", "מה ש…" with no "כל"); verb = the manager's own sentence has a go-word;
+ //      asked = it has a word that asks to see, to filter or to search
+@@ -129,7 +151,7 @@
+   const nav = isGo ? first : parseCommand(said, project);
+   const t = words(said), tokens = nav.tokens;
+   if (t.length !== tokens.length) return null;
+-  const f = { status: null, bucket: null, late: false, q: null, many: null, guessed: false }, drop = new Array(t.length).fill(false), loose = [];
++  const f = { status: null, bucket: null, late: false, q: null, many: null, guessed: false, company: null, companies: null }, drop = new Array(t.length).fill(false), loose = [];
+   let asked = verb;
+   const take = (i, n) => { for (let k = i; k < i + n; k++) drop[k] = true; };
+   const setWord = (w, guessed) => { if (f.q && f.q !== w) f.many = 'oneWord'; f.q = w; f.guessed = guessed; };
+@@ -138,6 +160,14 @@
+     const k = tokens[i].k;
+     if (k === 'place' && isAny(t[i], FLOOR)) f.many = 'floor';   // "בקומה 2": the list is narrowed to a building or to an apartment — not to a floor
+     if (k === 'cmd' || k === 'page' || k === 'place' || k === 'sep' || k === 'fill') continue;
++    if (k === 'who') {   // a company of the project, by its name or by the name of its contact — the whole run of such words is read at once
++      let len = 1; while (tokens[i + len] && tokens[i + len].k === 'who') len++;
++      const { found, two } = companiesIn(tokens.slice(i, i + len).map((x) => x.w).join(' '), project);
++      if (!found.length) { for (let j = i; j < i + len; j++) { loose.push(j); drop[j] = true; } i += len - 1; continue; }   // a name she cannot place after all: she asks, and never drops it quietly
++      if (two || ((f.company || f.companies) && !(f.company && found.length === 1 && found[0].id === f.company.id))) f.many = 'oneCompany';
++      else if (found.length === 1) f.company = found[0]; else f.companies = found;
++      take(i, len); i += len - 1; continue;
++    }
+     const lead = at(t, i, BEFORE_WORD);
+     if (lead) {   // "… עם המילה טיח": the next word, as it was typed, is what she searches for
+       const w = tokens[i + lead] && t[i + lead] !== ',' ? tidy(tokens[i + lead].w) : '';
+@@ -170,7 +200,7 @@
+     if (wordKind(tokens[i].w) === 'fill') continue;
+     loose.push(i); drop[i] = true;   // a word that is not part of a filter, and that she does not know
+   }
+-  return f.status || f.bucket || f.late || f.q || onList ? { f, tokens, drop, loose, onTop, verb, asked } : null;
++  return f.status || f.bucket || f.late || f.q || f.company || f.companies || onList ? { f, tokens, drop, loose, onTop, verb, asked } : null;
+ }
+ 
+ // What a sentence that was read asks for. `now` = the filter of the list she stands on (assistantHere.hereFilter) | null.
+@@ -181,7 +211,7 @@
+   const noun = g.intent === 'page' && g.page === 'defects';                                // "the defects" were said — of the project, or of a place
+   const placeOnly = !g.page && (g.intent === 'unit' || g.intent === 'building');           // only a place is left: "בדירה 2"
+   const nothing = g.intent == null && !g.cannot && g.tokens.every((x) => carriesNothing(x) || x.k === 'place');   // nothing is left: "רק הפתוחים", "תראי לי חשמל" (or only a floor, which is not a place to go to)
+-  const filtered = !!(f.status || f.bucket || f.late || f.q);                               // words of a filter were said
++  const filtered = !!(f.status || f.bucket || f.late || f.q || f.company || f.companies);   // words of a filter were said
+   const floor = f.many === 'floor';                                                         // … or a floor, which she will say she cannot filter by
+   const sure = !loose.length;                                                               // every word of the sentence was read
+   // Is a list asked for?
+@@ -207,6 +237,7 @@
+     // "דירה 2" — and several buildings have one. On top of a list of one building it is the apartment of that building; otherwise: which building?
+     const same = base.building ? unitsOf(base.building).find((x) => String(x.unit_no) === String(q.unit)) : null;
+     if (same) place = { building: base.building, unit: same };
++    else if (f.companies) return { kind: 'say', text: LIST_TEXT.whichBoth };   // two things to ask about at once: she asks for a sentence that says more
+     else {
+       const options = [];
+       for (const b of project.buildings || []) {
+@@ -216,6 +247,10 @@
+       return options.length ? { kind: 'pick', text: `דירה ${q.unit} יש בכמה בניינים. באיזה בניין?`, options } : { kind: 'place', rest };
+     }
+   }
++  if (f.companies) {   // a name that fits several companies of the project: which one? — the same list, for each of them
++    const options = f.companies.map((c) => { const a = listAddress(merge(base, { ...f, ...place, company: c }), projectId); return { label: companyLabel(c), url: a.url, where: a.where }; });
++    return { kind: 'pick', text: LIST_TEXT.whichCompany, options };
++  }
+   const added = { ...f, ...place };
+   if (isEmpty(added)) return null;   // nothing was added to the list she stands on
+   const a = listAddress(merge(base, added), projectId), out = { kind: 'go', url: a.url, where: a.where };
+@@ -226,8 +261,8 @@
+ 
+ // -> her answer when the sentence asks for a filtered list of the project's defects:
+ //      { kind: 'go', url, where, note?, used? }   the list, with its filter in the address (note: the word was searched for in the text of the defects)
+-//      { kind: 'pick', text, options }            an apartment number that several buildings have: the same list, for each of them
+-//      { kind: 'say', text }                      two trades, two statuses, two words to search for, a filter of what is "not", or a floor
++//      { kind: 'pick', text, options }            an apartment number that several buildings have, or a name that fits several companies: the same list, for each of them
++//      { kind: 'say', text }                      two trades, two statuses, two words to search for, two companies, a filter of what is "not", or a floor
+ //      { kind: 'place', rest }                    the place that was said is not in the project (or two apartments were said): `rest` is the sentence without
+ //                                                 the filter, for assistantGo.answer to say what is wrong with the place
+ //    null when it does not (a word that is not part of a filter, another page, no filter at all) — then she answers as she did before.
+(exit 1)
+$ diff -u /tmp/batch646/before/assistantGo.js frontend/src/utils/assistantGo.js
+--- /tmp/batch646/before/assistantGo.js	2026-12-06 06:21:44.534495032 +0000
++++ frontend/src/utils/assistantGo.js	2026-12-07 12:49:19.752535625 +0000
+@@ -36,7 +36,8 @@
+   if (isHelp(text)) return helpAnswer(examples(structure, projectId));   // "מה את יודעת לעשות?": she says what she can do today, with a sentence to try next to each thing
+   const ready = !!(structure && Array.isArray(structure.buildings));
+   const buildings = ready ? structure.buildings : [];
+-  const project = { buildings, companies: [], contractors: [], learned: learned || [], habits: {} };
++  const companies = ready && Array.isArray(structure.companies) ? structure.companies : [];   // #646: the companies of the project (taskCompany.companiesOf), when her window loaded them
++  const project = { buildings, companies, contractors: [], learned: learned || [], habits: {} };
+   const r = parseCommand(text, project);
+   // "the open defects of the plumber": a filtered list (assistantList.js). Her own filter words win over a taught phrase ("הליקויים הפתוחים" taught as a name of a page)
+   const list = listRequest(text, { ...project, learned: [] }, projectId, here) || (project.learned.length ? listRequest(text, project, projectId, here) : null);
+(exit 1)
+$ diff -u /tmp/batch646/before/AssistantSheet.jsx frontend/src/components/assistant/AssistantSheet.jsx
+--- /tmp/batch646/before/AssistantSheet.jsx	2026-12-07 10:00:44.322708796 +0000
++++ frontend/src/components/assistant/AssistantSheet.jsx	2026-12-07 12:49:19.755946461 +0000
+@@ -4,13 +4,14 @@
+ import { Loader2, Mic, X } from 'lucide-react';
+ import { toast } from 'sonner';
+ import { useAuth } from '../../contexts/AuthContext';
+-import { projectService } from '../../services/api';
++import { projectService, projectCompanyService } from '../../services/api';
+ import { answer, examples, teach, MAX_TEXT } from '../../utils/assistantGo';
+ import { learnedText, usedText } from '../../utils/assistantAsk';
+ import { readNotebook, keepLesson, dropLessons } from '../../utils/assistantNotebook';
+ import { mayAsk, worthAsking, byModel } from '../../utils/assistantModel';
+ import { understand } from '../../services/assistantUnderstandService';
+ import { readFixes, keepFix, fixOf, askPage, wrongQuestion, byFix, NONE, TEXT as FIX } from '../../utils/assistantFix';
++import { companiesOf } from '../../utils/taskCompany';
+ import AssistantReply from './AssistantReply';
+ import AssistantThinking from './AssistantThinking';
+ import VIOLA from './violaPicture';
+@@ -23,9 +24,13 @@
+ // While the model is asked she shows that she is thinking (AssistantThinking.jsx), in the place where her answer will come.
+ // Her message about a page the model named has the button "לא נכון". It is a correction (assistantFix.js): the model is never asked about that sentence again, the
+ // window opens again on it (`wrong`, from AssistantButton), she asks which page was meant — and the next time she goes there by herself.
++// She knows the companies of the project (#646): they are asked for when her window opens, next to its structure, so that a company named in a sentence — by its
++// name, or by the name of its contact — is understood: "הליקויים הפתוחים של אלקטרה". The list stays in her own rules: it is not sent anywhere, and it is not kept on the device.
+ // The button of her message — "לא נכון", "ביטול" — is pressed with a thumb, on site: 44 px high, as every button of hers (the app's messages give theirs 24 px).
+ // It is the message's own style for that one button (sonner's actionButtonStyle): no CSS is added, and no other message of the app changes.
+ const PRESS = { height: 44, minWidth: 64, padding: '0 14px', fontSize: 14, borderRadius: 10 };
++const COMPANIES_WAIT_MS = 4000;   // a sentence that was sent does not wait longer than this for the companies: without them she works as she did before
++const within = (promise, ms, otherwise) => Promise.race([promise, new Promise((done) => { setTimeout(() => done(otherwise), ms); })]);
+ 
+ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
+   const { pathname, search } = useLocation();
+@@ -43,12 +48,20 @@
+   const [learned, setLearned] = useState(() => readNotebook(userId, projectId));   // what she was taught before
+   const taught = useRef([]);                                                        // what she was taught just now, while this sentence was open
+   const fixed = useRef(null);                                                       // the sentence she was told a page for just now, in her question about a correction
++  const asked = useRef(null);                                                       // the project as she knew it when she answered the sentence that is open: her question is answered with the same
+ 
+-  // the buildings, floors and apartments of the project — the same request the project page makes (and caches)
++  // the buildings, floors and apartments of the project — the same request the project page makes (and caches) — and its companies
++  // (the request of the new-defect window, cached too): `companies` of the structure is null until they come.
++  // A sentence that is sent before they came waits for them, but no longer than COMPANIES_WAIT_MS: a project whose companies did not come is a project
++  // with none, for that sentence. When they come later she knows them from then on.
+   useEffect(() => {
+     let alive = true;
+-    loading.current = projectService.getHierarchy(projectId).then((data) => data || null, () => null);
+-    loading.current.then((data) => { if (alive) setStructure(data); });
++    const hierarchy = projectService.getHierarchy(projectId).then((data) => data || null, () => null);
++    const companies = projectCompanyService.list(projectId).then(companiesOf, () => []);
++    const withCompanies = (list) => hierarchy.then((data) => (data ? { ...data, companies: list } : null));
++    loading.current = () => within(companies, COMPANIES_WAIT_MS, null).then(withCompanies);
++    withCompanies(null).then((data) => { if (alive) setStructure((now) => (now === undefined ? data : now)); });
++    companies.then(withCompanies).then((data) => { if (alive) setStructure(data); });
+     return () => { alive = false; };
+   }, [projectId]);
+ 
+@@ -56,7 +69,7 @@
+   useEffect(() => {
+     if (!wrong) return undefined;
+     let alive = true;
+-    loading.current.then((known) => { if (alive) { setBusy(false); show(wrongQuestion(answer(wrong, known, projectId, learned, here))); } });
++    loading.current().then((known) => { if (alive) { asked.current = known; setBusy(false); show(wrongQuestion(answer(wrong, known, projectId, learned, here))); } });
+     return () => { alive = false; };
+     // eslint-disable-next-line react-hooks/exhaustive-deps
+   }, []);   // once, when the window opens
+@@ -101,7 +114,8 @@
+     const said = text.trim();
+     if (!said || busy) return;
+     setBusy(true);
+-    const known = structure === undefined ? await loading.current : structure;
++    const known = structure === null || (structure && structure.companies) ? structure : await loading.current();
++    asked.current = known;
+     const a = answer(said, known, projectId, learned, here);
+     // she was corrected on this very sentence: the model is not asked again. She goes to the page she was told; as long as she was not told one, she asks the person.
+     const fix = worthAsking(a) ? fixOf(readFixes(userId), said) : null;
+@@ -122,7 +136,7 @@
+   // the manager answered her question: she learns from it (when what he said can be a lesson), and goes on — to the page, or to her next question
+   const answered = (choice) => {
+     const said = text.trim();
+-    const t = teach(said, structure || null, projectId, learned, reply, choice, here);
++    const t = teach(said, asked.current || structure || null, projectId, learned, reply, choice, here);
+     if (t.lesson) { taught.current.push(t.lesson); setLearned(t.learned); keepLesson(userId, projectId, t.lesson); }
+     // her question about a sentence she was corrected on: the page that was pointed at is remembered for that sentence — unless it became a lesson of her notebook, which says the same
+     const page = reply.fixing && !t.lesson && choice.kind === 'page' ? choice.key : null;
+(exit 1)
+$ diff -u /tmp/batch646/before/ProjectTasksPage.js frontend/src/pages/ProjectTasksPage.js
+--- /tmp/batch646/before/ProjectTasksPage.js	2026-12-02 14:47:33.220747364 +0000
++++ frontend/src/pages/ProjectTasksPage.js	2026-12-07 12:49:19.758022615 +0000
+@@ -16,6 +16,7 @@
+ import ProjectSwitcher from '../components/ProjectSwitcher';
+ import { getProjectBackPath } from '../utils/navigation';
+ import useTaskPlace from '../hooks/useTaskPlace';
++import useTaskCompany from '../hooks/useTaskCompany';
+ 
+ const PAGE_SIZE = 50;
+ 
+@@ -87,6 +88,7 @@
+   const [searchInput, setSearchInput] = useState(searchQuery);
+   const searchTimerRef = useRef(null);
+   const place = useTaskPlace(projectId, searchParams);
++  const company = useTaskCompany(projectId, searchParams);
+   const sentQueryRef = useRef(searchQuery);
+   useEffect(() => { if (searchQuery !== sentQueryRef.current) { sentQueryRef.current = searchQuery; setSearchInput(searchQuery); } }, [searchQuery]);
+ 
+@@ -175,8 +177,9 @@
+       params.q = searchQuery;
+     }
+     if (place.unitId) params.unit_id = place.unitId; else if (place.buildingId) params.building_id = place.buildingId;
++    if (company.companyId) params.company_id = company.companyId;
+     return params;
+-  }, [projectId, statusChip, bucketFilter, assigneeFilter, overdueFilter, searchQuery, place.unitId, place.buildingId, getStatusParams]);
++  }, [projectId, statusChip, bucketFilter, assigneeFilter, overdueFilter, searchQuery, place.unitId, place.buildingId, company.companyId, getStatusParams]);
+ 
+   const loadMoreRef = useRef(false);
+   const loadMore = useCallback(async (fromOffset = 0, projIsContractor = null) => {
+@@ -275,7 +278,7 @@
+     init();
+     return () => { cancelled = true; };
+     // eslint-disable-next-line react-hooks/exhaustive-deps
+-  }, [projectId, statusChip, bucketFilter, assigneeFilter, overdueFilter, searchQuery, place.unitId, place.buildingId, getStatusParams, navigate]);
++  }, [projectId, statusChip, bucketFilter, assigneeFilter, overdueFilter, searchQuery, place.unitId, place.buildingId, company.companyId, getStatusParams, navigate]);
+ 
+   useEffect(() => {
+     const observer = new IntersectionObserver(([entry]) => {
+@@ -322,7 +325,7 @@
+     // eslint-disable-next-line react-hooks/exhaustive-deps
+   }, [location.key, project?.id]);
+ 
+-  const hasActiveFilter = statusChip || bucketFilter !== 'all' || searchQuery || overdueFilter || place.unitId || place.buildingId;
++  const hasActiveFilter = statusChip || bucketFilter !== 'all' || searchQuery || overdueFilter || place.unitId || place.buildingId || company.companyId;
+ 
+   const getActiveFilterLabel = () => {
+     const parts = [];
+@@ -335,6 +338,7 @@
+       const bucket = (bucketData?.buckets || []).find(b => b.bucket_key === bucketFilter);
+       if (bucket) parts.push(bucket.label_he);
+     }
++    if (company.label) parts.push(company.label);
+     if (place.label) parts.push(place.label);
+     if (overdueFilter) {
+       parts.push('באיחור');
+(exit 1)
+$ head -n 12 frontend/src/utils/taskCompany.js
+// A company in the list of all the project's defects (#646). That list (ProjectTasksPage, /projects/<id>/tasks) can be narrowed to the defects of one
+// company of the project: ?company=<id> in its address. The id goes to the server as it is (GET /tasks?company_id=…) — the server decides what the
+// user may see — and the name that is shown comes from the companies of the project (GET /projects/<id>/companies).
+// Pure functions, shared by the page (hooks/useTaskCompany.js) and by Viola (assistantHere.js, AssistantSheet.jsx), so that both name a company with the same words.
+const MAX = 300;      // companies of one project that are read
+const MAX_ID = 100;   // … and the longest id a company may have
+export const UNNAMED = 'חברה';   // a company whose name is not known (yet): how the page and Viola call it
+const LOOKS_LIKE_ID = /^[A-Za-z0-9_-]{1,64}$/;   // the ids the server gives are uuids
+const text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+
+// the name of a company as people say it: without its legal ending ("בע״מ", "ושות׳", "Ltd") and without a year in brackets
+const SAID_WITHOUT = /(^|\s)(בע["״'׳]?מ|ושות['׳]?|ltd\.?)(?=\s|$)/gi;
+38 frontend/src/utils/taskCompany.js
+3243 frontend/src/utils/taskCompany.js
+7e6dfaf35b1b6e1bfdf67532597da51f  frontend/src/utils/taskCompany.js
+$ head -n 12 frontend/src/hooks/useTaskCompany.js
+import { useEffect, useState } from 'react';
+import { projectCompanyService } from '../services/api';
+import { companiesOf, findCompany, companyLabel, UNNAMED } from '../utils/taskCompany';
+
+// The company the list of all the project's defects is narrowed to (#646): ?company=<id> in the address of ProjectTasksPage.
+//   -> { companyId, label }   the id for the request to the server, and the name for "מסונן לפי: …"
+// The companies of the project are asked for only when there is a company in the address (the same cached request the new-defect window makes).
+// Until they arrive — and for an id that is not among them — the name is just "חברה": the server filters by the id it was given either way,
+// so the page always says that its list is narrowed (and "נקה" is there to undo it).
+export default function useTaskCompany(projectId, searchParams) {
+  const companyId = searchParams.get('company') || '';
+  const [companies, setCompanies] = useState(null);
+20 frontend/src/hooks/useTaskCompany.js
+1374 frontend/src/hooks/useTaskCompany.js
+15295e6203edb0df73e049d637729ed8  frontend/src/hooks/useTaskCompany.js
+$ head -n 12 frontend/src/utils/__tests__/assistantCompany.test.js
+// Tests of "Viola knows the companies of the project" (#646): utils/taskCompany.js, and what assistantHere.js / assistantList.js / assistantGo.js do with a
+// company — "הליקויים הפתוחים של אלקטרה" is the list of the project's defects, narrowed to that company (?company=<id> in its address).
+// Run in the plain Node environment:
+//   cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantCompany.test.js
+import { answer, TEXT } from '../assistantGo';
+import { LIST_TEXT } from '../assistantList';
+import { listAddress, hereFilter, merge, isEmpty, NO_FILTER } from '../assistantHere';
+import { companiesOf, findCompany, companyLabel, companyOfAddress, UNNAMED } from '../taskCompany';
+
+// two floors in every building, four apartments on a floor: apartments 1-8, the same numbers in every building
+const mk = (id, name) => ({ id, name, floors: [1, 2].map((f) => ({ id: `${id}-f${f}`, name: `קומה ${f}`, units: [1, 2, 3, 4].map((k) => ({ id: `${id}-u${(f - 1) * 4 + k}`, unit_no: String((f - 1) * 4 + k) })) })) });
+const BUILDINGS = [mk('b1', 'בניין 1'), mk('b2', 'בניין 2')];
+226 frontend/src/utils/__tests__/assistantCompany.test.js
+22432 frontend/src/utils/__tests__/assistantCompany.test.js
+36c9b1e0c315491d86898af3bd9ed872  frontend/src/utils/__tests__/assistantCompany.test.js
+
+--------------------------------------------------------------------------------
+V2 lines added/removed (no git; counted from diff -u)
+--------------------------------------------------------------------------------
+taskCompany.js NEW +38
+useTaskCompany.js NEW +20
+assistantCompany.test.js NEW +226
+assistantHere.js +14/-6 (56 -> 64 lines)
+assistantList.js +43/-8 (282 -> 317 lines)
+assistantGo.js +2/-1 (120 -> 121 lines)
+AssistantSheet.jsx +21/-7 (224 -> 238 lines)
+ProjectTasksPage.js +7/-3 (608 -> 612 lines)
+All eight equal the expected values.
+
+--------------------------------------------------------------------------------
+V3 what was run
+--------------------------------------------------------------------------------
+T1 md5sum (all 41 equal the expected values):
+  7e6dfaf35b1b6e1bfdf67532597da51f  frontend/src/utils/taskCompany.js
+  15295e6203edb0df73e049d637729ed8  frontend/src/hooks/useTaskCompany.js
+  36c9b1e0c315491d86898af3bd9ed872  frontend/src/utils/__tests__/assistantCompany.test.js
+  8463023d160b5545916717546533e400  frontend/src/utils/assistantHere.js
+  a863389398c4af218cdefa019d0bd1ae  frontend/src/utils/assistantList.js
+  fcbaf5a3bf50fda259d4227eb79788c4  frontend/src/utils/assistantGo.js
+  798bc45d22e9411cbe27b72fdb6ad992  frontend/src/components/assistant/AssistantSheet.jsx
+  65f4b0b512db0bbb079a0d939b1c7140  frontend/src/pages/ProjectTasksPage.js
+  d013f641a195d16663a4fb6619846d3f  frontend/src/utils/assistantParser.js
+  8645e41e0e98d99113cf183c86c375b5  frontend/src/utils/assistantAsk.js
+  6ba0c3057cc0e8d1be0cde8b11f6c81f  frontend/src/utils/assistantNotebook.js
+  40dfb279d62a91218b5c9a70160bd392  frontend/src/utils/assistantHelp.js
+  ec2690c2cf8764c3c945ac348814c45b  frontend/src/utils/assistantArrival.js
+  77cefe984e5cac23850f6f1dba468e8f  frontend/src/utils/assistantModel.js
+  3c8fb670896fde30ff8dd3e73f866a4f  frontend/src/utils/assistantFix.js
+  cb4f1c452f22c8487594014c3cbbd2aa  frontend/src/utils/taskPlace.js
+  2c8f921c2aad3b746736520ca0641b3d  frontend/src/utils/categoryBuckets.js
+  9db3fb275f0ba8c4bfa84f997807b2df  frontend/src/hooks/useTaskPlace.js
+  d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+  918a27298b25af691b18b0c52c96d8d5  frontend/src/services/assistantUnderstandService.js
+  5edbe34e7b09ba78ecb0e1a80fda8680  frontend/src/components/assistant/AssistantButton.jsx
+  fd881301a07cdd976bc1baabb56dbd93  frontend/src/components/assistant/AssistantReply.jsx
+  fae0fee4dacde502557720877bc06602  frontend/src/components/assistant/AssistantThinking.jsx
+  8321b0830e062c7284f25127480612ab  frontend/src/components/assistant/AssistantHelp.jsx
+  c1a871cf31a06c114fa7cf960f31e301  frontend/src/components/assistant/AssistantHost.jsx
+  f7b5298072ef0374111b656ce43f18f7  frontend/src/components/assistant/useArrival.js
+  33ae5e69664aa4f45408fec78f85635e  frontend/src/components/assistant/violaPicture.js
+  22018f3badaa3e10aedce674b663e983  frontend/src/utils/__tests__/assistantParser.test.js
+  d1ccf9e1aaa96ea298d97fb0c9963c16  frontend/src/utils/__tests__/assistantAsk.test.js
+  3a0c81dbb2477338d6362b0e926c19df  frontend/src/utils/__tests__/assistantHelp.test.js
+  54b17d6ba5ca8e3aebec8a09e560812d  frontend/src/utils/__tests__/assistantHere.test.js
+  b01b4f1ba2e3d632b7682316c94b8ad7  frontend/src/utils/__tests__/assistantList.test.js
+  1e19a1cce1e95d2de3e14a6f24c79291  frontend/src/utils/__tests__/assistantViola.test.js
+  3ff6c5feefea980f6bde0517b9ad5c4a  frontend/src/utils/__tests__/assistantArrival.test.js
+  66f8bd4055cdd65fc8c3fa2b103bf090  frontend/src/utils/__tests__/assistantFix.test.js
+  7065b4ffae4a16420de5e0574e2bc074  frontend/src/utils/__tests__/assistantModel.test.js
+  267bf6ab4aa5e330571dc1f56a9f0edb  frontend/src/index.css
+  d01d89c23d5a2221e92b51bc71444385  frontend/package.json
+  e3a7a6c4c818cbefd0d1fa588de62aae  frontend/tailwind.config.js
+  dc504a1438f08d4e4eb1ce5064efd21e  backend/contractor_ops/tasks_router.py
+  be2b63fced05b16a985a361d053386ff  backend/contractor_ops/companies_router.py
+  md5sum -c -> 41 OK, exit 0
+
+T2 wc -l:
+    38 frontend/src/utils/taskCompany.js
+    20 frontend/src/hooks/useTaskCompany.js
+   226 frontend/src/utils/__tests__/assistantCompany.test.js
+    64 frontend/src/utils/assistantHere.js
+   317 frontend/src/utils/assistantList.js
+   121 frontend/src/utils/assistantGo.js
+   238 frontend/src/components/assistant/AssistantSheet.jsx
+   612 frontend/src/pages/ProjectTasksPage.js
+  1636 total
+
+T3 the ten checks, from the workspace root, as written:
+T3.1 $ grep -rlE 'taskCompany|useTaskCompany|companyOfAddress|companiesOf|COMPANIES_WAIT_MS' --include='*.js' --include='*.jsx' frontend/src | LC_ALL=C sort
+frontend/src/components/assistant/AssistantSheet.jsx
+frontend/src/hooks/useTaskCompany.js
+frontend/src/pages/ProjectTasksPage.js
+frontend/src/utils/__tests__/assistantCompany.test.js
+frontend/src/utils/assistantGo.js
+frontend/src/utils/assistantHere.js
+frontend/src/utils/assistantList.js
+frontend/src/utils/taskCompany.js
+  (exit 0)
+T3.2 $ grep -n -i 'company' frontend/src/pages/ProjectTasksPage.js
+19:import useTaskCompany from '../hooks/useTaskCompany';
+91:  const company = useTaskCompany(projectId, searchParams);
+180:    if (company.companyId) params.company_id = company.companyId;
+182:  }, [projectId, statusChip, bucketFilter, assigneeFilter, overdueFilter, searchQuery, place.unitId, place.buildingId, company.companyId, getStatusParams]);
+281:  }, [projectId, statusChip, bucketFilter, assigneeFilter, overdueFilter, searchQuery, place.unitId, place.buildingId, company.companyId, getStatusParams, navigate]);
+328:  const hasActiveFilter = statusChip || bucketFilter !== 'all' || searchQuery || overdueFilter || place.unitId || place.buildingId || company.companyId;
+341:    if (company.label) parts.push(company.label);
+  (exit 0)
+T3.3 $ grep -n 'understand(' frontend/src/components/assistant/AssistantSheet.jsx
+126:      const key = await understand(said);
+  (exit 0)
+T3.4 $ grep -c 'projectCompanyService' frontend/src/components/assistant/AssistantSheet.jsx frontend/src/hooks/useTaskCompany.js
+frontend/src/components/assistant/AssistantSheet.jsx:2
+frontend/src/hooks/useTaskCompany.js:2
+  (exit 0)
+T3.5 $ grep -n 'COMPANIES_WAIT_MS' frontend/src/components/assistant/AssistantSheet.jsx
+32:const COMPANIES_WAIT_MS = 4000;   // a sentence that was sent does not wait longer than this for the companies: without them she works as she did before
+55:  // A sentence that is sent before they came waits for them, but no longer than COMPANIES_WAIT_MS: a project whose companies did not come is a project
+62:    loading.current = () => within(companies, COMPANIES_WAIT_MS, null).then(withCompanies);
+  (exit 0)
+T3.6 $ grep -cE 'localStorage|sessionStorage|document\.cookie|innerHTML' frontend/src/utils/taskCompany.js frontend/src/hooks/useTaskCompany.js frontend/src/utils/assistantHere.js frontend/src/utils/assistantList.js frontend/src/components/assistant/AssistantSheet.jsx
+frontend/src/utils/taskCompany.js:0
+frontend/src/hooks/useTaskCompany.js:0
+frontend/src/utils/assistantHere.js:0
+frontend/src/utils/assistantList.js:0
+frontend/src/components/assistant/AssistantSheet.jsx:0
+  (exit 1)
+T3.7 $ grep -cE 'contact_phone|contact_email' frontend/src/utils/taskCompany.js frontend/src/hooks/useTaskCompany.js frontend/src/utils/assistantHere.js frontend/src/utils/assistantList.js frontend/src/utils/assistantGo.js frontend/src/components/assistant/AssistantSheet.jsx frontend/src/pages/ProjectTasksPage.js
+frontend/src/utils/taskCompany.js:0
+frontend/src/hooks/useTaskCompany.js:0
+frontend/src/utils/assistantHere.js:0
+frontend/src/utils/assistantList.js:0
+frontend/src/utils/assistantGo.js:0
+frontend/src/components/assistant/AssistantSheet.jsx:0
+frontend/src/pages/ProjectTasksPage.js:0
+  (exit 1)
+T3.8 $ grep -cE 'axios|fetch\(|XMLHttpRequest' frontend/src/utils/taskCompany.js frontend/src/utils/assistantHere.js frontend/src/utils/assistantList.js frontend/src/utils/assistantGo.js
+frontend/src/utils/taskCompany.js:0
+frontend/src/utils/assistantHere.js:0
+frontend/src/utils/assistantList.js:0
+frontend/src/utils/assistantGo.js:0
+  (exit 1)
+T3.9 $ grep -rn 'assistant/understand' --include='*.js' --include='*.jsx' frontend/src | grep -v __tests__
+frontend/src/services/assistantUnderstandService.js:4:// Server: POST /api/admin/assistant/understand { text } -> { page, source } (super admins only, for now).
+frontend/src/services/assistantUnderstandService.js:15:    const response = await axios.post(`${API}/admin/assistant/understand`, { text }, { headers: getAuthHeader(), timeout: WAIT_MS });
+  (exit 0)
+T3.10 $ grep -n 'company_id' backend/contractor_ops/tasks_router.py | grep -E '^(244|294|295):'
+244:    company_id: Optional[str] = Query(None),
+294:    if company_id:
+295:        query['company_id'] = company_id
+  (exit 0)
+  (a grep -c that prints 0 ends with exit status 1 — the expected result; here T3.6, T3.7 and T3.8 print 0, exit 1.)
+
+T4 cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantCompany.test.js src/utils/__tests__/assistantParser.test.js src/utils/__tests__/assistantAsk.test.js src/utils/__tests__/assistantHelp.test.js src/utils/__tests__/assistantHere.test.js src/utils/__tests__/assistantList.test.js src/utils/__tests__/assistantViola.test.js src/utils/__tests__/assistantArrival.test.js src/utils/__tests__/assistantFix.test.js src/utils/__tests__/assistantModel.test.js
+  PASS src/utils/__tests__/assistantFix.test.js
+  PASS src/utils/__tests__/assistantViola.test.js
+  PASS src/utils/__tests__/assistantModel.test.js
+  PASS src/utils/__tests__/assistantArrival.test.js
+  PASS src/utils/__tests__/assistantCompany.test.js
+  PASS src/utils/__tests__/assistantHere.test.js
+  PASS src/utils/__tests__/assistantList.test.js
+  PASS src/utils/__tests__/assistantParser.test.js
+  PASS src/utils/__tests__/assistantAsk.test.js
+  PASS src/utils/__tests__/assistantHelp.test.js
+  Test Suites: 10 passed, 10 total
+  Tests:       554 passed, 554 total
+  (jest exit 0)
+
+T5 cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch646/verified-build npm run build
+  Compiled successfully.   (build exit 0)
+  find /tmp/batch646/verified-build -type f | wc -l -> 350   (expected 350)
+  ls static/js | grep '^main.*js$' -> main.2c25a05e.js
+  ls static/css -> main.867bd95e.css
+  Browser: not run — local harness.
+
+T6 files created or edited in this run:
+  frontend/src/utils/taskCompany.js                             (new)
+  frontend/src/hooks/useTaskCompany.js                          (new)
+  frontend/src/utils/__tests__/assistantCompany.test.js         (new)
+  frontend/src/utils/assistantHere.js                           (replaced)
+  frontend/src/utils/assistantList.js                           (replaced)
+  frontend/src/utils/assistantGo.js                             (replaced)
+  frontend/src/components/assistant/AssistantSheet.jsx          (replaced)
+  frontend/src/pages/ProjectTasksPage.js                        (replaced)
+  attached_assets/batch646-review-section.txt                   (this section)
+  plus scratch under /tmp/batch646 (before/, new/, verified-build/, logs). No backend file. Nothing else.
+
+Extra checks (read-only):
+  review.txt sha256 before: 0565ff6f8dfa082ad9a6bdde18b9a4e75f9bf0aaaac923564c2081b0fb7569f1
+  review.txt sha256 after:  0565ff6f8dfa082ad9a6bdde18b9a4e75f9bf0aaaac923564c2081b0fb7569f1   -> sha256sum -c: review.txt: OK (the same; untouched)
+  md5 tree comparison of frontend/ and backend/ (node_modules, __pycache__, *.pyc and .pytest_cache excluded),
+  before (2933 files) vs after the run (2936 files): exactly eight differences — 3 added, 5 changed, nothing else:
+    added frontend/src/hooks/useTaskCompany.js
+    added frontend/src/utils/__tests__/assistantCompany.test.js
+    added frontend/src/utils/taskCompany.js
+    changed frontend/src/components/assistant/AssistantSheet.jsx
+    changed frontend/src/pages/ProjectTasksPage.js
+    changed frontend/src/utils/assistantGo.js
+    changed frontend/src/utils/assistantHere.js
+    changed frontend/src/utils/assistantList.js
+
+--------------------------------------------------------------------------------
+V4 (nothing to answer).
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
