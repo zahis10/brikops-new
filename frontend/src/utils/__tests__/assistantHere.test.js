@@ -48,6 +48,14 @@ describe('a place in the list of all the defects (taskPlace.js)', () => {
   test('how a place is named — the apartment first, as everywhere in the app', () => {
     expect([placeLabel(B1, unit(B1, 2)), placeLabel(B3, null), placeLabel(null, null), placeLabel(null, unit(B1, 2))]).toEqual(['דירה 2, בניין 1', 'מגדל המשרדים', null, null]);
   });
+  test('a building that is called by a number alone is said with the word "בניין" (#648); any other name is said as it is', () => {
+    const named = (name) => ({ id: 'x', name, floors: [] });
+    expect(['10', ' 7 ', '3א', '12B'].map((n) => placeLabel(named(n), null))).toEqual(['בניין 10', 'בניין 7', 'בניין 3א', 'בניין 12B']);
+    expect(placeLabel(named('10'), { id: 'u', unit_no: '5' })).toBe('דירה 5, בניין 10');
+    for (const n of ['בניין 10', 'מגדל 2', 'A', 'צפוני', '10-11', '2 מערב', '']) expect(placeLabel(named(n), null)).toBe(n);
+    expect(placeLabel({ id: 'x', floors: [] }, null)).toBeUndefined();   // a building with no name at all: as before
+    expect(listAddress({ ...NO_FILTER, status: 'open', building: named('10') }, 'P').where).toBe('רשימת הליקויים: פתוחים · בניין 10');
+  });
 });
 
 describe('the address of the list: written, and read back (assistantHere.js)', () => {

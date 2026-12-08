@@ -6,6 +6,7 @@
 import { PAGES, fallback } from './assistantAsk';
 import { pageAddress } from './assistantParser';
 import { TEXT } from './assistantGo';
+import { LIST_TEXT } from './assistantList';
 
 export const THINKING = 'חושבת…';
 
@@ -16,6 +17,11 @@ export const mayAsk = (user) => !!user && user.platform_role === 'super_admin';
 // or the sentence is a question or an action she cannot do yet ("איפה רואים מי לא עבר הדרכה?") — the page where it is done is the next best thing
 export const worthAsking = (a) => !!a && (a.kind === 'unknown' || (a.kind === 'ask' && Array.isArray(a.kinds) && a.kinds.includes('page'))
   || (a.kind === 'say' && a.text === TEXT.cannot));
+
+// #648 — the model reads the whole sentence (assistantReading.js), so it is asked about two more answers of hers: answers a sentence in everyday words gets
+// by mistake. "יש משהו פתוח בדירה 3?" is not a new defect ("לפתוח ליקוי בשבילך אלמד בקרוב"), and "מה שלא נסגר אצל אלקטרה" is simply the open ones
+// ('לסנן לפי מה ש"לא" עוד לא למדתי'). About these two only a reading that takes her somewhere is used; otherwise her own answer stays.
+export const worthReading = (a) => worthAsking(a) || (!!a && (a.kind === 'later' || (a.kind === 'say' && a.text === LIST_TEXT.not)));
 
 // where the key of a page leads from her answer `a` — the same place a press on that page's button in her own question would have led to.
 // null when it is not the key of a page she knows, or when her own answer was not one of the three above.

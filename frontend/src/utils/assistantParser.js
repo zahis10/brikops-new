@@ -211,7 +211,8 @@ export function parseCommand(text, project) {
   for (const n of named) for (let i = 0; i < t.length; i++) {
     if (used[i]) continue; const len = seqAt(t, i, n.name) || (n.kind === 'building' ? 0 : squashAt(t, i, n.name, used));
     if (!len || used.slice(i, i + len).some(Boolean)) continue;
-    if (!n.taught && n.kind !== 'building' && n.name.length === 1 && n.name[0].length < 4) continue;          // a one-word, very short name is too easy to hit by accident
+    // a one-word, very short name is too easy to hit by accident: it is a name only right after a word that says so — "הקבלן הו", "חברת גל" (#648)
+    if (!n.taught && n.kind !== 'building' && n.name.length === 1 && n.name[0].length < 4 && !(i > 0 && !used[i - 1] && isAny(t[i - 1], CO_KEY))) continue;
     if (!n.taught && n.kind === 'building' && n.name.length === 1 && (/^\d+[א-ת]?$/.test(n.name[0]) || n.name[0].length < 3)) continue;   // a building called just "2" or "B": only after the word "בניין" (step 2)
     if (!hits[n.kind].includes(n.ref)) hits[n.kind].push(n.ref);
     usedLesson(n.taught);

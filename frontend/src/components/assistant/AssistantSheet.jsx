@@ -8,7 +8,8 @@ import { projectService, projectCompanyService } from '../../services/api';
 import { answer, examples, teach, MAX_TEXT } from '../../utils/assistantGo';
 import { learnedText, usedText } from '../../utils/assistantAsk';
 import { readNotebook, keepLesson, dropLessons } from '../../utils/assistantNotebook';
-import { mayAsk, worthAsking, byModel } from '../../utils/assistantModel';
+import { mayAsk, worthAsking, worthReading, byModel } from '../../utils/assistantModel';
+import { byReading, rejectReading, wasRejected, AGAIN } from '../../utils/assistantReading';
 import { understand } from '../../services/assistantUnderstandService';
 import { readFixes, keepFix, fixOf, askPage, wrongQuestion, byFix, NONE, TEXT as FIX } from '../../utils/assistantFix';
 import { companiesOf } from '../../utils/taskCompany';
@@ -69,7 +70,9 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
   useEffect(() => {
     if (!wrong) return undefined;
     let alive = true;
-    loading.current().then((known) => { if (alive) { asked.current = known; setBusy(false); show(wrongQuestion(answer(wrong, known, projectId, learned, here))); } });
+    // what was wrong was her reading of the whole sentence (#648): there is no one page to ask about — she asks for the sentence in other words
+    const read = wasRejected(wrong);
+    loading.current().then((known) => { if (alive) { asked.current = known; setBusy(false); show(read ? { kind: 'say', head: FIX.sorry, text: AGAIN } : wrongQuestion(answer(wrong, known, projectId, learned, here))); } });
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);   // once, when the window opens
@@ -103,7 +106,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
     const description = [a.note, said || (now ? FIX.kept : null)].filter(Boolean).join('. ');
     onClose();
     const guessed = !fresh.length && !now ? a.model || a.fix || null : null;
-    if (guessed) { onGo(a.url, a.where, 'פתחתי את ' + a.where, { description, duration: 8000, actionButtonStyle: PRESS, action: { label: 'לא נכון', onClick: () => { keepFix(userId, guessed, NONE); onWrong(guessed); } } }); return; }
+    if (guessed) { onGo(a.url, a.where, 'פתחתי את ' + a.where, { description, duration: 8000, actionButtonStyle: PRESS, action: { label: 'לא נכון', onClick: () => { keepFix(userId, guessed, NONE); if (a.read) rejectReading(guessed); onWrong(guessed); } } }); return; }
     if (!phrases.length && !now) { onGo(a.url, a.where, 'פתחתי את ' + a.where, description ? { description } : undefined); return; }
     const fromNow = fresh.length > 0 || !!now;   // taught, or told a page, a moment ago: "ביטול"; something from before: "לא נכון"
     onGo(a.url, a.where, 'פתחתי את ' + a.where, { description, duration: fromNow ? 9000 : 6000, actionButtonStyle: PRESS, action: { label: fromNow ? 'ביטול' : 'לא נכון', onClick: () => { if (phrases.length) dropLessons(userId, projectId, phrases); if (now) keepFix(userId, now, NONE); toast('שכחתי. בפעם הבאה אשאל שוב.'); } } });
@@ -118,17 +121,20 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
     asked.current = known;
     const a = answer(said, known, projectId, learned, here);
     // she was corrected on this very sentence: the model is not asked again. She goes to the page she was told; as long as she was not told one, she asks the person.
-    const fix = worthAsking(a) ? fixOf(readFixes(userId), said) : null;
-    if (fix) { const page = byFix(a, fix, projectId); setBusy(false); if (page) go({ ...page, fix: said }); else show(askPage(a)); return; }
+    const fix = worthReading(a) ? fixOf(readFixes(userId), said) : null;
+    if (fix) { const page = byFix(a, fix, projectId); setBusy(false); if (page) go({ ...page, fix: said }); else show(worthAsking(a) ? askPage(a) : a); return; }
     let to = null;
-    if (mayAsk(user) && worthAsking(a)) {
+    if (mayAsk(user) && worthReading(a)) {
       setThinking(true);
-      const key = await understand(said);
+      const got = await understand(said);
       if (!field.current) return;                                            // her window was closed meanwhile: nothing happens
       setThinking(false);
       if (field.current.value.trim() !== said) { setBusy(false); return; }   // the sentence was changed meanwhile: the answer to the old one is dropped
-      const page = byModel(a, key, projectId);
-      to = page && { ...page, model: said };
+      // #648: the model read the whole sentence -> the same sentence in her own words, and her own rules read that one (assistantReading.js)
+      const read = byReading(a, got && got.reading, said, (hers) => answer(hers, known, projectId, learned, here));
+      if (read && read.show) { setBusy(false); setText(read.said); show(read.show); return; }
+      const page = read ? read.go : byModel(a, got && got.page, projectId);
+      to = page && { ...page, model: said, read: !!read };
     }
     setBusy(false);
     if (to) go(to); else if (a.kind === 'go') go(a); else show(a);

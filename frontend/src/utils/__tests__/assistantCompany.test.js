@@ -255,6 +255,34 @@ describe('the legal ending of a name, however it is typed (#647)', () => {
   });
 });
 
+describe('a very short name is a name right after a word that says so (#648)', () => {
+  // Zahi's project: companies called by their trade, and the contact of the finishing contractor is called "הו"
+  const Z = { buildings: BUILDINGS, companies: companiesOf([{ id: 'z1', name: 'אינסטלטור', trade: 'plumbing', contact_name: 'עומאר' }, { id: 'z2', name: 'גמרים', trade: 'finishes', contact_name: 'הו' }, { id: 'z3', name: 'גל', trade: 'painting', contact_name: 'דב' }]) };
+  const his = (text, here) => answer(text, Z, 'P', [], here || PAGE);
+  const list = (url, where) => ({ kind: 'go', url, where });
+
+  test('"הקבלן הו", "קבלן הו", "לקבלן הו", "חברת גל": the name is taken, with the word before it', () => {
+    expect(his('תראי את כל הליקויים של הקבלן הו')).toEqual(list('/projects/P/tasks?company=z2', 'רשימת הליקויים: גמרים'));
+    expect(his('הליקויים הפתוחים של קבלן הו בבניין 2')).toEqual(list('/projects/P/tasks?statusChip=open&building=b2&company=z2', 'רשימת הליקויים: פתוחים · גמרים · בניין 2'));
+    expect(his('מה פתוח אצל הקבלן הו')).toEqual(list('/projects/P/tasks?statusChip=open&company=z2', 'רשימת הליקויים: פתוחים · גמרים'));
+    expect(his('הליקויים של חברת גל')).toEqual(list('/projects/P/tasks?company=z3', 'רשימת הליקויים: גל'));
+    expect(his('הליקויים של הקבלן דב')).toEqual(list('/projects/P/tasks?company=z3', 'רשימת הליקויים: גל'));
+    expect(his('רק של הקבלן הו', LIST('?statusChip=open'))).toEqual(list('/projects/P/tasks?statusChip=open&company=z2', 'רשימת הליקויים: פתוחים · גמרים'));
+  });
+
+  test('without such a word a very short word is not a name, as before: she asks', () => {
+    expect(his('הליקויים של הו')).toMatchObject({ kind: 'ask', said: 'הו' });
+    expect(his('הליקויים של גל')).toMatchObject({ kind: 'ask', said: 'גל' });
+    for (const text of ['הו תראי לי את הליקויים', 'הליקויים של הו', 'דב', 'גל', 'הליקויים הפתוחים, הו']) expect(his(text)).toEqual(answer(text, { buildings: BUILDINGS, companies: [] }, 'P', [], PAGE));
+  });
+
+  test('the word before must be the one that says it is a name — and a longer name needs no such word, as before', () => {
+    expect(his('הליקויים של עומאר')).toEqual(list('/projects/P/tasks?company=z1', 'רשימת הליקויים: אינסטלטור'));
+    expect(his('הליקויים של הבניין הו').kind).not.toBe('go');
+    expect(hers('הליקויים של הקבלן הו')).toMatchObject({ kind: 'ask' });   // in a project with no such contact it is a word she does not know
+  });
+});
+
 describe('everything else is as it was', () => {
   test('without the companies of the project a sentence that names one is what it was before: a word she does not know', () => {
     expect(hers('הליקויים של אלקטרה', PAGE, BARE).kind).toBe('ask');
