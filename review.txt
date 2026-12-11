@@ -26893,3 +26893,227 @@ V4  (nothing to answer)
 V5
 ================================================================================
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#649 (11.12)
+================================================================================
+Spec: #649 - In a trial the server does not refuse apartments above the declared count
+Plan: #689 (approved). Backend: 1 NEW module, 1 NEW test file, 1 REPLACED. Frontend: nothing. 0 deleted.
+
+--------------------------------------------------------------------------------
+STEP 0 (before any edit; read-only, no git)
+--------------------------------------------------------------------------------
+$ wc -c review.txt
+1634961 review.txt   (expected 1634961; < 2 MB)
+review.txt sha256 before: 327d81cd2fe61d85e5325d0387e7da98d3c192c39d8dd126d86b654d6ff8ceb7
+
+Spec file as received:
+110032 attached_assets/Pasted--649-In-a-trial-the-server-does-not-refuse-apartments-a_1797011209053.txt
+2306 attached_assets/Pasted--649-In-a-trial-the-server-does-not-refuse-apartments-a_1797011209053.txt
+5918899899a18c009113a14b3f697b53  attached_assets/Pasted--649-In-a-trial-the-server-does-not-refuse-apartments-a_1797011209053.txt
+$ tail -3
+--------------------------------------------------------------------------------
+END OF SPEC #649
+--------------------------------------------------------------------------------
+
+CONTEXT files with expected values:
+3c2481437dba11b22f599910fb3204b5  backend/contractor_ops/projects_router.py   1742 lines   74625 bytes   (expected: same)
+157820da7ed4afe733ca006c90ace95c  backend/contractor_ops/billing.py   2217 lines   83400 bytes   (expected: same)
+
+The six files with no expected value (md5sum, wc -l):
+7e297f3916813710965108fdc6c84329  backend/contractor_ops/declared_units.py   33 lines
+00cade55b8f102860ec79c6ea958a9d6  backend/contractor_ops/declared_units_router.py   64 lines
+0dc019153058f2f2f8c5a5aa9c82ade8  backend/contractor_ops/router.py   787 lines
+d9b2a2b4415b9ea306ee36204a023673  backend/contractor_ops/archive_router.py   373 lines
+965b830f5123806360e3a34f9b72734f  backend/contractor_ops/excel_router.py   157 lines
+912b5fec477c15f4e93f9fb9cf78de19  backend/tests/test_declared_units.py   42 lines
+
+The eight facts of CONTEXT:
+grep -c '^MAX_DECLARED_UNITS = 5000' declared_units.py   -> 1
+grep -c '^def is_trial_status(sub)' declared_units.py   -> 1
+grep -c '^def should_sync_billing(contracted_units, previous_total)' declared_units.py   -> 1
+grep -c '^async def _audit(' router.py   -> 1
+   484:async def _audit(entity_type: str, entity_id: str, action: str, actor_id: str, payload: dict):
+grep -c "'reason': 'pm_trial_update'" declared_units_router.py   -> 1
+grep -cE '^async def (get_subscription|update_project_billing|recalc_org_total)\(' billing.py   -> 3
+grep -c '_check_unit_quota' projects_router.py   -> 5
+grep -c 'def test_' test_declared_units.py   -> 4
+-> all eight as written.
+
+$ ls of the two new paths
+ls: cannot access 'backend/contractor_ops/trial_units.py': No such file or directory
+ls: cannot access 'backend/tests/test_trial_units.py': No such file or directory
+$ grep -rlE 'grow_in_trial|trial_auto_increase' --include='*.py' --include='*.js' --include='*.jsx' backend frontend/src
+(no output; exit 1) -> finds nothing, as expected.
+
+Copy kept: /tmp/batch649/before/projects_router.py. Tree md5 list taken: 2938 files.
+
+Extraction: F1-F3 extracted by script to /tmp/batch649/new/, checked there (md5 = T1, lines, bytes, 0 tabs,
+0 trailing spaces, 0 CR, one final newline), then copied into place as whole files:
+c932ec573893c15b19489d354a296bbc  projects_router.py
+c46f20870d703774e14c5899cb7ce7bf  test_trial_units.py
+235c99dee628353c71cc1eec2b835cc1  trial_units.py
+ 1745 74795 projects_router.py
+  253 10945 test_trial_units.py
+   65  3065 trial_units.py
+ 2063 88805 total
+
+================================================================================
+V1  THE CODE
+================================================================================
+$ diff -u /tmp/batch649/before/projects_router.py backend/contractor_ops/projects_router.py
+--- /tmp/batch649/before/projects_router.py	2026-09-28 12:31:47.883174670 +0000
++++ backend/contractor_ops/projects_router.py	2026-12-11 18:03:03.288131725 +0000
+@@ -12,6 +12,7 @@
+     MANAGEMENT_ROLES,
+ )
+ from contractor_ops.billing import get_user_org, get_subscription
++from contractor_ops.trial_units import grow_in_trial
+ from contractor_ops.schemas import (
+     Project, Building, Floor, Unit, Task,
+     BulkFloorRequest, BulkUnitRequest, InsertFloorRequest,
+@@ -95,6 +96,8 @@
+     })
+     if current_count + num_to_add > total_units:
+         requested_total = current_count + num_to_add
++        if await grow_in_trial(db, project_id, project, requested_total, requester_user, _audit):
++            return
+         try:
+             await _create_or_update_quota_request(
+                 db,
+
+NEW FILE backend/contractor_ops/trial_units.py - first 12 lines:
+"""In a trial, building past the declared apartment count raises the count instead of refusing.
+
+Called from projects_router._check_unit_quota at the moment a request would exceed
+projects.total_units. Outside a trial it changes nothing and returns False, and the caller
+refuses and files the admin quota request exactly as before.
+"""
+import logging
+from datetime import datetime, timezone
+
+from contractor_ops.billing import get_subscription, update_project_billing, recalc_org_total
+from contractor_ops.declared_units import MAX_DECLARED_UNITS, is_trial_status, should_sync_billing
+
+$ wc -l / wc -c / md5sum
+65 backend/contractor_ops/trial_units.py
+3065 backend/contractor_ops/trial_units.py
+235c99dee628353c71cc1eec2b835cc1  backend/contractor_ops/trial_units.py
+
+NEW FILE backend/tests/test_trial_units.py - first 12 lines:
+import ast
+import asyncio
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from contractor_ops import declared_units, trial_units
+from contractor_ops.trial_units import grow_in_trial
+
+FUTURE = (datetime.now(timezone.utc) + timedelta(days=3)).isoformat()
+$ wc -l / wc -c / md5sum
+253 backend/tests/test_trial_units.py
+10945 backend/tests/test_trial_units.py
+c46f20870d703774e14c5899cb7ce7bf  backend/tests/test_trial_units.py
+
+================================================================================
+V2  LINES ADDED / REMOVED (no git)
+================================================================================
+trial_units.py NEW +65
+test_trial_units.py NEW +253
+projects_router.py +3/-0 (1742 -> 1745 lines)
+Expected: trial_units.py NEW +65; test_trial_units.py NEW +253; projects_router.py +3/-0 (1742 -> 1745 lines).
+
+================================================================================
+V3  WHAT WAS RUN
+================================================================================
+== T1 md5sum
+235c99dee628353c71cc1eec2b835cc1  backend/contractor_ops/trial_units.py
+c46f20870d703774e14c5899cb7ce7bf  backend/tests/test_trial_units.py
+c932ec573893c15b19489d354a296bbc  backend/contractor_ops/projects_router.py
+157820da7ed4afe733ca006c90ace95c  backend/contractor_ops/billing.py
+backend/contractor_ops/trial_units.py: OK
+backend/tests/test_trial_units.py: OK
+backend/contractor_ops/projects_router.py: OK
+backend/contractor_ops/billing.py: OK
+md5sum -c (4 expected) exit: 0
+-- the six files of STEP 0 (against their STEP 0 values):
+backend/contractor_ops/declared_units.py: OK
+backend/contractor_ops/declared_units_router.py: OK
+backend/contractor_ops/router.py: OK
+backend/contractor_ops/archive_router.py: OK
+backend/contractor_ops/excel_router.py: OK
+backend/tests/test_declared_units.py: OK
+md5sum -c (six) exit: 0
+
+== T2 wc -l
+   65 backend/contractor_ops/trial_units.py
+  253 backend/tests/test_trial_units.py
+ 1745 backend/contractor_ops/projects_router.py
+ 2063 total
+
+== T3
+T3.1
+backend/contractor_ops/projects_router.py
+backend/contractor_ops/trial_units.py
+backend/tests/test_trial_units.py
+exit: 0
+T3.2
+15:from contractor_ops.trial_units import grow_in_trial
+99:        if await grow_in_trial(db, project_id, project, requested_total, requester_user, _audit):
+exit: 0
+T3.3
+5
+exit: 0
+T3.4
+7:import logging
+8:from datetime import datetime, timezone
+10:from contractor_ops.billing import get_subscription, update_project_billing, recalc_org_total
+11:from contractor_ops.declared_units import MAX_DECLARED_UNITS, is_trial_status, should_sync_billing
+exit: 0
+T3.5
+1
+exit: 0
+T3.6
+1
+exit: 0
+T3.7
+1
+exit: 0
+
+== T4
+compileall exit: 0
+
+== T5
+Python 3.11.14
+9.0.2
+$ cd backend && python3 -m pytest tests/test_trial_units.py tests/test_declared_units.py -q
+......................................................                   [100%]
+54 passed in 0.83s
+
+== T6 tree check (md5 of every file under frontend/ and backend/, excluding node_modules, __pycache__, *.pyc, .pytest_cache)
+files before: 2938
+files after:  2940
+added    backend/contractor_ops/trial_units.py
+added    backend/tests/test_trial_units.py
+changed  backend/contractor_ops/projects_router.py
+differ: 3 (added 2, changed 1, removed 0)
+
+== T7 files created or edited in this run
+Created: backend/contractor_ops/trial_units.py
+Created: backend/tests/test_trial_units.py
+Edited:  backend/contractor_ops/projects_router.py
+Created: attached_assets/batch649-review-section.txt (this file)
+Scratch: /tmp/batch649 (before/, new/, md5 lists, logs)
+review.txt after: 1634961 bytes, sha256 327d81cd2fe61d85e5325d0387e7da98d3c192c39d8dd126d86b654d6ff8ceb7 (identical to before).
+No git commands, no deploy, deploy.sh not run, no .env edit, no Replit Secret, no database change.
+
+================================================================================
+V4  (nothing to answer)
+================================================================================
+
+================================================================================
+V5
+================================================================================
+AWAITING ZAHI APPROVAL - DO NOT DEPLOY
