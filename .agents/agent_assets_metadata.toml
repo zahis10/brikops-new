@@ -1705,3 +1705,17 @@ mtime_ms = 1796756988641
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/4136130e-2901-4f25-9755-bdb3b45a8848/99c428f8-6ccd-4d7c-961e-6f4ff73179c4"
 storage_version_token = "1796756998130808"
 content_type = "text/plain"
+
+[[outputs]]
+id = "DbraXMRQ_Om2z5A69_083"
+uri = "file://attached_assets/batch649-review-section.txt"
+type = "text"
+title = "Batch #649 review section"
+description = "STEP 0, V1–V5 for spec #649 (11.12)."
+logical_id = "34084d81-4e2b-438c-b2dc-fc9a6cbdeee7"
+content_hash = "sha256:c6438d043f7c06c4446c9fa07eae0fd642a0177919f7fc1347d2e880fee8c8af"
+size = 9844
+mtime_ms = 1797012234236
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/34084d81-4e2b-438c-b2dc-fc9a6cbdeee7/72c080c0-4e96-4c18-a479-aabcb68e7a98"
+storage_version_token = "1797012242251020"
+content_type = "text/plain"

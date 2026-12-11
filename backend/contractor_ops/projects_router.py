@@ -12,6 +12,7 @@ from contractor_ops.router import (
     MANAGEMENT_ROLES,
 )
 from contractor_ops.billing import get_user_org, get_subscription
+from contractor_ops.trial_units import grow_in_trial
 from contractor_ops.schemas import (
     Project, Building, Floor, Unit, Task,
     BulkFloorRequest, BulkUnitRequest, InsertFloorRequest,
@@ -95,6 +96,8 @@ async def _check_unit_quota(db, project_id: str, num_to_add: int, requester_user
     })
     if current_count + num_to_add > total_units:
         requested_total = current_count + num_to_add
+        if await grow_in_trial(db, project_id, project, requested_total, requester_user, _audit):
+            return
         try:
             await _create_or_update_quota_request(
                 db,
