@@ -7,6 +7,7 @@ import { ChevronRight, Lock, Loader2, Users, FileText, ChevronDown, ChevronUp, C
 import ProjectBillingEditModal from '../components/ProjectBillingEditModal';
 import UpgradeWizard from '../components/UpgradeWizard';
 import PlanSelector from '../components/PlanSelector';
+import { checkoutAmount } from '../utils/checkoutAmount';
 import {
   Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
 } from '../components/ui/select';
@@ -1219,7 +1220,7 @@ export default function OrgBillingPage() {
               <span className="text-sm font-medium text-slate-700">תשלום באשראי</span>
             </div>
             {(() => {
-              const totalMonthly = sub?.billable_amount ?? sub?.total_monthly ?? 0;
+              const totalMonthly = checkoutAmount(selectedPlan, availablePlans, sub);
               const currentPaidUntil = sub?.paid_until ? new Date(sub.paid_until) : new Date();
               const baseDate = currentPaidUntil > new Date() ? currentPaidUntil : new Date();
               const nextDate = new Date(baseDate);
@@ -1257,7 +1258,7 @@ export default function OrgBillingPage() {
               className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2.5 px-4 rounded-lg text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
             >
               {checkoutLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <CreditCard className="w-4 h-4" />}
-              {checkoutLoading ? 'מעביר לתשלום...' : `שלם באשראי — \u20AA${(sub?.billable_amount ?? sub?.total_monthly ?? 0).toLocaleString()}`}
+              {checkoutLoading ? 'מעביר לתשלום...' : `שלם באשראי — \u20AA${checkoutAmount(selectedPlan, availablePlans, sub).toLocaleString()}`}
             </button>
             <p className="text-xs text-slate-400 text-center">תועבר לדף תשלום מאובטח</p>
           </div>

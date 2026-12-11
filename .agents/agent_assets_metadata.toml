@@ -1733,3 +1733,17 @@ mtime_ms = 1797022355557
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/35a22a87-2a82-4300-b50c-a29b74f7385c/65abfb56-3f6a-4b7d-8725-8a7c8756b33b"
 storage_version_token = "1797022363973306"
 content_type = "text/plain"
+
+[[outputs]]
+id = "Dz4mo5rP3BgJtXmrzDd2f"
+uri = "file://attached_assets/batch650a-review-section.txt"
+type = "text"
+title = "Batch #650-a review section"
+description = "STEP 0, V1–V5 for spec #650-a (12.12)."
+logical_id = "c3935fc3-0bae-42a2-9491-2321321013b9"
+content_hash = "sha256:7a99cfa02a00683d62ea7031453cd7286e25f391f695e7ecd44712e028d5185a"
+size = 15362
+mtime_ms = 1797033086298
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/c3935fc3-0bae-42a2-9491-2321321013b9/c680ef7e-1211-479f-8d60-5db87335ed18"
+storage_version_token = "1797033094437360"
+content_type = "text/plain"
