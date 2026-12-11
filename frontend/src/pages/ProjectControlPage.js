@@ -5,7 +5,8 @@ import { Sheet, SheetPortal, SheetOverlay, SheetClose, SheetTitle, SheetDescript
 import * as SheetPrimitive from '@radix-ui/react-dialog';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { useBilling } from '../contexts/BillingContext';
+import { useProjectTrial } from '../hooks/useProjectTrial';
+import { atDeclaredCap, openQuotaRequest } from '../utils/projectTrial';
 import { declaredUnitsService } from '../services/declaredUnitsService';
 import {
   projectService, buildingService, floorService, membershipService,
@@ -332,8 +333,7 @@ const QuickSetupWizard = ({ projectId, project, currentUnitCount, hierarchy = []
   const [dupName, setDupName] = useState('');
   const [prefillFrom, setPrefillFrom] = useState(null);
   const [copiedFrom, setCopiedFrom] = useState('');
-  const { billing } = useBilling();
-  const isTrialOrg = billing?.subscription_status === 'trial';
+  const isTrialOrg = useProjectTrial(projectId);
   const [capOverride, setCapOverride] = useState(null);
   const [updatingCap, setUpdatingCap] = useState(false);
 
@@ -816,7 +816,7 @@ const QuickSetupWizard = ({ projectId, project, currentUnitCount, hierarchy = []
                     <div className="flex-1 bg-white border border-amber-200 rounded-md px-2 py-1 text-xs text-amber-800">עם הבניין הזה<div className="text-lg font-bold text-slate-800">{effectiveCurrent + totalUnits}</div></div>
                   </div>
                   <div className="text-xs text-amber-800">המספר צריך להתאים להיתר הבנייה.</div>
-                  {!isTrialOrg && <div className="text-xs text-amber-800">במנוי פעיל העדכון נעשה דרך המנהל; הבניין ייווצר אחרי האישור.</div>}
+                  {!isTrialOrg && <div className="text-xs text-amber-800">במנוי פעיל העדכון נעשה דרך המנהל. אחרי האישור יש להוסיף את הבניין מחדש.</div>}
                 </div>
               )}
             </div>
@@ -1768,7 +1768,8 @@ const StructureTab = ({ hierarchy, hierarchyLoading, buildings, projectId, onRef
 
   const totalProjectUnits = hierarchy.reduce((sum, b) => sum + (b.floors || []).reduce((s, f) => s + (f.units || []).length, 0), 0);
   const projectTotalCap = project?.total_units;
-  const atUnitCap = projectTotalCap != null && projectTotalCap > 0 && totalProjectUnits >= projectTotalCap;
+  const isTrialProject = useProjectTrial(projectId);
+  const atUnitCap = atDeclaredCap(isTrialProject, totalProjectUnits, projectTotalCap);
   const [archiveSearch, setArchiveSearch] = useState('');
   const [expandedArchiveBuildings, setExpandedArchiveBuildings] = useState({});
   const [hardDeleteTarget, setHardDeleteTarget] = useState(null);
@@ -2310,7 +2311,7 @@ const StructureTab = ({ hierarchy, hierarchyLoading, buildings, projectId, onRef
             </span>
           </div>
 
-          {pendingQuotaRequest ? (
+          {openQuotaRequest(pendingQuotaRequest, projectTotalCap) ? (
             <div className="bg-blue-50 border border-blue-200 rounded p-2 text-xs space-y-1">
               <div className="font-medium text-blue-800 flex items-center gap-1">
                 <Clock className="w-3 h-3" />
@@ -3362,8 +3363,7 @@ const HandoverTemplateTab = ({ projectId, isSuperAdmin }) => {
 const ProjectControlPage = () => {
   const { projectId } = useParams();
   const { user, features, logout } = useAuth();
-  const { billing } = useBilling();
-  const isTrialOrg = billing?.subscription_status === 'trial';
+  const isTrialOrg = useProjectTrial(projectId);
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 

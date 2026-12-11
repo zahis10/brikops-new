@@ -1719,3 +1719,17 @@ mtime_ms = 1797012234236
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/34084d81-4e2b-438c-b2dc-fc9a6cbdeee7/72c080c0-4e96-4c18-a479-aabcb68e7a98"
 storage_version_token = "1797012242251020"
 content_type = "text/plain"
+
+[[outputs]]
+id = "3WS_UX5VtlBorEC7LLdin"
+uri = "file://attached_assets/batch649fix1-review-section.txt"
+type = "text"
+title = "Batch #649-fix1 review section"
+description = "STEP 0, V1–V5 for spec #649-fix1 (11.12)."
+logical_id = "35a22a87-2a82-4300-b50c-a29b74f7385c"
+content_hash = "sha256:cf20a2f63b2883eba8df18cdc7a091e56e15c9f7bf7637a380550e771b1a6312"
+size = 19929
+mtime_ms = 1797022355557
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/35a22a87-2a82-4300-b50c-a29b74f7385c/65abfb56-3f6a-4b7d-8725-8a7c8756b33b"
+storage_version_token = "1797022363973306"
+content_type = "text/plain"
