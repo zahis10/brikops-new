@@ -27468,3 +27468,280 @@ V4  (nothing to answer)
 V5
 ================================================================================
 AWAITING ZAHI APPROVAL - DO NOT DEPLOY
+
+#650-a (12.12)
+================================================================================
+Spec: #650-a - The pay button of the organization's billing page shows the amount of the plan that is ticked
+Plan: #691 (approved). Frontend: 1 NEW module, 1 NEW test file, 1 file EDITED in three places. Backend: nothing. 0 deleted.
+
+--------------------------------------------------------------------------------
+STEP 0 (before any edit; read-only, no git)
+--------------------------------------------------------------------------------
+$ wc -c review.txt
+1664736 review.txt   (expected 1664736; < 2 MB)
+review.txt sha256 before: 0ddef5eb81db33c0153a84ed916b850a9288766b6d7913f4a85717454ec11830
+
+Spec file as received:
+38043 attached_assets/Pasted--650-a-The-pay-button-of-the-organization-s-billing-pag_1797026816904.txt
+481 attached_assets/Pasted--650-a-The-pay-button-of-the-organization-s-billing-pag_1797026816904.txt
+109fc2d665e7fc23f132d5f45b4b6740  attached_assets/Pasted--650-a-The-pay-button-of-the-organization-s-billing-pag_1797026816904.txt
+$ tail -3
+--------------------------------------------------------------------------------
+END OF SPEC #650-a
+--------------------------------------------------------------------------------
+
+CONTEXT files with expected values (md5sum, wc -l, wc -c):
+959c9a1117bae0d18a69943e3b6eb2ab  frontend/src/pages/OrgBillingPage.js   2328 lines   118106 bytes   (expected: same)
+157820da7ed4afe733ca006c90ace95c  backend/contractor_ops/billing.py   2217 lines   83400 bytes   (expected: same)
+
+The three files with no expected value (md5sum, wc -l):
+1786b5b34edc55c02606452210f34467  frontend/src/components/PlanSelector.js   97 lines
+d927553baec98f016073af55fb8855b6  frontend/src/services/api.js   2647 lines
+831f845f06d6633f337ced3a40d996d2  backend/contractor_ops/billing_router.py   2079 lines
+
+The fourteen facts of CONTEXT:
+$ grep -n '' frontend/src/pages/OrgBillingPage.js | sed -n '150p;151p;176p;302p;1245p'
+150:  const [selectedPlan, setSelectedPlan] = useState(null);
+151:  const [availablePlans, setAvailablePlans] = useState(null);
+176:  const sub = data?.subscription;
+302:    billingService.plansAvailable(orgId).then(setAvailablePlans).catch(() => {});
+1245:                  const result = await billingService.checkout(orgId, renewalCycle, selectedPlan || 'standard');
+grep -c 'checkoutAmount' OrgBillingPage.js   -> 0
+grep -c 'billingService.checkout' OrgBillingPage.js   -> 1   (line 1245)
+grep -cF "onSelect?.('founder')" PlanSelector.js   -> 1
+grep -cF "onSelect?.('standard')" PlanSelector.js   -> 1
+grep -cF "async checkout(orgId, cycle = 'monthly', plan = 'standard') {" api.js   -> 1
+grep -cF '@router.get("/billing/plans-available")' billing_router.py   -> 1
+grep -cF '"price": 499,' billing_router.py   -> 1
+grep -cF "if plan == 'founder':" billing_router.py   -> 1
+grep -cF "billing_info = await get_billable_amount(org_id, cycle, plan_override=pending_plan_id)" billing_router.py   -> 1
+grep -cF "plan_id = plan_override or sub.get('plan_id', 'standard')" billing.py   -> 1
+grep -cF "return {'amount': override_amount, 'source': 'override'" billing.py   -> 1
+grep -cF "return {'amount': 499, 'source': 'founder_plan'" billing.py   -> 1
+grep -cF "'billable_amount': billable_amount," billing.py   -> 1
+-> all fourteen as written.
+
+The two report-only items:
+$ grep -nF 'sub?.billable_amount ?? sub?.total_monthly ?? 0' frontend/src/pages/OrgBillingPage.js
+1222:              const totalMonthly = sub?.billable_amount ?? sub?.total_monthly ?? 0;
+1260:              {checkoutLoading ? 'מעביר לתשלום...' : `שלם באשראי — \u20AA${(sub?.billable_amount ?? sub?.total_monthly ?? 0).toLocaleString()}`}
+-> N0 = 2; lines 1222 and 1260 are among them; no line outside 1120-1274.
+$ grep -n -A6 'async plansAvailable(orgId) {' frontend/src/services/api.js
+1899:  async plansAvailable(orgId) {
+1900-    const response = await axios.get(`${API}/billing/plans-available`, {
+1901-      params: { org_id: orgId },
+1902-      headers: getAuthHeader(),
+1903-    });
+1904-    return response.data;
+1905-  },
+-> plansAvailable hands back the body of the answer (return response.data;).
+
+$ ls of the two new paths
+ls: cannot access 'frontend/src/utils/checkoutAmount.js': No such file or directory
+ls: cannot access 'frontend/src/utils/__tests__/checkoutAmount.test.js': No such file or directory
+$ grep -rl 'checkoutAmount' frontend/src
+(no output; exit 1) -> finds nothing, as expected.
+
+Copy kept: /tmp/batch650a/before/OrgBillingPage.js (md5 959c9a1117bae0d18a69943e3b6eb2ab). Tree md5 list taken: 2510 files
+(frontend/ + backend/, excluding node_modules, __pycache__, *.pyc, .pytest_cache and frontend/build/).
+
+Extraction: F1-F2 extracted by script to /tmp/batch650a/new/, checked there (md5 = T1, lines, bytes, 0 tabs, 0 trailing
+spaces, 0 non-ASCII, one final newline), then copied into place:
+2c00f6ea5b5b1e574934dae2f5995078  checkoutAmount.js
+66cb323595abcf4bf56e88575a4fa148  checkoutAmount.test.js
+  16 1477 checkoutAmount.js
+ 128 7307 checkoutAmount.test.js
+ 144 8784 total
+E1-E3: each 'as it is' line checked first (all three exact), then edited with the editing tool.
+
+================================================================================
+V1  THE CODE
+================================================================================
+$ diff -U0 /tmp/batch650a/before/OrgBillingPage.js frontend/src/pages/OrgBillingPage.js
+--- /tmp/batch650a/before/OrgBillingPage.js	2026-12-11 23:49:03.870018436 +0000
++++ frontend/src/pages/OrgBillingPage.js	2026-12-11 23:49:38.554235141 +0000
+@@ -9,0 +10 @@
++import { checkoutAmount } from '../utils/checkoutAmount';
+@@ -1222 +1223 @@
+-              const totalMonthly = sub?.billable_amount ?? sub?.total_monthly ?? 0;
++              const totalMonthly = checkoutAmount(selectedPlan, availablePlans, sub);
+@@ -1260 +1261 @@
+-              {checkoutLoading ? 'מעביר לתשלום...' : `שלם באשראי — \u20AA${(sub?.billable_amount ?? sub?.total_monthly ?? 0).toLocaleString()}`}
++              {checkoutLoading ? 'מעביר לתשלום...' : `שלם באשראי — \u20AA${checkoutAmount(selectedPlan, availablePlans, sub).toLocaleString()}`}
+(from its third line on: cmp with block D - identical)
+
+$ diff -u /tmp/batch650a/before/OrgBillingPage.js frontend/src/pages/OrgBillingPage.js
+--- /tmp/batch650a/before/OrgBillingPage.js	2026-12-11 23:49:03.870018436 +0000
++++ frontend/src/pages/OrgBillingPage.js	2026-12-11 23:49:38.554235141 +0000
+@@ -7,6 +7,7 @@
+ import ProjectBillingEditModal from '../components/ProjectBillingEditModal';
+ import UpgradeWizard from '../components/UpgradeWizard';
+ import PlanSelector from '../components/PlanSelector';
++import { checkoutAmount } from '../utils/checkoutAmount';
+ import {
+   Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
+ } from '../components/ui/select';
+@@ -1219,7 +1220,7 @@
+               <span className="text-sm font-medium text-slate-700">תשלום באשראי</span>
+             </div>
+             {(() => {
+-              const totalMonthly = sub?.billable_amount ?? sub?.total_monthly ?? 0;
++              const totalMonthly = checkoutAmount(selectedPlan, availablePlans, sub);
+               const currentPaidUntil = sub?.paid_until ? new Date(sub.paid_until) : new Date();
+               const baseDate = currentPaidUntil > new Date() ? currentPaidUntil : new Date();
+               const nextDate = new Date(baseDate);
+@@ -1257,7 +1258,7 @@
+               className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2.5 px-4 rounded-lg text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+             >
+               {checkoutLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <CreditCard className="w-4 h-4" />}
+-              {checkoutLoading ? 'מעביר לתשלום...' : `שלם באשראי — \u20AA${(sub?.billable_amount ?? sub?.total_monthly ?? 0).toLocaleString()}`}
++              {checkoutLoading ? 'מעביר לתשלום...' : `שלם באשראי — \u20AA${checkoutAmount(selectedPlan, availablePlans, sub).toLocaleString()}`}
+             </button>
+             <p className="text-xs text-slate-400 text-center">תועבר לדף תשלום מאובטח</p>
+           </div>
+
+NEW FILE frontend/src/utils/checkoutAmount.js - first 12 lines:
+// The amount on the green pay button of the organization's billing page, and in the sentence above it (#650-a).
+// The button already SENDS the plan that is ticked (billingService.checkout(orgId, cycle, selectedPlan || 'standard')), and the server prices the
+// payment by it (billing.get_billable_amount: a custom price set by the admin first, then the founders plan at its fixed price, then the
+// calculation by apartments). The screen went on showing the amount of the organization's current plan whatever card was ticked.
+// A pure function: no React, no network, nothing kept in the browser.
+//   selectedPlan   what PlanSelector ticked: 'founder' | 'standard' | null while nothing is ticked
+//   plans          the answer of GET /billing/plans-available; plans.founder.price is the price of the founders plan as the server says it
+//   sub            data.subscription of GET /billing/org/{id}
+//   -> the number to show
+export function checkoutAmount(selectedPlan, plans, sub) {
+  const current = sub?.billable_amount ?? sub?.total_monthly ?? 0;   // exactly what the button and the sentence showed until now
+  if (selectedPlan !== 'founder') return current;
+$ wc -l / wc -c / md5sum
+16 frontend/src/utils/checkoutAmount.js
+1477 frontend/src/utils/checkoutAmount.js
+2c00f6ea5b5b1e574934dae2f5995078  frontend/src/utils/checkoutAmount.js
+
+NEW FILE frontend/src/utils/__tests__/checkoutAmount.test.js - first 12 lines:
+// #650-a - the pay button of the organization's billing page shows the amount of the plan that is ticked. A pure function, no React, no network.
+// Run: cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/checkoutAmount.test.js
+import { checkoutAmount } from '../checkoutAmount';
+
+// what the button and the sentence above it showed until this batch (OrgBillingPage.js, lines 1222 and 1260 before it)
+const before = (sub) => sub?.billable_amount ?? sub?.total_monthly ?? 0;
+
+// the answer of GET /billing/plans-available as the server writes it
+const PLANS = {
+  founder: { available: true, reason: null, slots_remaining: 30, price: 499, duration_months: 6, max_projects: 1 },
+  standard: { license_first: 450, license_additional: 450, price_per_unit: 15 },
+  founder_expiry_warning: false,
+$ wc -l / wc -c / md5sum
+128 frontend/src/utils/__tests__/checkoutAmount.test.js
+7307 frontend/src/utils/__tests__/checkoutAmount.test.js
+66cb323595abcf4bf56e88575a4fa148  frontend/src/utils/__tests__/checkoutAmount.test.js
+
+================================================================================
+V2  LINES ADDED / REMOVED (no git)
+================================================================================
+checkoutAmount.js NEW +16
+checkoutAmount.test.js NEW +128
+OrgBillingPage.js +3/-2 (2328 -> 2329 lines, 118106 -> 118166 bytes)
+Expected: checkoutAmount.js NEW +16; checkoutAmount.test.js NEW +128; OrgBillingPage.js +3/-2 (2328 -> 2329 lines, 118106 -> 118166 bytes).
+
+================================================================================
+V3  WHAT WAS RUN
+================================================================================
+== T1 md5sum
+2c00f6ea5b5b1e574934dae2f5995078  frontend/src/utils/checkoutAmount.js
+66cb323595abcf4bf56e88575a4fa148  frontend/src/utils/__tests__/checkoutAmount.test.js
+157820da7ed4afe733ca006c90ace95c  backend/contractor_ops/billing.py
+57074aa4b202b464d75600ac6dfb30f6  frontend/src/pages/OrgBillingPage.js
+frontend/src/utils/checkoutAmount.js: OK
+frontend/src/utils/__tests__/checkoutAmount.test.js: OK
+backend/contractor_ops/billing.py: OK
+md5sum -c (3 expected) exit: 0
+-- the three files of STEP 0 (against their STEP 0 values):
+frontend/src/components/PlanSelector.js: OK
+frontend/src/services/api.js: OK
+backend/contractor_ops/billing_router.py: OK
+md5sum -c (three) exit: 0
+
+== T2 wc -l / wc -c
+    16 frontend/src/utils/checkoutAmount.js
+   128 frontend/src/utils/__tests__/checkoutAmount.test.js
+  2329 frontend/src/pages/OrgBillingPage.js
+  2473 total
+118166 frontend/src/pages/OrgBillingPage.js
+
+== T3
+T3.1
+@@ -9,0 +10 @@
++import { checkoutAmount } from '../utils/checkoutAmount';
+@@ -1222 +1223 @@
+-              const totalMonthly = sub?.billable_amount ?? sub?.total_monthly ?? 0;
++              const totalMonthly = checkoutAmount(selectedPlan, availablePlans, sub);
+@@ -1260 +1261 @@
+-              {checkoutLoading ? 'מעביר לתשלום...' : `שלם באשראי — \u20AA${(sub?.billable_amount ?? sub?.total_monthly ?? 0).toLocaleString()}`}
++              {checkoutLoading ? 'מעביר לתשלום...' : `שלם באשראי — \u20AA${checkoutAmount(selectedPlan, availablePlans, sub).toLocaleString()}`}
+cmp with block D: identical
+T3.2
+frontend/src/pages/OrgBillingPage.js
+frontend/src/utils/__tests__/checkoutAmount.test.js
+frontend/src/utils/checkoutAmount.js
+exit: 0
+T3.3
+10
+1223
+1261
+T3.4
+0
+exit: 1  (N0 = 2 -> expected 0)
+T3.5
+1246:                  const result = await billingService.checkout(orgId, renewalCycle, selectedPlan || 'standard');
+exit: 0
+T3.6
+0
+exit: 1
+T3.7
+1
+exit: 0
+T3.8
+0
+exit: 1
+
+== T4
+$ cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/checkoutAmount.test.js
+Test Suites: 1 passed, 1 total
+Tests:       33 passed, 33 total
+
+== T5
+$ cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch650a/verified-build npm run build
+Compiled successfully.
+(no warning printed)
+$ find /tmp/batch650a/verified-build -type f | wc -l
+350
+main JS: main.295fb1d7.js   CSS: main.867bd95e.css
+Browser: not run - local harness
+
+== T6 tree check (md5 of every file under frontend/ and backend/, excluding node_modules, __pycache__, *.pyc, .pytest_cache, frontend/build/)
+files before: 2510
+files after:  2512
+added    frontend/src/utils/__tests__/checkoutAmount.test.js
+added    frontend/src/utils/checkoutAmount.js
+changed  frontend/src/pages/OrgBillingPage.js
+differ: 3 (added 2, changed 1, removed 0)
+(STEP 0 count 2510 + 2 = 2512.)
+
+== T7 files created or edited in this run
+Created: frontend/src/utils/checkoutAmount.js
+Created: frontend/src/utils/__tests__/checkoutAmount.test.js
+Edited:  frontend/src/pages/OrgBillingPage.js   (md5 after: 57074aa4b202b464d75600ac6dfb30f6)
+Created: attached_assets/batch650a-review-section.txt (this file)
+Scratch: /tmp/batch650a (before/, new/, verified-build/, md5 lists, logs)
+review.txt after: 1664736 bytes, sha256 0ddef5eb81db33c0153a84ed916b850a9288766b6d7913f4a85717454ec11830 (identical to before).
+No git commands, no deploy, deploy.sh not run, no .env edit, no Replit Secret, no database change.
+
+================================================================================
+V4  (nothing to answer)
+================================================================================
+
+================================================================================
+V5
+================================================================================
+AWAITING ZAHI APPROVAL - DO NOT DEPLOY
