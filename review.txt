@@ -27921,3 +27921,338 @@ V4  (nothing to answer)
 V5
 ================================================================================
 AWAITING ZAHI APPROVAL - DO NOT DEPLOY
+
+#650-d (12.12)
+================================================================================
+Spec: #650-d - A subscription that renews by itself sees no pay button; without automatic renewal the button says what it pays for
+Plan: #693 (approved). Frontend: 1 NEW module, 1 NEW test file, 1 file EDITED in six places. Backend: nothing. 0 deleted.
+
+--------------------------------------------------------------------------------
+STEP 0 (before any edit; read-only, no git)
+--------------------------------------------------------------------------------
+$ wc -c review.txt
+1688578 review.txt   (expected 1688578; < 2 MB)
+review.txt sha256 before: d26fa8d5619d2840395da85c12a6e27ad3b8c35abc8677c8d1586c79a28316cd
+
+Spec file as received:
+44280 attached_assets/Pasted--650-d-A-subscription-that-renews-by-itself-sees-no-pay_1797075031364.txt
+584 attached_assets/Pasted--650-d-A-subscription-that-renews-by-itself-sees-no-pay_1797075031364.txt
+932553476f7f7a0e3b84f7300b0e61f1  attached_assets/Pasted--650-d-A-subscription-that-renews-by-itself-sees-no-pay_1797075031364.txt
+$ tail -3
+--------------------------------------------------------------------------------
+END OF SPEC #650-d
+--------------------------------------------------------------------------------
+
+CONTEXT files with expected values (md5sum, wc -l, wc -c):
+57074aa4b202b464d75600ac6dfb30f6  frontend/src/pages/OrgBillingPage.js   2329 lines   118166 bytes   (expected: same)
+2c00f6ea5b5b1e574934dae2f5995078  frontend/src/utils/checkoutAmount.js   16 lines   1477 bytes   (expected: same)
+157820da7ed4afe733ca006c90ace95c  backend/contractor_ops/billing.py   2217 lines   83400 bytes   (expected: same)
+
+The nine facts of CONTEXT:
+$ grep -n '' frontend/src/pages/OrgBillingPage.js | sed -n '10p;177p;178p;185p;186p;187p;188p;1132p;1188p;1217p;1218p;1221p;1222p;1453p;1454p;1457p;1464p;1509p;1515p;1520p'
+10:import { checkoutAmount } from '../utils/checkoutAmount';
+177:  const sub = data?.subscription;
+178:  const subStatus = sub?.subscription_status || 'none';
+185:  const needsUpgrade = subStatus === 'expired' || subStatus === 'past_due' || subStatus === 'none';
+186:  const isTrial = subStatus === 'trial';
+187:  const isActive = subStatus === 'active';
+188:  const isSuspended = sub?.read_only_reason === 'suspended';
+1132:      {!isSuspended && (canManageBilling || isOwner || isSA) && (
+1188:          {!(needsUpgrade && data.projects?.length > 0) && (<>
+1217:          })()}
+1218:          <div className="bg-white border border-emerald-200 rounded-lg p-4 space-y-3">
+1221:            </div>
+1222:            {(() => {
+1453:          )}
+1454:          </>)}
+1457:            const subPaidUntil = sub?.paid_until || sub?.access_until;
+1464:            const isActive = subStatus === 'active' && !sub?.cancelled_at && paidUntilDate && paidUntilDate > now;
+1509:              const isAutoRenewing = sub?.auto_renew === true;
+1515:                      {isAutoRenewing ? 'חידוש אוטומטי פעיל' : 'מנוי פעיל'}
+1520:                      ? `המנוי יתחדש אוטומטית ב-${formatDate(subPaidUntil)}`
+grep -c 'hasActiveAutoRenew\|paidAheadUntil\|autoRenewActive\|paidAhead\|subscriptionRenewal' OrgBillingPage.js   -> 0
+grep -n 'auto_renew' OrgBillingPage.js | cut -d: -f1   -> 1078, 1509
+grep -c 'billingService.checkout' OrgBillingPage.js   -> 1   (line 1246)
+grep -cF "status = 'active'" billing.py   -> 1
+grep -cF "'paid_until': effective_sub.get('paid_until')," billing.py   -> 1
+grep -cF "'subscription_status': snapshot['subscription_status']," billing.py   -> 3
+grep -cF "'auto_renew': snapshot['auto_renew']," billing.py   -> 2
+grep -cF "'cancelled_at': effective_sub.get('cancelled_at')," billing.py   -> 1
+-> all nine as written.
+
+The four report-only items:
+grep -cF 'אין צורך בתשלום נוסף' OrgBillingPage.js   -> N1 = 0
+grep -cF 'התשלום הזה הוא עבור החודש העוקב' OrgBillingPage.js   -> N2 = 0
+grep -cF '</>)}' OrgBillingPage.js   -> N3 = 1   (line 1454)
+$ grep -n 'formatDate' frontend/src/pages/OrgBillingPage.js | head -3
+71:function formatDate(isoStr) {
+1039:                  <div className="font-medium text-blue-600">{formatDate(sub.trial_end_at)}</div>
+1120:            <span>תקופת ניסיון עד {formatDate(sub.trial_end_at)} — שדרגו למנוי בתשלום להמשך גישה מלאה.</span>
+The definition of formatDate (same file, lines 71-74):
+function formatDate(isoStr) {
+  if (!isoStr) return '—';
+  try { return new Date(isoStr).toLocaleDateString('he-IL'); } catch { return '—'; }
+}
+
+$ ls of the two new paths
+ls: cannot access 'frontend/src/utils/subscriptionRenewal.js': No such file or directory
+ls: cannot access 'frontend/src/utils/__tests__/subscriptionRenewal.test.js': No such file or directory
+$ grep -rl 'subscriptionRenewal\|hasActiveAutoRenew\|paidAheadUntil' frontend/src
+(no output; exit 1) -> finds nothing, as expected.
+
+Copy kept: /tmp/batch650d/before/OrgBillingPage.js (md5 57074aa4b202b464d75600ac6dfb30f6). Tree md5 list taken: 2512 files
+(frontend/ + backend/, excluding node_modules, __pycache__, *.pyc, .pytest_cache and frontend/build/).
+
+Extraction: F1-F2 extracted by script to /tmp/batch650d/new/, checked there (md5 = T1, lines, bytes, 0 tabs, 0 trailing
+spaces, 0 CR, one final newline), then copied into place:
+83ffb0a0490666111d95fa890d769f51  subscriptionRenewal.js
+ebfb0017794505ae2f25a01417db6541  subscriptionRenewal.test.js
+  21 1509 subscriptionRenewal.js
+ 139 8135 subscriptionRenewal.test.js
+ 160 9644 total
+E1-E6: made from E6 up to E1 with the editing tool; before each one the 'as it is' line(s) were checked at their line
+number (all six exact).
+
+================================================================================
+V1  THE CODE
+================================================================================
+$ diff -U0 /tmp/batch650d/before/OrgBillingPage.js frontend/src/pages/OrgBillingPage.js
+--- /tmp/batch650d/before/OrgBillingPage.js	2026-12-12 12:09:25.651628430 +0000
++++ frontend/src/pages/OrgBillingPage.js	2026-12-12 12:10:05.500016615 +0000
+@@ -10,0 +11 @@
++import { hasActiveAutoRenew, paidAheadUntil } from '../utils/subscriptionRenewal';
+@@ -188,0 +190,2 @@
++  const autoRenewActive = hasActiveAutoRenew(sub);
++  const paidAhead = paidAheadUntil(sub);
+@@ -1217,0 +1221 @@
++          {!autoRenewActive && (<>
+@@ -1221,0 +1226,5 @@
++            {paidAhead && (
++              <p className="text-sm font-medium text-slate-700 text-center">
++                {`המנוי בתוקף עד ${paidAhead.toLocaleDateString('he-IL')}. התשלום הזה הוא עבור החודש העוקב.`}
++              </p>
++            )}
+@@ -1454,0 +1464 @@
++          </>)}
+@@ -1520 +1530 @@
+-                      ? `המנוי יתחדש אוטומטית ב-${formatDate(subPaidUntil)}`
++                      ? `המנוי יתחדש אוטומטית ב-${formatDate(subPaidUntil)}. אין צורך בתשלום נוסף.`
+(from its third line on: cmp with block D - identical)
+
+$ diff -u /tmp/batch650d/before/OrgBillingPage.js frontend/src/pages/OrgBillingPage.js
+--- /tmp/batch650d/before/OrgBillingPage.js	2026-12-12 12:09:25.651628430 +0000
++++ frontend/src/pages/OrgBillingPage.js	2026-12-12 12:10:05.500016615 +0000
+@@ -8,6 +8,7 @@
+ import UpgradeWizard from '../components/UpgradeWizard';
+ import PlanSelector from '../components/PlanSelector';
+ import { checkoutAmount } from '../utils/checkoutAmount';
++import { hasActiveAutoRenew, paidAheadUntil } from '../utils/subscriptionRenewal';
+ import {
+   Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
+ } from '../components/ui/select';
+@@ -186,6 +187,8 @@
+   const isTrial = subStatus === 'trial';
+   const isActive = subStatus === 'active';
+   const isSuspended = sub?.read_only_reason === 'suspended';
++  const autoRenewActive = hasActiveAutoRenew(sub);
++  const paidAhead = paidAheadUntil(sub);
+ 
+   const currentPeriod = (() => {
+     const now = new Date();
+@@ -1215,10 +1218,16 @@
+               </div>
+             );
+           })()}
++          {!autoRenewActive && (<>
+           <div className="bg-white border border-emerald-200 rounded-lg p-4 space-y-3">
+             <div className="flex items-center justify-between">
+               <span className="text-sm font-medium text-slate-700">תשלום באשראי</span>
+             </div>
++            {paidAhead && (
++              <p className="text-sm font-medium text-slate-700 text-center">
++                {`המנוי בתוקף עד ${paidAhead.toLocaleDateString('he-IL')}. התשלום הזה הוא עבור החודש העוקב.`}
++              </p>
++            )}
+             {(() => {
+               const totalMonthly = checkoutAmount(selectedPlan, availablePlans, sub);
+               const currentPaidUntil = sub?.paid_until ? new Date(sub.paid_until) : new Date();
+@@ -1452,6 +1461,7 @@
+           </div>
+           )}
+           </>)}
++          </>)}
+ 
+           {(() => {
+             const subPaidUntil = sub?.paid_until || sub?.access_until;
+@@ -1517,7 +1527,7 @@
+                   </div>
+                   <p className="text-xs text-slate-500">
+                     {isAutoRenewing
+-                      ? `המנוי יתחדש אוטומטית ב-${formatDate(subPaidUntil)}`
++                      ? `המנוי יתחדש אוטומטית ב-${formatDate(subPaidUntil)}. אין צורך בתשלום נוסף.`
+                       : `בתוקף עד ${formatDate(subPaidUntil)} — לא יחויב אוטומטית`}
+                   </p>
+                   {isAutoRenewing && (
+
+NEW FILE frontend/src/utils/subscriptionRenewal.js - first 12 lines:
+// What the block "תשלום באשראי" of the organization's billing page does for a subscription that is already paid (#650-d).
+// Two pure functions: no React, no network, nothing kept in the browser.
+//   sub   data.subscription of GET /billing/org/{id}
+//   now   a Date; the moment of the call when it is not given
+
+// true when the page's own card "חידוש אוטומטי פעיל" shows: the subscription is active, was not cancelled, is paid until a date that is
+// still ahead, and the server charges it by itself (auto_renew). For such a subscription the page shows no pay button.
+export function hasActiveAutoRenew(sub, now = new Date()) {
+  const until = sub?.paid_until || sub?.access_until;   // the same reading as that card (OrgBillingPage.js, the state cards)
+  if (!until) return false;
+  return sub?.subscription_status === 'active' && !sub?.cancelled_at && sub?.auto_renew === true && new Date(until) > now;
+}
+$ wc -l / wc -c / md5sum
+21 frontend/src/utils/subscriptionRenewal.js
+1509 frontend/src/utils/subscriptionRenewal.js
+83ffb0a0490666111d95fa890d769f51  frontend/src/utils/subscriptionRenewal.js
+
+NEW FILE frontend/src/utils/__tests__/subscriptionRenewal.test.js - first 12 lines:
+// #650-d - an active subscription that renews by itself sees no pay button; one that does not is told what the payment is for.
+// Two pure functions, no React, no network.
+// Run: cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/subscriptionRenewal.test.js
+import { hasActiveAutoRenew, paidAheadUntil } from '../subscriptionRenewal';
+
+const NOW = new Date('2026-12-12T10:00:00.000Z');
+const AHEAD = '2027-01-12T09:00:00+00:00';   // a month ahead, written the way the server writes dates
+const PAST = '2026-12-01T09:00:00+00:00';
+
+// the subscription part of GET /billing/org/{id} for an organization that paid by card and renews by itself
+const AUTO = { subscription_status: 'active', paid_until: AHEAD, auto_renew: true, cancelled_at: null, billable_amount: 499 };
+// an active subscription that is not charged by itself (set by the admin, for example)
+$ wc -l / wc -c / md5sum
+139 frontend/src/utils/__tests__/subscriptionRenewal.test.js
+8135 frontend/src/utils/__tests__/subscriptionRenewal.test.js
+ebfb0017794505ae2f25a01417db6541  frontend/src/utils/__tests__/subscriptionRenewal.test.js
+
+================================================================================
+V2  LINES ADDED / REMOVED (no git)
+================================================================================
+subscriptionRenewal.js NEW +21
+subscriptionRenewal.test.js NEW +139
+OrgBillingPage.js +11/-1 (2329 -> 2339 lines, 118166 -> 118719 bytes)
+Expected: subscriptionRenewal.js NEW +21; subscriptionRenewal.test.js NEW +139; OrgBillingPage.js +11/-1 (2329 -> 2339 lines, 118166 -> 118719 bytes).
+
+================================================================================
+V3  WHAT WAS RUN
+================================================================================
+== T1 md5sum
+83ffb0a0490666111d95fa890d769f51  frontend/src/utils/subscriptionRenewal.js
+ebfb0017794505ae2f25a01417db6541  frontend/src/utils/__tests__/subscriptionRenewal.test.js
+2c00f6ea5b5b1e574934dae2f5995078  frontend/src/utils/checkoutAmount.js
+157820da7ed4afe733ca006c90ace95c  backend/contractor_ops/billing.py
+14dfc7b4fcfa228bacce529c306a99e8  frontend/src/pages/OrgBillingPage.js
+frontend/src/utils/subscriptionRenewal.js: OK
+frontend/src/utils/__tests__/subscriptionRenewal.test.js: OK
+frontend/src/utils/checkoutAmount.js: OK
+backend/contractor_ops/billing.py: OK
+md5sum -c (4 expected) exit: 0
+
+== T2 wc -l / wc -c
+    21 frontend/src/utils/subscriptionRenewal.js
+   139 frontend/src/utils/__tests__/subscriptionRenewal.test.js
+  2339 frontend/src/pages/OrgBillingPage.js
+  2499 total
+  1509 frontend/src/utils/subscriptionRenewal.js
+  8135 frontend/src/utils/__tests__/subscriptionRenewal.test.js
+118719 frontend/src/pages/OrgBillingPage.js
+128363 total
+
+== T3
+T3.1
+@@ -10,0 +11 @@
++import { hasActiveAutoRenew, paidAheadUntil } from '../utils/subscriptionRenewal';
+@@ -188,0 +190,2 @@
++  const autoRenewActive = hasActiveAutoRenew(sub);
++  const paidAhead = paidAheadUntil(sub);
+@@ -1217,0 +1221 @@
++          {!autoRenewActive && (<>
+@@ -1221,0 +1226,5 @@
++            {paidAhead && (
++              <p className="text-sm font-medium text-slate-700 text-center">
++                {`המנוי בתוקף עד ${paidAhead.toLocaleDateString('he-IL')}. התשלום הזה הוא עבור החודש העוקב.`}
++              </p>
++            )}
+@@ -1454,0 +1464 @@
++          </>)}
+@@ -1520 +1530 @@
+-                      ? `המנוי יתחדש אוטומטית ב-${formatDate(subPaidUntil)}`
++                      ? `המנוי יתחדש אוטומטית ב-${formatDate(subPaidUntil)}. אין צורך בתשלום נוסף.`
+cmp with block D: identical
+T3.2
+frontend/src/pages/OrgBillingPage.js
+frontend/src/utils/__tests__/subscriptionRenewal.test.js
+frontend/src/utils/subscriptionRenewal.js
+T3.3
+11
+190
+191
+1221
+1226
+1228
+T3.4
+2
+(N3 = 1 -> expected 2)
+T3.5
+1
+(N1 = 0 -> expected 1)
+T3.6
+1
+(N2 = 0 -> expected 1)
+T3.7
+1255:                  const result = await billingService.checkout(orgId, renewalCycle, selectedPlan || 'standard');
+T3.8
+1081
+1519
+T3.9
+0
+exit: 1
+T3.10
+2
+exit: 0
+
+== T4
+$ cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/subscriptionRenewal.test.js
+Test Suites: 1 passed, 1 total
+Tests:       34 passed, 34 total
+
+== T5
+$ cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch650d/verified-build npm run build
+Compiled successfully.
+(no warning printed)
+$ find /tmp/batch650d/verified-build -type f | wc -l
+350
+main JS: main.0985b9f9.js
+Browser: not run - local harness
+
+== T6 tree check (md5 of every file under frontend/ and backend/, excluding node_modules, __pycache__, *.pyc, .pytest_cache, frontend/build/)
+files before: 2512
+files after:  2514
+added    frontend/src/utils/__tests__/subscriptionRenewal.test.js
+added    frontend/src/utils/subscriptionRenewal.js
+changed  frontend/src/pages/OrgBillingPage.js
+differ: 3 (added 2, changed 1, removed 0)
+(STEP 0 count 2512 + 2 = 2514.)
+
+== T7 files created or edited in this run
+Created: frontend/src/utils/subscriptionRenewal.js
+Created: frontend/src/utils/__tests__/subscriptionRenewal.test.js
+Edited:  frontend/src/pages/OrgBillingPage.js   (md5 after: 14dfc7b4fcfa228bacce529c306a99e8)
+Created: attached_assets/batch650d-review-section.txt (this file)
+Scratch: /tmp/batch650d (before/, new/, verified-build/, md5 lists, logs)
+review.txt after: 1688578 bytes, sha256 d26fa8d5619d2840395da85c12a6e27ad3b8c35abc8677c8d1586c79a28316cd (identical to before).
+No git commands, no deploy, deploy.sh not run, no .env edit, no Replit Secret, no database change.
+
+================================================================================
+V4  (nothing to answer)
+================================================================================
+
+================================================================================
+V5
+================================================================================
+AWAITING ZAHI APPROVAL - DO NOT DEPLOY
