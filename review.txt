@@ -27745,3 +27745,179 @@ V4  (nothing to answer)
 V5
 ================================================================================
 AWAITING ZAHI APPROVAL - DO NOT DEPLOY
+
+#650-b (12.12)
+================================================================================
+Spec: #650-b - The founders box of the upgrade window says that there is no commitment
+Plan: #692 (approved). Frontend: 1 file EDITED in one place. No new file, no deleted file. Backend: nothing.
+
+--------------------------------------------------------------------------------
+STEP 0 (before any edit; read-only, no git)
+--------------------------------------------------------------------------------
+$ wc -c review.txt
+1680099 review.txt   (expected 1680099; < 2 MB)
+review.txt sha256 before: 70db80b3e3742cef07662c8e5da54dfeeb0277a603e098d599afc2df87e3f93b
+
+Spec file as received:
+18649 attached_assets/Pasted--650-b-The-founders-box-of-the-upgrade-window-says-that_1797065338880.txt
+222 attached_assets/Pasted--650-b-The-founders-box-of-the-upgrade-window-says-that_1797065338880.txt
+77483d250a1e2998c5050d673b5aa712  attached_assets/Pasted--650-b-The-founders-box-of-the-upgrade-window-says-that_1797065338880.txt
+$ tail -3
+--------------------------------------------------------------------------------
+END OF SPEC #650-b
+--------------------------------------------------------------------------------
+
+The file that changes (md5sum, wc -l, wc -c):
+ed055af4d82547437063e16b00aaa457  frontend/src/components/UpgradeWizard.js   424 lines   19998 bytes   (expected: same)
+
+The eight facts of CONTEXT:
+$ grep -n '' frontend/src/components/UpgradeWizard.js | sed -n '170p;173p;174p;182p;183p'
+170:  if (isFounderSelected) {
+173:        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-3">
+174:          <div className="text-sm font-bold text-slate-800">תוכנית מייסדים</div>
+182:          </div>
+183:          <div className="flex justify-between text-sm">
+$ grep -n 'התחייבות' frontend/src/components/UpgradeWizard.js
+180:            <span className="text-slate-500">תקופת התחייבות</span>
+grep -c 'מחיר המייסדים למשך'   -> 0
+grep -c 'אפשר לבטל בכל רגע'   -> 0
+grep -c 'handleFounderSubmit'   -> 2
+grep -n 'שלם באשראי' | cut -d: -f1   -> 195, 394
+grep -c 'text-xs text-slate-500'   -> 2
+grep -c ' mt-1 '   -> 1
+-> all eight as written.
+
+The two report-only items:
+$ grep -rnI 'התחייבות' frontend/src backend --exclude-dir=node_modules --exclude-dir=__pycache__ | cut -d: -f1,2
+frontend/src/components/UpgradeWizard.js:180
+$ grep -rnF '6 חודשים' frontend/src | cut -d: -f1,2 | LC_ALL=C sort
+frontend/src/components/PlanSelector.js:45
+frontend/src/components/UpgradeWizard.js:181
+frontend/src/utils/billingPlanCatalog.js:11
+-> both as on origin/staging; no other place.
+
+Copy kept: /tmp/batch650b/before/UpgradeWizard.js (md5 ed055af4d82547437063e16b00aaa457). Tree md5 list taken: 2512 files
+(frontend/ + backend/, excluding node_modules, __pycache__, *.pyc, .pytest_cache and frontend/build/).
+E1: lines 179-181 checked first (exactly the 'as it is' lines), then edited with the editing tool.
+
+================================================================================
+V1  THE CODE
+================================================================================
+$ diff -U0 /tmp/batch650b/before/UpgradeWizard.js frontend/src/components/UpgradeWizard.js
+--- /tmp/batch650b/before/UpgradeWizard.js	2026-12-12 09:09:21.596568099 +0000
++++ frontend/src/components/UpgradeWizard.js	2026-12-12 09:09:51.072568099 +0000
+@@ -179,3 +179,6 @@
+-          <div className="flex justify-between text-sm">
+-            <span className="text-slate-500">תקופת התחייבות</span>
+-            <span className="font-medium text-slate-700">6 חודשים</span>
++          <div>
++            <div className="flex justify-between text-sm">
++              <span className="text-slate-500">מחיר המייסדים למשך</span>
++              <span className="font-medium text-slate-700">6 חודשים</span>
++            </div>
++            <div className="text-xs text-slate-500 mt-1">ללא התחייבות, אפשר לבטל בכל רגע</div>
+(from its third line on: cmp with block D - identical)
+
+$ diff -u /tmp/batch650b/before/UpgradeWizard.js frontend/src/components/UpgradeWizard.js
+--- /tmp/batch650b/before/UpgradeWizard.js	2026-12-12 09:09:21.596568099 +0000
++++ frontend/src/components/UpgradeWizard.js	2026-12-12 09:09:51.072568099 +0000
+@@ -176,9 +176,12 @@
+             <span className="text-slate-500">מחיר חודשי</span>
+             <span className="font-bold text-slate-900">₪499</span>
+           </div>
+-          <div className="flex justify-between text-sm">
+-            <span className="text-slate-500">תקופת התחייבות</span>
+-            <span className="font-medium text-slate-700">6 חודשים</span>
++          <div>
++            <div className="flex justify-between text-sm">
++              <span className="text-slate-500">מחיר המייסדים למשך</span>
++              <span className="font-medium text-slate-700">6 חודשים</span>
++            </div>
++            <div className="text-xs text-slate-500 mt-1">ללא התחייבות, אפשר לבטל בכל רגע</div>
+           </div>
+           <div className="flex justify-between text-sm">
+             <span className="text-slate-500">פרויקטים</span>
+
+================================================================================
+V2  LINES ADDED / REMOVED (no git)
+================================================================================
+UpgradeWizard.js +6/-3 (424 -> 427 lines, 19998 -> 20166 bytes)
+Expected: UpgradeWizard.js +6/-3 (424 -> 427 lines, 19998 -> 20166 bytes).
+
+================================================================================
+V3  WHAT WAS RUN
+================================================================================
+== T1 md5sum
+bdc8187252e6094183b17276dd74710d  frontend/src/components/UpgradeWizard.js
+frontend/src/components/UpgradeWizard.js: OK
+md5sum -c exit: 0
+
+== T2 wc -l / wc -c
+427 frontend/src/components/UpgradeWizard.js
+20166 frontend/src/components/UpgradeWizard.js
+
+== T3
+T3.1
+@@ -179,3 +179,6 @@
+-          <div className="flex justify-between text-sm">
+-            <span className="text-slate-500">תקופת התחייבות</span>
+-            <span className="font-medium text-slate-700">6 חודשים</span>
++          <div>
++            <div className="flex justify-between text-sm">
++              <span className="text-slate-500">מחיר המייסדים למשך</span>
++              <span className="font-medium text-slate-700">6 חודשים</span>
++            </div>
++            <div className="text-xs text-slate-500 mt-1">ללא התחייבות, אפשר לבטל בכל רגע</div>
+cmp with block D: identical
+T3.2
+184:            <div className="text-xs text-slate-500 mt-1">ללא התחייבות, אפשר לבטל בכל רגע</div>
+exit: 0
+T3.3
+0
+exit: 1
+T3.4
+181
+T3.5
+182
+T3.6
+198
+397
+T3.7
+2
+exit: 0
+T3.8
+3
+exit: 0
+
+== T4  no unit test in this batch (as the spec says); none added.
+
+== T5
+$ cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch650b/verified-build npm run build
+Compiled successfully.
+(no warning printed)
+$ find /tmp/batch650b/verified-build -type f | wc -l
+350
+main JS: main.465f011e.js
+Browser: not run - local harness
+
+== T6 tree check (md5 of every file under frontend/ and backend/, excluding node_modules, __pycache__, *.pyc, .pytest_cache, frontend/build/)
+files before: 2512
+files after:  2512
+changed  frontend/src/components/UpgradeWizard.js
+differ: 1 (added 0, changed 1, removed 0)
+
+== T7 files created or edited in this run
+Edited:  frontend/src/components/UpgradeWizard.js
+Created: attached_assets/batch650b-review-section.txt (this file)
+Scratch: /tmp/batch650b (before/, verified-build/, md5 lists, logs)
+review.txt after: 1680099 bytes, sha256 70db80b3e3742cef07662c8e5da54dfeeb0277a603e098d599afc2df87e3f93b (identical to before).
+No git commands, no deploy, deploy.sh not run, no .env edit, no Replit Secret, no database change.
+
+================================================================================
+V4  (nothing to answer)
+================================================================================
+
+================================================================================
+V5
+================================================================================
+AWAITING ZAHI APPROVAL - DO NOT DEPLOY
