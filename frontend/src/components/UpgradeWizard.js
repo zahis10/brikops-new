@@ -176,9 +176,12 @@ export default function UpgradeWizard({ orgId, projects, canManageBilling, onPay
             <span className="text-slate-500">מחיר חודשי</span>
             <span className="font-bold text-slate-900">₪499</span>
           </div>
-          <div className="flex justify-between text-sm">
-            <span className="text-slate-500">תקופת התחייבות</span>
-            <span className="font-medium text-slate-700">6 חודשים</span>
+          <div>
+            <div className="flex justify-between text-sm">
+              <span className="text-slate-500">מחיר המייסדים למשך</span>
+              <span className="font-medium text-slate-700">6 חודשים</span>
+            </div>
+            <div className="text-xs text-slate-500 mt-1">ללא התחייבות, אפשר לבטל בכל רגע</div>
           </div>
           <div className="flex justify-between text-sm">
             <span className="text-slate-500">פרויקטים</span>
