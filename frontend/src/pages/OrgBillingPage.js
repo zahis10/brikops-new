@@ -8,6 +8,7 @@ import ProjectBillingEditModal from '../components/ProjectBillingEditModal';
 import UpgradeWizard from '../components/UpgradeWizard';
 import PlanSelector from '../components/PlanSelector';
 import { checkoutAmount } from '../utils/checkoutAmount';
+import { hasActiveAutoRenew, paidAheadUntil } from '../utils/subscriptionRenewal';
 import {
   Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
 } from '../components/ui/select';
@@ -186,6 +187,8 @@ export default function OrgBillingPage() {
   const isTrial = subStatus === 'trial';
   const isActive = subStatus === 'active';
   const isSuspended = sub?.read_only_reason === 'suspended';
+  const autoRenewActive = hasActiveAutoRenew(sub);
+  const paidAhead = paidAheadUntil(sub);
 
   const currentPeriod = (() => {
     const now = new Date();
@@ -1215,10 +1218,16 @@ export default function OrgBillingPage() {
               </div>
             );
           })()}
+          {!autoRenewActive && (<>
           <div className="bg-white border border-emerald-200 rounded-lg p-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-slate-700">תשלום באשראי</span>
             </div>
+            {paidAhead && (
+              <p className="text-sm font-medium text-slate-700 text-center">
+                {`המנוי בתוקף עד ${paidAhead.toLocaleDateString('he-IL')}. התשלום הזה הוא עבור החודש העוקב.`}
+              </p>
+            )}
             {(() => {
               const totalMonthly = checkoutAmount(selectedPlan, availablePlans, sub);
               const currentPaidUntil = sub?.paid_until ? new Date(sub.paid_until) : new Date();
@@ -1452,6 +1461,7 @@ export default function OrgBillingPage() {
           </div>
           )}
           </>)}
+          </>)}
 
           {(() => {
             const subPaidUntil = sub?.paid_until || sub?.access_until;
@@ -1517,7 +1527,7 @@ export default function OrgBillingPage() {
                   </div>
                   <p className="text-xs text-slate-500">
                     {isAutoRenewing
-                      ? `המנוי יתחדש אוטומטית ב-${formatDate(subPaidUntil)}`
+                      ? `המנוי יתחדש אוטומטית ב-${formatDate(subPaidUntil)}. אין צורך בתשלום נוסף.`
                       : `בתוקף עד ${formatDate(subPaidUntil)} — לא יחויב אוטומטית`}
                   </p>
                   {isAutoRenewing && (
