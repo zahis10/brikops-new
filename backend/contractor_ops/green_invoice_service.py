@@ -4,6 +4,7 @@ import hashlib
 import logging
 from datetime import datetime, timezone
 from typing import Optional
+from urllib.parse import urlsplit
 
 import httpx
 
@@ -37,11 +38,32 @@ def _redact(url: str) -> str:
 
 GI_TOKEN_GRANT_TYPE = "client_credentials"
 GI_EXPIRES_IS_A_TIME_ABOVE = 1_000_000_000
+# The address of morning's get-token call, by the host of the API base address (morning's developer docs, 13.12.2026).
+GI_TOKEN_URLS = {
+    "api.greeninvoice.co.il": "https://api.morning.co/idp/v1/oauth/token",
+    "sandbox.d.greeninvoice.co.il": "https://api.sandbox.morning.dev/idp/v1/oauth/token",
+}
+
+
+def _base_host(base_url) -> str:
+    """The host of an API base address, in lower case. '' when it has none."""
+    if not isinstance(base_url, str):
+        return ""
+    try:
+        return (urlsplit(base_url).hostname or "").lower()
+    except ValueError:
+        return ""
+
+
+def _token_url(base_url) -> str:
+    """The address of the get-token call for the API base address in GI_BASE_URL: morning serves it
+    on another host than the API. '' when the host of base_url is not one of the known ones."""
+    return GI_TOKEN_URLS.get(_base_host(base_url), "")
 
 
 def _token_request_body(key_id: str, secret: str) -> dict:
-    """The body of the get-token call. Since morning's API update it also carries grant_type."""
-    return {"id": key_id, "secret": secret, "grant_type": GI_TOKEN_GRANT_TYPE}
+    """The body of the get-token call (OAuth client credentials)."""
+    return {"grant_type": GI_TOKEN_GRANT_TYPE, "client_id": key_id, "client_secret": secret}
 
 
 def _is_number(value) -> bool:
@@ -49,19 +71,21 @@ def _is_number(value) -> bool:
 
 
 def _read_token_response(data, now: float) -> tuple:
-    """(token, expires_at) from the answer of the get-token call, in either shape:
-    token + expires, or access_token + expires_in. expires is a time (seconds since 1970) when it is above
-    GI_EXPIRES_IS_A_TIME_ABOVE and a number of seconds from now otherwise; expires_in is seconds from now.
-    expires_at is 0 when the answer gives no usable expiry: the token is then not kept for the next call."""
+    """(token, expires_at) from the answer of the get-token call. The token is read from accessToken (the
+    field morning's docs name), else access_token, else token. The expiry is read from expiresAt, else expires:
+    a time (seconds since 1970) when it is above GI_EXPIRES_IS_A_TIME_ABOVE and a number of seconds from now
+    otherwise; else from expires_in, seconds from now. expires_at is 0 when the answer gives no usable expiry:
+    the token is then not kept for the next call."""
     if not isinstance(data, dict):
         return "", 0
-    token = data.get("token") or data.get("access_token")
+    token = data.get("accessToken") or data.get("access_token") or data.get("token")
     if not isinstance(token, str):
         return "", 0
-    expires = data.get("expires")
+    for key in ("expiresAt", "expires"):
+        value = data.get(key)
+        if _is_number(value) and value > 0:
+            return token, (value if value > GI_EXPIRES_IS_A_TIME_ABOVE else now + value)
     expires_in = data.get("expires_in")
-    if _is_number(expires) and expires > 0:
-        return token, (expires if expires > GI_EXPIRES_IS_A_TIME_ABOVE else now + expires)
     if _is_number(expires_in) and expires_in > 0:
         return token, now + expires_in
     return token, 0
@@ -101,7 +125,10 @@ async def get_token() -> str:
         return _cached_token
 
     base_url, key_id, secret = _get_config()
-    url = f"{base_url}/account/token"
+    url = _token_url(base_url)
+    if not url:
+        logger.error("[GI] Auth failed: no token address is known for host %r", _base_host(base_url))
+        raise GreenInvoiceError("Auth failed: no token address is known for the host of GI_BASE_URL")
     payload = _token_request_body(key_id, secret)
 
     async with httpx.AsyncClient(timeout=15) as client:
