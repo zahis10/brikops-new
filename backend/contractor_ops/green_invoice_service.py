@@ -229,12 +229,139 @@ async def create_client(name: str, email: str, tax_id: str = "") -> dict:
     return result
 
 
+# morning's errors table (developer docs, 13.12.2026): 1010 = a request with the same data already exists.
+GI_ERROR_SAME_DATA = 1010
+GI_CLIENT_SEARCH_PAGE_SIZE = 25
+GI_CLIENT_SEARCH_MAX_PAGES = 4
+GI_ID_PART_LENGTHS = [8, 4, 4, 4, 12]
+GI_ID_DIGITS = frozenset("0123456789abcdefABCDEF")
+
+
+def _is_client_id(value) -> bool:
+    """True for a text in the shape of morning's ids: 8-4-4-4-12 hex digits. Only such a text goes into a path."""
+    if not isinstance(value, str):
+        return False
+    parts = value.split("-")
+    return [len(part) for part in parts] == GI_ID_PART_LENGTHS and all(c in GI_ID_DIGITS for c in "".join(parts))
+
+
+def _same_name(theirs, ours) -> bool:
+    """True when both are texts, not empty, and equal once the spaces around each are dropped."""
+    if not isinstance(theirs, str) or not isinstance(ours, str):
+        return False
+    return bool(ours.strip()) and theirs.strip() == ours.strip()
+
+
+def _other_tax_id(theirs, ours) -> bool:
+    """True when the client carries a tax id and it is not the requested one. False when either is empty."""
+    theirs = "" if theirs is None else str(theirs).strip()
+    ours = "" if ours is None else str(ours).strip()
+    return bool(theirs) and bool(ours) and theirs != ours
+
+
+def _is_requested_client(client, name: str, tax_id: str = "") -> bool:
+    """True when a client morning returned may be used for the requested one: it has an id, its name is exactly
+    the requested name, and it does not carry another tax id than the requested one."""
+    if not isinstance(client, dict):
+        return False
+    client_id = client.get("id")
+    if not isinstance(client_id, str) or not client_id:
+        return False
+    return _same_name(client.get("name"), name) and not _other_tax_id(client.get("taxId"), tax_id)
+
+
+def _client_rank(client: dict, tax_id: str = "") -> tuple:
+    """Of several clients with the requested name: one with the requested tax id first, then an active one."""
+    ours = "" if tax_id is None else str(tax_id).strip()
+    same_tax_id = bool(ours) and str(client.get("taxId") or "").strip() == ours
+    return (same_tax_id, client.get("active") is not False)
+
+
+async def search_clients_by_name(name: str, tax_id: str = "") -> Optional[dict]:
+    """The client in morning whose name is exactly `name`, or None. morning's docs do not say whether the name
+    filter of the clients search is exact or partial, so every item is checked here, and when a page holds no such
+    client the next page is read, GI_CLIENT_SEARCH_MAX_PAGES pages at most."""
+    if not isinstance(name, str) or not name.strip():
+        return None
+    pages = None
+    for page in range(1, GI_CLIENT_SEARCH_MAX_PAGES + 1):
+        result = await _request("POST", "/clients/search", json_body={
+            "name": name,
+            "page": page,
+            "pageSize": GI_CLIENT_SEARCH_PAGE_SIZE,
+        })
+        items = result.get("items") if isinstance(result, dict) else None
+        if not isinstance(items, list):
+            logger.warning("[GI] Client search by name: the answer has no list of items (fields: %s)",
+                           _answer_fields(result))
+            return None
+        matches = [item for item in items if _is_requested_client(item, name, tax_id)]
+        if matches:
+            found = sorted(matches, key=lambda item: _client_rank(item, tax_id), reverse=True)[0]
+            logger.info("[GI] Client found by name: id=%s active=%s (page %d, %d of its %d items have the name)",
+                        found["id"], found.get("active"), page, len(matches), len(items))
+            return found
+        pages = result.get("pages")
+        if not items or not _is_number(pages) or page >= pages:
+            return None
+    logger.warning("[GI] Client search by name: no client with the exact name in the first %d of %s pages",
+                   GI_CLIENT_SEARCH_MAX_PAGES, pages)
+    return None
+
+
+async def _client_named_by_refusal(exc: GreenInvoiceError, name: str, tax_id: str = "") -> str:
+    """For a create that morning refused with 400 / GI_ERROR_SAME_DATA. When the answer names an id (in
+    errorMessage), that client is read from morning, and its id is returned only when morning returns a client
+    with that id and exactly the requested name. Otherwise an error is raised: an id that morning did not confirm
+    is never returned, because the caller saves the id on the organization."""
+    refusal = f"Client create refused ({exc.status_code}/{exc.error_code})"
+    named = exc.raw.get("errorMessage") if isinstance(exc.raw, dict) else None
+    client_id = named.strip() if isinstance(named, str) else named
+    if not _is_client_id(client_id):
+        raise GreenInvoiceError(f"{refusal} and its answer names no client id (fields: {_answer_fields(exc.raw)})",
+                                status_code=exc.status_code, error_code=exc.error_code, raw=exc.raw)
+    try:
+        client = await _request("GET", f"/clients/{client_id}")
+    except GreenInvoiceError as read_exc:
+        logger.error("[GI] Client named by the refusal was not read: status=%s code=%s fields=%s",
+                     read_exc.status_code, read_exc.error_code, _answer_fields(read_exc.raw))
+        raise GreenInvoiceError(f"{refusal} and the client its answer names was not read "
+                                f"({read_exc.status_code}/{read_exc.error_code})",
+                                status_code=exc.status_code, error_code=exc.error_code, raw=exc.raw)
+    same_id = isinstance(client, dict) and client.get("id") == client_id
+    if not same_id or not _is_requested_client(client, name, tax_id):
+        logger.error("[GI] Client named by the refusal is not the requested one: same_id=%s same_name=%s fields=%s",
+                     same_id, isinstance(client, dict) and _same_name(client.get("name"), name),
+                     _answer_fields(client))
+        raise GreenInvoiceError(f"{refusal} and the client its answer names is not the requested one",
+                                status_code=exc.status_code, error_code=exc.error_code, raw=exc.raw)
+    logger.info("[GI] Client found after the refusal: id=%s active=%s", client_id, client.get("active"))
+    return client_id
+
+
 async def create_or_get_client(name: str, email: str, tax_id: str = "") -> str:
+    """The id of the client in morning for a document. An existing client is looked for first: by email when
+    there is one, then by the exact name. A new client is created only when none is found."""
     if email:
         existing = await search_clients(email)
         if existing:
             return existing["id"]
-    result = await create_client(name, email, tax_id)
+    try:
+        existing = await search_clients_by_name(name, tax_id)
+    except GreenInvoiceError as exc:
+        logger.warning("[GI] Client search by name failed, going on to create: status=%s code=%s fields=%s",
+                       exc.status_code, exc.error_code, _answer_fields(exc.raw))
+        existing = None
+    if existing:
+        return existing["id"]
+    try:
+        result = await create_client(name, email, tax_id)
+    except GreenInvoiceError as exc:
+        logger.error("[GI] Client create refused: status=%s code=%s fields=%s",
+                     exc.status_code, exc.error_code, _answer_fields(exc.raw))
+        if exc.status_code != 400 or exc.error_code != GI_ERROR_SAME_DATA:
+            raise
+        return await _client_named_by_refusal(exc, name, tax_id)
     client_id = result.get("id", "")
     if not client_id:
         raise GreenInvoiceError("Client creation returned no id")
