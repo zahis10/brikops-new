@@ -3,6 +3,7 @@ from fastapi import APIRouter, HTTPException, Depends, Request
 
 from contractor_ops.router import get_db, get_current_user, _is_super_admin, logger
 from contractor_ops.billing import get_billing_info
+from contractor_ops.cancel_mark import cancel_mark_unset, renewed_after_cancel_event
 from config import CRON_SECRET
 
 router = APIRouter(prefix="/api")
@@ -1664,6 +1665,7 @@ async def billing_webhook_payplus(request: Request):
                 'payplus_page_request_uid': '',
                 'payplus_payment_link': '',
                 'checkout_created_at': '',
+                **cancel_mark_unset(),
             },
         }
     )
@@ -1683,6 +1685,13 @@ async def billing_webhook_payplus(request: Request):
             'paid_note': f"PayPlus tx={transaction_uid} amount={amount}",
         },
     })
+    try:
+        renewed_event = renewed_after_cancel_event(sub, org_id, now_iso, paid_until, transaction_uid)
+        if renewed_event:
+            await db.audit_events.insert_one(renewed_event)
+            logger.info("[PAYPLUS-WH] The payment renewed a cancelled subscription org=%s", org_id)
+    except Exception as e:
+        logger.warning("[PAYPLUS-WH] Renewed-after-cancel audit event failed for org=%s: %s", org_id, e)
     try:
         from contractor_ops.invoicing import generate_invoice
         period = datetime.now(timezone.utc).strftime("%Y-%m")

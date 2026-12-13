@@ -1225,7 +1225,7 @@ export default function OrgBillingPage() {
             </div>
             {paidAhead && (
               <p className="text-sm font-medium text-slate-700 text-center">
-                {`המנוי בתוקף עד ${paidAhead.toLocaleDateString('he-IL')}. התשלום הזה הוא עבור החודש העוקב.`}
+                {`המנוי בתוקף עד ${paidAhead.toLocaleDateString('he-IL')}. ${sub?.cancelled_at ? 'התשלום הזה מחדש את המנוי, והחיוב החודשי האוטומטי חוזר.' : 'התשלום הזה הוא עבור החודש העוקב.'}`}
               </p>
             )}
             {(() => {
