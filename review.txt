@@ -28256,3 +28256,363 @@ V4  (nothing to answer)
 V5
 ================================================================================
 AWAITING ZAHI APPROVAL - DO NOT DEPLOY
+
+#650-e (12.12)
+================================================================================
+Spec: #650-e - A payment by card after a cancellation renews the subscription
+Plan: #694 (approved). Backend: 1 NEW module, 1 NEW test file, 1 file EDITED in three places. Frontend: 1 file EDITED in one place. 0 deleted.
+
+--------------------------------------------------------------------------------
+STEP 0 (before any edit; read-only, no git)
+--------------------------------------------------------------------------------
+$ wc -c review.txt
+1705531 review.txt   (expected 1705531; < 2 MB)
+review.txt sha256 before: 1a7bed9d27cd246444e4d3b10ad8bb37da09940084f02fd261c5ab4d3ebd8439
+
+Spec file as received:
+57629 attached_assets/Pasted--650-e-A-payment-by-card-after-a-cancellation-renews-th_1797141813960.txt
+888 attached_assets/Pasted--650-e-A-payment-by-card-after-a-cancellation-renews-th_1797141813960.txt
+d40616e8df7a902bbc75bdbb3fd98ece  attached_assets/Pasted--650-e-A-payment-by-card-after-a-cancellation-renews-th_1797141813960.txt
+$ tail -3
+--------------------------------------------------------------------------------
+END OF SPEC #650-e
+--------------------------------------------------------------------------------
+
+CONTEXT files with expected values (md5sum, wc -l, wc -c):
+831f845f06d6633f337ced3a40d996d2  backend/contractor_ops/billing_router.py   2079 lines   95415 bytes   (expected: same)
+14dfc7b4fcfa228bacce529c306a99e8  frontend/src/pages/OrgBillingPage.js   2339 lines   118719 bytes   (expected: same)
+157820da7ed4afe733ca006c90ace95c  backend/contractor_ops/billing.py   2217 lines   83400 bytes   (expected: same)
+83ffb0a0490666111d95fa890d769f51  frontend/src/utils/subscriptionRenewal.js   21 lines   1509 bytes   (expected: same)
+ebfb0017794505ae2f25a01417db6541  frontend/src/utils/__tests__/subscriptionRenewal.test.js   139 lines   8135 bytes   (expected: same)
+(billing_router.py and OrgBillingPage.js read from the copies kept under /tmp/batch650e/before/, md5 equal to the files at STEP 0)
+
+The ten facts of CONTEXT:
+$ grep -n '' backend/contractor_ops/billing_router.py | sed -n '4p;5p;6p;1444p;1445p;1526p;1649p;1650p;1656p;1661p;1666p;1667p;1668p;1669p;1672p;1677p;1684p;1685p;1686p;1687p;1707p'
+4:from contractor_ops.router import get_db, get_current_user, _is_super_admin, logger
+5:from contractor_ops.billing import get_billing_info
+6:from config import CRON_SECRET
+1444:@router.post("/billing/webhook/payplus")
+1445:async def billing_webhook_payplus(request: Request):
+1526:    sub = await db.subscriptions.find_one({'payplus_page_request_uid': lookup_uid}, {'_id': 0})
+1649:    await db.subscriptions.update_one(
+1650:        {'org_id': org_id},
+1656:                'auto_renew': True,
+1661:            '$unset': {
+1666:                'checkout_created_at': '',
+1667:            },
+1668:        }
+1669:    )
+1672:    await db.audit_events.insert_one({
+1677:        'action': 'billing_mark_paid',
+1684:        },
+1685:    })
+1686:    try:
+1687:        from contractor_ops.invoicing import generate_invoice
+1707:    return {"status": "ok"}
+$ grep -n '' frontend/src/pages/OrgBillingPage.js | sed -n '11p;178p;190p;191p;1221p;1226p;1227p;1228p;1229p;1230p;1473p;1474p'
+11:import { hasActiveAutoRenew, paidAheadUntil } from '../utils/subscriptionRenewal';
+178:  const sub = data?.subscription;
+190:  const autoRenewActive = hasActiveAutoRenew(sub);
+191:  const paidAhead = paidAheadUntil(sub);
+1221:          {!autoRenewActive && (<>
+1226:            {paidAhead && (
+1227:              <p className="text-sm font-medium text-slate-700 text-center">
+1228:                {`המנוי בתוקף עד ${paidAhead.toLocaleDateString('he-IL')}. התשלום הזה הוא עבור החודש העוקב.`}
+1229:              </p>
+1230:            )}
+1473:            const isCancelledActive = !!sub?.cancelled_at && expiresAtDate && expiresAtDate > now;
+1474:            const isActive = subStatus === 'active' && !sub?.cancelled_at && paidUntilDate && paidUntilDate > now;
+grep -c 'cancel_mark\|renewed_after_cancel\|renewed_event' billing_router.py   -> 0
+grep -n 'cancelled_at' billing_router.py | cut -d: -f1   -> 1944, 1947, 1950, 1964, 2002, 2028, 2050
+grep -n "'auto_renew': True," billing_router.py | cut -d: -f1   -> 1656, 2049
+grep -nF "{'status': {'$in': ['active', 'past_due']}, 'auto_renew': True}," billing_router.py | cut -d: -f1   -> 937
+grep -cF "'cancelled_at': effective_sub.get('cancelled_at')," billing.py   -> 1
+grep -n 'paidAhead' OrgBillingPage.js | cut -d: -f1   -> 11, 191, 1226, 1228
+grep -cF 'התשלום הזה הוא עבור החודש העוקב' OrgBillingPage.js   -> 1
+grep -cF 'התשלום הזה מחדש את המנוי' OrgBillingPage.js   -> 0
+-> all ten as written.
+
+The two report-only items:
+grep -c 'cancelled_at' OrgBillingPage.js   -> C1 = 2
+$ grep -rl 'cancelled_at' backend frontend/src --include='*.py' --include='*.js' | LC_ALL=C sort   (as printed at STEP 0)
+backend/contractor_ops/billing.py
+backend/contractor_ops/billing_router.py
+backend/contractor_ops/ownership_transfer.py
+backend/tests/test_subscription_cancellation.py
+frontend/src/pages/OrgBillingPage.js
+frontend/src/utils/__tests__/subscriptionRenewal.test.js
+frontend/src/utils/subscriptionRenewal.js
+
+$ ls of the two new paths (at STEP 0)
+ls: cannot access 'backend/contractor_ops/cancel_mark.py': No such file or directory
+ls: cannot access 'backend/tests/test_cancel_mark.py': No such file or directory
+$ grep -rl 'cancel_mark\|renewed_after_cancel' backend --include='*.py'
+(no output; exit 1) -> finds nothing, as expected. backend/contractor_ops/__init__.py exists (not touched).
+
+Copies kept: /tmp/batch650e/before/billing_router.py (md5 831f845f06d6633f337ced3a40d996d2), /tmp/batch650e/before/OrgBillingPage.js (md5 14dfc7b4fcfa228bacce529c306a99e8).
+Tree md5 list taken: 2514 files (frontend/ + backend/, excluding node_modules, __pycache__, *.pyc, .pytest_cache and frontend/build/).
+
+Extraction: F1-F2 extracted by script to /tmp/batch650e/new/, checked there (md5 = T1, lines, bytes, 0 tabs, 0 trailing
+spaces, 0 CR, plain ASCII, one final newline), then copied into place:
+01d3820ebf6f81681eea156c87abef33  cancel_mark.py
+9d8efa1c259af857ccf7ce071db7a5fb  test_cancel_mark.py
+   48  2185 cancel_mark.py
+  346 15034 test_cancel_mark.py
+  394 17219 total
+E1-E3: made in billing_router.py from E3 up to E1, then E4 in OrgBillingPage.js, with the editing tool; before each one the
+'as it is' line(s) were checked at their line number (all four exact).
+
+================================================================================
+V1  THE CODE
+================================================================================
+$ diff -U0 /tmp/batch650e/before/billing_router.py backend/contractor_ops/billing_router.py
+--- /tmp/batch650e/before/billing_router.py	2026-09-23 15:37:24.716858555 +0000
++++ backend/contractor_ops/billing_router.py	2026-12-13 06:11:07.765672315 +0000
+@@ -5,0 +6 @@
++from contractor_ops.cancel_mark import cancel_mark_unset, renewed_after_cancel_event
+@@ -1666,0 +1668 @@
++                **cancel_mark_unset(),
+@@ -1685,0 +1688,7 @@
++    try:
++        renewed_event = renewed_after_cancel_event(sub, org_id, now_iso, paid_until, transaction_uid)
++        if renewed_event:
++            await db.audit_events.insert_one(renewed_event)
++            logger.info("[PAYPLUS-WH] The payment renewed a cancelled subscription org=%s", org_id)
++    except Exception as e:
++        logger.warning("[PAYPLUS-WH] Renewed-after-cancel audit event failed for org=%s: %s", org_id, e)
+(from its third line on: cmp with block D1 - identical)
+
+$ diff -U0 /tmp/batch650e/before/OrgBillingPage.js frontend/src/pages/OrgBillingPage.js
+--- /tmp/batch650e/before/OrgBillingPage.js	2026-12-12 15:37:19.673299214 +0000
++++ frontend/src/pages/OrgBillingPage.js	2026-12-13 06:11:09.513672315 +0000
+@@ -1228 +1228 @@
+-                {`המנוי בתוקף עד ${paidAhead.toLocaleDateString('he-IL')}. התשלום הזה הוא עבור החודש העוקב.`}
++                {`המנוי בתוקף עד ${paidAhead.toLocaleDateString('he-IL')}. ${sub?.cancelled_at ? 'התשלום הזה מחדש את המנוי, והחיוב החודשי האוטומטי חוזר.' : 'התשלום הזה הוא עבור החודש העוקב.'}`}
+(from its third line on: cmp with block D2 - identical)
+
+$ diff -u /tmp/batch650e/before/billing_router.py backend/contractor_ops/billing_router.py
+--- /tmp/batch650e/before/billing_router.py	2026-09-23 15:37:24.716858555 +0000
++++ backend/contractor_ops/billing_router.py	2026-12-13 06:11:07.765672315 +0000
+@@ -3,6 +3,7 @@
+ 
+ from contractor_ops.router import get_db, get_current_user, _is_super_admin, logger
+ from contractor_ops.billing import get_billing_info
++from contractor_ops.cancel_mark import cancel_mark_unset, renewed_after_cancel_event
+ from config import CRON_SECRET
+ 
+ router = APIRouter(prefix="/api")
+@@ -1664,6 +1665,7 @@
+                 'payplus_page_request_uid': '',
+                 'payplus_payment_link': '',
+                 'checkout_created_at': '',
++                **cancel_mark_unset(),
+             },
+         }
+     )
+@@ -1684,6 +1686,13 @@
+         },
+     })
+     try:
++        renewed_event = renewed_after_cancel_event(sub, org_id, now_iso, paid_until, transaction_uid)
++        if renewed_event:
++            await db.audit_events.insert_one(renewed_event)
++            logger.info("[PAYPLUS-WH] The payment renewed a cancelled subscription org=%s", org_id)
++    except Exception as e:
++        logger.warning("[PAYPLUS-WH] Renewed-after-cancel audit event failed for org=%s: %s", org_id, e)
++    try:
+         from contractor_ops.invoicing import generate_invoice
+         period = datetime.now(timezone.utc).strftime("%Y-%m")
+         paid_amount = float(verified_tx.get("amount", 0) or body.get("transaction", {}).get("amount", 0) or 0)
+
+$ diff -u /tmp/batch650e/before/OrgBillingPage.js frontend/src/pages/OrgBillingPage.js
+--- /tmp/batch650e/before/OrgBillingPage.js	2026-12-12 15:37:19.673299214 +0000
++++ frontend/src/pages/OrgBillingPage.js	2026-12-13 06:11:09.513672315 +0000
+@@ -1225,7 +1225,7 @@
+             </div>
+             {paidAhead && (
+               <p className="text-sm font-medium text-slate-700 text-center">
+-                {`המנוי בתוקף עד ${paidAhead.toLocaleDateString('he-IL')}. התשלום הזה הוא עבור החודש העוקב.`}
++                {`המנוי בתוקף עד ${paidAhead.toLocaleDateString('he-IL')}. ${sub?.cancelled_at ? 'התשלום הזה מחדש את המנוי, והחיוב החודשי האוטומטי חוזר.' : 'התשלום הזה הוא עבור החודש העוקב.'}`}
+               </p>
+             )}
+             {(() => {
+
+NEW FILE backend/contractor_ops/cancel_mark.py - first 12 lines:
+"""A payment made after a cancellation renews the subscription (#650-e).
+
+The cancel route (POST /billing/org/{org_id}/cancel) marks a subscription with three fields: cancelled_at,
+cancelled_reason and expires_at. The reactivate route removes the three. From #650-e on a payment that arrives
+through the PayPlus webhook removes them too. That webhook already sets auto_renew to True, so the customer who
+paid is subscribed again and is charged every month; with the mark left in place the billing page went on
+telling him that his subscription is cancelled and that no further charge will be made.
+
+Pure: no database, no network, nothing of the routers is imported. The webhook hands in what it holds.
+"""
+import uuid
+
+$ wc -l / wc -c / md5sum
+48 backend/contractor_ops/cancel_mark.py
+2185 backend/contractor_ops/cancel_mark.py
+01d3820ebf6f81681eea156c87abef33  backend/contractor_ops/cancel_mark.py
+
+NEW FILE backend/tests/test_cancel_mark.py - first 12 lines:
+"""#650-e - a payment made after a cancellation renews the subscription.
+
+The helper (contractor_ops/cancel_mark.py) is pure. The PayPlus webhook is not run here: its hookup in
+contractor_ops/billing_router.py is read as text (ast). No test needs a database or the network.
+Run: cd backend && python3 -m pytest tests/test_cancel_mark.py -q
+"""
+import ast
+import copy
+import uuid
+from pathlib import Path
+
+import pytest
+$ wc -l / wc -c / md5sum
+346 backend/tests/test_cancel_mark.py
+15034 backend/tests/test_cancel_mark.py
+9d8efa1c259af857ccf7ce071db7a5fb  backend/tests/test_cancel_mark.py
+
+================================================================================
+V2  LINES ADDED / REMOVED (no git)
+================================================================================
+cancel_mark.py NEW +48
+test_cancel_mark.py NEW +346
+billing_router.py +9/-0 (2079 -> 2088 lines, 95415 -> 95968 bytes)
+OrgBillingPage.js +1/-1 (2339 lines, 118719 -> 118847 bytes)
+Expected: cancel_mark.py NEW +48; test_cancel_mark.py NEW +346; billing_router.py +9/-0 (2079 -> 2088 lines, 95415 -> 95968 bytes); OrgBillingPage.js +1/-1 (2339 lines, 118719 -> 118847 bytes).
+
+================================================================================
+V3  WHAT WAS RUN
+================================================================================
+== T1 md5sum
+01d3820ebf6f81681eea156c87abef33  backend/contractor_ops/cancel_mark.py
+9d8efa1c259af857ccf7ce071db7a5fb  backend/tests/test_cancel_mark.py
+e7d3732facde2c897b60756e4be7d11b  backend/contractor_ops/billing_router.py
+157820da7ed4afe733ca006c90ace95c  backend/contractor_ops/billing.py
+83ffb0a0490666111d95fa890d769f51  frontend/src/utils/subscriptionRenewal.js
+ebfb0017794505ae2f25a01417db6541  frontend/src/utils/__tests__/subscriptionRenewal.test.js
+f71758b6c6107deac838b18eb0089143  frontend/src/pages/OrgBillingPage.js
+backend/contractor_ops/cancel_mark.py: OK
+backend/tests/test_cancel_mark.py: OK
+backend/contractor_ops/billing_router.py: OK
+backend/contractor_ops/billing.py: OK
+frontend/src/utils/subscriptionRenewal.js: OK
+frontend/src/utils/__tests__/subscriptionRenewal.test.js: OK
+md5sum -c (6 expected) exit: 0
+
+== T2 wc -l / wc -c
+    48 backend/contractor_ops/cancel_mark.py
+   346 backend/tests/test_cancel_mark.py
+  2088 backend/contractor_ops/billing_router.py
+  2339 frontend/src/pages/OrgBillingPage.js
+  4821 total
+  2185 backend/contractor_ops/cancel_mark.py
+ 15034 backend/tests/test_cancel_mark.py
+ 95968 backend/contractor_ops/billing_router.py
+118847 frontend/src/pages/OrgBillingPage.js
+232034 total
+
+== T3
+T3.1
+@@ -5,0 +6 @@
++from contractor_ops.cancel_mark import cancel_mark_unset, renewed_after_cancel_event
+@@ -1666,0 +1668 @@
++                **cancel_mark_unset(),
+@@ -1685,0 +1688,7 @@
++    try:
++        renewed_event = renewed_after_cancel_event(sub, org_id, now_iso, paid_until, transaction_uid)
++        if renewed_event:
++            await db.audit_events.insert_one(renewed_event)
++            logger.info("[PAYPLUS-WH] The payment renewed a cancelled subscription org=%s", org_id)
++    except Exception as e:
++        logger.warning("[PAYPLUS-WH] Renewed-after-cancel audit event failed for org=%s: %s", org_id, e)
+cmp with block D1: identical
+T3.2
+@@ -1228 +1228 @@
+-                {`המנוי בתוקף עד ${paidAhead.toLocaleDateString('he-IL')}. התשלום הזה הוא עבור החודש העוקב.`}
++                {`המנוי בתוקף עד ${paidAhead.toLocaleDateString('he-IL')}. ${sub?.cancelled_at ? 'התשלום הזה מחדש את המנוי, והחיוב החודשי האוטומטי חוזר.' : 'התשלום הזה הוא עבור החודש העוקב.'}`}
+cmp with block D2: identical
+T3.3
+backend/contractor_ops/billing_router.py
+backend/contractor_ops/cancel_mark.py
+backend/tests/test_cancel_mark.py
+T3.4
+6
+1668
+1689
+1690
+1691
+T3.5
+1953
+1956
+1959
+1973
+2011
+2037
+2059
+T3.6
+1657
+2058
+T3.7
+938
+T3.8
+1
+T3.9
+2
+T3.10
+1228
+T3.11
+1
+T3.12
+3
+(C1 = 2 -> expected 3)
+
+== T4
+compileall exit: 0
+
+== T5
+$ python3 --version
+Python 3.11.14
+$ python3 -c "import pytest; print(pytest.__version__)"
+9.0.2
+$ cd backend && python3 -m pytest tests/test_cancel_mark.py -q
+33 passed in 3.75s
+
+== T6
+$ cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch650e/verified-build npm run build
+Compiled successfully.
+(no warning printed)
+$ find /tmp/batch650e/verified-build -type f | wc -l
+350
+main JS: main.efa71caf.js
+Browser: not run - local harness
+
+== T7 tree check (md5 of every file under frontend/ and backend/, excluding node_modules, __pycache__, *.pyc, .pytest_cache, frontend/build/)
+files before: 2514
+files after:  2516
+changed  backend/contractor_ops/billing_router.py
+added    backend/contractor_ops/cancel_mark.py
+added    backend/tests/test_cancel_mark.py
+changed  frontend/src/pages/OrgBillingPage.js
+differ: 4 (added 2, changed 2, removed 0)
+(STEP 0 count 2514 + 2 = 2516.)
+
+== T8 files created or edited in this run
+Created: backend/contractor_ops/cancel_mark.py
+Created: backend/tests/test_cancel_mark.py
+Edited:  backend/contractor_ops/billing_router.py   (md5 after: e7d3732facde2c897b60756e4be7d11b)
+Edited:  frontend/src/pages/OrgBillingPage.js   (md5 after: f71758b6c6107deac838b18eb0089143)
+Created: attached_assets/batch650e-review-section.txt (this file)
+Scratch: /tmp/batch650e (before/, new/, verified-build/, md5 lists, D1/D2, logs)
+review.txt after: 1705531 bytes, sha256 1a7bed9d27cd246444e4d3b10ad8bb37da09940084f02fd261c5ab4d3ebd8439 (identical to before).
+No git commands, no deploy, deploy.sh not run, no .env edit, no Replit Secret, no database change.
+
+================================================================================
+V4  (nothing to answer)
+================================================================================
+
+================================================================================
+V5
+================================================================================
+AWAITING ZAHI APPROVAL - DO NOT DEPLOY
