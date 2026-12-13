@@ -35,6 +35,65 @@ def _redact(url: str) -> str:
     return url.split("/api/v1")[-1] if "/api/v1" in url else url
 
 
+GI_TOKEN_GRANT_TYPE = "client_credentials"
+GI_EXPIRES_IS_A_TIME_ABOVE = 1_000_000_000
+
+
+def _token_request_body(key_id: str, secret: str) -> dict:
+    """The body of the get-token call. Since morning's API update it also carries grant_type."""
+    return {"id": key_id, "secret": secret, "grant_type": GI_TOKEN_GRANT_TYPE}
+
+
+def _is_number(value) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _read_token_response(data, now: float) -> tuple:
+    """(token, expires_at) from the answer of the get-token call, in either shape:
+    token + expires, or access_token + expires_in. expires is a time (seconds since 1970) when it is above
+    GI_EXPIRES_IS_A_TIME_ABOVE and a number of seconds from now otherwise; expires_in is seconds from now.
+    expires_at is 0 when the answer gives no usable expiry: the token is then not kept for the next call."""
+    if not isinstance(data, dict):
+        return "", 0
+    token = data.get("token") or data.get("access_token")
+    if not isinstance(token, str):
+        return "", 0
+    expires = data.get("expires")
+    expires_in = data.get("expires_in")
+    if _is_number(expires) and expires > 0:
+        return token, (expires if expires > GI_EXPIRES_IS_A_TIME_ABOVE else now + expires)
+    if _is_number(expires_in) and expires_in > 0:
+        return token, now + expires_in
+    return token, 0
+
+
+def _answer_json(resp):
+    """The JSON of an answer, or None when it has none. Never raises."""
+    try:
+        return resp.json()
+    except Exception:
+        return None
+
+
+def _auth_refusal_detail(data) -> str:
+    """What morning answered when it refused the get-token call, short, for the log."""
+    if not isinstance(data, dict):
+        return ""
+    parts = []
+    for key in ("errorCode", "errorMessage", "error", "error_description", "message"):
+        value = data.get(key)
+        if value is not None and value != "":
+            parts.append(f"{key}={str(value)[:120]}")
+    return " ".join(parts)
+
+
+def _answer_fields(data) -> str:
+    """The names of the fields of an answer, never their values. For the log."""
+    if not isinstance(data, dict):
+        return type(data).__name__
+    return ",".join(sorted(str(k) for k in data)[:12])
+
+
 async def get_token() -> str:
     global _cached_token, _cached_token_expires
 
@@ -43,7 +102,7 @@ async def get_token() -> str:
 
     base_url, key_id, secret = _get_config()
     url = f"{base_url}/account/token"
-    payload = {"id": key_id, "secret": secret}
+    payload = _token_request_body(key_id, secret)
 
     async with httpx.AsyncClient(timeout=15) as client:
         try:
@@ -52,19 +111,21 @@ async def get_token() -> str:
             logger.error("[GI] Auth request failed: %s", type(exc).__name__)
             raise GreenInvoiceError(f"Auth request failed: {type(exc).__name__}")
 
-    if resp.status_code != 200:
-        logger.error("[GI] Auth failed: status=%d", resp.status_code)
-        raise GreenInvoiceError("Auth failed", status_code=resp.status_code)
+    data = _answer_json(resp)
+    if not 200 <= resp.status_code < 300:
+        detail = _auth_refusal_detail(data).replace(secret, "***")
+        logger.error("[GI] Auth failed: status=%d %s", resp.status_code, detail)
+        raise GreenInvoiceError(f"Auth failed: {detail}" if detail else "Auth failed", status_code=resp.status_code)
 
-    data = resp.json()
-    token = data.get("token")
-    expires = data.get("expires", 0)
+    token, expires_at = _read_token_response(data, time.time())
     if not token:
-        raise GreenInvoiceError("Auth response missing token")
+        fields = _answer_fields(data)
+        logger.error("[GI] Auth response missing token: status=%d fields=%s", resp.status_code, fields)
+        raise GreenInvoiceError(f"Auth response missing token (fields: {fields})")
 
     _cached_token = token
-    _cached_token_expires = expires - GI_TOKEN_SAFETY_MARGIN
-    logger.info("[GI] Token refreshed, expires in %ds", expires - int(time.time()))
+    _cached_token_expires = expires_at - GI_TOKEN_SAFETY_MARGIN if expires_at else 0
+    logger.info("[GI] Token refreshed, expires in %ds", int(expires_at - time.time()) if expires_at else 0)
     return token
 
 
