@@ -28616,3 +28616,527 @@ V4  (nothing to answer)
 V5
 ================================================================================
 AWAITING ZAHI APPROVAL - DO NOT DEPLOY
+
+#650-g (13.12)
+================================================================================
+Spec: #650-g - The get-token call to morning (Green Invoice) in the structure its API asks for now
+Plan: #695 (approved). Backend: 1 NEW test file, 1 file EDITED in three places. Frontend: nothing. 0 deleted.
+
+--------------------------------------------------------------------------------
+STEP 0 (before any edit; read-only, no git)
+--------------------------------------------------------------------------------
+$ wc -c review.txt
+1723391 review.txt   (expected 1723391; < 2 MB)
+review.txt sha256 before: c66272e3cdc7348a6dda37026ec6383c6f80c891a294b6d210f144900c928939
+
+Spec file as received:
+58271 attached_assets/Pasted--650-g-The-get-token-call-to-morning-Green-Invoice-in-t_1797154333979.txt
+1038 attached_assets/Pasted--650-g-The-get-token-call-to-morning-Green-Invoice-in-t_1797154333979.txt
+1eb9fa8c88f5970e0df2778e1e336846  attached_assets/Pasted--650-g-The-get-token-call-to-morning-Green-Invoice-in-t_1797154333979.txt
+$ tail -3
+--------------------------------------------------------------------------------
+END OF SPEC #650-g
+--------------------------------------------------------------------------------
+
+CONTEXT file with expected values (md5sum, wc -l, wc -c):
+2568294ddd635b5d6babe2cc183559b5  backend/contractor_ops/green_invoice_service.py   335 lines   10544 bytes   (expected: same)
+(read from the copy kept under /tmp/batch650g/before/, md5 equal to the file at STEP 0)
+
+The nine facts of CONTEXT:
+$ grep -n '' backend/contractor_ops/green_invoice_service.py | sed -n '8p;12p;23p;24p;27p;28p;34p;38p;39p;41p;44p;45p;46p;48p;50p;51p;52p;53p;55p;56p;57p;58p;59p;60p;61p;62p;63p;64p;65p;66p;67p;68p;71p;74p;88p;92p'
+8:import httpx
+12:GI_TOKEN_SAFETY_MARGIN = 120
+23:_cached_token: Optional[str] = None
+24:_cached_token_expires: float = 0
+27:def _get_config():
+28:    from config import GI_BASE_URL, GI_API_KEY_ID, GI_API_SECRET
+34:def _redact(url: str) -> str:
+38:async def get_token() -> str:
+39:    global _cached_token, _cached_token_expires
+41:    if _cached_token and time.time() < _cached_token_expires:
+44:    base_url, key_id, secret = _get_config()
+45:    url = f"{base_url}/account/token"
+46:    payload = {"id": key_id, "secret": secret}
+48:    async with httpx.AsyncClient(timeout=15) as client:
+50:            resp = await client.post(url, json=payload)
+51:        except httpx.RequestError as exc:
+52:            logger.error("[GI] Auth request failed: %s", type(exc).__name__)
+53:            raise GreenInvoiceError(f"Auth request failed: {type(exc).__name__}")
+55:    if resp.status_code != 200:
+56:        logger.error("[GI] Auth failed: status=%d", resp.status_code)
+57:        raise GreenInvoiceError("Auth failed", status_code=resp.status_code)
+58:
+59:    data = resp.json()
+60:    token = data.get("token")
+61:    expires = data.get("expires", 0)
+62:    if not token:
+63:        raise GreenInvoiceError("Auth response missing token")
+64:
+65:    _cached_token = token
+66:    _cached_token_expires = expires - GI_TOKEN_SAFETY_MARGIN
+67:    logger.info("[GI] Token refreshed, expires in %ds", expires - int(time.time()))
+68:    return token
+71:async def _request(method: str, path: str, json_body: dict = None, retry_on_5xx: bool = True) -> dict:
+74:    token = await get_token()
+88:            if resp.status_code == 401:
+92:                token = await get_token()
+(36 lines; diff against the spec's list: identical)
+grep -c 'grant_type\|access_token\|expires_in\|client_credentials'   -> 0
+grep -c '_token_request_body\|...\|GI_EXPIRES_IS_A_TIME_ABOVE'   -> 0
+grep -n 'get_token' | cut -d: -f1   -> 38, 74, 92
+grep -n '/account/token' | cut -d: -f1   -> 45
+grep -n '_cached_token_expires' | cut -d: -f1   -> 24, 39, 41, 66, 89, 91
+grep -c '^def \|^async def '   -> 13
+grep -cE '^(import|from) '   -> 7
+grep -c '"secret"'   -> 1
+-> all nine as written.
+
+The four report-only items:
+$ grep -rn 'account/token\|grant_type' backend --include='*.py' | grep -v '^backend/contractor_ops/green_invoice_service.py:'   (at STEP 0)
+(no output; exit 1)
+$ grep -rl 'green_invoice_service' backend --include='*.py' | LC_ALL=C sort   (at STEP 0)
+backend/contractor_ops/billing_router.py
+backend/contractor_ops/invoicing.py
+backend/tests/test_invoice_guard_phase_b.py
+$ python3 -c "import httpx; print(httpx.__version__)"
+0.28.1
+$ wc -c backend/contractor_ops/__init__.py
+0 backend/contractor_ops/__init__.py
+
+$ ls of the new path (at STEP 0)
+ls: cannot access 'backend/tests/test_green_invoice_token.py': No such file or directory
+$ grep -rl 'test_green_invoice_token\|_token_request_body' backend --include='*.py'
+(no output; exit 1) -> finds nothing, as expected.
+The GI settings were not read or printed; no call to morning was made.
+
+Copy kept: /tmp/batch650g/before/green_invoice_service.py (md5 2568294ddd635b5d6babe2cc183559b5).
+Tree md5 list taken: 2516 files (frontend/ + backend/, excluding node_modules, __pycache__, *.pyc, .pytest_cache and frontend/build/).
+
+Extraction: F1 extracted by script to /tmp/batch650g/new/, checked there (md5 = T1, lines, bytes, 0 tabs, 0 trailing
+spaces, 0 CR, plain ASCII, one final newline), then copied into place:
+5eb7860e0ed9aeb27f81d3eb33f4f3f9  test_green_invoice_token.py
+  453 18973 test_green_invoice_token.py
+E1-E3: made from E3 up to E1 with the editing tool; before each one the 'as it is' line(s) were checked at their line
+number(s) (all three exact).
+
+================================================================================
+V1  THE CODE
+================================================================================
+$ diff -U0 /tmp/batch650g/before/green_invoice_service.py backend/contractor_ops/green_invoice_service.py
+--- /tmp/batch650g/before/green_invoice_service.py	2026-09-23 15:37:24.804858555 +0000
++++ backend/contractor_ops/green_invoice_service.py	2026-12-13 09:41:16.033985305 +0000
+@@ -37,0 +38,59 @@
++GI_TOKEN_GRANT_TYPE = "client_credentials"
++GI_EXPIRES_IS_A_TIME_ABOVE = 1_000_000_000
++
++
++def _token_request_body(key_id: str, secret: str) -> dict:
++    """The body of the get-token call. Since morning's API update it also carries grant_type."""
++    return {"id": key_id, "secret": secret, "grant_type": GI_TOKEN_GRANT_TYPE}
++
++
++def _is_number(value) -> bool:
++    return isinstance(value, (int, float)) and not isinstance(value, bool)
++
++
++def _read_token_response(data, now: float) -> tuple:
++    """(token, expires_at) from the answer of the get-token call, in either shape:
++    token + expires, or access_token + expires_in. expires is a time (seconds since 1970) when it is above
++    GI_EXPIRES_IS_A_TIME_ABOVE and a number of seconds from now otherwise; expires_in is seconds from now.
++    expires_at is 0 when the answer gives no usable expiry: the token is then not kept for the next call."""
++    if not isinstance(data, dict):
++        return "", 0
++    token = data.get("token") or data.get("access_token")
++    if not isinstance(token, str):
++        return "", 0
++    expires = data.get("expires")
++    expires_in = data.get("expires_in")
++    if _is_number(expires) and expires > 0:
++        return token, (expires if expires > GI_EXPIRES_IS_A_TIME_ABOVE else now + expires)
++    if _is_number(expires_in) and expires_in > 0:
++        return token, now + expires_in
++    return token, 0
++
++
++def _answer_json(resp):
++    """The JSON of an answer, or None when it has none. Never raises."""
++    try:
++        return resp.json()
++    except Exception:
++        return None
++
++
++def _auth_refusal_detail(data) -> str:
++    """What morning answered when it refused the get-token call, short, for the log."""
++    if not isinstance(data, dict):
++        return ""
++    parts = []
++    for key in ("errorCode", "errorMessage", "error", "error_description", "message"):
++        value = data.get(key)
++        if value is not None and value != "":
++            parts.append(f"{key}={str(value)[:120]}")
++    return " ".join(parts)
++
++
++def _answer_fields(data) -> str:
++    """The names of the fields of an answer, never their values. For the log."""
++    if not isinstance(data, dict):
++        return type(data).__name__
++    return ",".join(sorted(str(k) for k in data)[:12])
++
++
+@@ -46 +105 @@
+-    payload = {"id": key_id, "secret": secret}
++    payload = _token_request_body(key_id, secret)
+@@ -55,7 +114,7 @@
+-    if resp.status_code != 200:
+-        logger.error("[GI] Auth failed: status=%d", resp.status_code)
+-        raise GreenInvoiceError("Auth failed", status_code=resp.status_code)
+-
+-    data = resp.json()
+-    token = data.get("token")
+-    expires = data.get("expires", 0)
++    data = _answer_json(resp)
++    if not 200 <= resp.status_code < 300:
++        detail = _auth_refusal_detail(data).replace(secret, "***")
++        logger.error("[GI] Auth failed: status=%d %s", resp.status_code, detail)
++        raise GreenInvoiceError(f"Auth failed: {detail}" if detail else "Auth failed", status_code=resp.status_code)
++
++    token, expires_at = _read_token_response(data, time.time())
+@@ -63 +122,3 @@
+-        raise GreenInvoiceError("Auth response missing token")
++        fields = _answer_fields(data)
++        logger.error("[GI] Auth response missing token: status=%d fields=%s", resp.status_code, fields)
++        raise GreenInvoiceError(f"Auth response missing token (fields: {fields})")
+@@ -66,2 +127,2 @@
+-    _cached_token_expires = expires - GI_TOKEN_SAFETY_MARGIN
+-    logger.info("[GI] Token refreshed, expires in %ds", expires - int(time.time()))
++    _cached_token_expires = expires_at - GI_TOKEN_SAFETY_MARGIN if expires_at else 0
++    logger.info("[GI] Token refreshed, expires in %ds", int(expires_at - time.time()) if expires_at else 0)
+(from its third line on: cmp with block D - identical)
+
+$ diff -u /tmp/batch650g/before/green_invoice_service.py backend/contractor_ops/green_invoice_service.py
+--- /tmp/batch650g/before/green_invoice_service.py	2026-09-23 15:37:24.804858555 +0000
++++ backend/contractor_ops/green_invoice_service.py	2026-12-13 09:41:16.033985305 +0000
+@@ -35,6 +35,65 @@
+     return url.split("/api/v1")[-1] if "/api/v1" in url else url
+ 
+ 
++GI_TOKEN_GRANT_TYPE = "client_credentials"
++GI_EXPIRES_IS_A_TIME_ABOVE = 1_000_000_000
++
++
++def _token_request_body(key_id: str, secret: str) -> dict:
++    """The body of the get-token call. Since morning's API update it also carries grant_type."""
++    return {"id": key_id, "secret": secret, "grant_type": GI_TOKEN_GRANT_TYPE}
++
++
++def _is_number(value) -> bool:
++    return isinstance(value, (int, float)) and not isinstance(value, bool)
++
++
++def _read_token_response(data, now: float) -> tuple:
++    """(token, expires_at) from the answer of the get-token call, in either shape:
++    token + expires, or access_token + expires_in. expires is a time (seconds since 1970) when it is above
++    GI_EXPIRES_IS_A_TIME_ABOVE and a number of seconds from now otherwise; expires_in is seconds from now.
++    expires_at is 0 when the answer gives no usable expiry: the token is then not kept for the next call."""
++    if not isinstance(data, dict):
++        return "", 0
++    token = data.get("token") or data.get("access_token")
++    if not isinstance(token, str):
++        return "", 0
++    expires = data.get("expires")
++    expires_in = data.get("expires_in")
++    if _is_number(expires) and expires > 0:
++        return token, (expires if expires > GI_EXPIRES_IS_A_TIME_ABOVE else now + expires)
++    if _is_number(expires_in) and expires_in > 0:
++        return token, now + expires_in
++    return token, 0
++
++
++def _answer_json(resp):
++    """The JSON of an answer, or None when it has none. Never raises."""
++    try:
++        return resp.json()
++    except Exception:
++        return None
++
++
++def _auth_refusal_detail(data) -> str:
++    """What morning answered when it refused the get-token call, short, for the log."""
++    if not isinstance(data, dict):
++        return ""
++    parts = []
++    for key in ("errorCode", "errorMessage", "error", "error_description", "message"):
++        value = data.get(key)
++        if value is not None and value != "":
++            parts.append(f"{key}={str(value)[:120]}")
++    return " ".join(parts)
++
++
++def _answer_fields(data) -> str:
++    """The names of the fields of an answer, never their values. For the log."""
++    if not isinstance(data, dict):
++        return type(data).__name__
++    return ",".join(sorted(str(k) for k in data)[:12])
++
++
+ async def get_token() -> str:
+     global _cached_token, _cached_token_expires
+ 
+@@ -43,7 +102,7 @@
+ 
+     base_url, key_id, secret = _get_config()
+     url = f"{base_url}/account/token"
+-    payload = {"id": key_id, "secret": secret}
++    payload = _token_request_body(key_id, secret)
+ 
+     async with httpx.AsyncClient(timeout=15) as client:
+         try:
+@@ -52,19 +111,21 @@
+             logger.error("[GI] Auth request failed: %s", type(exc).__name__)
+             raise GreenInvoiceError(f"Auth request failed: {type(exc).__name__}")
+ 
+-    if resp.status_code != 200:
+-        logger.error("[GI] Auth failed: status=%d", resp.status_code)
+-        raise GreenInvoiceError("Auth failed", status_code=resp.status_code)
+-
+-    data = resp.json()
+-    token = data.get("token")
+-    expires = data.get("expires", 0)
++    data = _answer_json(resp)
++    if not 200 <= resp.status_code < 300:
++        detail = _auth_refusal_detail(data).replace(secret, "***")
++        logger.error("[GI] Auth failed: status=%d %s", resp.status_code, detail)
++        raise GreenInvoiceError(f"Auth failed: {detail}" if detail else "Auth failed", status_code=resp.status_code)
++
++    token, expires_at = _read_token_response(data, time.time())
+     if not token:
+-        raise GreenInvoiceError("Auth response missing token")
++        fields = _answer_fields(data)
++        logger.error("[GI] Auth response missing token: status=%d fields=%s", resp.status_code, fields)
++        raise GreenInvoiceError(f"Auth response missing token (fields: {fields})")
+ 
+     _cached_token = token
+-    _cached_token_expires = expires - GI_TOKEN_SAFETY_MARGIN
+-    logger.info("[GI] Token refreshed, expires in %ds", expires - int(time.time()))
++    _cached_token_expires = expires_at - GI_TOKEN_SAFETY_MARGIN if expires_at else 0
++    logger.info("[GI] Token refreshed, expires in %ds", int(expires_at - time.time()) if expires_at else 0)
+     return token
+ 
+ 
+
+NEW FILE backend/tests/test_green_invoice_token.py - first 12 lines:
+"""#650-g - the get-token call to morning (Green Invoice), in the structure its API asks for since its update.
+
+Nothing here opens a network connection or a database, and no server is started: inside
+contractor_ops/green_invoice_service.py the name httpx is replaced by a stand-in that records what the server
+would send and answers what the test tells it to.
+Run: cd backend && python3 -m pytest tests/test_green_invoice_token.py -q
+"""
+import ast
+import asyncio
+import copy
+import logging
+import time
+$ wc -l / wc -c / md5sum
+453 backend/tests/test_green_invoice_token.py
+18973 backend/tests/test_green_invoice_token.py
+5eb7860e0ed9aeb27f81d3eb33f4f3f9  backend/tests/test_green_invoice_token.py
+
+================================================================================
+V2  LINES ADDED / REMOVED (no git)
+================================================================================
+test_green_invoice_token.py NEW +453
+green_invoice_service.py +72/-11 (335 -> 396 lines, 10544 -> 13130 bytes)
+Expected: test_green_invoice_token.py NEW +453; green_invoice_service.py +72/-11 (335 -> 396 lines, 10544 -> 13130 bytes).
+
+================================================================================
+V3  WHAT WAS RUN
+================================================================================
+== T1 md5sum
+5eb7860e0ed9aeb27f81d3eb33f4f3f9  backend/tests/test_green_invoice_token.py
+a90422c3eb2caddf41da8340cc795cfd  backend/contractor_ops/green_invoice_service.py
+backend/tests/test_green_invoice_token.py: OK
+backend/contractor_ops/green_invoice_service.py: OK
+md5sum -c (2 expected) exit: 0
+
+== T2 wc -l / wc -c
+  453 backend/tests/test_green_invoice_token.py
+  396 backend/contractor_ops/green_invoice_service.py
+  849 total
+18973 backend/tests/test_green_invoice_token.py
+13130 backend/contractor_ops/green_invoice_service.py
+32103 total
+
+== T3
+T3.1
+@@ -37,0 +38,59 @@
++GI_TOKEN_GRANT_TYPE = "client_credentials"
++GI_EXPIRES_IS_A_TIME_ABOVE = 1_000_000_000
++
++
++def _token_request_body(key_id: str, secret: str) -> dict:
++    """The body of the get-token call. Since morning's API update it also carries grant_type."""
++    return {"id": key_id, "secret": secret, "grant_type": GI_TOKEN_GRANT_TYPE}
++
++
++def _is_number(value) -> bool:
++    return isinstance(value, (int, float)) and not isinstance(value, bool)
++
++
++def _read_token_response(data, now: float) -> tuple:
++    """(token, expires_at) from the answer of the get-token call, in either shape:
++    token + expires, or access_token + expires_in. expires is a time (seconds since 1970) when it is above
++    GI_EXPIRES_IS_A_TIME_ABOVE and a number of seconds from now otherwise; expires_in is seconds from now.
++    expires_at is 0 when the answer gives no usable expiry: the token is then not kept for the next call."""
++    if not isinstance(data, dict):
++        return "", 0
++    token = data.get("token") or data.get("access_token")
++    if not isinstance(token, str):
++        return "", 0
++    expires = data.get("expires")
++    expires_in = data.get("expires_in")
++    if _is_number(expires) and expires > 0:
++        return token, (expires if expires > GI_EXPIRES_IS_A_TIME_ABOVE else now + expires)
++    if _is_number(expires_in) and expires_in > 0:
++        return token, now + expires_in
++    return token, 0
++
++
++def _answer_json(resp):
++    """The JSON of an answer, or None when it has none. Never raises."""
++    try:
++        return resp.json()
++    except Exception:
++        return None
++
++
++def _auth_refusal_detail(data) -> str:
++    """What morning answered when it refused the get-token call, short, for the log."""
++    if not isinstance(data, dict):
++        return ""
++    parts = []
++    for key in ("errorCode", "errorMessage", "error", "error_description", "message"):
++        value = data.get(key)
++        if value is not None and value != "":
++            parts.append(f"{key}={str(value)[:120]}")
++    return " ".join(parts)
++
++
++def _answer_fields(data) -> str:
++    """The names of the fields of an answer, never their values. For the log."""
++    if not isinstance(data, dict):
++        return type(data).__name__
++    return ",".join(sorted(str(k) for k in data)[:12])
++
++
+@@ -46 +105 @@
+-    payload = {"id": key_id, "secret": secret}
++    payload = _token_request_body(key_id, secret)
+@@ -55,7 +114,7 @@
+-    if resp.status_code != 200:
+-        logger.error("[GI] Auth failed: status=%d", resp.status_code)
+-        raise GreenInvoiceError("Auth failed", status_code=resp.status_code)
+-
+-    data = resp.json()
+-    token = data.get("token")
+-    expires = data.get("expires", 0)
++    data = _answer_json(resp)
++    if not 200 <= resp.status_code < 300:
++        detail = _auth_refusal_detail(data).replace(secret, "***")
++        logger.error("[GI] Auth failed: status=%d %s", resp.status_code, detail)
++        raise GreenInvoiceError(f"Auth failed: {detail}" if detail else "Auth failed", status_code=resp.status_code)
++
++    token, expires_at = _read_token_response(data, time.time())
+@@ -63 +122,3 @@
+-        raise GreenInvoiceError("Auth response missing token")
++        fields = _answer_fields(data)
++        logger.error("[GI] Auth response missing token: status=%d fields=%s", resp.status_code, fields)
++        raise GreenInvoiceError(f"Auth response missing token (fields: {fields})")
+@@ -66,2 +127,2 @@
+-    _cached_token_expires = expires - GI_TOKEN_SAFETY_MARGIN
+-    logger.info("[GI] Token refreshed, expires in %ds", expires - int(time.time()))
++    _cached_token_expires = expires_at - GI_TOKEN_SAFETY_MARGIN if expires_at else 0
++    logger.info("[GI] Token refreshed, expires in %ds", int(expires_at - time.time()) if expires_at else 0)
+(88 lines; cmp with block D: identical)
+T3.2
+backend/contractor_ops/green_invoice_service.py
+backend/tests/test_green_invoice_token.py
+T3.3
+42
+51
+70
+78
+90
+105
+114
+116
+120
+122
+T3.4
+44
+T3.5
+1
+T3.6
+97
+135
+153
+T3.7
+104
+T3.8
+24
+98
+100
+127
+150
+152
+T3.9
+19
+T3.10
+7
+T3.11
+1
+T3.12
+33
+
+== T4
+compileall exit: 0
+
+== T5
+$ python3 --version
+Python 3.11.14
+$ python3 -c "import pytest; print(pytest.__version__)"
+9.0.2
+$ python3 -c "import httpx; print(httpx.__version__)"
+0.28.1
+$ cd backend && python3 -m pytest tests/test_green_invoice_token.py -q
+107 passed in 1.17s
+
+== T6
+No build in this batch: no file under frontend/ changed (T7 is the proof).
+
+== T7 tree check (md5 of every file under frontend/ and backend/, excluding node_modules, __pycache__, *.pyc, .pytest_cache, frontend/build/)
+files before: 2516
+files after:  2517
+changed  backend/contractor_ops/green_invoice_service.py
+added    backend/tests/test_green_invoice_token.py
+differ: 2 (added 1, changed 1, removed 0)
+(STEP 0 count 2516 + 1 = 2517.)
+
+== T8 files created or edited in this run
+Created: backend/tests/test_green_invoice_token.py
+Edited:  backend/contractor_ops/green_invoice_service.py   (md5 after: a90422c3eb2caddf41da8340cc795cfd)
+Created: attached_assets/batch650g-review-section.txt (this file)
+Scratch: /tmp/batch650g (before/, new/, md5 lists, D, logs)
+review.txt after: 1723391 bytes, sha256 c66272e3cdc7348a6dda37026ec6383c6f80c891a294b6d210f144900c928939 (identical to before).
+No git commands, no deploy, deploy.sh not run, no .env edit, no Replit Secret, no database change, no call to morning, GI settings not printed.
+
+================================================================================
+V4  (nothing to answer)
+================================================================================
+
+================================================================================
+V5
+================================================================================
+AWAITING ZAHI APPROVAL - DO NOT DEPLOY
