@@ -29557,3 +29557,573 @@ V4  (nothing to answer)
 V5
 ================================================================================
 AWAITING ZAHI APPROVAL - DO NOT DEPLOY
+
+#650-i (13.12)
+================================================================================
+Spec: #650-i - The server looks for the client in morning (Green Invoice) before it creates one
+Plan: #697 (approved). Backend: 1 NEW test file, 1 file EDITED in one place. Frontend: nothing. 0 deleted.
+
+--------------------------------------------------------------------------------
+STEP 0 (before any edit; read-only, no git)
+--------------------------------------------------------------------------------
+$ wc -c review.txt
+1765138 review.txt   (expected 1765138; < 2 MB)
+review.txt sha256 before: 3aa16afb8036b2f2de412aa9029749917d845d8859581ab4c226c388d5ffcbcd
+
+Spec file as received:
+105076 attached_assets/Pasted--650-i-The-server-looks-for-the-client-in-morning-Green_1797190105750.txt
+1831 attached_assets/Pasted--650-i-The-server-looks-for-the-client-in-morning-Green_1797190105750.txt
+335368192d06e6330519dac0ae7302c5  attached_assets/Pasted--650-i-The-server-looks-for-the-client-in-morning-Green_1797190105750.txt
+$ tail -3
+--------------------------------------------------------------------------------
+END OF SPEC #650-i
+--------------------------------------------------------------------------------
+
+CONTEXT files with expected values (md5sum, wc -l, wc -c):
+162320206c6bb57f0a26ea3d535d6d03  backend/contractor_ops/green_invoice_service.py   423 lines   14379 bytes   (expected: same)
+0bea6c39e41bf4679652bf7438dfabb3  backend/tests/test_green_invoice_token.py   683 lines   31415 bytes   (expected: same)
+(read from the copies kept under /tmp/batch650i/before/, md5 equal to the files at STEP 0)
+
+The thirteen facts of CONTEXT:
+$ grep -n '' backend/contractor_ops/green_invoice_service.py | sed -n '6p;7p;9p;16p;17p;69p;114p;159p;196p;197p;198p;199p;200p;202p;205p;206p;207p;208p;209p;210p;211p;212p;213p;214p;215p;216p;217p;218p;219p;220p;221p;222p;223p;224p;225p;226p;227p;228p;229p;230p;231p;232p;233p;234p;235p;236p;237p;238p;239p;240p;241p;244p'
+6:from typing import Optional
+7:from urllib.parse import urlsplit
+9:import httpx
+16:class GreenInvoiceError(Exception):
+17:    def __init__(self, message: str, status_code: int = 0, error_code: int = 0, raw: dict = None):
+69:def _is_number(value) -> bool:
+114:def _answer_fields(data) -> str:
+159:async def _request(method: str, path: str, json_body: dict = None, retry_on_5xx: bool = True) -> dict:
+196:    if resp.status_code >= 400:
+197:        error_msg = data.get("errorMessage", f"HTTP {resp.status_code}")
+198:        error_code = data.get("errorCode", 0)
+199:        logger.error("[GI] API error %s %s: %d/%d %s", method, _redact(url), resp.status_code, error_code, error_msg)
+200:        raise GreenInvoiceError(error_msg, status_code=resp.status_code, error_code=error_code, raw=data)
+202:    return data
+205:async def search_clients(email: str) -> Optional[dict]:
+206:    result = await _request("POST", "/clients/search", json_body={
+207:        "email": email,
+208:        "page": 1,
+209:        "pageSize": 1,
+210:    })
+211:    items = result.get("items", [])
+212:    if items:
+213:        logger.info("[GI] Client found by email=%s id=%s", email, items[0].get("id", "?"))
+214:        return items[0]
+215:    return None
+216:
+217:
+218:async def create_client(name: str, email: str, tax_id: str = "") -> dict:
+219:    payload = {
+220:        "name": name,
+221:        "emails": [email] if email else [],
+222:        "country": "IL",
+223:        "active": True,
+224:    }
+225:    if tax_id:
+226:        payload["taxId"] = tax_id
+227:    result = await _request("POST", "/clients", json_body=payload)
+228:    logger.info("[GI] Client created: id=%s name=%s", result.get("id", "?"), name)
+229:    return result
+230:
+231:
+232:async def create_or_get_client(name: str, email: str, tax_id: str = "") -> str:
+233:    if email:
+234:        existing = await search_clients(email)
+235:        if existing:
+236:            return existing["id"]
+237:    result = await create_client(name, email, tax_id)
+238:    client_id = result.get("id", "")
+239:    if not client_id:
+240:        raise GreenInvoiceError("Client creation returned no id")
+241:    return client_id
+244:async def create_payment_form(
+(52 lines; diff against the spec's list: identical)
+grep -c 'GI_ERROR_SAME_DATA\|...\|_client_named_by_refusal'   -> 0
+grep -n 'create_or_get_client' | cut -d: -f1   -> 232
+grep -n 'search_clients' | cut -d: -f1   -> 205, 234
+grep -n 'create_client(' | cut -d: -f1   -> 218, 237
+grep -n '"/clients' | cut -d: -f1   -> 206, 227
+grep -n '_request(' | cut -d: -f1   -> 159, 206, 227, 290, 351, 358, 403
+grep -n '_answer_fields\|_is_number' | cut -d: -f1   -> 69, 86, 89, 114, 149
+grep -c '1010'   -> 0
+grep -c '^def \|^async def '   -> 21
+grep -cE '^(import|from) '   -> 8
+grep -c 'logger\.'   -> 18
+grep -c '^def test_' backend/tests/test_green_invoice_token.py   -> 47
+-> all thirteen as written.
+
+The four report-only items:
+$ grep -rn 'create_or_get_client\|create_client\|search_clients\|clients/search' backend --include='*.py' | grep -v '^backend/contractor_ops/green_invoice_service.py:\|^backend/tests/test_green_invoice_token.py:'   (at STEP 0)
+backend/contractor_ops/invoicing.py:168:    from contractor_ops.green_invoice_service import create_or_get_client, create_document
+backend/contractor_ops/invoicing.py:179:        gi_client_id = await create_or_get_client(org_name or 'BrikOps Client', billing_email, tax_id)
+$ grep -rl 'green_invoice_service' backend --include='*.py' | LC_ALL=C sort   (at STEP 0)
+backend/contractor_ops/billing_router.py
+backend/contractor_ops/invoicing.py
+backend/tests/test_green_invoice_token.py
+backend/tests/test_invoice_guard_phase_b.py
+$ python3 -c "import httpx; print(httpx.__version__)"
+0.28.1
+$ wc -c backend/contractor_ops/__init__.py
+0 backend/contractor_ops/__init__.py
+
+$ ls of the new path (at STEP 0)
+ls: cannot access 'backend/tests/test_green_invoice_client.py': No such file or directory
+$ grep -rl 'test_green_invoice_client\|search_clients_by_name' backend --include='*.py'   (at STEP 0)
+(no output; exit 1) -> finds nothing, as expected.
+Long dash (U+2014) count at STEP 0: spec 0, green_invoice_service.py 0, test_green_invoice_token.py 0.
+The GI settings were not read or printed; no call to morning was made.
+
+Copies kept: /tmp/batch650i/before/green_invoice_service.py (md5 162320206c6bb57f0a26ea3d535d6d03),
+             /tmp/batch650i/before/test_green_invoice_token.py (md5 0bea6c39e41bf4679652bf7438dfabb3).
+Tree md5 list taken: 2517 files (frontend/ + backend/, excluding node_modules, __pycache__, *.pyc, .pytest_cache and frontend/build/).
+
+Extraction: F1 (spec lines 821-1827) extracted by script to /tmp/batch650i/new/, checked there (md5 = T1, lines,
+bytes, plain ASCII, 0 tabs, 0 trailing spaces, 0 CR, one final newline), then copied into place:
+2a32741814aa611249ff0b2813079141  test_green_invoice_client.py
+  1007 45765 test_green_invoice_client.py
+E1: made with the editing tool; before it the ten 'as it is' lines were checked at lines 232-241 (exact).
+
+================================================================================
+V1  THE CODE
+================================================================================
+$ diff -U0 /tmp/batch650i/before/green_invoice_service.py backend/contractor_ops/green_invoice_service.py
+--- /tmp/batch650i/before/green_invoice_service.py	2026-12-13 17:39:12.485079475 +0000
++++ backend/contractor_ops/green_invoice_service.py	2026-12-13 19:33:21.679917957 +0000
+@@ -231,0 +232,110 @@
++# morning's errors table (developer docs, 13.12.2026): 1010 = a request with the same data already exists.
++GI_ERROR_SAME_DATA = 1010
++GI_CLIENT_SEARCH_PAGE_SIZE = 25
++GI_CLIENT_SEARCH_MAX_PAGES = 4
++GI_ID_PART_LENGTHS = [8, 4, 4, 4, 12]
++GI_ID_DIGITS = frozenset("0123456789abcdefABCDEF")
++
++
++def _is_client_id(value) -> bool:
++    """True for a text in the shape of morning's ids: 8-4-4-4-12 hex digits. Only such a text goes into a path."""
++    if not isinstance(value, str):
++        return False
++    parts = value.split("-")
++    return [len(part) for part in parts] == GI_ID_PART_LENGTHS and all(c in GI_ID_DIGITS for c in "".join(parts))
++
++
++def _same_name(theirs, ours) -> bool:
++    """True when both are texts, not empty, and equal once the spaces around each are dropped."""
++    if not isinstance(theirs, str) or not isinstance(ours, str):
++        return False
++    return bool(ours.strip()) and theirs.strip() == ours.strip()
++
++
++def _other_tax_id(theirs, ours) -> bool:
++    """True when the client carries a tax id and it is not the requested one. False when either is empty."""
++    theirs = "" if theirs is None else str(theirs).strip()
++    ours = "" if ours is None else str(ours).strip()
++    return bool(theirs) and bool(ours) and theirs != ours
++
++
++def _is_requested_client(client, name: str, tax_id: str = "") -> bool:
++    """True when a client morning returned may be used for the requested one: it has an id, its name is exactly
++    the requested name, and it does not carry another tax id than the requested one."""
++    if not isinstance(client, dict):
++        return False
++    client_id = client.get("id")
++    if not isinstance(client_id, str) or not client_id:
++        return False
++    return _same_name(client.get("name"), name) and not _other_tax_id(client.get("taxId"), tax_id)
++
++
++def _client_rank(client: dict, tax_id: str = "") -> tuple:
++    """Of several clients with the requested name: one with the requested tax id first, then an active one."""
++    ours = "" if tax_id is None else str(tax_id).strip()
++    same_tax_id = bool(ours) and str(client.get("taxId") or "").strip() == ours
++    return (same_tax_id, client.get("active") is not False)
++
++
++async def search_clients_by_name(name: str, tax_id: str = "") -> Optional[dict]:
++    """The client in morning whose name is exactly `name`, or None. morning's docs do not say whether the name
++    filter of the clients search is exact or partial, so every item is checked here, and when a page holds no such
++    client the next page is read, GI_CLIENT_SEARCH_MAX_PAGES pages at most."""
++    if not isinstance(name, str) or not name.strip():
++        return None
++    pages = None
++    for page in range(1, GI_CLIENT_SEARCH_MAX_PAGES + 1):
++        result = await _request("POST", "/clients/search", json_body={
++            "name": name,
++            "page": page,
++            "pageSize": GI_CLIENT_SEARCH_PAGE_SIZE,
++        })
++        items = result.get("items") if isinstance(result, dict) else None
++        if not isinstance(items, list):
++            logger.warning("[GI] Client search by name: the answer has no list of items (fields: %s)",
++                           _answer_fields(result))
++            return None
++        matches = [item for item in items if _is_requested_client(item, name, tax_id)]
++        if matches:
++            found = sorted(matches, key=lambda item: _client_rank(item, tax_id), reverse=True)[0]
++            logger.info("[GI] Client found by name: id=%s active=%s (page %d, %d of its %d items have the name)",
++                        found["id"], found.get("active"), page, len(matches), len(items))
++            return found
++        pages = result.get("pages")
++        if not items or not _is_number(pages) or page >= pages:
++            return None
++    logger.warning("[GI] Client search by name: no client with the exact name in the first %d of %s pages",
++                   GI_CLIENT_SEARCH_MAX_PAGES, pages)
++    return None
++
++
++async def _client_named_by_refusal(exc: GreenInvoiceError, name: str, tax_id: str = "") -> str:
++    """For a create that morning refused with 400 / GI_ERROR_SAME_DATA. When the answer names an id (in
++    errorMessage), that client is read from morning, and its id is returned only when morning returns a client
++    with that id and exactly the requested name. Otherwise an error is raised: an id that morning did not confirm
++    is never returned, because the caller saves the id on the organization."""
++    refusal = f"Client create refused ({exc.status_code}/{exc.error_code})"
++    named = exc.raw.get("errorMessage") if isinstance(exc.raw, dict) else None
++    client_id = named.strip() if isinstance(named, str) else named
++    if not _is_client_id(client_id):
++        raise GreenInvoiceError(f"{refusal} and its answer names no client id (fields: {_answer_fields(exc.raw)})",
++                                status_code=exc.status_code, error_code=exc.error_code, raw=exc.raw)
++    try:
++        client = await _request("GET", f"/clients/{client_id}")
++    except GreenInvoiceError as read_exc:
++        logger.error("[GI] Client named by the refusal was not read: status=%s code=%s fields=%s",
++                     read_exc.status_code, read_exc.error_code, _answer_fields(read_exc.raw))
++        raise GreenInvoiceError(f"{refusal} and the client its answer names was not read "
++                                f"({read_exc.status_code}/{read_exc.error_code})",
++                                status_code=exc.status_code, error_code=exc.error_code, raw=exc.raw)
++    same_id = isinstance(client, dict) and client.get("id") == client_id
++    if not same_id or not _is_requested_client(client, name, tax_id):
++        logger.error("[GI] Client named by the refusal is not the requested one: same_id=%s same_name=%s fields=%s",
++                     same_id, isinstance(client, dict) and _same_name(client.get("name"), name),
++                     _answer_fields(client))
++        raise GreenInvoiceError(f"{refusal} and the client its answer names is not the requested one",
++                                status_code=exc.status_code, error_code=exc.error_code, raw=exc.raw)
++    logger.info("[GI] Client found after the refusal: id=%s active=%s", client_id, client.get("active"))
++    return client_id
++
++
+@@ -232,0 +343,2 @@
++    """The id of the client in morning for a document. An existing client is looked for first: by email when
++    there is one, then by the exact name. A new client is created only when none is found."""
+@@ -237 +349,16 @@
+-    result = await create_client(name, email, tax_id)
++    try:
++        existing = await search_clients_by_name(name, tax_id)
++    except GreenInvoiceError as exc:
++        logger.warning("[GI] Client search by name failed, going on to create: status=%s code=%s fields=%s",
++                       exc.status_code, exc.error_code, _answer_fields(exc.raw))
++        existing = None
++    if existing:
++        return existing["id"]
++    try:
++        result = await create_client(name, email, tax_id)
++    except GreenInvoiceError as exc:
++        logger.error("[GI] Client create refused: status=%s code=%s fields=%s",
++                     exc.status_code, exc.error_code, _answer_fields(exc.raw))
++        if exc.status_code != 400 or exc.error_code != GI_ERROR_SAME_DATA:
++            raise
++        return await _client_named_by_refusal(exc, name, tax_id)
+(hunks: 3; from its third line on it equals block D: yes)
+
+$ diff -u /tmp/batch650i/before/green_invoice_service.py backend/contractor_ops/green_invoice_service.py
+--- /tmp/batch650i/before/green_invoice_service.py	2026-12-13 17:39:12.485079475 +0000
++++ backend/contractor_ops/green_invoice_service.py	2026-12-13 19:33:21.679917957 +0000
+@@ -229,12 +229,139 @@
+     return result
+ 
+ 
++# morning's errors table (developer docs, 13.12.2026): 1010 = a request with the same data already exists.
++GI_ERROR_SAME_DATA = 1010
++GI_CLIENT_SEARCH_PAGE_SIZE = 25
++GI_CLIENT_SEARCH_MAX_PAGES = 4
++GI_ID_PART_LENGTHS = [8, 4, 4, 4, 12]
++GI_ID_DIGITS = frozenset("0123456789abcdefABCDEF")
++
++
++def _is_client_id(value) -> bool:
++    """True for a text in the shape of morning's ids: 8-4-4-4-12 hex digits. Only such a text goes into a path."""
++    if not isinstance(value, str):
++        return False
++    parts = value.split("-")
++    return [len(part) for part in parts] == GI_ID_PART_LENGTHS and all(c in GI_ID_DIGITS for c in "".join(parts))
++
++
++def _same_name(theirs, ours) -> bool:
++    """True when both are texts, not empty, and equal once the spaces around each are dropped."""
++    if not isinstance(theirs, str) or not isinstance(ours, str):
++        return False
++    return bool(ours.strip()) and theirs.strip() == ours.strip()
++
++
++def _other_tax_id(theirs, ours) -> bool:
++    """True when the client carries a tax id and it is not the requested one. False when either is empty."""
++    theirs = "" if theirs is None else str(theirs).strip()
++    ours = "" if ours is None else str(ours).strip()
++    return bool(theirs) and bool(ours) and theirs != ours
++
++
++def _is_requested_client(client, name: str, tax_id: str = "") -> bool:
++    """True when a client morning returned may be used for the requested one: it has an id, its name is exactly
++    the requested name, and it does not carry another tax id than the requested one."""
++    if not isinstance(client, dict):
++        return False
++    client_id = client.get("id")
++    if not isinstance(client_id, str) or not client_id:
++        return False
++    return _same_name(client.get("name"), name) and not _other_tax_id(client.get("taxId"), tax_id)
++
++
++def _client_rank(client: dict, tax_id: str = "") -> tuple:
++    """Of several clients with the requested name: one with the requested tax id first, then an active one."""
++    ours = "" if tax_id is None else str(tax_id).strip()
++    same_tax_id = bool(ours) and str(client.get("taxId") or "").strip() == ours
++    return (same_tax_id, client.get("active") is not False)
++
++
++async def search_clients_by_name(name: str, tax_id: str = "") -> Optional[dict]:
++    """The client in morning whose name is exactly `name`, or None. morning's docs do not say whether the name
++    filter of the clients search is exact or partial, so every item is checked here, and when a page holds no such
++    client the next page is read, GI_CLIENT_SEARCH_MAX_PAGES pages at most."""
++    if not isinstance(name, str) or not name.strip():
++        return None
++    pages = None
++    for page in range(1, GI_CLIENT_SEARCH_MAX_PAGES + 1):
++        result = await _request("POST", "/clients/search", json_body={
++            "name": name,
++            "page": page,
++            "pageSize": GI_CLIENT_SEARCH_PAGE_SIZE,
++        })
++        items = result.get("items") if isinstance(result, dict) else None
++        if not isinstance(items, list):
++            logger.warning("[GI] Client search by name: the answer has no list of items (fields: %s)",
++                           _answer_fields(result))
++            return None
++        matches = [item for item in items if _is_requested_client(item, name, tax_id)]
++        if matches:
++            found = sorted(matches, key=lambda item: _client_rank(item, tax_id), reverse=True)[0]
++            logger.info("[GI] Client found by name: id=%s active=%s (page %d, %d of its %d items have the name)",
++                        found["id"], found.get("active"), page, len(matches), len(items))
++            return found
++        pages = result.get("pages")
++        if not items or not _is_number(pages) or page >= pages:
++            return None
++    logger.warning("[GI] Client search by name: no client with the exact name in the first %d of %s pages",
++                   GI_CLIENT_SEARCH_MAX_PAGES, pages)
++    return None
++
++
++async def _client_named_by_refusal(exc: GreenInvoiceError, name: str, tax_id: str = "") -> str:
++    """For a create that morning refused with 400 / GI_ERROR_SAME_DATA. When the answer names an id (in
++    errorMessage), that client is read from morning, and its id is returned only when morning returns a client
++    with that id and exactly the requested name. Otherwise an error is raised: an id that morning did not confirm
++    is never returned, because the caller saves the id on the organization."""
++    refusal = f"Client create refused ({exc.status_code}/{exc.error_code})"
++    named = exc.raw.get("errorMessage") if isinstance(exc.raw, dict) else None
++    client_id = named.strip() if isinstance(named, str) else named
++    if not _is_client_id(client_id):
++        raise GreenInvoiceError(f"{refusal} and its answer names no client id (fields: {_answer_fields(exc.raw)})",
++                                status_code=exc.status_code, error_code=exc.error_code, raw=exc.raw)
++    try:
++        client = await _request("GET", f"/clients/{client_id}")
++    except GreenInvoiceError as read_exc:
++        logger.error("[GI] Client named by the refusal was not read: status=%s code=%s fields=%s",
++                     read_exc.status_code, read_exc.error_code, _answer_fields(read_exc.raw))
++        raise GreenInvoiceError(f"{refusal} and the client its answer names was not read "
++                                f"({read_exc.status_code}/{read_exc.error_code})",
++                                status_code=exc.status_code, error_code=exc.error_code, raw=exc.raw)
++    same_id = isinstance(client, dict) and client.get("id") == client_id
++    if not same_id or not _is_requested_client(client, name, tax_id):
++        logger.error("[GI] Client named by the refusal is not the requested one: same_id=%s same_name=%s fields=%s",
++                     same_id, isinstance(client, dict) and _same_name(client.get("name"), name),
++                     _answer_fields(client))
++        raise GreenInvoiceError(f"{refusal} and the client its answer names is not the requested one",
++                                status_code=exc.status_code, error_code=exc.error_code, raw=exc.raw)
++    logger.info("[GI] Client found after the refusal: id=%s active=%s", client_id, client.get("active"))
++    return client_id
++
++
+ async def create_or_get_client(name: str, email: str, tax_id: str = "") -> str:
++    """The id of the client in morning for a document. An existing client is looked for first: by email when
++    there is one, then by the exact name. A new client is created only when none is found."""
+     if email:
+         existing = await search_clients(email)
+         if existing:
+             return existing["id"]
+-    result = await create_client(name, email, tax_id)
++    try:
++        existing = await search_clients_by_name(name, tax_id)
++    except GreenInvoiceError as exc:
++        logger.warning("[GI] Client search by name failed, going on to create: status=%s code=%s fields=%s",
++                       exc.status_code, exc.error_code, _answer_fields(exc.raw))
++        existing = None
++    if existing:
++        return existing["id"]
++    try:
++        result = await create_client(name, email, tax_id)
++    except GreenInvoiceError as exc:
++        logger.error("[GI] Client create refused: status=%s code=%s fields=%s",
++                     exc.status_code, exc.error_code, _answer_fields(exc.raw))
++        if exc.status_code != 400 or exc.error_code != GI_ERROR_SAME_DATA:
++            raise
++        return await _client_named_by_refusal(exc, name, tax_id)
+     client_id = result.get("id", "")
+     if not client_id:
+         raise GreenInvoiceError("Client creation returned no id")
+
+The new file:
+$ head -12 backend/tests/test_green_invoice_client.py
+"""#650-i - the client in morning (Green Invoice) that a document is issued to: the server looks for an existing
+client before it creates one (by email when there is one, then by the exact name), and when morning still refuses
+the create with 400 / 1010 it uses the client the refusal names only after reading that client back from morning.
+
+Nothing here opens a network connection or a database, and no server is started: inside
+contractor_ops/green_invoice_service.py the name httpx is replaced by a stand-in that records what the server
+would send and answers what the test tells it to. Every test starts with a stand-in that expects no call, and
+with a token already kept, so every recorded call is an API call.
+Run: cd backend && python3 -m pytest tests/test_green_invoice_client.py -q
+"""
+import asyncio
+import copy
+$ wc -l / wc -c / md5sum
+1007 backend/tests/test_green_invoice_client.py
+45765 backend/tests/test_green_invoice_client.py
+2a32741814aa611249ff0b2813079141  backend/tests/test_green_invoice_client.py
+
+================================================================================
+V2  LINES ADDED / REMOVED (no git)
+================================================================================
+test_green_invoice_client.py NEW +1007
+green_invoice_service.py +128/-1 (423 -> 550 lines, 14379 -> 21523 bytes)
+Expected: test_green_invoice_client.py NEW +1007; green_invoice_service.py +128/-1 (423 -> 550 lines, 14379 -> 21523 bytes).
+
+================================================================================
+V3  WHAT WAS RUN
+================================================================================
+== T1 md5sum
+2a32741814aa611249ff0b2813079141  backend/tests/test_green_invoice_client.py
+5123e5c8650aed3db6c0fb9c6d4116b3  backend/contractor_ops/green_invoice_service.py
+0bea6c39e41bf4679652bf7438dfabb3  backend/tests/test_green_invoice_token.py
+backend/tests/test_green_invoice_client.py: OK
+backend/contractor_ops/green_invoice_service.py: OK
+backend/tests/test_green_invoice_token.py: OK
+md5sum -c (3 expected) exit: 0
+
+== T2 wc -l / wc -c
+ 1007 backend/tests/test_green_invoice_client.py
+  550 backend/contractor_ops/green_invoice_service.py
+ 1557 total
+45765 backend/tests/test_green_invoice_client.py
+21523 backend/contractor_ops/green_invoice_service.py
+67288 total
+(expected: 1007 / 550 lines; 45765 / 21523 bytes)
+
+== T3
+$ diff -U0 /tmp/batch650i/before/green_invoice_service.py backend/contractor_ops/green_invoice_service.py | tail -n +3
+132 lines
+equal to block D (cmp exit 0)
+$ grep -rl 'search_clients_by_name' backend --include='*.py' | LC_ALL=C sort
+backend/contractor_ops/green_invoice_service.py
+backend/tests/test_green_invoice_client.py
+$ grep -n '^GI_ERROR_SAME_DATA\|^GI_CLIENT_SEARCH_\|^GI_ID_' | cut -d: -f1
+233
+234
+235
+236
+237
+$ grep -n '^def _is_client_id\|...\|^async def create_or_get_client' | cut -d: -f1
+240
+248
+255
+262
+273
+280
+312
+342
+$ grep -n 'create_or_get_client' | cut -d: -f1
+342
+$ grep -n 'search_clients' | cut -d: -f1
+205
+280
+346
+350
+$ grep -n 'create_client(' | cut -d: -f1
+218
+358
+$ grep -n '"/clients' | cut -d: -f1
+206
+227
+288
+324
+$ grep -n '_request(' | cut -d: -f1
+159
+206
+227
+288
+324
+417
+478
+485
+530
+$ grep -n '1010' | cut -d: -f1
+232
+233
+$ grep -n 'errorMessage' | cut -d: -f1
+107
+197
+314
+318
+$ grep -c '^def \|^async def '
+28
+$ grep -cE '^(import|from) '
+8
+$ grep -c 'logger\.'
+26
+$ grep -c '^def test_' backend/tests/test_green_invoice_client.py
+72
+$ grep -c '^def test_' backend/tests/test_green_invoice_token.py
+47
+-> all sixteen as written.
+
+== T4
+$ python3 -m compileall backend/ -q ; echo "compileall exit: $?"
+compileall exit: 0
+
+== T5
+$ python3 --version
+Python 3.11.14
+$ python3 -c "import pytest; print(pytest.__version__)"
+9.0.2
+$ python3 -c "import httpx; print(httpx.__version__)"
+0.28.1
+$ (cd backend && python3 -m pytest tests/test_green_invoice_client.py -q)
+313 passed in 2.55s
+$ (cd backend && python3 -m pytest tests/test_green_invoice_token.py -q)
+202 passed in 1.47s
+
+== T6
+No build in this batch: no file under frontend/ changed (T7 is the proof).
+
+== T7 tree check (md5 of every file under frontend/ and backend/, excluding node_modules, __pycache__, *.pyc, .pytest_cache, frontend/build/)
+files before: 2517
+files after:  2518
+changed  backend/contractor_ops/green_invoice_service.py
+added    backend/tests/test_green_invoice_client.py
+differ: 2 (added 1, changed 1, removed 0)
+(STEP 0 count 2517 + 1 = 2518.)
+
+== T8 files created or edited in this run
+Created: backend/tests/test_green_invoice_client.py   (md5: 2a32741814aa611249ff0b2813079141)
+Edited:  backend/contractor_ops/green_invoice_service.py   (md5 after: 5123e5c8650aed3db6c0fb9c6d4116b3)
+Created: attached_assets/batch650i-review-section.txt (this file)
+Scratch: /tmp/batch650i (before/, new/, md5 lists, D, logs)
+test_green_invoice_token.py unchanged (md5 0bea6c39e41bf4679652bf7438dfabb3).
+review.txt after: 1765138 bytes, sha256 3aa16afb8036b2f2de412aa9029749917d845d8859581ab4c226c388d5ffcbcd (identical to before).
+No git commands, no deploy, deploy.sh not run, no .env edit, no Replit Secret, no database change, no call to morning, GI settings not printed.
+
+================================================================================
+V4  (nothing to answer)
+================================================================================
+
+================================================================================
+V5
+================================================================================
+AWAITING ZAHI APPROVAL - DO NOT DEPLOY
