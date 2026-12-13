@@ -29140,3 +29140,420 @@ V4  (nothing to answer)
 V5
 ================================================================================
 AWAITING ZAHI APPROVAL - DO NOT DEPLOY
+
+#650-h (13.12)
+================================================================================
+Spec: #650-h - The get-token call to morning (Green Invoice) moves to the new address and field names
+Plan: #696 (approved). Backend: 1 file EDITED in four places, 1 test file REPLACED. Frontend: nothing. 0 created, 0 deleted.
+
+--------------------------------------------------------------------------------
+STEP 0 (before any edit; read-only, no git)
+--------------------------------------------------------------------------------
+$ wc -c review.txt
+1745494 review.txt   (expected 1745494; < 2 MB)
+review.txt sha256 before: 1f48843a03d95167bf0d9699b7761d56a52cfc9bd1c8f5e4d33c099ebdf9cfc0
+
+Spec file as received:
+76320 attached_assets/Pasted--650-h-The-get-token-call-to-morning-Green-Invoice-move_1797174362711.txt
+1293 attached_assets/Pasted--650-h-The-get-token-call-to-morning-Green-Invoice-move_1797174362711.txt
+c35644375269fa04b8bff0270d752373  attached_assets/Pasted--650-h-The-get-token-call-to-morning-Green-Invoice-move_1797174362711.txt
+$ tail -3
+--------------------------------------------------------------------------------
+END OF SPEC #650-h
+--------------------------------------------------------------------------------
+
+CONTEXT files with expected values (md5sum, wc -l, wc -c):
+a90422c3eb2caddf41da8340cc795cfd  backend/contractor_ops/green_invoice_service.py   396 lines   13130 bytes   (expected: same)
+5eb7860e0ed9aeb27f81d3eb33f4f3f9  backend/tests/test_green_invoice_token.py   453 lines   18973 bytes   (expected: same)
+(read from the copies kept under /tmp/batch650h/before/, md5 equal to the files at STEP 0)
+
+The ten facts of CONTEXT:
+$ grep -n '' backend/contractor_ops/green_invoice_service.py | sed -n '6p;7p;8p;12p;23p;24p;27p;28p;34p;37p;38p;39p;40p;41p;42p;43p;44p;45p;47p;50p;51p;52p;53p;54p;55p;56p;57p;58p;59p;60p;61p;62p;63p;64p;65p;66p;67p;68p;70p;78p;90p;97p;103p;104p;105p;107p;109p;132p;133p;134p;135p;153p'
+6:from typing import Optional
+7:
+8:import httpx
+12:GI_TOKEN_SAFETY_MARGIN = 120
+23:_cached_token: Optional[str] = None
+24:_cached_token_expires: float = 0
+27:def _get_config():
+28:    from config import GI_BASE_URL, GI_API_KEY_ID, GI_API_SECRET
+34:def _redact(url: str) -> str:
+37:
+38:GI_TOKEN_GRANT_TYPE = "client_credentials"
+39:GI_EXPIRES_IS_A_TIME_ABOVE = 1_000_000_000
+40:
+41:
+42:def _token_request_body(key_id: str, secret: str) -> dict:
+43:    """The body of the get-token call. Since morning's API update it also carries grant_type."""
+44:    return {"id": key_id, "secret": secret, "grant_type": GI_TOKEN_GRANT_TYPE}
+45:
+47:def _is_number(value) -> bool:
+50:
+51:def _read_token_response(data, now: float) -> tuple:
+52:    """(token, expires_at) from the answer of the get-token call, in either shape:
+53:    token + expires, or access_token + expires_in. expires is a time (seconds since 1970) when it is above
+54:    GI_EXPIRES_IS_A_TIME_ABOVE and a number of seconds from now otherwise; expires_in is seconds from now.
+55:    expires_at is 0 when the answer gives no usable expiry: the token is then not kept for the next call."""
+56:    if not isinstance(data, dict):
+57:        return "", 0
+58:    token = data.get("token") or data.get("access_token")
+59:    if not isinstance(token, str):
+60:        return "", 0
+61:    expires = data.get("expires")
+62:    expires_in = data.get("expires_in")
+63:    if _is_number(expires) and expires > 0:
+64:        return token, (expires if expires > GI_EXPIRES_IS_A_TIME_ABOVE else now + expires)
+65:    if _is_number(expires_in) and expires_in > 0:
+66:        return token, now + expires_in
+67:    return token, 0
+68:
+70:def _answer_json(resp):
+78:def _auth_refusal_detail(data) -> str:
+90:def _answer_fields(data) -> str:
+97:async def get_token() -> str:
+103:    base_url, key_id, secret = _get_config()
+104:    url = f"{base_url}/account/token"
+105:    payload = _token_request_body(key_id, secret)
+107:    async with httpx.AsyncClient(timeout=15) as client:
+109:            resp = await client.post(url, json=payload)
+132:async def _request(method: str, path: str, json_body: dict = None, retry_on_5xx: bool = True) -> dict:
+133:    base_url = _get_config()[0]
+134:    url = f"{base_url}{path}"
+135:    token = await get_token()
+153:                token = await get_token()
+(52 lines; diff against the spec's list: identical)
+grep -c 'urlsplit\|GI_TOKEN_URLS\|_token_url\|_base_host\|accessToken\|expiresAt\|"client_id"\|"client_secret"\|/idp/'   -> 0
+grep -n 'get_token' | cut -d: -f1   -> 97, 135, 153
+grep -n '/account/token' | cut -d: -f1   -> 104
+grep -n '"grant_type"' | cut -d: -f1   -> 44
+grep -n '_cached_token_expires' | cut -d: -f1   -> 24, 98, 100, 127, 150, 152
+grep -c '^def \|^async def '   -> 19
+grep -cE '^(import|from) '   -> 7
+grep -c '"secret"'   -> 1
+grep -c '^def test_' backend/tests/test_green_invoice_token.py   -> 33
+-> all ten as written.
+
+The four report-only items:
+$ grep -rn 'account/token\|idp/v1\|grant_type' backend --include='*.py' | grep -v '^backend/contractor_ops/green_invoice_service.py:\|^backend/tests/test_green_invoice_token.py:'   (at STEP 0)
+(no output; exit 1)
+$ grep -rl 'green_invoice_service' backend --include='*.py' | LC_ALL=C sort   (at STEP 0)
+backend/contractor_ops/billing_router.py
+backend/contractor_ops/invoicing.py
+backend/tests/test_green_invoice_token.py
+backend/tests/test_invoice_guard_phase_b.py
+$ python3 -c "import httpx; print(httpx.__version__)"
+0.28.1
+$ wc -c backend/contractor_ops/__init__.py
+0 backend/contractor_ops/__init__.py
+
+Both paths existed at STEP 0 (this batch creates no file and deletes none).
+$ grep -rl 'GI_TOKEN_URLS' backend --include='*.py'   (at STEP 0)
+(no output; exit 1) -> finds nothing, as expected.
+The GI settings were not read or printed; no call to morning was made.
+
+Copies kept: /tmp/batch650h/before/green_invoice_service.py (md5 a90422c3eb2caddf41da8340cc795cfd),
+             /tmp/batch650h/before/test_green_invoice_token.py (md5 5eb7860e0ed9aeb27f81d3eb33f4f3f9).
+Tree md5 list taken: 2517 files (frontend/ + backend/, excluding node_modules, __pycache__, *.pyc, .pytest_cache and frontend/build/).
+
+Extraction: F1 (spec lines 607-1289) extracted by script to /tmp/batch650h/new/, checked there (md5 = T1, lines,
+bytes, 0 tabs, 0 trailing spaces, 0 CR, one final newline), then written over the test file:
+0bea6c39e41bf4679652bf7438dfabb3  test_green_invoice_token.py
+  683 31415 test_green_invoice_token.py
+E1-E4: made from E4 up to E1 with the editing tool; before each one the 'as it is' line(s) were checked at their line
+number(s) (all four exact).
+
+================================================================================
+V1  THE CODE
+================================================================================
+$ diff -U0 /tmp/batch650h/before/green_invoice_service.py backend/contractor_ops/green_invoice_service.py
+--- /tmp/batch650h/before/green_invoice_service.py	2026-12-13 10:50:51.848023541 +0000
++++ backend/contractor_ops/green_invoice_service.py	2026-12-13 15:13:58.854143828 +0000
+@@ -6,0 +7 @@
++from urllib.parse import urlsplit
+@@ -39,0 +41,21 @@
++# The address of morning's get-token call, by the host of the API base address (morning's developer docs, 13.12.2026).
++GI_TOKEN_URLS = {
++    "api.greeninvoice.co.il": "https://api.morning.co/idp/v1/oauth/token",
++    "sandbox.d.greeninvoice.co.il": "https://api.sandbox.morning.dev/idp/v1/oauth/token",
++}
++
++
++def _base_host(base_url) -> str:
++    """The host of an API base address, in lower case. '' when it has none."""
++    if not isinstance(base_url, str):
++        return ""
++    try:
++        return (urlsplit(base_url).hostname or "").lower()
++    except ValueError:
++        return ""
++
++
++def _token_url(base_url) -> str:
++    """The address of the get-token call for the API base address in GI_BASE_URL: morning serves it
++    on another host than the API. '' when the host of base_url is not one of the known ones."""
++    return GI_TOKEN_URLS.get(_base_host(base_url), "")
+@@ -43,2 +65,2 @@
+-    """The body of the get-token call. Since morning's API update it also carries grant_type."""
+-    return {"id": key_id, "secret": secret, "grant_type": GI_TOKEN_GRANT_TYPE}
++    """The body of the get-token call (OAuth client credentials)."""
++    return {"grant_type": GI_TOKEN_GRANT_TYPE, "client_id": key_id, "client_secret": secret}
+@@ -52,4 +74,5 @@
+-    """(token, expires_at) from the answer of the get-token call, in either shape:
+-    token + expires, or access_token + expires_in. expires is a time (seconds since 1970) when it is above
+-    GI_EXPIRES_IS_A_TIME_ABOVE and a number of seconds from now otherwise; expires_in is seconds from now.
+-    expires_at is 0 when the answer gives no usable expiry: the token is then not kept for the next call."""
++    """(token, expires_at) from the answer of the get-token call. The token is read from accessToken (the
++    field morning's docs name), else access_token, else token. The expiry is read from expiresAt, else expires:
++    a time (seconds since 1970) when it is above GI_EXPIRES_IS_A_TIME_ABOVE and a number of seconds from now
++    otherwise; else from expires_in, seconds from now. expires_at is 0 when the answer gives no usable expiry:
++    the token is then not kept for the next call."""
+@@ -58 +81 @@
+-    token = data.get("token") or data.get("access_token")
++    token = data.get("accessToken") or data.get("access_token") or data.get("token")
+@@ -61 +84,4 @@
+-    expires = data.get("expires")
++    for key in ("expiresAt", "expires"):
++        value = data.get(key)
++        if _is_number(value) and value > 0:
++            return token, (value if value > GI_EXPIRES_IS_A_TIME_ABOVE else now + value)
+@@ -63,2 +88,0 @@
+-    if _is_number(expires) and expires > 0:
+-        return token, (expires if expires > GI_EXPIRES_IS_A_TIME_ABOVE else now + expires)
+@@ -104 +128,4 @@
+-    url = f"{base_url}/account/token"
++    url = _token_url(base_url)
++    if not url:
++        logger.error("[GI] Auth failed: no token address is known for host %r", _base_host(base_url))
++        raise GreenInvoiceError("Auth failed: no token address is known for the host of GI_BASE_URL")
+(hunks: 8; from its third line on it equals block D: yes)
+
+$ diff -u /tmp/batch650h/before/green_invoice_service.py backend/contractor_ops/green_invoice_service.py
+--- /tmp/batch650h/before/green_invoice_service.py	2026-12-13 10:50:51.848023541 +0000
++++ backend/contractor_ops/green_invoice_service.py	2026-12-13 15:13:58.854143828 +0000
+@@ -4,6 +4,7 @@
+ import logging
+ from datetime import datetime, timezone
+ from typing import Optional
++from urllib.parse import urlsplit
+ 
+ import httpx
+ 
+@@ -37,11 +38,32 @@
+ 
+ GI_TOKEN_GRANT_TYPE = "client_credentials"
+ GI_EXPIRES_IS_A_TIME_ABOVE = 1_000_000_000
++# The address of morning's get-token call, by the host of the API base address (morning's developer docs, 13.12.2026).
++GI_TOKEN_URLS = {
++    "api.greeninvoice.co.il": "https://api.morning.co/idp/v1/oauth/token",
++    "sandbox.d.greeninvoice.co.il": "https://api.sandbox.morning.dev/idp/v1/oauth/token",
++}
++
++
++def _base_host(base_url) -> str:
++    """The host of an API base address, in lower case. '' when it has none."""
++    if not isinstance(base_url, str):
++        return ""
++    try:
++        return (urlsplit(base_url).hostname or "").lower()
++    except ValueError:
++        return ""
++
++
++def _token_url(base_url) -> str:
++    """The address of the get-token call for the API base address in GI_BASE_URL: morning serves it
++    on another host than the API. '' when the host of base_url is not one of the known ones."""
++    return GI_TOKEN_URLS.get(_base_host(base_url), "")
+ 
+ 
+ def _token_request_body(key_id: str, secret: str) -> dict:
+-    """The body of the get-token call. Since morning's API update it also carries grant_type."""
+-    return {"id": key_id, "secret": secret, "grant_type": GI_TOKEN_GRANT_TYPE}
++    """The body of the get-token call (OAuth client credentials)."""
++    return {"grant_type": GI_TOKEN_GRANT_TYPE, "client_id": key_id, "client_secret": secret}
+ 
+ 
+ def _is_number(value) -> bool:
+@@ -49,19 +71,21 @@
+ 
+ 
+ def _read_token_response(data, now: float) -> tuple:
+-    """(token, expires_at) from the answer of the get-token call, in either shape:
+-    token + expires, or access_token + expires_in. expires is a time (seconds since 1970) when it is above
+-    GI_EXPIRES_IS_A_TIME_ABOVE and a number of seconds from now otherwise; expires_in is seconds from now.
+-    expires_at is 0 when the answer gives no usable expiry: the token is then not kept for the next call."""
++    """(token, expires_at) from the answer of the get-token call. The token is read from accessToken (the
++    field morning's docs name), else access_token, else token. The expiry is read from expiresAt, else expires:
++    a time (seconds since 1970) when it is above GI_EXPIRES_IS_A_TIME_ABOVE and a number of seconds from now
++    otherwise; else from expires_in, seconds from now. expires_at is 0 when the answer gives no usable expiry:
++    the token is then not kept for the next call."""
+     if not isinstance(data, dict):
+         return "", 0
+-    token = data.get("token") or data.get("access_token")
++    token = data.get("accessToken") or data.get("access_token") or data.get("token")
+     if not isinstance(token, str):
+         return "", 0
+-    expires = data.get("expires")
++    for key in ("expiresAt", "expires"):
++        value = data.get(key)
++        if _is_number(value) and value > 0:
++            return token, (value if value > GI_EXPIRES_IS_A_TIME_ABOVE else now + value)
+     expires_in = data.get("expires_in")
+-    if _is_number(expires) and expires > 0:
+-        return token, (expires if expires > GI_EXPIRES_IS_A_TIME_ABOVE else now + expires)
+     if _is_number(expires_in) and expires_in > 0:
+         return token, now + expires_in
+     return token, 0
+@@ -101,7 +125,10 @@
+         return _cached_token
+ 
+     base_url, key_id, secret = _get_config()
+-    url = f"{base_url}/account/token"
++    url = _token_url(base_url)
++    if not url:
++        logger.error("[GI] Auth failed: no token address is known for host %r", _base_host(base_url))
++        raise GreenInvoiceError("Auth failed: no token address is known for the host of GI_BASE_URL")
+     payload = _token_request_body(key_id, secret)
+ 
+     async with httpx.AsyncClient(timeout=15) as client:
+
+The replaced test file (its diff is not pasted: the F block is its content):
+$ head -12 backend/tests/test_green_invoice_token.py
+"""#650-h - the get-token call to morning (Green Invoice): its address and its field names, as morning's
+developer docs give them (the call moved to another host than the API).
+
+Nothing here opens a network connection or a database, and no server is started: inside
+contractor_ops/green_invoice_service.py the name httpx is replaced by a stand-in that records what the server
+would send and answers what the test tells it to. Every test starts with a stand-in that expects no call.
+Run: cd backend && python3 -m pytest tests/test_green_invoice_token.py -q
+"""
+import ast
+import asyncio
+import copy
+import logging
+$ wc -l / wc -c / md5sum
+683 backend/tests/test_green_invoice_token.py
+31415 backend/tests/test_green_invoice_token.py
+0bea6c39e41bf4679652bf7438dfabb3  backend/tests/test_green_invoice_token.py
+$ diff -U0 /tmp/batch650h/before/test_green_invoice_token.py backend/tests/test_green_invoice_token.py | tail -n +3 | grep -c '^+'
+307
+$ diff -U0 /tmp/batch650h/before/test_green_invoice_token.py backend/tests/test_green_invoice_token.py | tail -n +3 | grep -c '^-'
+77
+(expected: 307 and 77)
+
+================================================================================
+V2  LINES ADDED / REMOVED (no git)
+================================================================================
+green_invoice_service.py +38/-11 (396 -> 423 lines, 13130 -> 14379 bytes)
+test_green_invoice_token.py REPLACED +307/-77 (453 -> 683 lines, 18973 -> 31415 bytes)
+Expected: green_invoice_service.py +38/-11 (396 -> 423 lines, 13130 -> 14379 bytes); test_green_invoice_token.py REPLACED +307/-77 (453 -> 683 lines, 18973 -> 31415 bytes).
+
+================================================================================
+V3  WHAT WAS RUN
+================================================================================
+== T1 md5sum
+0bea6c39e41bf4679652bf7438dfabb3  backend/tests/test_green_invoice_token.py
+162320206c6bb57f0a26ea3d535d6d03  backend/contractor_ops/green_invoice_service.py
+backend/tests/test_green_invoice_token.py: OK
+backend/contractor_ops/green_invoice_service.py: OK
+md5sum -c (2 expected) exit: 0
+
+== T2 wc -l / wc -c
+  683 backend/tests/test_green_invoice_token.py
+  423 backend/contractor_ops/green_invoice_service.py
+ 1106 total
+31415 backend/tests/test_green_invoice_token.py
+14379 backend/contractor_ops/green_invoice_service.py
+45794 total
+(expected: 683 / 423 lines; 31415 / 14379 bytes)
+
+== T3
+$ diff -U0 ... | tail -n +3   (compared with block D)
+57
+equal to block D (cmp exit 0)
+$ grep -rl 'GI_TOKEN_URLS' backend --include='*.py' | LC_ALL=C sort
+backend/contractor_ops/green_invoice_service.py
+backend/tests/test_green_invoice_token.py
+$ grep -n '_token_url\|_base_host\|GI_TOKEN_URLS' | cut -d: -f1
+42
+48
+58
+61
+128
+130
+$ grep -n 'urlsplit' | cut -d: -f1
+7
+53
+$ grep -n '/idp/v1/oauth/token' | cut -d: -f1
+43
+44
+$ grep -c '/account/token'
+0
+$ grep -n '"grant_type"\|"client_id"\|"client_secret"' | cut -d: -f1
+66
+$ grep -c '"secret"\|"id": key_id'
+0
+$ grep -n 'accessToken\|expiresAt' | cut -d: -f1
+74
+75
+81
+84
+$ grep -n 'get_token' | cut -d: -f1
+121
+162
+180
+$ grep -n '_cached_token_expires' | cut -d: -f1
+25
+122
+124
+154
+177
+179
+$ grep -c '^def \|^async def '
+21
+$ grep -cE '^(import|from) '
+8
+$ grep -c '^def test_' (test file)
+47
+-> all fourteen as written.
+
+== T4
+$ python3 -m compileall backend/ -q ; echo "compileall exit: $?"
+compileall exit: 0
+
+== T5
+$ python3 --version
+Python 3.11.14
+$ python3 -c "import pytest; print(pytest.__version__)"
+9.0.2
+$ python3 -c "import httpx; print(httpx.__version__)"
+0.28.1
+$ cd backend && python3 -m pytest tests/test_green_invoice_token.py -q
+202 passed in 1.67s
+
+== T6
+No build in this batch: no file under frontend/ changed (T7 is the proof).
+
+== T7 tree check (md5 of every file under frontend/ and backend/, excluding node_modules, __pycache__, *.pyc, .pytest_cache, frontend/build/)
+files before: 2517
+files after:  2517
+changed  backend/contractor_ops/green_invoice_service.py
+changed  backend/tests/test_green_invoice_token.py
+differ: 2 (added 0, changed 2, removed 0)
+(the count after this batch equals the STEP 0 count.)
+
+== T8 files created or edited in this run
+Replaced: backend/tests/test_green_invoice_token.py   (md5 after: 0bea6c39e41bf4679652bf7438dfabb3)
+Edited:   backend/contractor_ops/green_invoice_service.py   (md5 after: 162320206c6bb57f0a26ea3d535d6d03)
+Created:  attached_assets/batch650h-review-section.txt (this file)
+Scratch:  /tmp/batch650h (before/, new/, md5 lists, D, logs)
+review.txt after: 1745494 bytes, sha256 1f48843a03d95167bf0d9699b7761d56a52cfc9bd1c8f5e4d33c099ebdf9cfc0 (identical to before).
+No git commands, no deploy, deploy.sh not run, no .env edit, no Replit Secret, no database change, no call to morning, GI settings not printed.
+
+================================================================================
+V4  (nothing to answer)
+================================================================================
+
+================================================================================
+V5
+================================================================================
+AWAITING ZAHI APPROVAL - DO NOT DEPLOY
