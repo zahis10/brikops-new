@@ -1831,3 +1831,17 @@ mtime_ms = 1797190478515
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/0dc8605f-9d81-4a63-bab8-53f50c71e62c/92448a12-e262-4724-b63b-819cfc593f0b"
 storage_version_token = "1797190487461085"
 content_type = "text/plain"
+
+[[outputs]]
+id = "fOrW58v0f3NSB0aq3ydo4"
+uri = "file://attached_assets/batch650j-review-section.txt"
+type = "text"
+title = "#650-j review section"
+description = "Review section for #650-j (14.12): STEP 0, V1-V5."
+logical_id = "66d7d512-8d25-4ed6-be4c-6ec5206e12b8"
+content_hash = "sha256:d0de04e981b2bff4ec664f73e5b5d5e155bee091cb409407d994459a2f02123d"
+size = 33926
+mtime_ms = 1797234718326
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/66d7d512-8d25-4ed6-be4c-6ec5206e12b8/a3f8d53a-73fb-4468-9442-b63d9d27b8f6"
+storage_version_token = "1797234733335780"
+content_type = "text/plain"

@@ -169,10 +169,9 @@ async def _try_create_gi_document(db, org_id: str, invoice_id: str, amount: floa
     org = await db.organizations.find_one({'id': org_id}, {'_id': 0, 'name': 1, 'billing': 1, 'tax_id': 1})
     org_name = org.get('name', '') if org else ''
     billing_data = org.get('billing', {}) if org else {}
-    billing_email = billing_data.get('billing_email', '')
-    if not billing_email:
-        owner = await db.users.find_one({'org_id': org_id, 'role': {'$in': ['owner', 'admin']}}, {'_id': 0, 'email': 1})
-        billing_email = owner.get('email', '') if owner else ''
+    # morning mails a client that has an address. The customer gets one mail for a payment, BrikOps's own
+    # (send_invoice_email), so morning is given no address here.
+    billing_email = ''
     tax_id = org.get('tax_id', '') if org else ''
     gi_client_id = billing_data.get('gi_client_id', '')
     if not gi_client_id:
@@ -249,23 +248,13 @@ async def send_invoice_email(org_id: str, invoice: dict):
         month = datetime.now(timezone.utc).month
     hebrew_month = HEBREW_MONTHS.get(month, str(month))
 
-    org = await db.organizations.find_one({'id': org_id}, {'_id': 0, 'name': 1, 'manager_id': 1, 'billing': 1})
+    org, to_email, owner_name = await _resolve_org_billing_recipient(org_id)
     if not org:
         logger.warning("[INVOICE-EMAIL] Org not found org=%s", org_id)
         return
-
-    manager_id = org.get('manager_id', '')
-    owner = None
-    if manager_id:
-        owner = await db.users.find_one({'id': manager_id}, {'_id': 0, 'email': 1, 'name': 1})
-    if not owner:
-        owner = await db.users.find_one({'org_id': org_id, 'role': {'$in': ['owner', 'admin']}}, {'_id': 0, 'email': 1, 'name': 1})
-    if not owner or not owner.get('email'):
+    if not to_email:
         logger.warning("[INVOICE-EMAIL] No owner email found for org=%s", org_id)
         return
-
-    to_email = owner['email']
-    owner_name = owner.get('name', '')
 
     sub = await db.subscriptions.find_one({'org_id': org_id}, {'_id': 0, 'plan_id': 1})
     plan_id = sub.get('plan_id', 'standard') if sub else 'standard'
@@ -313,30 +302,87 @@ async def send_invoice_email(org_id: str, invoice: dict):
         logger.warning("[INVOICE-EMAIL] SMTP failed for org=%s: %s", org_id, e)
 
 
+# The customer's mails of an organization (the invoice mail, the cancellation mail and the reactivation mail)
+# go to one address, and _resolve_org_billing_recipient is the one place that finds it. An address counts only
+# when it has the shape of an address and its domain is not one of the made-up or reserved ones below: test
+# and demo organizations hold such addresses, and a mail to them reaches nobody.
+_MAIL_ADDRESS_RE = re.compile(r"[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")
+_MAIL_ADDRESS_MAX_LENGTH = 254
+_MAIL_DOMAINS_NOT_MAILED = ('test.brikops.com', 'test.com', 'contractor-ops.com', 'example.com', 'example.net', 'example.org')
+_MAIL_DOMAIN_ENDINGS_NOT_MAILED = ('.test', '.example', '.invalid', '.localhost')
+_OWNER_USERS_READ = 10
+
+
+def _usable_mail_address(value) -> str:
+    """The address, without the spaces around it, when a customer's mail may be sent to it; else ''."""
+    if not isinstance(value, str):
+        return ''
+    address = value.strip()
+    if len(address) > _MAIL_ADDRESS_MAX_LENGTH or not _MAIL_ADDRESS_RE.fullmatch(address):
+        return ''
+    domain = address.rsplit('@', 1)[1].lower()
+    if domain in _MAIL_DOMAINS_NOT_MAILED or domain.endswith(_MAIL_DOMAIN_ENDINGS_NOT_MAILED):
+        return ''
+    return address
+
+
+def _recipient_of(user):
+    """(address, name) of a user document whose email is a usable address; else None."""
+    if not isinstance(user, dict):
+        return None
+    address = _usable_mail_address(user.get('email'))
+    if not address:
+        return None
+    name = user.get('name')
+    return address, name if isinstance(name, str) else ''
+
+
 async def _resolve_org_billing_recipient(org_id: str):
     """Mirror send_invoice_email recipient resolution.
     Returns (org_doc, owner_email, owner_name) — owner_email is None if no recipient.
+    send_invoice_email calls this function too, so the three customer's mails of an organization go to the
+    same address. The order: the organization's billing email (billing_email, then billing.billing_email),
+    its manager (manager_id), a user that holds the organization with the role owner or admin, and last
+    its owner (owner_user_id; of several users with that id, the first by _id whose address is usable).
+    An address that is not usable counts as no address, and the next one in the order is tried.
     """
     db = get_db()
     org = await db.organizations.find_one(
-        {'id': org_id}, {'_id': 0, 'name': 1, 'manager_id': 1, 'billing': 1}
+        {'id': org_id},
+        {'_id': 0, 'name': 1, 'manager_id': 1, 'owner_user_id': 1, 'billing_email': 1,
+         'billing_contact_name': 1, 'billing.billing_email': 1}
     )
     if not org:
         return None, None, None
+    nested = org.get('billing')
+    for value in (org.get('billing_email'), nested.get('billing_email') if isinstance(nested, dict) else None):
+        address = _usable_mail_address(value)
+        if address:
+            contact_name = org.get('billing_contact_name')
+            return org, address, contact_name.strip() if isinstance(contact_name, str) else ''
+    found = None
     manager_id = org.get('manager_id', '')
-    owner = None
     if manager_id:
-        owner = await db.users.find_one(
+        found = _recipient_of(await db.users.find_one(
             {'id': manager_id}, {'_id': 0, 'email': 1, 'name': 1}
-        )
-    if not owner:
-        owner = await db.users.find_one(
+        ))
+    if not found:
+        found = _recipient_of(await db.users.find_one(
             {'org_id': org_id, 'role': {'$in': ['owner', 'admin']}},
             {'_id': 0, 'email': 1, 'name': 1}
-        )
-    if not owner or not owner.get('email'):
+        ))
+    owner_user_id = org.get('owner_user_id', '')
+    if not found and owner_user_id:
+        owners = await db.users.find(
+            {'id': owner_user_id}, {'_id': 0, 'email': 1, 'name': 1}
+        ).sort('_id', 1).to_list(_OWNER_USERS_READ)
+        for owner in owners:
+            found = _recipient_of(owner)
+            if found:
+                break
+    if not found:
         return org, None, None
-    return org, owner['email'], owner.get('name', '')
+    return org, found[0], found[1]
 
 
 def _format_hebrew_date(iso_str) -> str:
@@ -572,6 +618,14 @@ async def generate_invoice(org_id: str, period_ym: str, created_by: str, *, paym
                     existing['gi_document_id'] = gi_id
             except Exception as e:
                 logger.warning("[INVOICING:GI] Backfill FAILED for existing invoice %s: %s", existing['id'], str(e))
+            if existing.get('gi_document_id'):
+                try:
+                    gi_inv = await db.invoices.find_one({'id': existing['id']}, {'_id': 0, 'gi_download_url': 1})
+                    if gi_inv and gi_inv.get('gi_download_url'):
+                        existing['gi_download_url'] = gi_inv['gi_download_url']
+                    await send_invoice_email(org_id, existing)
+                except Exception as e:
+                    logger.warning("[INVOICE-EMAIL] Failed for org=%s: %s", org_id, e)
         return existing
 
     preview = await build_invoice_preview(org_id, period_ym)
