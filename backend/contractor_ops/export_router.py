@@ -10,6 +10,7 @@ from starlette.responses import StreamingResponse
 
 from contractor_ops.router import get_db, get_current_user, _check_project_read_access, _get_project_role, _audit
 from contractor_ops.xlsx_safe import set_cell
+from contractor_ops.task_visibility import visible_tasks
 from models import CATEGORIES
 from services.object_storage import generate_url
 
@@ -1315,6 +1316,7 @@ async def export_defects(req: ExportRequest, user: dict = Depends(get_current_us
         project = await db.projects.find_one({'id': project_id}, {'_id': 0})
 
         tasks = await db.tasks.find({'unit_id': req.unit_id, 'archived': {'$ne': True}}, {'_id': 0}).to_list(100000)
+        tasks = await visible_tasks(tasks, user, project_id, db=db)      # 654: a contractor gets his own defects, and his company's
         scope_label = unit.get('display_label') or unit.get('unit_no', '')
         filename_scope = f"apartment_{scope_label}"
 
@@ -1329,6 +1331,7 @@ async def export_defects(req: ExportRequest, user: dict = Depends(get_current_us
         project = await db.projects.find_one({'id': project_id}, {'_id': 0})
 
         tasks = await db.tasks.find({'building_id': req.building_id, 'archived': {'$ne': True}}, {'_id': 0}).to_list(100000)
+        tasks = await visible_tasks(tasks, user, project_id, db=db)      # 654: a contractor gets his own defects, and his company's
         scope_label = building.get('name', '')
         filename_scope = f"building_{scope_label}"
 

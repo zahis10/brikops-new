@@ -1873,3 +1873,17 @@ mtime_ms = 1797265070161
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/15995fe3-b5df-44d1-82f5-d02bf7ccae4f/ca5b340a-99e8-4c0c-b4e9-1c99bc55e76c"
 storage_version_token = "1797265085108754"
 content_type = "text/plain"
+
+[[outputs]]
+id = "WFWXC9J6mK5C_xPXcmdK9"
+uri = "file://attached_assets/batch654-review-section.txt"
+type = "text"
+title = "#654 review section"
+description = "Review section for spec #654 — contractor gets only his own defects"
+logical_id = "e578a7fd-388e-477c-8b1d-6e61c6e5c472"
+content_hash = "sha256:9406d9a737f11899f435a86ef0392a99ddcfbe7d99c3641e358fe828e12091f0"
+size = 17889
+mtime_ms = 1797274243217
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/e578a7fd-388e-477c-8b1d-6e61c6e5c472/f6b88ce6-9761-442f-a88f-eca1f7cba3d0"
+storage_version_token = "1797274251162560"
+content_type = "text/plain"

@@ -27,6 +27,17 @@ class Cursor:
         return entries()
 
 
+@pytest.fixture(autouse=True)
+def everybody_gets_the_list_as_it_came():
+    """654: list_unit_tasks now narrows the defects by who may get them (contractor_ops/task_visibility.py). The tests of
+    this file are about the pictures of the list, so here the list is handed on as it came; who gets what is tested in
+    tests/test_task_visibility.py."""
+    async def as_it_came(tasks, *args, **kwargs):
+        return tasks
+    with patch.object(projects_router, 'visible_tasks', new=as_it_came):
+        yield
+
+
 def test_unit_list_first_photo_count_filter_and_existing_fields():
     tasks = [
         {'id': 'a', 'project_id': 'p', 'unit_id': 'u', 'title': 'ליקוי א',

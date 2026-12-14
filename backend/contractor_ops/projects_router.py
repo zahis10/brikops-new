@@ -13,6 +13,7 @@ from contractor_ops.router import (
 )
 from contractor_ops.billing import get_user_org, get_subscription
 from contractor_ops.trial_units import grow_in_trial
+from contractor_ops.task_visibility import visible_tasks
 from contractor_ops.schemas import (
     Project, Building, Floor, Unit, Task,
     BulkFloorRequest, BulkUnitRequest, InsertFloorRequest,
@@ -1119,6 +1120,7 @@ async def list_unit_tasks(unit_id: str,
     if category:
         query['category'] = category
     tasks = await db.tasks.find(query, {'_id': 0}).sort('created_at', -1).to_list(1000)
+    tasks = await visible_tasks(tasks, user, unit_project_id, db=db)      # 654: a contractor gets his own defects, and his company's
     tasks = sorted(tasks, key=_priority_sort_key)
     from services.object_storage import resolve_urls_in_doc, resolve_url
 
