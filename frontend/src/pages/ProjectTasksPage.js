@@ -17,6 +17,7 @@ import ProjectSwitcher from '../components/ProjectSwitcher';
 import { getProjectBackPath } from '../utils/navigation';
 import useTaskPlace from '../hooks/useTaskPlace';
 import useTaskCompany from '../hooks/useTaskCompany';
+import TaskListExport from '../components/TaskListExport';
 
 const PAGE_SIZE = 50;
 
@@ -394,7 +395,8 @@ const ProjectTasksPage = () => {
           )}
         </div>
 
-        <div className="relative">
+        <div className="flex items-center gap-2">
+        <div className="relative flex-1">
           <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <input
             type="text"
@@ -403,6 +405,10 @@ const ProjectTasksPage = () => {
             onChange={e => handleSearchChange(e.target.value)}
             className="w-full h-10 pr-9 pl-3 text-sm text-right bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/50"
           />
+        </div>
+        {(project?.my_role === 'project_manager' || user?.platform_role === 'super_admin') && (
+          <TaskListExport params={buildTaskParams(isContractor)} total={total} filterLabel={activeFilterLabel} projectName={project?.name} />
+        )}
         </div>
 
         <div className="overflow-x-auto -mx-4 px-4 scrollbar-thin">

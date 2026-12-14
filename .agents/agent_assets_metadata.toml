@@ -1859,3 +1859,17 @@ mtime_ms = 1797254367637
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/8599970b-21a0-4c64-8d50-f4cdf0cd88e8/ced0b41c-c0f0-4427-8ec3-4082211ff95e"
 storage_version_token = "1797254380355249"
 content_type = "text/plain"
+
+[[outputs]]
+id = "_K8lpz9_GfYb4kfhe274X"
+uri = "file://attached_assets/batch652-review-section.txt"
+type = "text"
+title = "#652 review section"
+description = "Review section for spec #652 — filtered defects list export"
+logical_id = "15995fe3-b5df-44d1-82f5-d02bf7ccae4f"
+content_hash = "sha256:29a3a776e86680498603ae61cb0df0b77bbe9bc6ab2bfe74f641b8d0c5c80cb0"
+size = 17847
+mtime_ms = 1797265070161
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/15995fe3-b5df-44d1-82f5-d02bf7ccae4f/ca5b340a-99e8-4c0c-b4e9-1c99bc55e76c"
+storage_version_token = "1797265085108754"
+content_type = "text/plain"

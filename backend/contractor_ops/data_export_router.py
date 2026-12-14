@@ -4,6 +4,7 @@ from datetime import datetime, timezone, timedelta
 from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
 
 from contractor_ops.router import get_db, get_current_user, _get_project_role
+from contractor_ops.task_list_export import TaskListExportRequest, export_list
 
 from services.object_storage import generate_url
 
@@ -177,3 +178,13 @@ async def get_export_status(
         result['error'] = job.get('error', 'שגיאה לא צפויה')
 
     return result
+
+
+# #652: the list of the defects, as the list page shows it filtered, as one file (Excel / PDF). The work is in task_list_export.py:
+# the list's own function gives the defects (the same filters, the same rules of who sees what), and the builders of the
+# export of a building make the file. For the project manager and for a super admin, as the export of a whole project.
+@router.post("/defects/export-list")
+async def export_defects_list(req: TaskListExportRequest, user: dict = Depends(get_current_user)):
+    from contractor_ops import export_router
+    from contractor_ops.tasks_router import list_tasks
+    return await export_list(req, user, db=get_db(), list_tasks=list_tasks, ex=export_router)
