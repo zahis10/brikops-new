@@ -30127,3 +30127,631 @@ V4  (nothing to answer)
 V5
 ================================================================================
 AWAITING ZAHI APPROVAL - DO NOT DEPLOY
+
+#650-j (14.12)
+================================================================================
+Spec: #650-j - The invoice mail after a card payment goes to the organization's owner
+Plan: #698 (approved). Backend: 1 NEW test file, 1 file EDITED in five places. Frontend: nothing. 0 deleted.
+
+--------------------------------------------------------------------------------
+STEP 0 (before any edit; read-only, no git)
+--------------------------------------------------------------------------------
+$ wc -c review.txt
+1793740 review.txt   (expected 1793740; < 2 MB)
+review.txt sha256 before: 9d17ca3fec1a6d2a8bfc27ca4c1eac5c1c163e8aca0d814efcb44f813d133ee3
+
+Spec file as received:
+101301 attached_assets/Pasted--650-j-The-invoice-mail-after-a-card-payment-goes-to-th_1797233189120.txt
+1810 attached_assets/Pasted--650-j-The-invoice-mail-after-a-card-payment-goes-to-th_1797233189120.txt
+87ad5527675a72c38f1fa758b7e1de5f  attached_assets/Pasted--650-j-The-invoice-mail-after-a-card-payment-goes-to-th_1797233189120.txt
+$ tail -3
+--------------------------------------------------------------------------------
+END OF SPEC #650-j
+--------------------------------------------------------------------------------
+
+CONTEXT files with expected values (md5sum, wc -l, wc -c):
+56164ba6a6db48a4083ef37daeaa7222  backend/contractor_ops/invoicing.py   863 lines   35942 bytes   (expected: 56164ba6a6db48a4083ef37daeaa7222 863 35942)
+5123e5c8650aed3db6c0fb9c6d4116b3  backend/contractor_ops/green_invoice_service.py   550 lines   21523 bytes   (expected: same; unchanged by this batch)
+(invoicing.py read from the copy kept under /tmp/batch650j/before/, md5 equal to the file at STEP 0)
+
+The eighteen facts of CONTEXT:
+$ grep -n '' backend/contractor_ops/invoicing.py | sed -n '1p;5p;11p;24p;34p;162p;169,179p;197p;228,229p;234p;236p;251,270p;297p;305p;311p;313,317p;319,342p;357p;372p;380p;382p;509p;511p;551p;556p;560,561p;563p;568,577p;657p;660,662p;666,669p;672p;863p'
+1:import re
+5:import smtplib
+11:logger = logging.getLogger(__name__)
+24:_PERIOD_RE = re.compile(r'^(\d{4})-(0[1-9]|1[0-2])$')
+34:def get_db():
+162:async def _try_create_gi_document(db, org_id: str, invoice_id: str, amount: float, period_ym: str, paid_until: str = "", payment: dict = None):
+169:    org = await db.organizations.find_one({'id': org_id}, {'_id': 0, 'name': 1, 'billing': 1, 'tax_id': 1})
+170:    org_name = org.get('name', '') if org else ''
+171:    billing_data = org.get('billing', {}) if org else {}
+172:    billing_email = billing_data.get('billing_email', '')
+173:    if not billing_email:
+174:        owner = await db.users.find_one({'org_id': org_id, 'role': {'$in': ['owner', 'admin']}}, {'_id': 0, 'email': 1})
+175:        billing_email = owner.get('email', '') if owner else ''
+176:    tax_id = org.get('tax_id', '') if org else ''
+177:    gi_client_id = billing_data.get('gi_client_id', '')
+178:    if not gi_client_id:
+179:        gi_client_id = await create_or_get_client(org_name or 'BrikOps Client', billing_email, tax_id)
+197:        client_email=billing_email,
+228:async def send_invoice_email(org_id: str, invoice: dict):
+229:    from config import SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS
+234:    db = get_db()
+236:    gi_download_url = invoice.get('gi_download_url', '')
+251:
+252:    org = await db.organizations.find_one({'id': org_id}, {'_id': 0, 'name': 1, 'manager_id': 1, 'billing': 1})
+253:    if not org:
+254:        logger.warning("[INVOICE-EMAIL] Org not found org=%s", org_id)
+255:        return
+256:
+257:    manager_id = org.get('manager_id', '')
+258:    owner = None
+259:    if manager_id:
+260:        owner = await db.users.find_one({'id': manager_id}, {'_id': 0, 'email': 1, 'name': 1})
+261:    if not owner:
+262:        owner = await db.users.find_one({'org_id': org_id, 'role': {'$in': ['owner', 'admin']}}, {'_id': 0, 'email': 1, 'name': 1})
+263:    if not owner or not owner.get('email'):
+264:        logger.warning("[INVOICE-EMAIL] No owner email found for org=%s", org_id)
+265:        return
+266:
+267:    to_email = owner['email']
+268:    owner_name = owner.get('name', '')
+269:
+270:    sub = await db.subscriptions.find_one({'org_id': org_id}, {'_id': 0, 'plan_id': 1})
+297:    msg['To'] = to_email
+305:        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=10) as server:
+311:        logger.info("[INVOICE-EMAIL] Sent to %s for org=%s period=%s", to_email, org_id, period_ym)
+313:        logger.warning("[INVOICE-EMAIL] SMTP failed for org=%s: %s", org_id, e)
+314:
+315:
+316:async def _resolve_org_billing_recipient(org_id: str):
+317:    """Mirror send_invoice_email recipient resolution.
+319:    """
+320:    db = get_db()
+321:    org = await db.organizations.find_one(
+322:        {'id': org_id}, {'_id': 0, 'name': 1, 'manager_id': 1, 'billing': 1}
+323:    )
+324:    if not org:
+325:        return None, None, None
+326:    manager_id = org.get('manager_id', '')
+327:    owner = None
+328:    if manager_id:
+329:        owner = await db.users.find_one(
+330:            {'id': manager_id}, {'_id': 0, 'email': 1, 'name': 1}
+331:        )
+332:    if not owner:
+333:        owner = await db.users.find_one(
+334:            {'org_id': org_id, 'role': {'$in': ['owner', 'admin']}},
+335:            {'_id': 0, 'email': 1, 'name': 1}
+336:        )
+337:    if not owner or not owner.get('email'):
+338:        return org, None, None
+339:    return org, owner['email'], owner.get('name', '')
+340:
+341:
+342:def _format_hebrew_date(iso_str) -> str:
+357:def _smtp_send(msg, from_addr: str, to_addr: str, log_tag: str, org_id: str):
+372:async def send_cancellation_email_user(org_id: str, sub: dict, user: dict, reason: Optional[str]):
+380:    _org, to_email, owner_name = await _resolve_org_billing_recipient(org_id)
+382:        logger.warning("[CANCEL-EMAIL-USER] No recipient found for org=%s", org_id)
+509:    _org, to_email, owner_name = await _resolve_org_billing_recipient(org_id)
+511:        logger.warning("[REACTIVATE-EMAIL-USER] No recipient found for org=%s", org_id)
+551:async def generate_invoice(org_id: str, period_ym: str, created_by: str, *, payment: dict, paid_until: str = "", override_amount: float = None) -> dict:
+556:    existing = await db.invoices.find_one(
+560:    if existing:
+561:        if existing.get('status') == 'void':
+563:        items = await db.invoice_line_items.find(
+568:        if not existing.get('gi_document_id'):
+569:            try:
+570:                gi_id = await _try_create_gi_document(db, org_id, existing['id'], existing.get('total_amount', 0), period_ym, paid_until=paid_until, payment=payment)
+571:                if gi_id:
+572:                    existing['gi_document_id'] = gi_id
+573:            except Exception as e:
+574:                logger.warning("[INVOICING:GI] Backfill FAILED for existing invoice %s: %s", existing['id'], str(e))
+575:        return existing
+576:
+577:    preview = await build_invoice_preview(org_id, period_ym)
+657:        gi_document_id = await _try_create_gi_document(db, org_id, invoice_id, final_amount, period_ym, paid_until=paid_until, payment=payment)
+660:            gi_inv = await db.invoices.find_one({'id': invoice_id}, {'_id': 0, 'gi_download_url': 1})
+661:            if gi_inv and gi_inv.get('gi_download_url'):
+662:                invoice_doc['gi_download_url'] = gi_inv['gi_download_url']
+666:    try:
+667:        await send_invoice_email(org_id, invoice_doc)
+668:    except Exception as e:
+669:        logger.warning("[INVOICE-EMAIL] Failed for org=%s: %s", org_id, e)
+672:    return invoice_doc
+863:    return result
+(105 lines; diff against the spec's list: identical)
+grep -c '_MAIL_ADDRESS_\|_MAIL_DOMAIN\|_OWNER_USERS_READ\|_usable_mail_address\|_recipient_of\|owner_user_id\|billing_contact_name'   -> 0
+grep -n '_resolve_org_billing_recipient' | cut -d: -f1 | xargs   -> 316 380 509
+grep -n 'send_invoice_email' | cut -d: -f1 | xargs   -> 228 317 358 374 667
+grep -n 'billing_email' | cut -d: -f1 | xargs   -> 172 173 175 179 197
+grep -n 'manager_id' | cut -d: -f1 | xargs   -> 252 257 259 260 322 326 328 330
+grep -n 'db.users.find' | cut -d: -f1 | xargs   -> 174 260 262 329 333
+grep -n 'db.organizations.find_one' | cut -d: -f1 | xargs   -> 169 252 321 444
+grep -n 'smtplib.SMTP(' | cut -d: -f1 | xargs   -> 305 361
+grep -n 'INVOICE-EMAIL' | cut -d: -f1 | xargs   -> 231 240 254 264 311 313 669
+grep -n 'No recipient found' | cut -d: -f1 | xargs   -> 382 511
+grep -n '_try_create_gi_document' | cut -d: -f1 | xargs   -> 162 570 657
+grep -c '^def \|^async def '   -> 25
+grep -cE '^(import|from) '   -> 9
+grep -c 'logger\.'   -> 28
+grep -c 're\.compile'   -> 2
+LC_ALL=C grep -c '[^ -~]'   -> 79
+grep -c $'\xe2\x80\x94'   -> 20
+-> all eighteen as written.
+
+The four report-only items:
+R1 $ grep -rn '_resolve_org_billing_recipient\|send_invoice_email\|_try_create_gi_document\|send_cancellation_email_user\|send_reactivation_email_user' backend --include='*.py' | grep -v '^backend/contractor_ops/invoicing.py:'   (now; the new test file is excluded below, so the lines are those of STEP 0)
+backend/tests/test_invoice_guard_phase_b.py:131:    monkeypatch.setattr(invoicing, '_try_create_gi_document', create_gi)
+backend/tests/test_invoice_guard_phase_b.py:132:    monkeypatch.setattr(invoicing, 'send_invoice_email', send_email)
+backend/tests/test_invoice_guard_phase_b.py:155:    monkeypatch.setattr(invoicing, '_try_create_gi_document', create_gi)
+backend/tests/test_invoice_guard_phase_b.py:178:    monkeypatch.setattr(invoicing, '_try_create_gi_document', create_gi)
+backend/contractor_ops/billing_router.py:1114:                            from contractor_ops.invoicing import _try_create_gi_document
+backend/contractor_ops/billing_router.py:1115:                            gi_doc_id = await _try_create_gi_document(
+backend/contractor_ops/billing_router.py:1370:        # Document created by our own API (invoicing._try_create_gi_document):
+backend/contractor_ops/billing_router.py:1998:        from contractor_ops.invoicing import send_cancellation_email_user
+backend/contractor_ops/billing_router.py:1999:        await send_cancellation_email_user(org_id, sub, user, reason or None)
+backend/contractor_ops/billing_router.py:2080:        from contractor_ops.invoicing import send_reactivation_email_user
+backend/contractor_ops/billing_router.py:2081:        await send_reactivation_email_user(org_id, sub, user)
+R2 $ grep -rn 'billing-contact\|billing_contact\|billingContact' frontend/src --include='*.js' | cut -c1-200 | head -20
+(no output)
+R3 $ grep -rn 'billing_email' backend --include='*.py' | grep -v '^backend/contractor_ops/invoicing.py:\|^backend/tests/' | cut -c1-160
+backend/contractor_ops/deletion_router.py:439:            'billing_email': None,
+backend/contractor_ops/billing.py:952:            'billing_email': None,
+backend/contractor_ops/billing.py:1095:            'billing_email': effective_sub.get('billing_email'),
+backend/contractor_ops/billing.py:1498:        '_id': 0, 'id': 1, 'billing_email': 1, 'billing_cc_emails': 1, 'billing_contact_name': 1
+backend/contractor_ops/billing.py:1504:        'billing_email': org.get('billing_email') or None,
+backend/contractor_ops/billing.py:1516:    allowed_fields = {'billing_email', 'billing_cc_emails', 'billing_contact_name'}
+backend/contractor_ops/billing_router.py:225:    billing_email = billing_data.get('billing_email', '')
+backend/contractor_ops/billing_router.py:226:    if not billing_email:
+backend/contractor_ops/billing_router.py:228:        billing_email = user_doc.get('email', '') if user_doc else ''
+backend/contractor_ops/billing_router.py:256:            customer_email=billing_email,
+R4 $ wc -c backend/contractor_ops/__init__.py
+0 backend/contractor_ops/__init__.py
+
+$ ls of the new path (at STEP 0)
+ls: cannot access 'backend/tests/test_invoice_mail_recipient.py': No such file or directory
+$ grep -rl 'test_invoice_mail_recipient\|_usable_mail_address' backend --include='*.py'   (at STEP 0)
+(no output; exit 1) -> finds nothing, as expected.
+Long dash (U+2014) count at STEP 0: spec 0, invoicing.py 20.
+Versions at STEP 0: Python 3.11.14, pytest 9.0.2.
+$ (cd backend && python3 -m pytest tests/test_invoice_guard_phase_b.py -q)   (before any edit; last 2 lines)
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+27 passed, 2 warnings in 7.30s
+The mail settings and the GI settings were not read or printed; no mail was sent; no call to morning was made.
+
+Copies kept: /tmp/batch650j/before/invoicing.py (md5 56164ba6a6db48a4083ef37daeaa7222).
+Tree md5 list taken: 2518 files (frontend/ + backend/, excluding node_modules, __pycache__, *.pyc, .pytest_cache and frontend/build/).
+
+Extraction: F1 (spec lines 754-1806) and D (spec lines 632-749) extracted by script to /tmp/batch650j/; F1 checked
+in /tmp/batch650j/new/ (md5 = T1, lines, bytes, plain ASCII, 0 tabs, 0 trailing spaces, 0 CR, one final newline),
+then copied into place:
+65175cf5b6c808dd139fa5346ed6e072  test_invoice_mail_recipient.py
+ 1053 48924 test_invoice_mail_recipient.py
+E5, E4, E3, E2, E1: made with the editing tool, in that order; before them the 44 'as it is' lines were checked
+at lines 575, 319-339, 316, 252-268 and 172-175 (exact).
+
+================================================================================
+V1  THE CODE
+================================================================================
+$ diff -U0 /tmp/batch650j/before/invoicing.py backend/contractor_ops/invoicing.py
+--- /tmp/batch650j/before/invoicing.py	2026-09-23 15:37:25.128858555 +0000
++++ backend/contractor_ops/invoicing.py	2026-12-14 07:50:13.306852623 +0000
+@@ -172,4 +172,3 @@
+-    billing_email = billing_data.get('billing_email', '')
+-    if not billing_email:
+-        owner = await db.users.find_one({'org_id': org_id, 'role': {'$in': ['owner', 'admin']}}, {'_id': 0, 'email': 1})
+-        billing_email = owner.get('email', '') if owner else ''
++    # morning mails a client that has an address. The customer gets one mail for a payment, BrikOps's own
++    # (send_invoice_email), so morning is given no address here.
++    billing_email = ''
+@@ -252 +251 @@
+-    org = await db.organizations.find_one({'id': org_id}, {'_id': 0, 'name': 1, 'manager_id': 1, 'billing': 1})
++    org, to_email, owner_name = await _resolve_org_billing_recipient(org_id)
+@@ -256,8 +255 @@
+-
+-    manager_id = org.get('manager_id', '')
+-    owner = None
+-    if manager_id:
+-        owner = await db.users.find_one({'id': manager_id}, {'_id': 0, 'email': 1, 'name': 1})
+-    if not owner:
+-        owner = await db.users.find_one({'org_id': org_id, 'role': {'$in': ['owner', 'admin']}}, {'_id': 0, 'email': 1, 'name': 1})
+-    if not owner or not owner.get('email'):
++    if not to_email:
+@@ -267,3 +258,0 @@
+-    to_email = owner['email']
+-    owner_name = owner.get('name', '')
+-
+@@ -315,0 +305,35 @@
++# The customer's mails of an organization (the invoice mail, the cancellation mail and the reactivation mail)
++# go to one address, and _resolve_org_billing_recipient is the one place that finds it. An address counts only
++# when it has the shape of an address and its domain is not one of the made-up or reserved ones below: test
++# and demo organizations hold such addresses, and a mail to them reaches nobody.
++_MAIL_ADDRESS_RE = re.compile(r"[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")
++_MAIL_ADDRESS_MAX_LENGTH = 254
++_MAIL_DOMAINS_NOT_MAILED = ('test.brikops.com', 'test.com', 'contractor-ops.com', 'example.com', 'example.net', 'example.org')
++_MAIL_DOMAIN_ENDINGS_NOT_MAILED = ('.test', '.example', '.invalid', '.localhost')
++_OWNER_USERS_READ = 10
++
++
++def _usable_mail_address(value) -> str:
++    """The address, without the spaces around it, when a customer's mail may be sent to it; else ''."""
++    if not isinstance(value, str):
++        return ''
++    address = value.strip()
++    if len(address) > _MAIL_ADDRESS_MAX_LENGTH or not _MAIL_ADDRESS_RE.fullmatch(address):
++        return ''
++    domain = address.rsplit('@', 1)[1].lower()
++    if domain in _MAIL_DOMAINS_NOT_MAILED or domain.endswith(_MAIL_DOMAIN_ENDINGS_NOT_MAILED):
++        return ''
++    return address
++
++
++def _recipient_of(user):
++    """(address, name) of a user document whose email is a usable address; else None."""
++    if not isinstance(user, dict):
++        return None
++    address = _usable_mail_address(user.get('email'))
++    if not address:
++        return None
++    name = user.get('name')
++    return address, name if isinstance(name, str) else ''
++
++
+@@ -318,0 +343,5 @@
++    send_invoice_email calls this function too, so the three customer's mails of an organization go to the
++    same address. The order: the organization's billing email (billing_email, then billing.billing_email),
++    its manager (manager_id), a user that holds the organization with the role owner or admin, and last
++    its owner (owner_user_id; of several users with that id, the first by _id whose address is usable).
++    An address that is not usable counts as no address, and the next one in the order is tried.
+@@ -322 +351,3 @@
+-        {'id': org_id}, {'_id': 0, 'name': 1, 'manager_id': 1, 'billing': 1}
++        {'id': org_id},
++        {'_id': 0, 'name': 1, 'manager_id': 1, 'owner_user_id': 1, 'billing_email': 1,
++         'billing_contact_name': 1, 'billing.billing_email': 1}
+@@ -325,0 +357,7 @@
++    nested = org.get('billing')
++    for value in (org.get('billing_email'), nested.get('billing_email') if isinstance(nested, dict) else None):
++        address = _usable_mail_address(value)
++        if address:
++            contact_name = org.get('billing_contact_name')
++            return org, address, contact_name.strip() if isinstance(contact_name, str) else ''
++    found = None
+@@ -327 +364,0 @@
+-    owner = None
+@@ -329 +366 @@
+-        owner = await db.users.find_one(
++        found = _recipient_of(await db.users.find_one(
+@@ -331,3 +368,3 @@
+-        )
+-    if not owner:
+-        owner = await db.users.find_one(
++        ))
++    if not found:
++        found = _recipient_of(await db.users.find_one(
+@@ -336,2 +373,11 @@
+-        )
+-    if not owner or not owner.get('email'):
++        ))
++    owner_user_id = org.get('owner_user_id', '')
++    if not found and owner_user_id:
++        owners = await db.users.find(
++            {'id': owner_user_id}, {'_id': 0, 'email': 1, 'name': 1}
++        ).sort('_id', 1).to_list(_OWNER_USERS_READ)
++        for owner in owners:
++            found = _recipient_of(owner)
++            if found:
++                break
++    if not found:
+@@ -339 +385 @@
+-    return org, owner['email'], owner.get('name', '')
++    return org, found[0], found[1]
+@@ -574,0 +621,8 @@
++            if existing.get('gi_document_id'):
++                try:
++                    gi_inv = await db.invoices.find_one({'id': existing['id']}, {'_id': 0, 'gi_download_url': 1})
++                    if gi_inv and gi_inv.get('gi_download_url'):
++                        existing['gi_download_url'] = gi_inv['gi_download_url']
++                    await send_invoice_email(org_id, existing)
++                except Exception as e:
++                    logger.warning("[INVOICE-EMAIL] Failed for org=%s: %s", org_id, e)
+(hunks: 14; +79 / -25; from its third line on it equals block D: yes)
+
+$ diff -u /tmp/batch650j/before/invoicing.py backend/contractor_ops/invoicing.py
+--- /tmp/batch650j/before/invoicing.py	2026-09-23 15:37:25.128858555 +0000
++++ backend/contractor_ops/invoicing.py	2026-12-14 07:50:13.306852623 +0000
+@@ -169,10 +169,9 @@
+     org = await db.organizations.find_one({'id': org_id}, {'_id': 0, 'name': 1, 'billing': 1, 'tax_id': 1})
+     org_name = org.get('name', '') if org else ''
+     billing_data = org.get('billing', {}) if org else {}
+-    billing_email = billing_data.get('billing_email', '')
+-    if not billing_email:
+-        owner = await db.users.find_one({'org_id': org_id, 'role': {'$in': ['owner', 'admin']}}, {'_id': 0, 'email': 1})
+-        billing_email = owner.get('email', '') if owner else ''
++    # morning mails a client that has an address. The customer gets one mail for a payment, BrikOps's own
++    # (send_invoice_email), so morning is given no address here.
++    billing_email = ''
+     tax_id = org.get('tax_id', '') if org else ''
+     gi_client_id = billing_data.get('gi_client_id', '')
+     if not gi_client_id:
+@@ -249,24 +248,14 @@
+         month = datetime.now(timezone.utc).month
+     hebrew_month = HEBREW_MONTHS.get(month, str(month))
+ 
+-    org = await db.organizations.find_one({'id': org_id}, {'_id': 0, 'name': 1, 'manager_id': 1, 'billing': 1})
++    org, to_email, owner_name = await _resolve_org_billing_recipient(org_id)
+     if not org:
+         logger.warning("[INVOICE-EMAIL] Org not found org=%s", org_id)
+         return
+-
+-    manager_id = org.get('manager_id', '')
+-    owner = None
+-    if manager_id:
+-        owner = await db.users.find_one({'id': manager_id}, {'_id': 0, 'email': 1, 'name': 1})
+-    if not owner:
+-        owner = await db.users.find_one({'org_id': org_id, 'role': {'$in': ['owner', 'admin']}}, {'_id': 0, 'email': 1, 'name': 1})
+-    if not owner or not owner.get('email'):
++    if not to_email:
+         logger.warning("[INVOICE-EMAIL] No owner email found for org=%s", org_id)
+         return
+ 
+-    to_email = owner['email']
+-    owner_name = owner.get('name', '')
+-
+     sub = await db.subscriptions.find_one({'org_id': org_id}, {'_id': 0, 'plan_id': 1})
+     plan_id = sub.get('plan_id', 'standard') if sub else 'standard'
+     plan_names = {'standard': 'רישיון פרויקט', 'founder_6m': 'מייסדים'}
+@@ -313,30 +302,87 @@
+         logger.warning("[INVOICE-EMAIL] SMTP failed for org=%s: %s", org_id, e)
+ 
+ 
++# The customer's mails of an organization (the invoice mail, the cancellation mail and the reactivation mail)
++# go to one address, and _resolve_org_billing_recipient is the one place that finds it. An address counts only
++# when it has the shape of an address and its domain is not one of the made-up or reserved ones below: test
++# and demo organizations hold such addresses, and a mail to them reaches nobody.
++_MAIL_ADDRESS_RE = re.compile(r"[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")
++_MAIL_ADDRESS_MAX_LENGTH = 254
++_MAIL_DOMAINS_NOT_MAILED = ('test.brikops.com', 'test.com', 'contractor-ops.com', 'example.com', 'example.net', 'example.org')
++_MAIL_DOMAIN_ENDINGS_NOT_MAILED = ('.test', '.example', '.invalid', '.localhost')
++_OWNER_USERS_READ = 10
++
++
++def _usable_mail_address(value) -> str:
++    """The address, without the spaces around it, when a customer's mail may be sent to it; else ''."""
++    if not isinstance(value, str):
++        return ''
++    address = value.strip()
++    if len(address) > _MAIL_ADDRESS_MAX_LENGTH or not _MAIL_ADDRESS_RE.fullmatch(address):
++        return ''
++    domain = address.rsplit('@', 1)[1].lower()
++    if domain in _MAIL_DOMAINS_NOT_MAILED or domain.endswith(_MAIL_DOMAIN_ENDINGS_NOT_MAILED):
++        return ''
++    return address
++
++
++def _recipient_of(user):
++    """(address, name) of a user document whose email is a usable address; else None."""
++    if not isinstance(user, dict):
++        return None
++    address = _usable_mail_address(user.get('email'))
++    if not address:
++        return None
++    name = user.get('name')
++    return address, name if isinstance(name, str) else ''
++
++
+ async def _resolve_org_billing_recipient(org_id: str):
+     """Mirror send_invoice_email recipient resolution.
+     Returns (org_doc, owner_email, owner_name) — owner_email is None if no recipient.
++    send_invoice_email calls this function too, so the three customer's mails of an organization go to the
++    same address. The order: the organization's billing email (billing_email, then billing.billing_email),
++    its manager (manager_id), a user that holds the organization with the role owner or admin, and last
++    its owner (owner_user_id; of several users with that id, the first by _id whose address is usable).
++    An address that is not usable counts as no address, and the next one in the order is tried.
+     """
+     db = get_db()
+     org = await db.organizations.find_one(
+-        {'id': org_id}, {'_id': 0, 'name': 1, 'manager_id': 1, 'billing': 1}
++        {'id': org_id},
++        {'_id': 0, 'name': 1, 'manager_id': 1, 'owner_user_id': 1, 'billing_email': 1,
++         'billing_contact_name': 1, 'billing.billing_email': 1}
+     )
+     if not org:
+         return None, None, None
++    nested = org.get('billing')
++    for value in (org.get('billing_email'), nested.get('billing_email') if isinstance(nested, dict) else None):
++        address = _usable_mail_address(value)
++        if address:
++            contact_name = org.get('billing_contact_name')
++            return org, address, contact_name.strip() if isinstance(contact_name, str) else ''
++    found = None
+     manager_id = org.get('manager_id', '')
+-    owner = None
+     if manager_id:
+-        owner = await db.users.find_one(
++        found = _recipient_of(await db.users.find_one(
+             {'id': manager_id}, {'_id': 0, 'email': 1, 'name': 1}
+-        )
+-    if not owner:
+-        owner = await db.users.find_one(
++        ))
++    if not found:
++        found = _recipient_of(await db.users.find_one(
+             {'org_id': org_id, 'role': {'$in': ['owner', 'admin']}},
+             {'_id': 0, 'email': 1, 'name': 1}
+-        )
+-    if not owner or not owner.get('email'):
++        ))
++    owner_user_id = org.get('owner_user_id', '')
++    if not found and owner_user_id:
++        owners = await db.users.find(
++            {'id': owner_user_id}, {'_id': 0, 'email': 1, 'name': 1}
++        ).sort('_id', 1).to_list(_OWNER_USERS_READ)
++        for owner in owners:
++            found = _recipient_of(owner)
++            if found:
++                break
++    if not found:
+         return org, None, None
+-    return org, owner['email'], owner.get('name', '')
++    return org, found[0], found[1]
+ 
+ 
+ def _format_hebrew_date(iso_str) -> str:
+@@ -572,6 +618,14 @@
+                     existing['gi_document_id'] = gi_id
+             except Exception as e:
+                 logger.warning("[INVOICING:GI] Backfill FAILED for existing invoice %s: %s", existing['id'], str(e))
++            if existing.get('gi_document_id'):
++                try:
++                    gi_inv = await db.invoices.find_one({'id': existing['id']}, {'_id': 0, 'gi_download_url': 1})
++                    if gi_inv and gi_inv.get('gi_download_url'):
++                        existing['gi_download_url'] = gi_inv['gi_download_url']
++                    await send_invoice_email(org_id, existing)
++                except Exception as e:
++                    logger.warning("[INVOICE-EMAIL] Failed for org=%s: %s", org_id, e)
+         return existing
+ 
+     preview = await build_invoice_preview(org_id, period_ym)
+
+The new file:
+$ head -12 backend/tests/test_invoice_mail_recipient.py
+"""#650-j - the customer's mails of an organization find their address (contractor_ops/invoicing.py).
+
+The invoice mail (send_invoice_email), the cancellation mail and the reactivation mail go to one address,
+found in one place: _resolve_org_billing_recipient. The order: the organization's billing email, its
+manager, a user that holds the organization with the role owner or admin, and last its owner
+(owner_user_id). An address that is not usable (not an address, or on a made-up or reserved domain) counts
+as no address. morning is given no address, so one mail goes out for a payment. A document that is created
+now for an invoice that exists already is mailed too. A mail that cannot go out never stops the invoice.
+
+No network, no database, no mail and no call to morning: the database is a stand-in that keeps documents in
+memory and records every call; inside invoicing the name smtplib is replaced by a stand-in that records
+what would be sent; the modules config, contractor_ops.email_templates and
+$ wc -l / wc -c / md5sum
+1053 backend/tests/test_invoice_mail_recipient.py
+48924 backend/tests/test_invoice_mail_recipient.py
+65175cf5b6c808dd139fa5346ed6e072  backend/tests/test_invoice_mail_recipient.py
+
+================================================================================
+V2  LINES ADDED / REMOVED (no git)
+================================================================================
+test_invoice_mail_recipient.py NEW +1053
+invoicing.py +79/-25 (863 -> 917 lines, 35942 -> 38881 bytes)
+Expected: test_invoice_mail_recipient.py NEW +1053; invoicing.py +79/-25 (863 -> 917 lines, 35942 -> 38881 bytes).
+
+================================================================================
+V3  WHAT WAS RUN
+================================================================================
+== T1 md5sum
+65175cf5b6c808dd139fa5346ed6e072  backend/tests/test_invoice_mail_recipient.py
+6b0ce208327389f234b2f04f4eff0fa8  backend/contractor_ops/invoicing.py
+5123e5c8650aed3db6c0fb9c6d4116b3  backend/contractor_ops/green_invoice_service.py
+backend/tests/test_invoice_mail_recipient.py: OK
+backend/contractor_ops/invoicing.py: OK
+backend/contractor_ops/green_invoice_service.py: OK
+md5sum -c (3 expected) exit: 0
+
+== T2 wc -l / wc -c
+ 1053 backend/tests/test_invoice_mail_recipient.py
+  917 backend/contractor_ops/invoicing.py
+ 1970 total
+48924 backend/tests/test_invoice_mail_recipient.py
+38881 backend/contractor_ops/invoicing.py
+87805 total
+(expected: 1053 / 917 lines; 48924 / 38881 bytes)
+
+== T3 (the twenty-three)
+$ diff -U0 /tmp/batch650j/before/invoicing.py backend/contractor_ops/invoicing.py | tail -n +3   -> 118 lines; cmp with block D: identical
+$ grep -rl '_usable_mail_address' backend --include='*.py' | LC_ALL=C sort | xargs
+-> backend/contractor_ops/invoicing.py backend/tests/test_invoice_mail_recipient.py
+$ grep -n '^_MAIL_\|^_OWNER_USERS_READ' backend/contractor_ops/invoicing.py | cut -d: -f1 | xargs
+-> 309 310 311 312 313
+$ grep -n '^def _usable_mail_address\|^def _recipient_of\|^async def _resolve_org_billing_recipient' backend/contractor_ops/invoicing.py | cut -d: -f1 | xargs
+-> 316 329 340
+$ grep -n '_resolve_org_billing_recipient' backend/contractor_ops/invoicing.py | cut -d: -f1 | xargs
+-> 251 306 340 426 555
+$ grep -n 'send_invoice_email' backend/contractor_ops/invoicing.py | cut -d: -f1 | xargs
+-> 173 227 341 343 404 420 626 721
+$ grep -n 'billing_email' backend/contractor_ops/invoicing.py | cut -d: -f1 | xargs
+-> 174 178 196 344 352 353 358
+$ grep -n 'owner_user_id' backend/contractor_ops/invoicing.py | cut -d: -f1 | xargs
+-> 346 352 374 375 377
+$ grep -n 'db.users.find' backend/contractor_ops/invoicing.py | cut -d: -f1 | xargs
+-> 366 370 376
+$ grep -n 'db.organizations.find_one' backend/contractor_ops/invoicing.py | cut -d: -f1 | xargs
+-> 169 350 490
+$ grep -n "'billing'" backend/contractor_ops/invoicing.py | cut -d: -f1 | xargs
+-> 169 171 357
+$ grep -n 'smtplib.SMTP(' backend/contractor_ops/invoicing.py | cut -d: -f1 | xargs
+-> 294 407
+$ grep -n 'INVOICE-EMAIL' backend/contractor_ops/invoicing.py | cut -d: -f1 | xargs
+-> 230 239 253 256 300 302 628 723
+$ grep -n 'No recipient found' backend/contractor_ops/invoicing.py | cut -d: -f1 | xargs
+-> 428 557
+$ grep -n '_try_create_gi_document' backend/contractor_ops/invoicing.py | cut -d: -f1 | xargs
+-> 162 616 711
+$ grep -n 'client_email' backend/contractor_ops/invoicing.py | cut -d: -f1 | xargs
+-> 196
+$ grep -c '^def \|^async def ' backend/contractor_ops/invoicing.py
+-> 27
+$ grep -cE '^(import|from) ' backend/contractor_ops/invoicing.py
+-> 9
+$ grep -c 'logger\.' backend/contractor_ops/invoicing.py
+-> 29
+$ grep -c 're\.compile' backend/contractor_ops/invoicing.py
+-> 3
+$ grep -c '^def test_' backend/tests/test_invoice_mail_recipient.py
+-> 59
+$ LC_ALL=C grep -c '[^ -~]' backend/contractor_ops/invoicing.py
+-> 79
+$ grep -c $'\xe2\x80\x94' backend/contractor_ops/invoicing.py
+-> 20
+-> all twenty-three as written.
+
+== T4
+$ python3 -m compileall backend/ -q ; echo "compileall exit: $?"
+compileall exit: 0
+
+== T5
+$ python3 --version
+Python 3.11.14
+$ python3 -m pytest --version
+pytest 9.0.2
+$ (cd backend && python3 -m pytest tests/test_invoice_mail_recipient.py -q)
+370 passed in 2.82s
+$ (cd backend && python3 -m pytest tests/test_invoice_guard_phase_b.py -q)   (before, STEP 0)
+27 passed, 2 warnings in 7.30s
+$ (cd backend && python3 -m pytest tests/test_invoice_guard_phase_b.py -q)   (after)
+27 passed, 2 warnings in 4.38s
+(guard file: 27 passed, 0 failed before and after - the same numbers)
+
+== T6
+No build in this batch: no file under frontend/ changed (T7 is the proof).
+
+== T7 tree check (md5 of every file under frontend/ and backend/, excluding node_modules, __pycache__, *.pyc, .pytest_cache, frontend/build/)
+files before: 2518
+files after:  2519
+changed  backend/contractor_ops/invoicing.py
+added    backend/tests/test_invoice_mail_recipient.py
+differ: 2 (added 1, changed 1, removed 0)
+(STEP 0 count 2518 + 1 = 2519.)
+
+== T8 files created or edited in this run
+Created: backend/tests/test_invoice_mail_recipient.py   (md5: 65175cf5b6c808dd139fa5346ed6e072)
+Edited:  backend/contractor_ops/invoicing.py   (md5 after: 6b0ce208327389f234b2f04f4eff0fa8)
+Created: attached_assets/batch650j-review-section.txt (this file)
+Scratch: /tmp/batch650j (before/, new/, md5 lists, D, logs)
+green_invoice_service.py unchanged (md5 5123e5c8650aed3db6c0fb9c6d4116b3).
+review.txt after: 1793740 bytes, sha256 9d17ca3fec1a6d2a8bfc27ca4c1eac5c1c163e8aca0d814efcb44f813d133ee3 (identical to before).
+No git commands, no deploy, deploy.sh not run, no .env edit, no Replit Secret, no database change, no mail sent, no call to morning, mail and GI settings not printed.
+
+================================================================================
+V4  (nothing to answer)
+================================================================================
+
+================================================================================
+V5
+================================================================================
+AWAITING ZAHI APPROVAL - DO NOT DEPLOY
