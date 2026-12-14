@@ -32267,3 +32267,289 @@ V5
 ROLLBACK: delete the five new files and the folder frontend/src/services/__tests__; copy back the two files from /tmp/batch652/before.
 
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#654 (14.12)
+===============================================================================
+Spec: #654 — a contractor gets only his own defects, in the files and in the apartment's list too (backend)
+Plan: #701 (approved). Backend only: 3 files REPLACED (one a test file), 2 files NEW (one a test file). 0 deleted. No frontend file.
+
+--------------------------------------------------------------------------------
+STEP 0 (before any edit; read-only, no git)
+--------------------------------------------------------------------------------
+$ wc -c review.txt
+1941226 review.txt   (expected 1941226; < 2 MB)
+review.txt sha256 before: 22ce2cf7ad81277110777c1ef163d248f4f173ee4437e4fea2dd5f997033e31b
+
+Spec file as received (expected 176235 bytes, md5 45e890243cc41d18fe8e9edec0be6d47):
+176235 attached_assets/Pasted--654-a-contractor-gets-only-his-own-defects-in-the-file_1797271817355.txt
+3809 attached_assets/Pasted--654-a-contractor-gets-only-his-own-defects-in-the-file_1797271817355.txt
+45e890243cc41d18fe8e9edec0be6d47  attached_assets/Pasted--654-a-contractor-gets-only-his-own-defects-in-the-file_1797271817355.txt
+$ tail -3
+--------------------------------------------------------------------------------
+END OF SPEC #654
+--------------------------------------------------------------------------------
+(ends with a dashed line, END OF SPEC #654 and a dashed line: the paste is complete)
+
+md5sum and wc -l of the 13 files of CONTEXT (3 that change + 10 not edited), before any edit:
+(the 3 that change, from the copies taken with cp -p before the edit; the 10 others are unchanged — T1 shows them again)
+  backend/contractor_ops/projects_router.py  c932ec573893c15b19489d354a296bbc  1745 lines  (expected c932ec573893c15b19489d354a296bbc 1745: OK)
+  backend/contractor_ops/export_router.py  ec149ed590ae99513c0426f46a0648ef  1425 lines  (expected ec149ed590ae99513c0426f46a0648ef 1425: OK)
+  backend/tests/test_unit_tasks_images.py  1eda29466b6649340450fdfb0893c3c6  170 lines  (expected 1eda29466b6649340450fdfb0893c3c6 170: OK)
+  backend/contractor_ops/router.py  0dc019153058f2f2f8c5a5aa9c82ade8  787 lines  (expected 0dc019153058f2f2f8c5a5aa9c82ade8 787: OK)
+  backend/contractor_ops/tasks_router.py  dc504a1438f08d4e4eb1ce5064efd21e  1572 lines  (expected dc504a1438f08d4e4eb1ce5064efd21e 1572: OK)
+  backend/contractor_ops/task_list_export.py  6fdf39c7e1d8ec92a89ed81729feff8f  146 lines  (expected 6fdf39c7e1d8ec92a89ed81729feff8f 146: OK)
+  backend/contractor_ops/data_export_router.py  5397bcb3ac4534c7ec90f55c95c50f50  190 lines  (expected 5397bcb3ac4534c7ec90f55c95c50f50 190: OK)
+  backend/contractor_ops/schemas.py  bdef78c117181a2c37494df8b4f685ff  1253 lines  (expected bdef78c117181a2c37494df8b4f685ff 1253: OK)
+  backend/server.py  18792132d5e18d24990e35568f7cf8e9  1648 lines  (expected 18792132d5e18d24990e35568f7cf8e9 1648: OK)
+  backend/requirements.txt  1ced35f6f8639013771892f611b9d9fb  128 lines  (expected 1ced35f6f8639013771892f611b9d9fb 128: OK)
+  backend/tests/test_task_list_export.py  3ac2aa6fa358becc60722848fac61cb8  273 lines  (expected 3ac2aa6fa358becc60722848fac61cb8 273: OK)
+  backend/tests/test_export_router_excel.py  4f679a10a77d98f71663c6a3941d4045  122 lines  (expected 4f679a10a77d98f71663c6a3941d4045 122: OK)
+  backend/tests/test_contractor_visibility.py  758942e0f78f92f560fef7ccb12fce45  205 lines  (expected 758942e0f78f92f560fef7ccb12fce45 205: OK)
+test_unit_tasks_images.py before: no newline at its end; $ tail -c 1 | od -c -> 0000000   )
+
+$ ls of the two new paths (before the edit): each printed 'ls: cannot access ...: No such file or directory' — none existed.
+$ grep -rlE 'task_visibility|visible_tasks' backend   -> (no output; exit 1) finds nothing, as expected
+$ grep -c '@router' (before): export_router.py 2, projects_router.py 24   (expected 2 and 24)
+ux/654-before-after.png: not in the workspace (no check uses it).
+
+Copies kept under /tmp/batch654/before/ (cp -p, the files as they were):
+ec149ed590ae99513c0426f46a0648ef  export_router.py
+c932ec573893c15b19489d354a296bbc  projects_router.py
+1eda29466b6649340450fdfb0893c3c6  test_unit_tasks_images.py
+  1425  59840 export_router.py
+  1745  74795 projects_router.py
+   170   7826 test_unit_tasks_images.py
+  3340 142461 total
+
+Extraction: the five F blocks extracted by script to /tmp/batch654/new/ and checked there (md5 = T1, lines, bytes, 0 tabs,
+0 trailing spaces, 0 CR, 0 invisible characters, one final newline), then copied into place whole:
+  F1 spec lines 216-251, F2 256-2002, F3 2007-3434, F4 3439-3619, F5 3624-3805
+  backend/contractor_ops/export_router.py  abd5bc4596169b108c99f0ec26d9c960  1428 lines  60163 bytes
+  backend/contractor_ops/projects_router.py  9101881e68d624f8d28d7cb71f0c9c86  1747 lines  74986 bytes
+  backend/contractor_ops/task_visibility.py  9f66aa459ee8de14e750cfb8173e90c4  36 lines  2102 bytes
+  backend/tests/test_task_visibility.py  80615471ddc830fd3cf180bd8d964d61  181 lines  9723 bytes
+  backend/tests/test_unit_tasks_images.py  430fdcd28a5c005dcd44757c7b2d8103  182 lines  8338 bytes
+
+===============================================================================
+V1  THE CODE
+===============================================================================
+$ diff -u /tmp/batch654/before/projects_router.py backend/contractor_ops/projects_router.py
+--- /tmp/batch654/before/projects_router.py	2026-12-11 19:43:59.458082809 +0000
++++ backend/contractor_ops/projects_router.py	2026-12-14 18:49:40.998567615 +0000
+@@ -13,6 +13,7 @@
+ )
+ from contractor_ops.billing import get_user_org, get_subscription
+ from contractor_ops.trial_units import grow_in_trial
++from contractor_ops.task_visibility import visible_tasks
+ from contractor_ops.schemas import (
+     Project, Building, Floor, Unit, Task,
+     BulkFloorRequest, BulkUnitRequest, InsertFloorRequest,
+@@ -1119,6 +1120,7 @@
+     if category:
+         query['category'] = category
+     tasks = await db.tasks.find(query, {'_id': 0}).sort('created_at', -1).to_list(1000)
++    tasks = await visible_tasks(tasks, user, unit_project_id, db=db)      # 654: a contractor gets his own defects, and his company's
+     tasks = sorted(tasks, key=_priority_sort_key)
+     from services.object_storage import resolve_urls_in_doc, resolve_url
+ 
+
+$ diff -u /tmp/batch654/before/export_router.py backend/contractor_ops/export_router.py
+--- /tmp/batch654/before/export_router.py	2026-09-07 12:35:31.146603397 +0000
++++ backend/contractor_ops/export_router.py	2026-12-14 18:49:40.984285538 +0000
+@@ -10,6 +10,7 @@
+ 
+ from contractor_ops.router import get_db, get_current_user, _check_project_read_access, _get_project_role, _audit
+ from contractor_ops.xlsx_safe import set_cell
++from contractor_ops.task_visibility import visible_tasks
+ from models import CATEGORIES
+ from services.object_storage import generate_url
+ 
+@@ -1315,6 +1316,7 @@
+         project = await db.projects.find_one({'id': project_id}, {'_id': 0})
+ 
+         tasks = await db.tasks.find({'unit_id': req.unit_id, 'archived': {'$ne': True}}, {'_id': 0}).to_list(100000)
++        tasks = await visible_tasks(tasks, user, project_id, db=db)      # 654: a contractor gets his own defects, and his company's
+         scope_label = unit.get('display_label') or unit.get('unit_no', '')
+         filename_scope = f"apartment_{scope_label}"
+ 
+@@ -1329,6 +1331,7 @@
+         project = await db.projects.find_one({'id': project_id}, {'_id': 0})
+ 
+         tasks = await db.tasks.find({'building_id': req.building_id, 'archived': {'$ne': True}}, {'_id': 0}).to_list(100000)
++        tasks = await visible_tasks(tasks, user, project_id, db=db)      # 654: a contractor gets his own defects, and his company's
+         scope_label = building.get('name', '')
+         filename_scope = f"building_{scope_label}"
+ 
+
+$ diff -u /tmp/batch654/before/test_unit_tasks_images.py backend/tests/test_unit_tasks_images.py
+--- /tmp/batch654/before/test_unit_tasks_images.py	2026-09-28 12:31:47.887174670 +0000
++++ backend/tests/test_unit_tasks_images.py	2026-12-14 18:49:40.953411230 +0000
+@@ -27,6 +27,17 @@
+         return entries()
+ 
+ 
++@pytest.fixture(autouse=True)
++def everybody_gets_the_list_as_it_came():
++    """654: list_unit_tasks now narrows the defects by who may get them (contractor_ops/task_visibility.py). The tests of
++    this file are about the pictures of the list, so here the list is handed on as it came; who gets what is tested in
++    tests/test_task_visibility.py."""
++    async def as_it_came(tasks, *args, **kwargs):
++        return tasks
++    with patch.object(projects_router, 'visible_tasks', new=as_it_came):
++        yield
++
++
+ def test_unit_list_first_photo_count_filter_and_existing_fields():
+     tasks = [
+         {'id': 'a', 'project_id': 'p', 'unit_id': 'u', 'title': 'ליקוי א',
+@@ -168,4 +179,4 @@
+     items = {item['id']: item for item in result}
+     assert (items['h']['image_url'], items['h']['image_count']) == ('/url/s3://a', 3)
+     assert (items['regular']['image_url'], items['regular']['image_count']) == (None, 0)
+-    resolve.assert_called_once_with('s3://a')
+\ No newline at end of file
++    resolve.assert_called_once_with('s3://a')
+
+The two new files (text is in the spec, F1/F4):
+  backend/contractor_ops/task_visibility.py  wc -l 36  wc -c 2102  md5 9f66aa459ee8de14e750cfb8173e90c4
+  backend/tests/test_task_visibility.py  wc -l 181  wc -c 9723  md5 80615471ddc830fd3cf180bd8d964d61
+
+===============================================================================
+V2  LINES ADDED / REMOVED (no git)
+===============================================================================
+task_visibility.py new (36 lines)
+test_task_visibility.py new (181 lines)
+projects_router.py +2/-0 (1745 -> 1747 lines)
+export_router.py +3/-0 (1425 -> 1428 lines)
+test_unit_tasks_images.py +12/-1 (170 -> 182 lines)
+Expected: task_visibility.py new (36 lines); projects_router.py +2/-0 (1745 -> 1747 lines); export_router.py +3/-0 (1425 -> 1428 lines); test_task_visibility.py new (181 lines); test_unit_tasks_images.py +12/-1 (170 -> 182 lines).
+
+===============================================================================
+V3  WHAT WAS RUN
+===============================================================================
+== T1
+expected values: 15
+9f66aa459ee8de14e750cfb8173e90c4  backend/contractor_ops/task_visibility.py
+9101881e68d624f8d28d7cb71f0c9c86  backend/contractor_ops/projects_router.py
+abd5bc4596169b108c99f0ec26d9c960  backend/contractor_ops/export_router.py
+80615471ddc830fd3cf180bd8d964d61  backend/tests/test_task_visibility.py
+430fdcd28a5c005dcd44757c7b2d8103  backend/tests/test_unit_tasks_images.py
+0dc019153058f2f2f8c5a5aa9c82ade8  backend/contractor_ops/router.py
+dc504a1438f08d4e4eb1ce5064efd21e  backend/contractor_ops/tasks_router.py
+6fdf39c7e1d8ec92a89ed81729feff8f  backend/contractor_ops/task_list_export.py
+5397bcb3ac4534c7ec90f55c95c50f50  backend/contractor_ops/data_export_router.py
+bdef78c117181a2c37494df8b4f685ff  backend/contractor_ops/schemas.py
+18792132d5e18d24990e35568f7cf8e9  backend/server.py
+1ced35f6f8639013771892f611b9d9fb  backend/requirements.txt
+3ac2aa6fa358becc60722848fac61cb8  backend/tests/test_task_list_export.py
+4f679a10a77d98f71663c6a3941d4045  backend/tests/test_export_router_excel.py
+758942e0f78f92f560fef7ccb12fce45  backend/tests/test_contractor_visibility.py
+backend/contractor_ops/task_visibility.py: OK
+backend/contractor_ops/projects_router.py: OK
+backend/contractor_ops/export_router.py: OK
+backend/tests/test_task_visibility.py: OK
+backend/tests/test_unit_tasks_images.py: OK
+backend/contractor_ops/router.py: OK
+backend/contractor_ops/tasks_router.py: OK
+backend/contractor_ops/task_list_export.py: OK
+backend/contractor_ops/data_export_router.py: OK
+backend/contractor_ops/schemas.py: OK
+backend/server.py: OK
+backend/requirements.txt: OK
+backend/tests/test_task_list_export.py: OK
+backend/tests/test_export_router_excel.py: OK
+backend/tests/test_contractor_visibility.py: OK
+md5sum -c exit: 0
+== T2
+    36 backend/contractor_ops/task_visibility.py
+  1747 backend/contractor_ops/projects_router.py
+  1428 backend/contractor_ops/export_router.py
+   181 backend/tests/test_task_visibility.py
+   182 backend/tests/test_unit_tasks_images.py
+  3574 total
+== T3
+$ grep -rlE 'task_visibility|visible_tasks' --include='*.py' backend | LC_ALL=C sort
+backend/contractor_ops/export_router.py
+backend/contractor_ops/projects_router.py
+backend/contractor_ops/task_visibility.py
+backend/tests/test_task_visibility.py
+backend/tests/test_unit_tasks_images.py
+$ grep -n 'visible_tasks' backend/contractor_ops/projects_router.py
+16:from contractor_ops.task_visibility import visible_tasks
+1123:    tasks = await visible_tasks(tasks, user, unit_project_id, db=db)      # 654: a contractor gets his own defects, and his company's
+$ grep -n 'visible_tasks' backend/contractor_ops/export_router.py
+13:from contractor_ops.task_visibility import visible_tasks
+1319:        tasks = await visible_tasks(tasks, user, project_id, db=db)      # 654: a contractor gets his own defects, and his company's
+1334:        tasks = await visible_tasks(tasks, user, project_id, db=db)      # 654: a contractor gets his own defects, and his company's
+$ grep -cE '^(import|from) |environ|getenv' backend/contractor_ops/task_visibility.py
+0
+exit: 1
+$ grep -c '@router' backend/contractor_ops/export_router.py
+2
+$ grep -c '@router' backend/contractor_ops/projects_router.py
+24
+== T4
+compileall exit: 0
+
+== T5 $ cd backend && python3 -m pytest tests/test_task_visibility.py tests/test_unit_tasks_images.py -q
+....................................                                     [100%]
+=============================== warnings summary ===============================
+contractor_ops/schemas.py:209
+  /home/runner/workspace/backend/tests/../contractor_ops/schemas.py:209: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.12/migration/
+    @validator('trade', pre=True, always=True)
+
+contractor_ops/schemas.py:618
+  /home/runner/workspace/backend/tests/../contractor_ops/schemas.py:618: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.12/migration/
+    @validator('trade', pre=True, always=True)
+
+backend/tests/test_task_visibility.py::test_the_list_of_an_apartment_is_narrowed_by_the_rule
+backend/tests/test_unit_tasks_images.py::test_unit_list_first_photo_count_filter_and_existing_fields
+backend/tests/test_unit_tasks_images.py::test_unit_list_first_photo_count_filter_and_existing_fields
+backend/tests/test_unit_tasks_images.py::test_handover_proof_images_merge_and_other_proofs_are_ignored
+backend/tests/test_unit_tasks_images.py::test_handover_proof_images_merge_and_other_proofs_are_ignored
+  /home/runner/workspace/backend/tests/../contractor_ops/projects_router.py:1209: PydanticDeprecatedSince20: The `dict` method is deprecated; use `model_dump` instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.12/migration/
+    td = Task(**t).dict()
+
+backend/tests/test_unit_tasks_images.py::test_unit_list_first_photo_count_filter_and_existing_fields
+backend/tests/test_unit_tasks_images.py::test_unit_list_first_photo_count_filter_and_existing_fields
+  /home/runner/workspace/backend/tests/test_unit_tasks_images.py:107: PydanticDeprecatedSince20: The `dict` method is deprecated; use `model_dump` instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.12/migration/
+    assert Task(**task).dict().items() <= by_id[task['id']].items()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+36 passed, 9 warnings in 4.16s
+
+== T6
+$ curl -s -m 3 -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/   -> 000 (curl exit 7: connection refused)
+backend not running in the workspace (nothing was started, restarted or deployed; no address was called with a login)
+
+== T7 files created or edited in this run
+Edited (replaced whole):
+  backend/contractor_ops/projects_router.py
+  backend/contractor_ops/export_router.py
+  backend/tests/test_unit_tasks_images.py
+Created:
+  backend/contractor_ops/task_visibility.py
+  backend/tests/test_task_visibility.py
+  attached_assets/batch654-review-section.txt
+Scratch: /tmp/batch654 (before/, new/, logs).
+backend list (no __pycache__), before vs after:
+111a112
+> backend/contractor_ops/task_visibility.py
+298a300
+> backend/tests/test_task_visibility.py
+frontend/src: 343 files (was 343); $ md5sum -c of all of them -> all OK, nothing changed
+router.py, tasks_router.py and every file under frontend/ are not among them (md5 unchanged, T1). No frontend build: no frontend file changes.
+review.txt: $ sha256sum -c -> review.txt: OK; 1941226 bytes — untouched.
+No git command, no deploy, deploy.sh not run, no .env edit, no Replit Secret, no setting changed, no database change.
+
+===============================================================================
+V4
+===============================================================================
+Nothing to answer.
+
+===============================================================================
+V5
+===============================================================================
+ROLLBACK: delete the two new files and copy back the three files from /tmp/batch654/before (cp -p; test_unit_tasks_images.py there has no final newline, as in 573375b).
+
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
