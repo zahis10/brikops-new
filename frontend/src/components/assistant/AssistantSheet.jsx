@@ -9,7 +9,7 @@ import { answer, examples, teach, MAX_TEXT } from '../../utils/assistantGo';
 import { learnedText, usedText } from '../../utils/assistantAsk';
 import { readNotebook, keepLesson, dropLessons } from '../../utils/assistantNotebook';
 import { mayAsk, worthAsking, worthReading, byModel } from '../../utils/assistantModel';
-import { byReading, rejectReading, wasRejected, AGAIN } from '../../utils/assistantReading';
+import { byReading, namesOf, rejectReading, wasRejected, AGAIN } from '../../utils/assistantReading';
 import { understand } from '../../services/assistantUnderstandService';
 import { readFixes, keepFix, fixOf, askPage, wrongQuestion, byFix, NONE, TEXT as FIX } from '../../utils/assistantFix';
 import { companiesOf } from '../../utils/taskCompany';
@@ -126,12 +126,12 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
     let to = null;
     if (mayAsk(user) && worthReading(a)) {
       setThinking(true);
-      const got = await understand(said);
+      const got = await understand(said, namesOf(known));                    // #651: the names of the project's buildings go with the sentence
       if (!field.current) return;                                            // her window was closed meanwhile: nothing happens
       setThinking(false);
       if (field.current.value.trim() !== said) { setBusy(false); return; }   // the sentence was changed meanwhile: the answer to the old one is dropped
       // #648: the model read the whole sentence -> the same sentence in her own words, and her own rules read that one (assistantReading.js)
-      const read = byReading(a, got && got.reading, said, (hers) => answer(hers, known, projectId, learned, here));
+      const read = byReading(a, got && got.reading, said, (hers) => answer(hers, known, projectId, learned, here), known);
       if (read && read.show) { setBusy(false); setText(read.said); show(read.show); return; }
       const page = read ? read.go : byModel(a, got && got.page, projectId);
       to = page && { ...page, model: said, read: !!read };

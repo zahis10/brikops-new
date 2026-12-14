@@ -4,7 +4,8 @@
 //   cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantModel.test.js
 import { answer, TEXT } from '../assistantGo';
 import { PAGES } from '../assistantAsk';
-import { mayAsk, worthAsking, byModel, pageFor, THINKING } from '../assistantModel';
+import { LIST_TEXT } from '../assistantList';
+import { mayAsk, worthAsking, worthReading, byModel, pageFor, THINKING } from '../assistantModel';
 
 // two floors in every building, four apartments on a floor: apartments 1-8, the same numbers in every building
 const mk = (id, name) => ({ id, name, floors: [1, 2].map((f) => ({ id: `${id}-f${f}`, name: `קומה ${f}`, units: [1, 2, 3, 4].map((k) => ({ id: `${id}-u${(f - 1) * 4 + k}`, unit_no: String((f - 1) * 4 + k) })) })) });
@@ -46,6 +47,29 @@ describe('who may use the model, and when it is worth asking', () => {
     expect(worthAsking(building)).toBe(false);
     for (const a of [null, undefined, {}, { kind: 'say', text: TEXT.unknown }, { kind: 'say', text: TEXT.twoUnits }, { kind: 'say', text: TEXT.notLoaded }, { kind: 'say', text: TEXT.none }, { kind: 'ask' }, { kind: 'ask', kinds: 'page' }]) expect(worthAsking(a)).toBe(false);
     expect(worthAsking({ kind: 'unknown', text: TEXT.unknown })).toBe(true);
+  });
+  test('#651 — what the model reads: what she did not understand, and a building she did not find', () => {
+    // a sentence she understands to the end, a choice she offers between real apartments, her help: hers alone — the model is not asked, and nothing is paid
+    for (const text of ['קחי אותי לדף הבטיחות', 'הליקויים הפתוחים של החשמלאי', 'הליקויים של בניין 2 דירה 1', 'דירה 5', 'מה את יודעת לעשות?']) {
+      expect(['go', 'pick', 'help']).toContain(hers(text).kind);
+      expect(worthReading(hers(text))).toBe(false);
+    }
+    // her question about a word she does not know, a building she did not find, a new defect, a sentence she does not know at all: read by the model
+    for (const text of ['קחי אותי לבניין הצפוני', 'הליקויים בבניין 12', 'קחי אותי לבניין 12', 'יש נזילה בדירה 3 בניין 1', 'בלה בלה בלה']) expect(worthReading(hers(text))).toBe(true);
+    expect(hers('הליקויים בבניין 12')).toMatchObject({ kind: 'say' });
+    expect(hers('הליקויים בבניין 12').text).toMatch(/^לא מצאתי בניין 12 בפרויקט\./);                       // the words worthReading knows this answer by
+    // what she understood and cannot do stays her answer: a reading holds one of each, as she does
+    for (const text of ['הליקויים של חשמל ואינסטלציה', 'הליקויים הפתוחים והסגורים', 'בניין 1 דירה 3 ודירה 4', 'הליקויים בדירה 99 בבניין 1']) {
+      expect(hers(text).kind).toBe('say');
+      expect(worthReading(hers(text))).toBe(false);
+    }
+    for (const a of [{ kind: 'say', text: TEXT.cannot }, { kind: 'say', text: LIST_TEXT.not }, { kind: 'ask' }, { kind: 'ask', kinds: ['building'] }, { kind: 'ask', kinds: ['page'] },
+      { kind: 'unknown', text: TEXT.unknown }, { kind: 'later', text: TEXT.later }]) expect(worthReading(a)).toBe(true);
+    for (const a of [null, undefined, {}, { kind: 7 }, { kind: 'go', url: '/x' }, { kind: 'pick', options: [] }, { kind: 'help' }, { kind: 'none' }, { kind: 'say' }, { kind: 'say', text: 7 },
+      { kind: 'say', text: TEXT.twoUnits }, { kind: 'say', text: TEXT.notLoaded }, { kind: 'say', text: TEXT.none }, { kind: 'say', text: TEXT.unknown }, { kind: 'say', text: LIST_TEXT.oneTrade },
+      { kind: 'say', text: LIST_TEXT.oneCompany }, { kind: 'say', text: LIST_TEXT.floor }, { kind: 'say', text: 'לא מצאתי דירה 99 בבניין 1.' }]) expect(worthReading(a)).toBe(false);
+    // whatever is worth a question about a page is worth a reading too
+    for (const text of ['בלה בלה בלה', 'איפה רואים מי לא עבר הדרכה?']) { const a = hers(text); if (worthAsking(a)) expect(worthReading(a)).toBe(true); }
   });
 });
 

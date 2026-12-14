@@ -172,7 +172,7 @@ async def admin_assistant_understand(request: Request, user: dict = Depends(requ
     from contractor_ops.assistant_model import get_model_settings, key_configured
     from contractor_ops.assistant_model_client import ask
     from contractor_ops.assistant_model_usage import run_guarded
-    from contractor_ops.assistant_understand import PER_DAY, PER_MINUTE, clean_text, understand
+    from contractor_ops.assistant_understand import PER_DAY, PER_MINUTE, clean_buildings, clean_text, understand
     from contractor_ops.rate_limit import check_reminder_rate_limit
     try:
         body = await request.json()
@@ -188,4 +188,6 @@ async def admin_assistant_understand(request: Request, user: dict = Depends(requ
     if not (await check_reminder_rate_limit('assistant_understand_minute', user['id'], PER_MINUTE, 60)
             and await check_reminder_rate_limit('assistant_understand_day', user['id'], PER_DAY, 86400)):
         raise HTTPException(status_code=429, detail='too many questions')
-    return await understand(db, actor_id=user['id'], model=settings['model'], text=text, ask=ask, run_guarded=run_guarded)
+    # #651: the names of the project's buildings may come with the sentence; names that are not as they should be are simply not used
+    buildings = clean_buildings(body.get('buildings'))
+    return await understand(db, actor_id=user['id'], model=settings['model'], text=text, ask=ask, run_guarded=run_guarded, buildings=buildings)

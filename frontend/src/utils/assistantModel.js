@@ -20,8 +20,16 @@ export const worthAsking = (a) => !!a && (a.kind === 'unknown' || (a.kind === 'a
 
 // #648 — the model reads the whole sentence (assistantReading.js), so it is asked about two more answers of hers: answers a sentence in everyday words gets
 // by mistake. "יש משהו פתוח בדירה 3?" is not a new defect ("לפתוח ליקוי בשבילך אלמד בקרוב"), and "מה שלא נסגר אצל אלקטרה" is simply the open ones
-// ('לסנן לפי מה ש"לא" עוד לא למדתי'). About these two only a reading that takes her somewhere is used; otherwise her own answer stays.
-export const worthReading = (a) => worthAsking(a) || (!!a && (a.kind === 'later' || (a.kind === 'say' && a.text === LIST_TEXT.not)));
+// ('לסנן לפי מה ש"לא" עוד לא למדתי').
+// #651 — the names of the project's buildings go with the sentence, so it is asked about two more: every question of hers about a word she does not know
+// ('לא הכרתי את "11"' — also when a page is not among what she asks about), and a building she did not find ("לא מצאתי בניין … בפרויקט": it was said in
+// another way). About a real answer of hers only a reading that takes her somewhere is used; otherwise her own answer stays.
+// What stays hers alone, without the model and without its cost: a sentence her rules understand to the end; a choice she offers between real things of
+// the project; her help; and what she understood but cannot do — two apartments, trades, statuses, words or companies at once, a floor, an apartment that
+// is not in the project, a project that was not loaded. A reading holds one of each, as she does: it could only show a part as if it were the whole.
+const NO_BUILDING = /^לא מצאתי בניין /;   // assistantGo.answer: `לא מצאתי בניין ${said} בפרויקט.` — assistantModel.test.js keeps the two together
+export const worthReading = (a) => worthAsking(a) || (!!a && (a.kind === 'later' || a.kind === 'ask'
+  || (a.kind === 'say' && typeof a.text === 'string' && (a.text === LIST_TEXT.not || NO_BUILDING.test(a.text)))));
 
 // where the key of a page leads from her answer `a` — the same place a press on that page's button in her own question would have led to.
 // null when it is not the key of a page she knows, or when her own answer was not one of the three above.

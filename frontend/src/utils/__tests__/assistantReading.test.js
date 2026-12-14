@@ -8,7 +8,7 @@ import { STATUS_LABELS } from '../assistantHere';
 import { BUCKET_LABELS } from '../categoryBuckets';
 import { companiesOf } from '../taskCompany';
 import { worthAsking, worthReading } from '../assistantModel';
-import { tidyReading, sentenceOf, byReading, rejectReading, wasRejected, STATUS_SAID, TRADE_SAID, UNDERSTOOD, AGAIN } from '../assistantReading';
+import { tidyReading, sentenceOf, byReading, namesOf, rejectReading, wasRejected, STATUS_SAID, TRADE_SAID, UNDERSTOOD, AGAIN, ONE_BUILDING } from '../assistantReading';
 
 // two floors in every building, four apartments on a floor: apartments 1-8, the same numbers in every building
 const mk = (id, name) => ({ id, name, floors: [1, 2].map((f) => ({ id: `${id}-f${f}`, name: `קומה ${f}`, units: [1, 2, 3, 4].map((k) => ({ id: `${id}-u${(f - 1) * 4 + k}`, unit_no: String((f - 1) * 4 + k) })) })) });
@@ -17,7 +17,7 @@ const S = { buildings: [mk('b1', 'בניין 1'), mk('b2', 'בניין 2')], com
 const PAGE = { pathname: '/projects/P/control', search: '?workMode=structure' };
 const LIST = (search) => ({ pathname: '/projects/P/tasks', search });
 const hers = (text, here) => answer(text, S, 'P', [], here || PAGE);
-const R = (fields) => ({ do: 'list', page: null, status: null, trade: null, late: false, more: false, who: null, building: null, unit: null, floor: null, word: null, rest: null, ...fields });
+const R = (fields) => ({ do: 'list', page: null, status: null, trade: null, late: false, more: false, who: null, building: null, unit: null, floor: null, word: null, rest: null, buildings: [], ...fields });
 // she was asked `text`, the model read it as `reading`: what she does
 const led = (text, reading, here) => byReading(hers(text, here), reading, text, (s) => hers(s, here));
 const went = (text, reading, here) => { const x = led(text, reading, here); return x && x.go ? x.go.url.replace('/projects/P', '') : x; };
@@ -164,5 +164,124 @@ describe('"לא נכון" on what she read', () => {
     rejectReading('משפט'); expect(wasRejected('משפט')).toBe(true); expect(wasRejected('משפט')).toBe(false);
     for (const odd of [null, undefined, 5, {}, ['משפט']]) { rejectReading(odd); expect(wasRejected(odd)).toBe(false); }
     expect(AGAIN).toBe('נסה לכתוב את זה במילים אחרות.');
+  });
+});
+
+// #651 — with the sentence the window sends the NAMES of the project's buildings, and the model may say which of them the sentence names.
+// The server answers with their places in the list that was sent: { buildings: [0, 2] } = the first and the third name.
+describe('the buildings of the project go with the sentence, and a reading names them by their places in that list', () => {
+  // a project like Zahi's: the buildings are called by a number alone; and one that is called by a name
+  const Z = { buildings: [mk('b1', '9'), mk('b2', '10'), mk('b3', '11'), mk('b4', 'מגדל הים')], companies: S.companies };
+  const NAMES = ['9', '10', '11', 'מגדל הים'];
+  const zhers = (text, here, project = Z) => answer(text, project, 'P', [], here || PAGE);
+  const zled = (text, reading, here, project = Z) => byReading(zhers(text, here, project), reading, text, (s) => zhers(s, here, project), project);
+  const PLASTER = 'תראי לי בעיות בטיח רק עבור בניין 9', TWO = 'רק בבניין 9 ו-11';
+  const numbered = (n) => ({ buildings: Array.from({ length: n }, (_, i) => mk(`b${i}`, String(i))), companies: S.companies });
+
+  test('what goes with a sentence: the names of the buildings, in the order of the project — or nothing', () => {
+    expect(namesOf(Z)).toEqual(NAMES);
+    expect(JSON.stringify(namesOf(Z))).toBe('["9","10","11","מגדל הים"]');   // names only: no id, no floor, no apartment, no company
+    expect(namesOf(S)).toEqual(['בניין 1', 'בניין 2']);
+    expect(namesOf(numbered(60))).toHaveLength(60);
+    expect(namesOf({ buildings: [mk('b1', 'א'.repeat(40))] })).toEqual(['א'.repeat(40)]);
+    for (const none of [null, undefined, {}, { buildings: [] }, { buildings: 'x' }, { buildings: [mk('b1', '9'), { id: 'b2' }] }, { buildings: [mk('b1', '9'), null] },
+      { buildings: [mk('b1', '9'), mk('b2', '  ')] }, { buildings: [mk('b1', 'א'.repeat(41))] }, numbered(61)]) expect(namesOf(none)).toBeNull();
+  });
+  test('Zahi, 11.12 — "בעיות בטיח רק עבור בניין 9": the word is searched for in all the defects of the building', () => {
+    expect(worthReading(zhers(PLASTER))).toBe(true);
+    expect(tidyReading({ do: 'list', buildings: [0], word: 'טיח' }, PLASTER, NAMES)).toEqual(R({ building: '9', word: 'טיח', buildings: [0] }));
+    const x = zled(PLASTER, { do: 'list', buildings: [0], word: 'טיח' });
+    expect(x.said).toBe('הליקויים בבניין 9 עם המילה טיח');
+    expect(x.go).toMatchObject({ kind: 'go', url: '/projects/P/tasks?q=%D7%98%D7%99%D7%97&building=b1' });
+    expect(x.go.note).toMatch(new RegExp(`${UNDERSTOOD}$`));
+    expect(x.go.url).toBe(zhers(x.said).url);
+  });
+  test('a building that is called by a name, and a building that is called "בניין 1"', () => {
+    const tower = zled('מה פתוח במגדל של הים', { do: 'list', status: 'open', buildings: [3] });
+    expect(tower.go).toMatchObject({ url: '/projects/P/tasks?statusChip=open&building=b4' });
+    expect(tower.said).toBe('הליקויים הפתוחים במגדל הים');                                  // her rules find a building that has a name by the name alone
+    expect(zled('תראי לי את בקרת הביצוע של המגדל', { do: 'page', page: 'qc', buildings: [3] }).go.url).toBe('/projects/P/buildings/b4/qc');
+    expect(tidyReading({ do: 'list', buildings: [1] }, 'מה יש בשני', namesOf(S))).toEqual(R({ building: '2', buildings: [1] }));
+    expect(byReading(hers('מה יש בבניין השני'), { do: 'list', status: 'open', buildings: [1] }, 'מה יש בבניין השני', hers, S).go).toMatchObject({ url: '/projects/P/tasks?statusChip=open&building=b2' });
+  });
+  test('a name with a space too many is still that building: no name comes back, so nothing is compared as text', () => {
+    const W = { buildings: [mk('b1', '9 '), mk('b2', ' מגדל  הים'), mk('b3', '11')], companies: S.companies };
+    expect(namesOf(W)).toEqual(['9 ', ' מגדל  הים', '11']);
+    expect(zled(PLASTER, { do: 'list', buildings: [0], word: 'טיח' }, null, W).go.url).toBe('/projects/P/tasks?q=%D7%98%D7%99%D7%97&building=b1');
+    expect(zled('מה פתוח במגדל', { do: 'list', status: 'open', buildings: [1] }, null, W).go.url).toBe('/projects/P/tasks?statusChip=open&building=b2');
+    expect(zled(TWO, { do: 'list', more: true, buildings: [0, 2] }, LIST('?statusChip=open'), W).show.options.map((o) => [o.label, o.url])).toEqual([
+      ['בניין 9', '/projects/P/tasks?statusChip=open&building=b1'], ['בניין 11', '/projects/P/tasks?statusChip=open&building=b3']]);
+  });
+  test('Zahi, 11.12 — "רק בבניין 9 ו-11": she understands both, and asks which one to show — the same list for each', () => {
+    const here = LIST('?statusChip=open');
+    expect(zhers(TWO, here).kind).not.toBe('go');
+    expect(worthReading(zhers(TWO, here))).toBe(true);
+    const x = zled(TWO, { do: 'list', more: true, buildings: [0, 2] }, here);
+    expect(x.said).toBe(TWO);                               // the field keeps what the person wrote
+    expect(x.show).toMatchObject({ kind: 'pick', text: ONE_BUILDING, options: [
+      { label: 'בניין 9', url: '/projects/P/tasks?statusChip=open&building=b1', note: UNDERSTOOD },
+      { label: 'בניין 11', url: '/projects/P/tasks?statusChip=open&building=b3', note: UNDERSTOOD }] });
+    for (const option of x.show.options) expect(typeof option.where === 'string' && option.where.length > 0).toBe(true);
+    for (const option of x.show.options) expect(option).toMatchObject({ model: TWO, read: true });   // the place a button opens comes with "לא נכון", as every place she opens by a reading
+    expect(x.go).toBeUndefined();
+    // a building that is called by a name keeps its name on the button; the order is the order of the reading
+    expect(zled('הפתוחים במגדל הים ובבניין 10', { do: 'list', status: 'open', buildings: [3, 1] }).show.options.map((o) => [o.label, o.url])).toEqual([
+      ['מגדל הים', '/projects/P/tasks?statusChip=open&building=b4'], ['בניין 10', '/projects/P/tasks?statusChip=open&building=b2']]);
+  });
+  test('several buildings of a page: the same page of each', () => {
+    const x = zled('תראי לי את בקרת הביצוע של 9 ושל 10', { do: 'page', page: 'qc', buildings: [0, 1] });
+    expect(x.show.options.map((o) => [o.label, o.url])).toEqual([['בניין 9', '/projects/P/buildings/b1/qc'], ['בניין 10', '/projects/P/buildings/b2/qc']]);
+  });
+  test('several buildings of a page the whole project has one of: one place for all of them, and she goes there', () => {
+    const x = zled('תראי לי את המסירות של 9 ושל 10', { do: 'page', page: 'handover', buildings: [0, 1] });
+    expect(x.go.url).toBe('/projects/P/handover');
+    expect(x.go.url).toBe(zhers('קחי אותי למסירות בבניין 9').url);
+    expect(x.go.note).toMatch(new RegExp(`${UNDERSTOOD}$`));
+    expect(x.show).toBeUndefined();
+  });
+  test.each([
+    ['not a list', { do: 'list', buildings: 0 }], ['not a list', { do: 'list', buildings: { 0: 0 } }], ['an empty list', { do: 'list', buildings: [] }],
+    ['a place outside the list', { do: 'list', buildings: [4] }], ['a place before the list', { do: 'list', buildings: [-1] }], ['a place twice', { do: 'list', buildings: [0, 0] }],
+    ['a name instead of a place', { do: 'list', buildings: ['9'] }], ['a number written as text', { do: 'list', buildings: ['0'] }], ['half a place', { do: 'list', buildings: [0.5] }],
+    ['a list instead of a place', { do: 'list', buildings: [[0]] }], ['true instead of a place', { do: 'list', buildings: [true] }],
+    ['one bad place among good ones', { do: 'list', buildings: [0, 1, 'constructor'] }], ['a building named in both ways', { do: 'list', buildings: [0], building: '9' }],
+    ['more than ten', { do: 'list', buildings: Array.from({ length: 11 }, (_, i) => i) }],
+  ])('dropped whole — %s', (why, given) => {
+    const project = why === 'more than ten' ? numbered(20) : Z;
+    expect(tidyReading(given, PLASTER, namesOf(project))).toBeNull();
+    expect(byReading(zhers(PLASTER, null, project), given, PLASTER, (s) => zhers(s, null, project), project)).toBeNull();
+  });
+  test('ten buildings may be named, and a window that sent no names believes no places', () => {
+    expect(tidyReading({ do: 'list', buildings: Array.from({ length: 10 }, (_, i) => i) }, PLASTER, namesOf(numbered(20))).buildings).toHaveLength(10);
+    for (const names of [undefined, null, [], 'x', { 0: '9' }]) expect(tidyReading({ do: 'list', buildings: [0] }, PLASTER, names)).toBeNull();
+    const many = numbered(61);                                                       // a project that sends no names
+    expect(byReading(zhers(PLASTER, null, many), { do: 'list', buildings: [9] }, PLASTER, (s) => zhers(s, null, many), many)).toBeNull();
+    expect(tidyReading({ do: 'list', building: '9', word: 'טיח' }, PLASTER, NAMES)).toEqual(R({ building: '9', word: 'טיח' }));   // a piece of the sentence is still a way to name a building
+    expect(tidyReading({ do: 'list', building: '9' }, PLASTER)).toEqual(R({ building: '9' }));                                   // … also from a server of before
+    expect(zled(PLASTER, { do: 'list', building: '9', word: 'טיח' }).go.url).toBe('/projects/P/tasks?q=%D7%98%D7%99%D7%97&building=b1');
+  });
+  test('a button leads to its own building — never to another one her rules find under the same words', () => {
+    // "9" and "בניין 9": both are said "בבניין 9", and her rules can go to one of them at most
+    const twins = { buildings: [mk('b1', '9'), mk('b2', 'בניין 9'), mk('b3', '11')], companies: S.companies };
+    let reached = 0;
+    for (const at of [0, 1]) {
+      const x = zled('מה פתוח בתשע', { do: 'list', status: 'open', buildings: [at] }, null, twins);
+      if (x && x.go) { reached += 1; expect(x.go.url).toBe(`/projects/P/tasks?statusChip=open&building=${twins.buildings[at].id}`); }
+    }
+    expect(reached).toBeLessThan(2);
+    expect(zled('מה פתוח בשני התשע', { do: 'list', status: 'open', buildings: [0, 1] }, null, twins)).toBeNull();
+    expect(zled('תראי לי את בקרת הביצוע של שניהם', { do: 'page', page: 'qc', buildings: [1, 0] }, null, twins)).toBeNull();
+    expect(zled('מה פתוח ב-11', { do: 'list', status: 'open', buildings: [2] }, null, twins).go.url).toBe('/projects/P/tasks?statusChip=open&building=b3');
+  });
+  test('a building her rules cannot reach by its name gives no button — never a button to nowhere', () => {
+    const hard = { buildings: [...Z.buildings, mk('b5', 'B-2')], companies: S.companies };
+    expect(zled(TWO, { do: 'list', more: true, buildings: [0, 4] }, LIST('?statusChip=open'), hard)).toBeNull();
+    const one = zled('מה פתוח בבי שתיים', { do: 'list', status: 'open', buildings: [4] }, null, hard);   // one such building: her own question about it, or nothing — never a place
+    expect(one === null || (one.go === undefined && ['ask', 'say', 'pick'].includes(one.show.kind))).toBe(true);
+  });
+  test('the names on the buttons are text, whatever a building is called', () => {
+    const odd = { buildings: [mk('b1', '<img src=x onerror=alert(1)>'), mk('b2', '10')], companies: S.companies };
+    const x = zled('הכל ב-10 ובשני', { do: 'list', buildings: [1, 0] }, null, odd);
+    if (x) for (const o of x.show.options) { expect(typeof o.label).toBe('string'); expect(o.url.startsWith('/projects/P/')).toBe(true); }
   });
 });
