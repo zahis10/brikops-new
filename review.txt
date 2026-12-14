@@ -31963,3 +31963,307 @@ V4  (nothing to answer)
 V5
 ================================================================================
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#652 (14.12)
+===============================================================================
+Spec: #652 — the list of the defects exports what is filtered (backend + frontend)
+Plan: #700 (approved). 2 files REPLACED (data_export_router.py, ProjectTasksPage.js). 5 files NEW (two of them test files). 0 deleted.
+
+--------------------------------------------------------------------------------
+STEP 0 (before any edit; read-only, no git)
+--------------------------------------------------------------------------------
+$ wc -c review.txt
+1923378 review.txt   (expected 1923378; < 2 MB)
+review.txt sha256 before: 22c06d5bcfb7d797b33d4b92b660b3ddb6258967952b4788823a28f6dee0f9e2
+
+Spec file as received (expected 102168 bytes, md5 79f0c9a3f435fdf12904b74a3395d024):
+102168 attached_assets/Pasted--652-the-list-of-the-defects-exports-what-is-filtered-b_1797264471173.txt
+1800 attached_assets/Pasted--652-the-list-of-the-defects-exports-what-is-filtered-b_1797264471173.txt
+79f0c9a3f435fdf12904b74a3395d024  attached_assets/Pasted--652-the-list-of-the-defects-exports-what-is-filtered-b_1797264471173.txt
+$ tail -3
+--------------------------------------------------------------------------------
+END OF SPEC #652
+--------------------------------------------------------------------------------
+(ends with a dashed line, END OF SPEC #652 and a dashed line: the paste is complete)
+
+md5sum and wc -l of the 19 files of CONTEXT (2 that change + 17 not edited), before any edit:
+(the 2 that change, from the copies taken before the edit; the 17 others are unchanged — T1 shows them again)
+  backend/contractor_ops/data_export_router.py  42bbc91b0943db686bdde3cab284bbcb  179 lines  (expected 42bbc91b0943db686bdde3cab284bbcb 179: OK)
+  frontend/src/pages/ProjectTasksPage.js  65f4b0b512db0bbb079a0d939b1c7140  612 lines  (expected 65f4b0b512db0bbb079a0d939b1c7140 612: OK)
+  backend/contractor_ops/tasks_router.py  dc504a1438f08d4e4eb1ce5064efd21e  1572 lines  (expected dc504a1438f08d4e4eb1ce5064efd21e 1572: OK)
+  backend/contractor_ops/export_router.py  ec149ed590ae99513c0426f46a0648ef  1425 lines  (expected ec149ed590ae99513c0426f46a0648ef 1425: OK)
+  backend/contractor_ops/router.py  0dc019153058f2f2f8c5a5aa9c82ade8  787 lines  (expected 0dc019153058f2f2f8c5a5aa9c82ade8 787: OK)
+  backend/contractor_ops/xlsx_safe.py  a8ac20020c426601f84c733474c67242  27 lines  (expected a8ac20020c426601f84c733474c67242 27: OK)
+  backend/server.py  18792132d5e18d24990e35568f7cf8e9  1648 lines  (expected 18792132d5e18d24990e35568f7cf8e9 1648: OK)
+  backend/requirements.txt  1ced35f6f8639013771892f611b9d9fb  128 lines  (expected 1ced35f6f8639013771892f611b9d9fb 128: OK)
+  backend/tests/test_export_router_excel.py  4f679a10a77d98f71663c6a3941d4045  122 lines  (expected 4f679a10a77d98f71663c6a3941d4045 122: OK)
+  frontend/src/components/ExportModal.js  d09218aac38be94f72a4cc4640b114e5  166 lines  (expected d09218aac38be94f72a4cc4640b114e5 166: OK)
+  frontend/src/components/ui/dialog.jsx  7526e69363d71ed8e4741a59abfa774f  94 lines  (expected 7526e69363d71ed8e4741a59abfa774f 94: OK)
+  frontend/src/utils/fileDownload.js  5bc3cdc3fe0f5bdbf289f2e9b2bb70c1  102 lines  (expected 5bc3cdc3fe0f5bdbf289f2e9b2bb70c1 102: OK)
+  frontend/src/services/api.js  d927553baec98f016073af55fb8855b6  2647 lines  (expected d927553baec98f016073af55fb8855b6 2647: OK)
+  frontend/src/hooks/useTaskPlace.js  9db3fb275f0ba8c4bfa84f997807b2df  22 lines  (expected 9db3fb275f0ba8c4bfa84f997807b2df 22: OK)
+  frontend/src/hooks/useTaskCompany.js  15295e6203edb0df73e049d637729ed8  20 lines  (expected 15295e6203edb0df73e049d637729ed8 20: OK)
+  frontend/src/contexts/AuthContext.js  bc01e811e52c5366e1e20f967b5c93eb  319 lines  (expected bc01e811e52c5366e1e20f967b5c93eb 319: OK)
+  frontend/src/index.css  267bf6ab4aa5e330571dc1f56a9f0edb  180 lines  (expected 267bf6ab4aa5e330571dc1f56a9f0edb 180: OK)
+  frontend/package.json  d01d89c23d5a2221e92b51bc71444385  115 lines  (expected d01d89c23d5a2221e92b51bc71444385 115: OK)
+  frontend/tailwind.config.js  e3a7a6c4c818cbefd0d1fa588de62aae  114 lines  (expected e3a7a6c4c818cbefd0d1fa588de62aae 114: OK)
+
+$ ls of the five new paths (before the edit): each printed 'ls: cannot access ...: No such file or directory' — none existed;
+  frontend/src/services/__tests__ did not exist either.
+$ find frontend/src -type f | wc -l   -> 340   (expected 340)
+$ grep -rlE 'export-list|TaskListExport|taskListExportService|task_list_export' frontend/src backend   -> (no output; exit 1) finds nothing, as expected
+$ grep -c '@router' backend/contractor_ops/data_export_router.py   -> 4   (expected 4)
+
+Copies kept under /tmp/batch652/before/:
+42bbc91b0943db686bdde3cab284bbcb  data_export_router.py
+65f4b0b512db0bbb079a0d939b1c7140  ProjectTasksPage.js
+  179 data_export_router.py
+  612 ProjectTasksPage.js
+  791 total
+
+Extraction: the seven F blocks extracted by script to /tmp/batch652/new/ and checked there (md5 = T1, lines, bytes, 0 tabs,
+0 trailing spaces, 0 CR, 0 invisible characters, one final newline), then copied into place whole:
+  F1 spec lines 319-464, F2 469-658, F3 663-935, F4 940-967, F5 972-1097, F6 1102-1719, F7 1724-1796
+  backend/contractor_ops/data_export_router.py  5397bcb3ac4534c7ec90f55c95c50f50  190 lines  7074 bytes
+  backend/contractor_ops/task_list_export.py  6fdf39c7e1d8ec92a89ed81729feff8f  146 lines  8554 bytes
+  backend/tests/test_task_list_export.py  3ac2aa6fa358becc60722848fac61cb8  273 lines  14827 bytes
+  frontend/src/components/TaskListExport.jsx  c646a5ecac065bcd3d1b9bba6729e386  126 lines  5880 bytes
+  frontend/src/pages/ProjectTasksPage.js  55071e7d75846648a40f3ebed27bbc60  618 lines  26525 bytes
+  frontend/src/services/__tests__/taskListExportService.test.js  52d32f576bc18f9fa4c02910e03e924b  73 lines  4619 bytes
+  frontend/src/services/taskListExportService.js  49c3bef7908cb652435161920ca67aef  28 lines  2097 bytes
+Folder created: frontend/src/services/__tests__ (two underscores on each side). No folder frontend/src/services/tests exists.
+
+===============================================================================
+V1  THE CODE
+===============================================================================
+$ diff -u /tmp/batch652/before/data_export_router.py backend/contractor_ops/data_export_router.py
+--- /tmp/batch652/before/data_export_router.py	2026-04-10 15:11:06.010584210 +0000
++++ backend/contractor_ops/data_export_router.py	2026-12-14 16:15:19.846666035 +0000
+@@ -4,6 +4,7 @@
+ from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
+ 
+ from contractor_ops.router import get_db, get_current_user, _get_project_role
++from contractor_ops.task_list_export import TaskListExportRequest, export_list
+ 
+ from services.object_storage import generate_url
+ 
+@@ -177,3 +178,13 @@
+         result['error'] = job.get('error', 'שגיאה לא צפויה')
+ 
+     return result
++
++
++# #652: the list of the defects, as the list page shows it filtered, as one file (Excel / PDF). The work is in task_list_export.py:
++# the list's own function gives the defects (the same filters, the same rules of who sees what), and the builders of the
++# export of a building make the file. For the project manager and for a super admin, as the export of a whole project.
++@router.post("/defects/export-list")
++async def export_defects_list(req: TaskListExportRequest, user: dict = Depends(get_current_user)):
++    from contractor_ops import export_router
++    from contractor_ops.tasks_router import list_tasks
++    return await export_list(req, user, db=get_db(), list_tasks=list_tasks, ex=export_router)
+
+$ diff -u /tmp/batch652/before/ProjectTasksPage.js frontend/src/pages/ProjectTasksPage.js
+--- /tmp/batch652/before/ProjectTasksPage.js	2026-12-07 15:59:42.097412700 +0000
++++ frontend/src/pages/ProjectTasksPage.js	2026-12-14 16:15:19.768038116 +0000
+@@ -17,6 +17,7 @@
+ import { getProjectBackPath } from '../utils/navigation';
+ import useTaskPlace from '../hooks/useTaskPlace';
+ import useTaskCompany from '../hooks/useTaskCompany';
++import TaskListExport from '../components/TaskListExport';
+ 
+ const PAGE_SIZE = 50;
+ 
+@@ -394,7 +395,8 @@
+           )}
+         </div>
+ 
+-        <div className="relative">
++        <div className="flex items-center gap-2">
++        <div className="relative flex-1">
+           <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+           <input
+             type="text"
+@@ -404,6 +406,10 @@
+             className="w-full h-10 pr-9 pl-3 text-sm text-right bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+           />
+         </div>
++        {(project?.my_role === 'project_manager' || user?.platform_role === 'super_admin') && (
++          <TaskListExport params={buildTaskParams(isContractor)} total={total} filterLabel={activeFilterLabel} projectName={project?.name} />
++        )}
++        </div>
+ 
+         <div className="overflow-x-auto -mx-4 px-4 scrollbar-thin">
+           <div className="flex gap-1.5 pb-1" style={{ minWidth: 'max-content' }}>
+
+The five new files (text is in the spec, F1/F3/F4/F5/F7):
+  backend/contractor_ops/task_list_export.py  wc -l 146  wc -c 8554  md5 6fdf39c7e1d8ec92a89ed81729feff8f
+  backend/tests/test_task_list_export.py  wc -l 273  wc -c 14827  md5 3ac2aa6fa358becc60722848fac61cb8
+  frontend/src/services/taskListExportService.js  wc -l 28  wc -c 2097  md5 49c3bef7908cb652435161920ca67aef
+  frontend/src/components/TaskListExport.jsx  wc -l 126  wc -c 5880  md5 c646a5ecac065bcd3d1b9bba6729e386
+  frontend/src/services/__tests__/taskListExportService.test.js  wc -l 73  wc -c 4619  md5 52d32f576bc18f9fa4c02910e03e924b
+
+===============================================================================
+V2  LINES ADDED / REMOVED (no git)
+===============================================================================
+data_export_router.py +11/-0 (179 -> 190 lines)
+ProjectTasksPage.js +7/-1 (612 -> 618 lines)
+task_list_export.py new (146 lines)
+test_task_list_export.py new (273 lines)
+taskListExportService.js new (28 lines)
+TaskListExport.jsx new (126 lines)
+taskListExportService.test.js new (73 lines)
+Expected: task_list_export.py new (146 lines); data_export_router.py +11/-0 (179 -> 190 lines); test_task_list_export.py new (273 lines); taskListExportService.js new (28 lines); TaskListExport.jsx new (126 lines); ProjectTasksPage.js +7/-1 (612 -> 618 lines); taskListExportService.test.js new (73 lines).
+
+===============================================================================
+V3  WHAT WAS RUN
+===============================================================================
+== T1
+backend/contractor_ops/task_list_export.py: OK
+backend/contractor_ops/data_export_router.py: OK
+backend/tests/test_task_list_export.py: OK
+frontend/src/services/taskListExportService.js: OK
+frontend/src/components/TaskListExport.jsx: OK
+frontend/src/pages/ProjectTasksPage.js: OK
+frontend/src/services/__tests__/taskListExportService.test.js: OK
+backend/contractor_ops/tasks_router.py: OK
+backend/contractor_ops/export_router.py: OK
+backend/contractor_ops/router.py: OK
+backend/contractor_ops/xlsx_safe.py: OK
+backend/server.py: OK
+backend/requirements.txt: OK
+backend/tests/test_export_router_excel.py: OK
+frontend/src/components/ExportModal.js: OK
+frontend/src/components/ui/dialog.jsx: OK
+frontend/src/utils/fileDownload.js: OK
+frontend/src/services/api.js: OK
+frontend/src/hooks/useTaskPlace.js: OK
+frontend/src/hooks/useTaskCompany.js: OK
+frontend/src/contexts/AuthContext.js: OK
+frontend/src/index.css: OK
+frontend/package.json: OK
+frontend/tailwind.config.js: OK
+md5sum -c exit: 0
+6fdf39c7e1d8ec92a89ed81729feff8f  backend/contractor_ops/task_list_export.py
+5397bcb3ac4534c7ec90f55c95c50f50  backend/contractor_ops/data_export_router.py
+3ac2aa6fa358becc60722848fac61cb8  backend/tests/test_task_list_export.py
+49c3bef7908cb652435161920ca67aef  frontend/src/services/taskListExportService.js
+c646a5ecac065bcd3d1b9bba6729e386  frontend/src/components/TaskListExport.jsx
+55071e7d75846648a40f3ebed27bbc60  frontend/src/pages/ProjectTasksPage.js
+52d32f576bc18f9fa4c02910e03e924b  frontend/src/services/__tests__/taskListExportService.test.js
+dc504a1438f08d4e4eb1ce5064efd21e  backend/contractor_ops/tasks_router.py
+ec149ed590ae99513c0426f46a0648ef  backend/contractor_ops/export_router.py
+0dc019153058f2f2f8c5a5aa9c82ade8  backend/contractor_ops/router.py
+a8ac20020c426601f84c733474c67242  backend/contractor_ops/xlsx_safe.py
+18792132d5e18d24990e35568f7cf8e9  backend/server.py
+1ced35f6f8639013771892f611b9d9fb  backend/requirements.txt
+4f679a10a77d98f71663c6a3941d4045  backend/tests/test_export_router_excel.py
+d09218aac38be94f72a4cc4640b114e5  frontend/src/components/ExportModal.js
+7526e69363d71ed8e4741a59abfa774f  frontend/src/components/ui/dialog.jsx
+5bc3cdc3fe0f5bdbf289f2e9b2bb70c1  frontend/src/utils/fileDownload.js
+d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+9db3fb275f0ba8c4bfa84f997807b2df  frontend/src/hooks/useTaskPlace.js
+15295e6203edb0df73e049d637729ed8  frontend/src/hooks/useTaskCompany.js
+bc01e811e52c5366e1e20f967b5c93eb  frontend/src/contexts/AuthContext.js
+267bf6ab4aa5e330571dc1f56a9f0edb  frontend/src/index.css
+d01d89c23d5a2221e92b51bc71444385  frontend/package.json
+e3a7a6c4c818cbefd0d1fa588de62aae  frontend/tailwind.config.js
+== T2
+  146 backend/contractor_ops/task_list_export.py
+  190 backend/contractor_ops/data_export_router.py
+  273 backend/tests/test_task_list_export.py
+   28 frontend/src/services/taskListExportService.js
+  126 frontend/src/components/TaskListExport.jsx
+  618 frontend/src/pages/ProjectTasksPage.js
+   73 frontend/src/services/__tests__/taskListExportService.test.js
+ 1454 total
+== T3
+$ grep -rlE ... | LC_ALL=C sort
+backend/contractor_ops/data_export_router.py
+backend/contractor_ops/task_list_export.py
+backend/tests/test_task_list_export.py
+frontend/src/components/TaskListExport.jsx
+frontend/src/pages/ProjectTasksPage.js
+frontend/src/services/__tests__/taskListExportService.test.js
+frontend/src/services/taskListExportService.js
+$ grep -n TaskListExport ProjectTasksPage.js
+20:import TaskListExport from '../components/TaskListExport';
+410:          <TaskListExport params={buildTaskParams(isContractor)} total={total} filterLabel={activeFilterLabel} projectName={project?.name} />
+$ grep -nE export_list|export-list|task_list_export data_export_router.py
+7:from contractor_ops.task_list_export import TaskListExportRequest, export_list
+183:# #652: the list of the defects, as the list page shows it filtered, as one file (Excel / PDF). The work is in task_list_export.py:
+186:@router.post("/defects/export-list")
+190:    return await export_list(req, user, db=get_db(), list_tasks=list_tasks, ex=export_router)
+$ grep -c @router
+5
+$ grep -c axios.post
+1
+$ grep -cE localStorage|...
+frontend/src/services/taskListExportService.js:0
+frontend/src/components/TaskListExport.jsx:0
+exit: 1
+$ grep -cE imports/environ
+0
+exit: 1
+== T4
+compileall exit: 0
+
+== T5 $ cd backend && python3 -m pytest tests/test_task_list_export.py -q
+.....................................                                    [100%]
+37 passed in 3.25s
+
+== T6 $ cd frontend && CI=true npx craco test --watchAll=false --env=node src/services/__tests__/taskListExportService.test.js
+Test Suites: 1 passed, 1 total
+Tests:       6 passed, 6 total
+
+== T7
+$ curl -s -m 3 -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/   -> 000 (curl exit 7: connection refused)
+backend not running in the workspace (nothing was started, restarted or deployed; the new address was not called, with or without a login)
+
+== T8 $ cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch652/verified-build npm run build
+Compiled successfully.
+$ find /tmp/batch652/verified-build -type f | wc -l   -> 350   (expected 350)
+$ ls /tmp/batch652/verified-build/static/js/ | grep '^main.*js$'   -> main.5ff3c909.js
+$ ls /tmp/batch652/verified-build/static/css/   -> main.867bd95e.css
+Browser: not run — local harness.
+
+== T9 files created or edited in this run
+Edited (replaced whole):
+  backend/contractor_ops/data_export_router.py
+  frontend/src/pages/ProjectTasksPage.js
+Created:
+  backend/contractor_ops/task_list_export.py
+  backend/tests/test_task_list_export.py
+  frontend/src/services/taskListExportService.js
+  frontend/src/components/TaskListExport.jsx
+  frontend/src/services/__tests__/taskListExportService.test.js
+  (folder) frontend/src/services/__tests__
+  attached_assets/batch652-review-section.txt
+Scratch: /tmp/batch652 (before/, new/, verified-build/, logs).
+$ find frontend/src -type f | wc -l   -> 343   (340 -> 343)
+frontend/src list, before vs after:
+42a43
+> frontend/src/components/TaskListExport.jsx
+268a270
+> frontend/src/services/__tests__/taskListExportService.test.js
+281a284
+> frontend/src/services/taskListExportService.js
+backend list (no __pycache__), before vs after:
+110a111
+> backend/contractor_ops/task_list_export.py
+296a298
+> backend/tests/test_task_list_export.py
+tasks_router.py, export_router.py and components/ExportModal.js are not among them (md5 unchanged, T1).
+review.txt: $ sha256sum -c -> review.txt: OK; 1923378 bytes — untouched.
+No git command, no deploy, deploy.sh not run, no .env edit, no Replit Secret, no database change.
+
+===============================================================================
+V4
+===============================================================================
+Nothing to answer.
+
+===============================================================================
+V5
+===============================================================================
+ROLLBACK: delete the five new files and the folder frontend/src/services/__tests__; copy back the two files from /tmp/batch652/before.
+
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
