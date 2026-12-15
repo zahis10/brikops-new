@@ -2,7 +2,7 @@ import uuid
 import logging
 from datetime import datetime, timezone, timedelta
 
-from fastapi import APIRouter, HTTPException, Depends, Request
+from fastapi import APIRouter, HTTPException, Depends, Request, BackgroundTasks
 
 from contractor_ops.router import (
     get_db, get_current_user, get_current_user_allow_pending_deletion,
@@ -10,6 +10,7 @@ from contractor_ops.router import (
     require_stepup, _create_token,
 )
 from contractor_ops.billing import get_user_org
+from contractor_ops.otp_delivery import schedule_delivery
 
 logger = logging.getLogger(__name__)
 
@@ -50,12 +51,12 @@ async def _verify_auth_for_deletion(user: dict, body: dict, db):
         raise HTTPException(status_code=400, detail='לא נמצא מספר טלפון בחשבון')
     result = await otp_svc.verify_otp(phone, otp_code)
     if not result.get('success'):
-        detail = result.get('error', 'קוד אימות שגוי')
+        detail = result.get('message') or 'קוד אימות שגוי'      # 656: the words of the code service, not its error key
         raise HTTPException(status_code=403, detail=detail)
 
 
 @router.post("/users/me/request-deletion-otp")
-async def request_deletion_otp(user: dict = Depends(get_current_user)):
+async def request_deletion_otp(background_tasks: BackgroundTasks, user: dict = Depends(get_current_user)):
     pw_hash = user.get('password_hash')
     if pw_hash:
         return {'auth_method': 'password', 'message': 'יש להזין סיסמה לאישור'}
@@ -71,6 +72,7 @@ async def request_deletion_otp(user: dict = Depends(get_current_user)):
         if error_type in ('rate_limited', 'too_many_attempts'):
             raise HTTPException(status_code=429, detail=result['message'])
         raise HTTPException(status_code=422, detail=result['message'])
+    schedule_delivery(background_tasks, otp_svc, phone, result)      # 656: the code was made and never sent
     resp = {
         'auth_method': 'otp',
         'message': 'קוד אימות נשלח',

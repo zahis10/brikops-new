@@ -411,7 +411,7 @@ const DeleteAccountSection = ({ user }) => {
 };
 
 const AccountSettingsPage = () => {
-  const { user, logout } = useAuth();
+  const { user, logout, refreshUser } = useAuth();
   const { setShowCompleteForm, identityStatus, refreshIdentity } = useIdentity();
   const navigate = useNavigate();
   const location = useLocation();
@@ -422,6 +422,10 @@ const AccountSettingsPage = () => {
   const [waNotifEnabled, setWaNotifEnabled] = useState(user?.whatsapp_notifications_enabled !== false);
   const [waNotifSaving, setWaNotifSaving] = useState(false);
   const [showWaConfirm, setShowWaConfirm] = useState(false);
+  // 656: these two are kept on the user, and the app loads the user once, when it starts. After a save here the user is
+  // read again (refreshUser below) and the two follow the user - so the screen shows what is saved, also after leaving it.
+  useEffect(() => { setWaLang(user?.preferred_language || 'he'); }, [user?.preferred_language]);
+  useEffect(() => { setWaNotifEnabled(user?.whatsapp_notifications_enabled !== false); }, [user?.whatsapp_notifications_enabled]);
 
   const [reminderPrefs, setReminderPrefs] = useState(null);
   const [reminderPrefsSaving, setReminderPrefsSaving] = useState(false);
@@ -744,6 +748,7 @@ const AccountSettingsPage = () => {
               try {
                 await authService.updateMyPreferredLanguage(newLang);
                 setWaLang(newLang);
+                await refreshUser();
                 if (user?.role === 'contractor') {
                   setLanguage(newLang);
                 }
@@ -792,6 +797,7 @@ const AccountSettingsPage = () => {
                     try {
                       await authService.updateWhatsAppNotifications(true);
                       setWaNotifEnabled(true);
+                      await refreshUser();
                       toast.success(t('account', 'wa_enabled'));
                     } catch (err) {
                       toast.error(err.response?.data?.detail || t('account', 'wa_update_error'));
@@ -832,6 +838,7 @@ const AccountSettingsPage = () => {
                         try {
                           await authService.updateWhatsAppNotifications(false);
                           setWaNotifEnabled(false);
+                          await refreshUser();
                           toast.success(t('account', 'wa_disabled'));
                         } catch (err) {
                           toast.error(err.response?.data?.detail || t('account', 'wa_update_error'));

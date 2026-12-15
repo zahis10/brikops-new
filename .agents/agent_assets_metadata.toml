@@ -1901,3 +1901,17 @@ mtime_ms = 1797314721674
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/aa9d6d85-878b-48c7-926b-3bc9184d1a21/f8429391-1ca3-4b32-aa3b-9781bf560049"
 storage_version_token = "1797314729736412"
 content_type = "text/plain"
+
+[[outputs]]
+id = "nr1XY8wz9ZLdKmXKFXhO4"
+uri = "file://attached_assets/batch656-review-section.txt"
+type = "text"
+title = "#656 review section"
+description = "Review section for spec #656 — the user's own settings"
+logical_id = "167e76e0-b909-4ca5-bb5e-c2df7ad7b72c"
+content_hash = "sha256:4e2d827f3ac6c956f7cb436ed7ed808029dc76912696e24252a8929aedf19610"
+size = 20846
+mtime_ms = 1797323990994
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/167e76e0-b909-4ca5-bb5e-c2df7ad7b72c/2f69532c-e434-4077-be00-6153ce19c447"
+storage_version_token = "1797323998667063"
+content_type = "text/plain"

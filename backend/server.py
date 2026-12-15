@@ -1478,6 +1478,7 @@ PAYWALL_EXEMPT_PREFIXES = (
     '/api/debug/', '/api/updates/feed', '/api/webhooks/',
     '/api/users/me/request-deletion', '/api/users/me/request-full-deletion',
     '/api/users/me/cancel-deletion', '/api/users/me/request-deletion-otp',
+    '/api/users/me/reminder-preferences',      # 656: a user's own settings are open with or without a payment
 )
 
 @app.middleware("http")
