@@ -6,6 +6,7 @@
 //   cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantHelp.test.js
 import { answer, examples, TEXT } from '../assistantGo';
 import { isHelp, helpAnswer, HELP } from '../assistantHelp';
+import { draftOf } from '../assistantDraft';
 import { withoutOpening, withoutWhich, inPlural } from '../assistantList';
 import { parseCommand, pageAddress, israelDay } from '../assistantParser';
 
@@ -28,34 +29,40 @@ describe('asked what she can do, she says it', () => {
     const mark = (n) => String.fromCodePoint(n);
     for (const text of [mark(0x200f) + 'מה את יודעת לעשות' + mark(0x200e) + '?', mark(0x202b) + 'עזרה' + mark(0x202c), mark(0x2067) + 'מה את עושה' + mark(0x2069), 'עזרה'.split('').join(mark(0x05b0))]) expect([text, isHelp(text)]).toEqual([text, true]);
   });
-  test('her answer: what she can do, a sentence to try next to three of the four things, and what she cannot do yet', () => {
+  test('her answer: what she can do, a sentence to try next to four of the five things, and what she cannot do yet', () => {
     expect(ask('מה את יודעת לעשות?')).toEqual({ kind: 'help', head: 'מה אני יודעת לעשות', text: 'לחיצה על דוגמה מעתיקה אותה לשורה שלמעלה.', items: [
       { text: 'להעביר אותך לכל דף בפרויקט, לבניין או לדירה', example: 'הליקויים של בניין 1 דירה 1' },
       { text: 'לפתוח רשימת ליקויים מסוננת: לפי תחום, מצב, איחור, מילה, בניין או דירה', example: 'הליקויים הפתוחים של החשמלאי' },
       { text: 'להמשיך מרשימה שכבר פתוחה', example: 'רק הפתוחים' },
+      { text: 'להכין ליקוי חדש ממשפט אחד: אני ממלאת את הטופס, ואתה מצלם ומאשר', example: 'ליקוי בבניין 1 דירה 1, נזילה בכיור' },   // #655
       { text: 'ללמוד מילים שלך: כשאני לא מכירה מילה אני שואלת, וזוכרת לפעם הבאה', example: null },
-    ], note: 'עוד לא: לפתוח ליקוי בשבילך, ולענות על "כמה…?". אלמד בקרוב.' });
+    ], note: 'עוד לא: לענות על "כמה…?". אלמד בקרוב.' });
     expect(ask('עזרה', on('bucket=electrical'))).toEqual(ask('עזרה'));   // the same answer on every page
     expect(HELP.note).toContain('עוד לא');
   });
   test('every sentence she offers there is one she really does — anywhere, and on the list that is open', () => {
     const tries = ask('עזרה').items.map((x) => x.example).filter(Boolean);
-    expect(tries).toHaveLength(3);
+    expect(tries).toHaveLength(4);
+    const made = tries.pop();   // #655: the sentence for a new defect is not a place to go to — it is checked below
     expect(tries.map((t) => ask(t).url)).toEqual(['/projects/P/units/b1-u1/defects', `${LIST}statusChip=open&bucket=electrical`, `${LIST}statusChip=open`]);
     expect(filter(ask('רק הפתוחים', on('bucket=plumbing&building=b2')))).toEqual({ statusChip: 'open', bucket: 'plumbing', building: 'b2' });   // on the list it goes on top
     for (const t of tries) expect([t, ask(t, on('overdue=true')).kind]).toEqual([t, 'go']);
+    for (const here of [undefined, on('overdue=true')]) expect(draftOf(ask(made, here), 'P', S, made)).toMatchObject({ kind: 'draft', sure: true, draft: { projectId: 'P', unitId: 'b1-u1', title: 'נזילה בכיור' }, url: '/projects/P/units/b1-u1/defects?reopenDefect=1' });
   });
   test('the buildings are not known: the first sentence to try is a page, and it works', () => {
     const a = answer('מה את יודעת לעשות', null, 'P');
     expect(a.items[0].example).toBe('קחי אותי לדף הבטיחות');
     expect(answer(a.items[0].example, null, 'P')).toEqual({ kind: 'go', url: '/projects/P/safety', where: 'הבטיחות של הפרויקט' });
     expect(helpAnswer(examples({ buildings: [] }, 'P')).items[0].example).toBe('קחי אותי לדף הבטיחות');
-    expect(helpAnswer().items).toHaveLength(4);
+    expect(helpAnswer().items).toHaveLength(5);
+    expect(helpAnswer().items[3]).toEqual({ text: HELP.make, example: null });   // #655: no apartment is known — no sentence to try for a new defect
+    expect(a.items[3].example).toBeNull();
   });
   test('a name of a building is only ever text in her answer', () => {
     const odd = { buildings: [mk('b9', '<img src=x onerror=alert(1)>')] };
     const a = answer('עזרה', odd, 'P');
     expect(a.items[0].example).toBe('הליקויים של <img src=x onerror=alert(1)> דירה 1');   // a string for React to print — never markup
+    expect(a.items[3].example).toBe('ליקוי ב<img src=x onerror=alert(1)> דירה 1, נזילה בכיור');
     expect(Object.keys(a).sort()).toEqual(['head', 'items', 'kind', 'note', 'text']);
   });
   test('what is not a question about her stays what it was', () => {

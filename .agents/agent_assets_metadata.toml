@@ -1887,3 +1887,17 @@ mtime_ms = 1797274243217
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/e578a7fd-388e-477c-8b1d-6e61c6e5c472/f6b88ce6-9761-442f-a88f-eca1f7cba3d0"
 storage_version_token = "1797274251162560"
 content_type = "text/plain"
+
+[[outputs]]
+id = "WCYVNwDfODMRwEwh6XW1X"
+uri = "file://attached_assets/batch655-review-section.txt"
+type = "text"
+title = "#655 review section"
+description = "Review section for spec #655 — Viola prepares a new defect from one sentence"
+logical_id = "aa9d6d85-878b-48c7-926b-3bc9184d1a21"
+content_hash = "sha256:ca5bd10b0224e449766a0aaf3daf6cfbe93469477a55a2e7cee9732615dd848e"
+size = 35958
+mtime_ms = 1797314721674
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/aa9d6d85-878b-48c7-926b-3bc9184d1a21/f8429391-1ca3-4b32-aa3b-9781bf560049"
+storage_version_token = "1797314729736412"
+content_type = "text/plain"

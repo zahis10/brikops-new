@@ -30,6 +30,10 @@ export const TEXT = {
 const MAX_NAMES = 6;
 export const MAX_TEXT = 300;   // a sentence to her is short. A longer text is cut: a huge paste must not hold the screen while it is read
 const MAX_AGAIN = 3;           // … and a sentence is read again at most three times (an opening word, the singular, a question word — below)
+// #655: the reading of a new defect that stands behind her 'later' answer. The answer itself is what it always was; assistantDraft.js asks for the reading
+// and makes of it what she shows — "זה מה שהבנתי" — and the fields the new-defect form opens with.
+const NEW = new WeakMap();
+export const newOf = (a) => (a && typeof a === 'object' && NEW.get(a)) || null;
 
 export function answer(given, structure, projectId, learned, here, again) {
   const text = String(given == null ? '' : given).slice(0, MAX_TEXT), tries = again || { left: MAX_AGAIN };   // `again` is hers alone: the count of the readings that are left, when she reads a sentence again
@@ -61,7 +65,9 @@ export function answer(given, structure, projectId, learned, here, again) {
   }
   if (r.intent === 'new') {   // not yet — but the place was said, so she offers its defects page (that is where a defect is opened by hand)
     const at = r.building && !r.questions.some((x) => x.about === 'building' || x.about === 'unit') ? pageAddress({ intent: 'page', page: 'defects', building: r.building, unit: r.unit, questions: [] }, projectId) : null;
-    return at ? { kind: 'later', text: TEXT.later, guess: at } : { kind: 'later', text: TEXT.later };
+    const later = at ? { kind: 'later', text: TEXT.later, guess: at } : { kind: 'later', text: TEXT.later };
+    NEW.set(later, r);
+    return later;
   }
   if (r.intent == null) {
     if (r.cannot) return { kind: 'say', text: TEXT.cannot };   // a question, or an action on a defect that exists: not yet

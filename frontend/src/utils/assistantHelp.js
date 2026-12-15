@@ -25,17 +25,21 @@ export const HELP = {
   go: 'להעביר אותך לכל דף בפרויקט, לבניין או לדירה',
   list: 'לפתוח רשימת ליקויים מסוננת: לפי תחום, מצב, איחור, מילה, בניין או דירה',
   more: 'להמשיך מרשימה שכבר פתוחה',
+  make: 'להכין ליקוי חדש ממשפט אחד: אני ממלאת את הטופס, ואתה מצלם ומאשר',   // #655 (assistantDraft.js)
   learn: 'ללמוד מילים שלך: כשאני לא מכירה מילה אני שואלת, וזוכרת לפעם הבאה',
-  note: 'עוד לא: לפתוח ליקוי בשבילך, ולענות על "כמה…?". אלמד בקרוב.',
+  note: 'עוד לא: לענות על "כמה…?". אלמד בקרוב.',
 };
 // -> her answer: { kind: 'help', head, text, items: [{ text, example | null }], note }.  `tries` = the three sentences she offers under her field (assistantGo.examples),
-// so that the place in the first example is a real building and apartment of this project when they are known
+// so that the place in the first example is a real building and apartment of this project when they are known. The sentence to try for a new defect (#655)
+// is said of that same apartment; when no apartment is known there is none.
 export function helpAnswer(tries) {
   const place = (tries || []).find((s) => /דירה/.test(s)) || (tries || [])[0] || 'קחי אותי לדף הבטיחות';
+  const at = /^הליקויים של (.+ דירה \S+)$/.exec(place);
   return { kind: 'help', head: HELP.head, text: HELP.text, note: HELP.note, items: [
     { text: HELP.go, example: place },
     { text: HELP.list, example: 'הליקויים הפתוחים של החשמלאי' },
     { text: HELP.more, example: 'רק הפתוחים' },
+    { text: HELP.make, example: at ? `ליקוי ב${at[1]}, נזילה בכיור` : null },
     { text: HELP.learn, example: null },
   ] };
 }

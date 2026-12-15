@@ -252,7 +252,7 @@ const NewDefectModal = ({ isOpen, onClose, onSuccess, prefillData, onAddAnother 
     if (restoredImgs && restoredImgs.length) {
       setImages(restoredImgs);
       toast.info('הטיוטה והתמונות שוחזרו.');
-    } else {
+    } else if (!draft.viola) {   // #655: fields Viola filled are not a draft that was restored — she says herself what is left to do
       toast.info('הטיוטה שוחזרה. יש לצרף תמונות מחדש.');
     }
   }, [isOpen, hasPrefill, prefillData]);

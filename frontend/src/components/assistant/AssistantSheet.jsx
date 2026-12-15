@@ -6,6 +6,8 @@ import { toast } from 'sonner';
 import { useAuth } from '../../contexts/AuthContext';
 import { projectService, projectCompanyService } from '../../services/api';
 import { answer, examples, teach, MAX_TEXT } from '../../utils/assistantGo';
+import { draftOf, amend } from '../../utils/assistantDraft';
+import { saveDefectDraft } from '../../utils/defectDraft';
 import { learnedText, usedText } from '../../utils/assistantAsk';
 import { readNotebook, keepLesson, dropLessons } from '../../utils/assistantNotebook';
 import { mayAsk, worthAsking, worthReading, byModel } from '../../utils/assistantModel';
@@ -99,6 +101,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
   // A page the AI model named (a.model = the sentence), or one she went to by a correction (a.fix), comes with "לא נכון": she stops guessing that sentence at once,
   // and her window opens on it again — she asks which page was meant.
   const go = (a) => {
+    if (a.kind === 'draft') saveDefectDraft(a.draft);   // #655: "הכן את הליקוי" was pressed — the fields wait for the new-defect form of that apartment
     const fresh = taught.current; taught.current = [];
     const now = fixed.current; fixed.current = null;
     const phrases = fresh.length ? fresh.map((l) => l.phrase) : (a.used || []);
@@ -112,7 +115,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
     onGo(a.url, a.where, 'פתחתי את ' + a.where, { description, duration: fromNow ? 9000 : 6000, actionButtonStyle: PRESS, action: { label: fromNow ? 'ביטול' : 'לא נכון', onClick: () => { if (phrases.length) dropLessons(userId, projectId, phrases); if (now) keepFix(userId, now, NONE); toast('שכחתי. בפעם הבאה אשאל שוב.'); } } });
   };
   // an answer with buttons has to be seen whole: the keyboard closes
-  const show = (a) => { setReply(a); if ((a.kind === 'ask' || a.kind === 'pick' || a.kind === 'help') && frame.current) frame.current.focus(); };
+  const show = (a) => { setReply(a); if ((a.kind === 'ask' || a.kind === 'pick' || a.kind === 'help' || a.kind === 'draft') && frame.current) frame.current.focus(); };
   const send = async () => {
     const said = text.trim();
     if (!said || busy) return;
@@ -120,11 +123,13 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
     const known = structure === null || (structure && structure.companies) ? structure : await loading.current();
     asked.current = known;
     const a = answer(said, known, projectId, learned, here);
+    // #655: her rules read a new defect — what she understood of it, for the person to approve (assistantDraft.js); null for every other answer
+    const made = draftOf(a, projectId, known, said);
     // she was corrected on this very sentence: the model is not asked again. She goes to the page she was told; as long as she was not told one, she asks the person.
     const fix = worthReading(a) ? fixOf(readFixes(userId), said) : null;
-    if (fix) { const page = byFix(a, fix, projectId); setBusy(false); if (page) go({ ...page, fix: said }); else show(worthAsking(a) ? askPage(a) : a); return; }
+    if (fix) { const page = byFix(a, fix, projectId); setBusy(false); if (page) go({ ...page, fix: said }); else show(worthAsking(a) ? askPage(a) : made || a); return; }
     let to = null;
-    if (mayAsk(user) && worthReading(a)) {
+    if (mayAsk(user) && worthReading(a) && !(made && made.sure)) {   // a sentence that says "ליקוי" is an order her rules read by themselves: the model is not asked
       setThinking(true);
       const got = await understand(said, namesOf(known));                    // #651: the names of the project's buildings go with the sentence
       if (!field.current) return;                                            // her window was closed meanwhile: nothing happens
@@ -137,7 +142,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
       to = page && { ...page, model: said, read: !!read };
     }
     setBusy(false);
-    if (to) go(to); else if (a.kind === 'go') go(a); else show(a);
+    if (to) go(to); else if (a.kind === 'go') go(a); else show(made || a);
   };
   // the manager answered her question: she learns from it (when what he said can be a lesson), and goes on — to the page, or to her next question
   const answered = (choice) => {
@@ -147,8 +152,10 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
     // her question about a sentence she was corrected on: the page that was pointed at is remembered for that sentence — unless it became a lesson of her notebook, which says the same
     const page = reply.fixing && !t.lesson && choice.kind === 'page' ? choice.key : null;
     if (page) { keepFix(userId, said, page); fixed.current = said; }
-    if (t.next.kind === 'go') go(t.next); else show(t.next);
+    if (t.next.kind === 'go') go(t.next); else show(draftOf(t.next, projectId, asked.current || structure || null, said) || t.next);   // #655: with what she was just told, the sentence is a new defect
   };
+  // #655: one row of her draft was fixed — that row changes, the others stay (assistantDraft.amend); a change she cannot make comes back as its reason
+  const fix = (change) => { const next = amend(reply, change, asked.current || structure || null, projectId); if (next && !next.error) setReply(next); return next; };
   const pickExample = (sentence) => { setText(sentence); setReply(null); fixed.current = null; if (field.current) field.current.focus(); };
   // on a phone the keyboard should open only when the field is touched; with a mouse the field is ready at once
   const firstFocus = (e) => {
@@ -158,7 +165,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
   };
 
   const tries = examples(structure, projectId, here);
-  const asking = !!reply && (reply.kind === 'ask' || reply.kind === 'pick');   // her question is open: the answer is one of her buttons (or a new sentence)
+  const asking = !!reply && (reply.kind === 'ask' || reply.kind === 'pick' || reply.kind === 'draft');   // her question is open: the answer is one of her buttons (or a new sentence)
   return (
     <Dialog.Root open onOpenChange={(next) => { if (!next) onClose(); }}>
       <Dialog.Portal>
@@ -183,7 +190,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
               <div className="min-w-0 flex-1 self-center pb-3">
                 <p className="pl-9 text-xs text-slate-500"><span className="font-bold text-amber-600">ויולה</span> · העוזרת של BrikOps</p>
                 <Dialog.Title className="mt-0.5 text-2xl font-bold text-slate-900">מה צריך?</Dialog.Title>
-                <Dialog.Description className="mt-1 text-sm leading-snug text-slate-600">אמור או כתוב לאן, ואני מעבירה אותך.</Dialog.Description>
+                <Dialog.Description className="mt-1 text-sm leading-snug text-slate-600">אמור או כתוב לאן, או איזה ליקוי.</Dialog.Description>
               </div>
             </div>
 
@@ -207,7 +214,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
                 </p>
               </div>
 
-              {thinking ? <AssistantThinking /> : reply && <AssistantReply reply={reply} onGo={go} onAnswer={answered} onTry={pickExample} />}
+              {thinking ? <AssistantThinking /> : reply && <AssistantReply reply={reply} onGo={go} onAnswer={answered} onTry={pickExample} onShow={show} onFix={fix} structure={asked.current || structure || null} />}
 
               {!asking && (
                 <>
