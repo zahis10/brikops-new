@@ -33389,3 +33389,180 @@ V5
 ROLLBACK: delete the two new files and copy back the three files from /tmp/batch656/before (cp -p).
 
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#657 (15.12)
+===============================================================================
+Spec: #657 — the morning digest rests for a manager who left the app, and for one who switched WhatsApp off (backend)
+Plan: #704 (approved). Backend: 2 files NEW (one a test file), 1 file REPLACED. Frontend: nothing. 0 deleted.
+
+--------------------------------------------------------------------------------
+STEP 0 (before any edit; read-only, no git)
+--------------------------------------------------------------------------------
+As it arrived: 65157 bytes, md5 586def211bdddc4d384b1a2385fb59bb; CR count 0 -> LF line endings (no CRLF); last byte: newline (0a)
+Expected as written: 65157 bytes, md5 586def211bdddc4d384b1a2385fb59bb — equal; no CRLF reading was needed.
+$ wc -c / md5sum of the paste (unchanged):
+65157 attached_assets/Pasted--657-the-morning-digest-rests-for-a-manager-who-left-th_1797330752493.txt
+586def211bdddc4d384b1a2385fb59bb  attached_assets/Pasted--657-the-morning-digest-rests-for-a-manager-who-left-th_1797330752493.txt
+$ tail -3
+--------------------------------------------------------------------------------
+END OF SPEC #657
+--------------------------------------------------------------------------------
+(ends with a dashed line, END OF SPEC #657 and a dashed line: the paste is complete)
+
+$ wc -c review.txt
+2015922 review.txt   (expected 2015922; < 3 MB)
+review.txt sha256 before: f410e41aa4164eb49bec1e2a3b39d3030a2a070e94dc48e4b144b2da74730bb0
+
+md5sum and wc -l of the 13 files of CONTEXT (1 that changes + 12 not edited), before any edit:
+(reminder_service.py from the copy taken with cp -p before the edit; the 12 others are unchanged — T1 shows them again)
+  backend/contractor_ops/reminder_service.py  813e131230558c914bf3780973a4fa8b  793 lines  (expected 813e131230558c914bf3780973a4fa8b 793: OK)
+  backend/contractor_ops/router.py  0dc019153058f2f2f8c5a5aa9c82ade8  787 lines  (expected 0dc019153058f2f2f8c5a5aa9c82ade8 787: OK)
+  backend/contractor_ops/activity_hours.py  7a6a213dd55519cde3513edba51f2ba3  371 lines  (expected 7a6a213dd55519cde3513edba51f2ba3 371: OK)
+  backend/contractor_ops/scheduler.py  f4edbe727f9640a84d39b618999e6b70  95 lines  (expected f4edbe727f9640a84d39b618999e6b70 95: OK)
+  backend/contractor_ops/reminder_router.py  02be1c528245b57fd0b02181c179bad3  205 lines  (expected 02be1c528245b57fd0b02181c179bad3 205: OK)
+  backend/contractor_ops/safety_expiry_service.py  5c363e0ec1ec2df7058bdbbed7b521d8  326 lines  (expected 5c363e0ec1ec2df7058bdbbed7b521d8 326: OK)
+  backend/contractor_ops/auth_router.py  240b33c7e91c3182ebe04299e96b7b05  606 lines  (expected 240b33c7e91c3182ebe04299e96b7b05 606: OK)
+  backend/contractor_ops/onboarding_router.py  2873b0d837823bb5ba7280378c8e6965  2256 lines  (expected 2873b0d837823bb5ba7280378c8e6965 2256: OK)
+  backend/contractor_ops/wa_login.py  9438a8e608bf0a22a75f914c54985301  385 lines  (expected 9438a8e608bf0a22a75f914c54985301 385: OK)
+  backend/contractor_ops/constants.py  174d7b22ae24ff7a5706ffe1af1a6a15  1 lines  (expected 174d7b22ae24ff7a5706ffe1af1a6a15 1: OK)
+  backend/config.py  7dd70d4424138e7dd10610c4c49941ea  336 lines  (expected 7dd70d4424138e7dd10610c4c49941ea 336: OK)
+  backend/requirements.txt  1ced35f6f8639013771892f611b9d9fb  128 lines  (expected 1ced35f6f8639013771892f611b9d9fb 128: OK)
+  backend/tests/test_reminder_digest.py  bebef52032152d3e652a63eb2453e74b  709 lines  (expected bebef52032152d3e652a63eb2453e74b 709: OK)
+
+$ ls of the two new paths (before the edit):
+ls: cannot access 'backend/contractor_ops/digest_rest.py': No such file or directory
+ls: cannot access 'backend/tests/test_digest_rest.py': No such file or directory
+$ grep -rl 'digest_rest' backend frontend/src   -> (no output; exit 1) finds nothing, as expected
+$ grep -cE '^(async def|def) ' reminder_service.py (before)   -> 25   (expected 25)
+
+Copy kept under /tmp/batch657/before/ (cp -p):
+813e131230558c914bf3780973a4fa8b  reminder_service.py
+793 reminder_service.py
+
+Extraction: the three F blocks extracted by script from the spec file, to /tmp/batch657/new/, and checked there
+(md5 = T1, lines, bytes, 0 CR, 0 tabs, 0 trailing spaces, 0 invisible characters, one final newline) before anything was copied:
+F1 backend/contractor_ops/digest_rest.py spec lines 221-280 60 lines 2531 bytes f2efe718178e5f99017519609496715b OK CR 0 tabs 0
+F2 backend/contractor_ops/reminder_service.py spec lines 285-1079 795 lines 31385 bytes 3dbe2757a20b69caf2969751daf163d8 OK CR 0 tabs 0
+F3 backend/tests/test_digest_rest.py spec lines 1084-1283 200 lines 10699 bytes 7ee58bf9b9493a564fea20d6cb57a4a1 OK CR 0 tabs 0
+
+===============================================================================
+V1  THE CODE
+===============================================================================
+$ diff -u /tmp/batch657/before/reminder_service.py backend/contractor_ops/reminder_service.py
+--- /tmp/batch657/before/reminder_service.py	2026-07-16 13:25:00.550216369 +0000
++++ backend/contractor_ops/reminder_service.py	2026-12-15 10:45:37.169784309 +0000
+@@ -11,6 +11,7 @@
+ )
+ from contractor_ops.utils.timezone import IL_TZ
+ from contractor_ops.constants import TERMINAL_TASK_STATUSES
++from contractor_ops.digest_rest import digest_rest
+ 
+ logger = logging.getLogger(__name__)
+ 
+@@ -586,7 +587,8 @@
+         user_id = user.get("id", "")
+ 
+         if not skip_preferences:
+-            pref_skip = _check_user_reminder_prefs(user, "pm_digest")
++            # 657: the automatic digest rests for a user who switched WhatsApp off or has not used the app for 45 days
++            pref_skip = digest_rest(user, now, DORMANT_USER_DAYS) or _check_user_reminder_prefs(user, "pm_digest")
+             if pref_skip:
+                 logger.info(f"[DIGEST] Skipping PM digest for user {user_id}: {pref_skip}")
+                 results.append({"user_id": user_id, "status": "skipped", "reason": pref_skip})
+
+The two new files (text is in the spec, F1/F3):
+  backend/contractor_ops/digest_rest.py  wc -l 60  wc -c 2531  md5 f2efe718178e5f99017519609496715b
+  backend/tests/test_digest_rest.py  wc -l 200  wc -c 10699  md5 7ee58bf9b9493a564fea20d6cb57a4a1
+
+===============================================================================
+V2  LINES ADDED / REMOVED (no git)
+===============================================================================
+digest_rest.py new (60 lines)
+reminder_service.py +3/-1 (793 -> 795 lines)
+test_digest_rest.py new (200 lines)
+Expected: digest_rest.py new (60 lines); reminder_service.py +3/-1 (793 -> 795 lines); test_digest_rest.py new (200 lines).
+
+===============================================================================
+V3  WHAT WAS RUN
+===============================================================================
+== T1
+expected values: 15
+backend/contractor_ops/digest_rest.py: OK
+backend/contractor_ops/reminder_service.py: OK
+backend/tests/test_digest_rest.py: OK
+backend/contractor_ops/router.py: OK
+backend/contractor_ops/activity_hours.py: OK
+backend/contractor_ops/scheduler.py: OK
+backend/contractor_ops/reminder_router.py: OK
+backend/contractor_ops/safety_expiry_service.py: OK
+backend/contractor_ops/auth_router.py: OK
+backend/contractor_ops/onboarding_router.py: OK
+backend/contractor_ops/wa_login.py: OK
+backend/contractor_ops/constants.py: OK
+backend/config.py: OK
+backend/requirements.txt: OK
+backend/tests/test_reminder_digest.py: OK
+md5sum -c exit: 0
+CR in the three files: 0
+== T2
+   60 backend/contractor_ops/digest_rest.py
+  795 backend/contractor_ops/reminder_service.py
+  200 backend/tests/test_digest_rest.py
+ 1055 total
+== T3
+$ grep -rl 'digest_rest' --include='*.py' backend | LC_ALL=C sort
+backend/contractor_ops/digest_rest.py
+backend/contractor_ops/reminder_service.py
+backend/tests/test_digest_rest.py
+$ grep -n 'digest_rest' backend/contractor_ops/reminder_service.py
+14:from contractor_ops.digest_rest import digest_rest
+591:            pref_skip = digest_rest(user, now, DORMANT_USER_DAYS) or _check_user_reminder_prefs(user, "pm_digest")
+$ grep -cE '^(async def|def) ' backend/contractor_ops/reminder_service.py
+25
+$ grep -c '_is_user_dormant\|_user_disabled_whatsapp' backend/contractor_ops/reminder_service.py
+4
+$ grep -cE '^(import|from) (os|sys|config|contractor_ops)|environ|getenv|_db' backend/contractor_ops/digest_rest.py
+0
+exit: 1
+== T4
+compileall exit: 0
+
+== T5 $ cd backend && python3 -m pytest tests/test_digest_rest.py -q
+.................................................                        [100%]
+49 passed in 2.35s
+
+== T6
+T6: nothing was called (neither POST /internal/cron/daily-reminders nor POST /api/projects/{project_id}/reminders/digest, with or without a login, here or on any server; no WhatsApp message). The backend is not running in the workspace; nothing was started, restarted or deployed.
+
+== T7 files created or edited in this run
+Created:
+  backend/contractor_ops/digest_rest.py
+  backend/tests/test_digest_rest.py
+  attached_assets/batch657-review-section.txt
+Edited (replaced whole):
+  backend/contractor_ops/reminder_service.py
+Scratch: /tmp/batch657 (before/, new/, logs).
+backend list (no __pycache__), before vs after:
+39a40
+> backend/contractor_ops/digest_rest.py
+260a262
+> backend/tests/test_digest_rest.py
+backend md5, before vs after (all files that existed before; FAILED = changed — expected only for reminder_service.py):
+  backend/contractor_ops/reminder_service.py: FAILED
+  md5sum: WARNING: 1 computed checksum did NOT match
+frontend/src: 346 files (was 346); md5 before vs after (no output = nothing changed):
+No frontend file is among them; no frontend build was asked for or run.
+review.txt: $ sha256sum -c -> review.txt: OK; 2015922 bytes — untouched.
+No git command, no deploy, deploy.sh not run, no .env edit, no Replit Secret, no database change.
+
+===============================================================================
+V4
+===============================================================================
+Nothing to answer.
+
+===============================================================================
+V5
+===============================================================================
+ROLLBACK: delete the two new files and copy back reminder_service.py from /tmp/batch657/before (cp -p).
+
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
