@@ -32553,3 +32553,499 @@ V5
 ROLLBACK: delete the two new files and copy back the three files from /tmp/batch654/before (cp -p; test_unit_tasks_images.py there has no final newline, as in 573375b).
 
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#655 (15.12)
+===============================================================================
+Spec: #655 — Viola prepares a new defect from one sentence, and a row she got wrong is fixed by itself (frontend only)
+Plan: #702 (approved). Frontend only: 3 files NEW (one a test file), 6 files REPLACED (one a test file). 0 deleted. No backend file.
+
+--------------------------------------------------------------------------------
+STEP 0 (before any edit; read-only, no git)
+--------------------------------------------------------------------------------
+Spec file as received (expected 215980 bytes, md5 6b05a6467b9fc47b01edd4b70b82b358):
+215980 attached_assets/Pasted--655-Viola-prepares-a-new-defect-from-one-sentence-and-_1797313458410.txt
+3087 attached_assets/Pasted--655-Viola-prepares-a-new-defect-from-one-sentence-and-_1797313458410.txt
+6b05a6467b9fc47b01edd4b70b82b358  attached_assets/Pasted--655-Viola-prepares-a-new-defect-from-one-sentence-and-_1797313458410.txt
+$ tail -3
+--------------------------------------------------------------------------------
+END OF SPEC #655
+--------------------------------------------------------------------------------
+(ends with a dashed line, END OF SPEC #655 and a dashed line: the paste is complete)
+
+$ wc -c review.txt
+1959116 review.txt   (expected 1959116; < 2 MB)
+review.txt sha256 before: 0c91e54fb495e3adcfcd87258b6a642a9d62395a3439fe81b3e4be2d2665c776
+
+md5sum and wc -l of the 22 files of CONTEXT (6 that change + 16 not edited), before any edit:
+(the 6 that change, from the copies taken with cp -p before the edit; the 16 others are unchanged — T1 shows them again)
+  frontend/src/utils/assistantGo.js  fc973149c30824acf9aa89e9d6efba1d  123 lines  (expected fc973149c30824acf9aa89e9d6efba1d 123: OK)
+  frontend/src/utils/assistantHelp.js  40dfb279d62a91218b5c9a70160bd392  41 lines  (expected 40dfb279d62a91218b5c9a70160bd392 41: OK)
+  frontend/src/utils/__tests__/assistantHelp.test.js  3a0c81dbb2477338d6362b0e926c19df  211 lines  (expected 3a0c81dbb2477338d6362b0e926c19df 211: OK)
+  frontend/src/components/assistant/AssistantReply.jsx  fd881301a07cdd976bc1baabb56dbd93  86 lines  (expected fd881301a07cdd976bc1baabb56dbd93 86: OK)
+  frontend/src/components/assistant/AssistantSheet.jsx  35792ba8ef549d3ff9977e0fde0681c7  244 lines  (expected 35792ba8ef549d3ff9977e0fde0681c7 244: OK)
+  frontend/src/components/NewDefectModal.js  bfcd7829d14c53e2ce991b06aa808773  1510 lines  (expected bfcd7829d14c53e2ce991b06aa808773 1510: OK)
+  frontend/src/utils/assistantParser.js  d916cdca64d54aa586df283a1c85536c  413 lines  (expected d916cdca64d54aa586df283a1c85536c 413: OK)
+  frontend/src/utils/assistantModel.js  babfd36e01e3c2f3a977a6e1c202719f  50 lines  (expected babfd36e01e3c2f3a977a6e1c202719f 50: OK)
+  frontend/src/utils/assistantReading.js  1cd8591a7fb5c382ca3f42309e3f14f1  134 lines  (expected 1cd8591a7fb5c382ca3f42309e3f14f1 134: OK)
+  frontend/src/utils/assistantAsk.js  8645e41e0e98d99113cf183c86c375b5  84 lines  (expected 8645e41e0e98d99113cf183c86c375b5 84: OK)
+  frontend/src/utils/defectDraft.js  201837127407fa6958f88bb93636b0a1  46 lines  (expected 201837127407fa6958f88bb93636b0a1 46: OK)
+  frontend/src/utils/categoryBuckets.js  2c8f921c2aad3b746736520ca0641b3d  54 lines  (expected 2c8f921c2aad3b746736520ca0641b3d 54: OK)
+  frontend/src/utils/taskCompany.js  d1b20dfb13af965132678415ea1f776e  41 lines  (expected d1b20dfb13af965132678415ea1f776e 41: OK)
+  frontend/src/i18n/index.js  6ece33a5563828e3998ea9cac9e8b0ec  68 lines  (expected 6ece33a5563828e3998ea9cac9e8b0ec 68: OK)
+  frontend/src/i18n/he.json  49bc8ed87820d935b6e45a999e0367d2  696 lines  (expected 49bc8ed87820d935b6e45a999e0367d2 696: OK)
+  frontend/src/components/assistant/AssistantHelp.jsx  8321b0830e062c7284f25127480612ab  24 lines  (expected 8321b0830e062c7284f25127480612ab 24: OK)
+  frontend/src/components/assistant/useArrival.js  f7b5298072ef0374111b656ce43f18f7  35 lines  (expected f7b5298072ef0374111b656ce43f18f7 35: OK)
+  frontend/src/pages/ApartmentDashboardPage.js  246c9e33065f1d130e66e104b3c5f365  1252 lines  (expected 246c9e33065f1d130e66e104b3c5f365 1252: OK)
+  frontend/src/config/features.js  5634ad0eaf2801dd6f5abaf114029063  21 lines  (expected 5634ad0eaf2801dd6f5abaf114029063 21: OK)
+  frontend/src/index.css  267bf6ab4aa5e330571dc1f56a9f0edb  180 lines  (expected 267bf6ab4aa5e330571dc1f56a9f0edb 180: OK)
+  frontend/package.json  d01d89c23d5a2221e92b51bc71444385  115 lines  (expected d01d89c23d5a2221e92b51bc71444385 115: OK)
+  frontend/tailwind.config.js  e3a7a6c4c818cbefd0d1fa588de62aae  114 lines  (expected e3a7a6c4c818cbefd0d1fa588de62aae 114: OK)
+
+$ ls of the three new paths (before the edit): each printed 'ls: cannot access ...: No such file or directory' — none existed.
+$ find frontend/src -type f | wc -l   -> 343   (expected 343)
+$ grep -rlE 'assistantDraft|AssistantDraft|newOf|draftOf' frontend/src   -> (no output; exit 1) finds nothing, as expected
+ux/655-before-after.png: not in the workspace (no check uses it).
+
+Copies kept under /tmp/batch655/before/ (cp -p):
+fc973149c30824acf9aa89e9d6efba1d  assistantGo.js
+40dfb279d62a91218b5c9a70160bd392  assistantHelp.js
+3a0c81dbb2477338d6362b0e926c19df  assistantHelp.test.js
+fd881301a07cdd976bc1baabb56dbd93  AssistantReply.jsx
+35792ba8ef549d3ff9977e0fde0681c7  AssistantSheet.jsx
+bfcd7829d14c53e2ce991b06aa808773  NewDefectModal.js
+   123 assistantGo.js
+    41 assistantHelp.js
+   211 assistantHelp.test.js
+    86 AssistantReply.jsx
+   244 AssistantSheet.jsx
+  1510 NewDefectModal.js
+  2215 total
+
+Extraction: the nine F blocks extracted by script to /tmp/batch655/new/ and checked there (md5 = T1, lines, bytes, 0 tabs,
+0 trailing spaces, 0 CR, 0 invisible characters, one final newline) before anything was copied, then copied into place whole:
+  F1 spec lines 318-486, F2 491-579, F3 584-818, F4 823-951, F5 956-1000, F6 1005-1222, F7 1227-1314, F8 1319-1569, F9 1574-3083
+  frontend/src/components/NewDefectModal.js  8d4475d41ac19c3a48ad8a3aa3608ea4  1510 lines  69589 bytes
+  frontend/src/components/assistant/AssistantDraft.jsx  512a2dfe801a4124baad372b16c290c3  89 lines  6739 bytes
+  frontend/src/components/assistant/AssistantReply.jsx  de08a4cf1e89699b7e5f64f31063c24e  88 lines  5896 bytes
+  frontend/src/components/assistant/AssistantSheet.jsx  54b1d5d935c993fc369cc28b38264fa5  251 lines  19132 bytes
+  frontend/src/utils/__tests__/assistantDraft.test.js  0d88d36d111387a60a773323d87b167e  235 lines  24361 bytes
+  frontend/src/utils/__tests__/assistantHelp.test.js  c4d8b9e8c90623e5d6b3b758de54912b  218 lines  25821 bytes
+  frontend/src/utils/assistantDraft.js  44e7a5df1b9e282920fd7de9cd30920d  169 lines  13667 bytes
+  frontend/src/utils/assistantGo.js  cca59bd10a64353f375e4421d9ca0809  129 lines  12436 bytes
+  frontend/src/utils/assistantHelp.js  407cf542f574402d59be04a5501364a2  45 lines  4356 bytes
+
+===============================================================================
+V1  THE CODE
+===============================================================================
+$ diff -u /tmp/batch655/before/assistantGo.js frontend/src/utils/assistantGo.js
+--- /tmp/batch655/before/assistantGo.js	2026-12-07 15:59:42.097412700 +0000
++++ frontend/src/utils/assistantGo.js	2026-12-15 06:03:44.772440285 +0000
+@@ -30,6 +30,10 @@
+ const MAX_NAMES = 6;
+ export const MAX_TEXT = 300;   // a sentence to her is short. A longer text is cut: a huge paste must not hold the screen while it is read
+ const MAX_AGAIN = 3;           // … and a sentence is read again at most three times (an opening word, the singular, a question word — below)
++// #655: the reading of a new defect that stands behind her 'later' answer. The answer itself is what it always was; assistantDraft.js asks for the reading
++// and makes of it what she shows — "זה מה שהבנתי" — and the fields the new-defect form opens with.
++const NEW = new WeakMap();
++export const newOf = (a) => (a && typeof a === 'object' && NEW.get(a)) || null;
+ 
+ export function answer(given, structure, projectId, learned, here, again) {
+   const text = String(given == null ? '' : given).slice(0, MAX_TEXT), tries = again || { left: MAX_AGAIN };   // `again` is hers alone: the count of the readings that are left, when she reads a sentence again
+@@ -61,7 +65,9 @@
+   }
+   if (r.intent === 'new') {   // not yet — but the place was said, so she offers its defects page (that is where a defect is opened by hand)
+     const at = r.building && !r.questions.some((x) => x.about === 'building' || x.about === 'unit') ? pageAddress({ intent: 'page', page: 'defects', building: r.building, unit: r.unit, questions: [] }, projectId) : null;
+-    return at ? { kind: 'later', text: TEXT.later, guess: at } : { kind: 'later', text: TEXT.later };
++    const later = at ? { kind: 'later', text: TEXT.later, guess: at } : { kind: 'later', text: TEXT.later };
++    NEW.set(later, r);
++    return later;
+   }
+   if (r.intent == null) {
+     if (r.cannot) return { kind: 'say', text: TEXT.cannot };   // a question, or an action on a defect that exists: not yet
+
+$ diff -u /tmp/batch655/before/assistantHelp.js frontend/src/utils/assistantHelp.js
+--- /tmp/batch655/before/assistantHelp.js	2026-12-06 06:21:44.534495032 +0000
++++ frontend/src/utils/assistantHelp.js	2026-12-15 06:03:44.754165631 +0000
+@@ -25,17 +25,21 @@
+   go: 'להעביר אותך לכל דף בפרויקט, לבניין או לדירה',
+   list: 'לפתוח רשימת ליקויים מסוננת: לפי תחום, מצב, איחור, מילה, בניין או דירה',
+   more: 'להמשיך מרשימה שכבר פתוחה',
++  make: 'להכין ליקוי חדש ממשפט אחד: אני ממלאת את הטופס, ואתה מצלם ומאשר',   // #655 (assistantDraft.js)
+   learn: 'ללמוד מילים שלך: כשאני לא מכירה מילה אני שואלת, וזוכרת לפעם הבאה',
+-  note: 'עוד לא: לפתוח ליקוי בשבילך, ולענות על "כמה…?". אלמד בקרוב.',
++  note: 'עוד לא: לענות על "כמה…?". אלמד בקרוב.',
+ };
+ // -> her answer: { kind: 'help', head, text, items: [{ text, example | null }], note }.  `tries` = the three sentences she offers under her field (assistantGo.examples),
+-// so that the place in the first example is a real building and apartment of this project when they are known
++// so that the place in the first example is a real building and apartment of this project when they are known. The sentence to try for a new defect (#655)
++// is said of that same apartment; when no apartment is known there is none.
+ export function helpAnswer(tries) {
+   const place = (tries || []).find((s) => /דירה/.test(s)) || (tries || [])[0] || 'קחי אותי לדף הבטיחות';
++  const at = /^הליקויים של (.+ דירה \S+)$/.exec(place);
+   return { kind: 'help', head: HELP.head, text: HELP.text, note: HELP.note, items: [
+     { text: HELP.go, example: place },
+     { text: HELP.list, example: 'הליקויים הפתוחים של החשמלאי' },
+     { text: HELP.more, example: 'רק הפתוחים' },
++    { text: HELP.make, example: at ? `ליקוי ב${at[1]}, נזילה בכיור` : null },
+     { text: HELP.learn, example: null },
+   ] };
+ }
+
+$ diff -u /tmp/batch655/before/assistantHelp.test.js frontend/src/utils/__tests__/assistantHelp.test.js
+--- /tmp/batch655/before/assistantHelp.test.js	2026-12-06 06:21:44.530495032 +0000
++++ frontend/src/utils/__tests__/assistantHelp.test.js	2026-12-15 06:03:44.794552011 +0000
+@@ -6,6 +6,7 @@
+ //   cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantHelp.test.js
+ import { answer, examples, TEXT } from '../assistantGo';
+ import { isHelp, helpAnswer, HELP } from '../assistantHelp';
++import { draftOf } from '../assistantDraft';
+ import { withoutOpening, withoutWhich, inPlural } from '../assistantList';
+ import { parseCommand, pageAddress, israelDay } from '../assistantParser';
+ 
+@@ -28,34 +29,40 @@
+     const mark = (n) => String.fromCodePoint(n);
+     for (const text of [mark(0x200f) + 'מה את יודעת לעשות' + mark(0x200e) + '?', mark(0x202b) + 'עזרה' + mark(0x202c), mark(0x2067) + 'מה את עושה' + mark(0x2069), 'עזרה'.split('').join(mark(0x05b0))]) expect([text, isHelp(text)]).toEqual([text, true]);
+   });
+-  test('her answer: what she can do, a sentence to try next to three of the four things, and what she cannot do yet', () => {
++  test('her answer: what she can do, a sentence to try next to four of the five things, and what she cannot do yet', () => {
+     expect(ask('מה את יודעת לעשות?')).toEqual({ kind: 'help', head: 'מה אני יודעת לעשות', text: 'לחיצה על דוגמה מעתיקה אותה לשורה שלמעלה.', items: [
+       { text: 'להעביר אותך לכל דף בפרויקט, לבניין או לדירה', example: 'הליקויים של בניין 1 דירה 1' },
+       { text: 'לפתוח רשימת ליקויים מסוננת: לפי תחום, מצב, איחור, מילה, בניין או דירה', example: 'הליקויים הפתוחים של החשמלאי' },
+       { text: 'להמשיך מרשימה שכבר פתוחה', example: 'רק הפתוחים' },
++      { text: 'להכין ליקוי חדש ממשפט אחד: אני ממלאת את הטופס, ואתה מצלם ומאשר', example: 'ליקוי בבניין 1 דירה 1, נזילה בכיור' },   // #655
+       { text: 'ללמוד מילים שלך: כשאני לא מכירה מילה אני שואלת, וזוכרת לפעם הבאה', example: null },
+-    ], note: 'עוד לא: לפתוח ליקוי בשבילך, ולענות על "כמה…?". אלמד בקרוב.' });
++    ], note: 'עוד לא: לענות על "כמה…?". אלמד בקרוב.' });
+     expect(ask('עזרה', on('bucket=electrical'))).toEqual(ask('עזרה'));   // the same answer on every page
+     expect(HELP.note).toContain('עוד לא');
+   });
+   test('every sentence she offers there is one she really does — anywhere, and on the list that is open', () => {
+     const tries = ask('עזרה').items.map((x) => x.example).filter(Boolean);
+-    expect(tries).toHaveLength(3);
++    expect(tries).toHaveLength(4);
++    const made = tries.pop();   // #655: the sentence for a new defect is not a place to go to — it is checked below
+     expect(tries.map((t) => ask(t).url)).toEqual(['/projects/P/units/b1-u1/defects', `${LIST}statusChip=open&bucket=electrical`, `${LIST}statusChip=open`]);
+     expect(filter(ask('רק הפתוחים', on('bucket=plumbing&building=b2')))).toEqual({ statusChip: 'open', bucket: 'plumbing', building: 'b2' });   // on the list it goes on top
+     for (const t of tries) expect([t, ask(t, on('overdue=true')).kind]).toEqual([t, 'go']);
++    for (const here of [undefined, on('overdue=true')]) expect(draftOf(ask(made, here), 'P', S, made)).toMatchObject({ kind: 'draft', sure: true, draft: { projectId: 'P', unitId: 'b1-u1', title: 'נזילה בכיור' }, url: '/projects/P/units/b1-u1/defects?reopenDefect=1' });
+   });
+   test('the buildings are not known: the first sentence to try is a page, and it works', () => {
+     const a = answer('מה את יודעת לעשות', null, 'P');
+     expect(a.items[0].example).toBe('קחי אותי לדף הבטיחות');
+     expect(answer(a.items[0].example, null, 'P')).toEqual({ kind: 'go', url: '/projects/P/safety', where: 'הבטיחות של הפרויקט' });
+     expect(helpAnswer(examples({ buildings: [] }, 'P')).items[0].example).toBe('קחי אותי לדף הבטיחות');
+-    expect(helpAnswer().items).toHaveLength(4);
++    expect(helpAnswer().items).toHaveLength(5);
++    expect(helpAnswer().items[3]).toEqual({ text: HELP.make, example: null });   // #655: no apartment is known — no sentence to try for a new defect
++    expect(a.items[3].example).toBeNull();
+   });
+   test('a name of a building is only ever text in her answer', () => {
+     const odd = { buildings: [mk('b9', '<img src=x onerror=alert(1)>')] };
+     const a = answer('עזרה', odd, 'P');
+     expect(a.items[0].example).toBe('הליקויים של <img src=x onerror=alert(1)> דירה 1');   // a string for React to print — never markup
++    expect(a.items[3].example).toBe('ליקוי ב<img src=x onerror=alert(1)> דירה 1, נזילה בכיור');
+     expect(Object.keys(a).sort()).toEqual(['head', 'items', 'kind', 'note', 'text']);
+   });
+   test('what is not a question about her stays what it was', () => {
+
+$ diff -u /tmp/batch655/before/AssistantReply.jsx frontend/src/components/assistant/AssistantReply.jsx
+--- /tmp/batch655/before/AssistantReply.jsx	2026-12-07 10:00:44.322708796 +0000
++++ frontend/src/components/assistant/AssistantReply.jsx	2026-12-15 06:03:44.722165631 +0000
+@@ -3,6 +3,7 @@
+ import { TEXT as FIX } from '../../utils/assistantFix';
+ import VIOLA from './violaPicture';
+ import AssistantHelp from './AssistantHelp';
++import AssistantDraft from './AssistantDraft';
+ 
+ // What Viola says back inside her window — always in the same clear box, with her face, so that it is not missed.
+ // When she could not place a word she asks: first whether she guessed right ("לפתוח את …?"), and if not, or when she has no guess —
+@@ -14,7 +15,7 @@
+ const YES = 'min-h-[44px] rounded-xl bg-amber-500 px-5 text-sm font-semibold text-white hover:bg-amber-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2';
+ const NONE = 'min-h-[44px] rounded-xl border border-dashed border-slate-400 px-3.5 text-sm font-medium text-slate-700 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400';
+ 
+-const AssistantReply = ({ reply, onGo, onAnswer, onTry }) => {
++const AssistantReply = ({ reply, onGo, onAnswer, onTry, onShow, onFix, structure }) => {
+   const box = useRef(null);
+   const [refused, setRefused] = useState(null);   // the question whose guess was answered "no, something else"
+   const other = refused === reply;
+@@ -42,9 +43,10 @@
+       </div>
+ 
+       {reply.kind === 'help' && <AssistantHelp items={reply.items} note={reply.note} onTry={onTry} />}
++      {reply.kind === 'draft' && <AssistantDraft key={reply.said} reply={reply} structure={structure} onMake={() => onGo(reply)} onCancel={() => onTry(reply.said)} onFix={onFix} />}
+       {reply.kind === 'pick' && (
+         <div className="mt-3 flex flex-wrap gap-2">
+-          {reply.options.map((option) => <button key={option.url} type="button" onClick={() => onGo(option)} className={CHIP}>{option.label}</button>)}
++          {reply.options.map((option) => <button key={option.url} type="button" onClick={() => (option.kind && onShow ? onShow(option) : onGo(option))} className={CHIP}>{option.label}</button>)}
+         </div>
+       )}
+       {reply.kind === 'later' && reply.guess && (
+
+$ diff -u /tmp/batch655/before/AssistantSheet.jsx frontend/src/components/assistant/AssistantSheet.jsx
+--- /tmp/batch655/before/AssistantSheet.jsx	2026-12-14 13:58:36.849556589 +0000
++++ frontend/src/components/assistant/AssistantSheet.jsx	2026-12-15 06:03:44.706767417 +0000
+@@ -6,6 +6,8 @@
+ import { useAuth } from '../../contexts/AuthContext';
+ import { projectService, projectCompanyService } from '../../services/api';
+ import { answer, examples, teach, MAX_TEXT } from '../../utils/assistantGo';
++import { draftOf, amend } from '../../utils/assistantDraft';
++import { saveDefectDraft } from '../../utils/defectDraft';
+ import { learnedText, usedText } from '../../utils/assistantAsk';
+ import { readNotebook, keepLesson, dropLessons } from '../../utils/assistantNotebook';
+ import { mayAsk, worthAsking, worthReading, byModel } from '../../utils/assistantModel';
+@@ -99,6 +101,7 @@
+   // A page the AI model named (a.model = the sentence), or one she went to by a correction (a.fix), comes with "לא נכון": she stops guessing that sentence at once,
+   // and her window opens on it again — she asks which page was meant.
+   const go = (a) => {
++    if (a.kind === 'draft') saveDefectDraft(a.draft);   // #655: "הכן את הליקוי" was pressed — the fields wait for the new-defect form of that apartment
+     const fresh = taught.current; taught.current = [];
+     const now = fixed.current; fixed.current = null;
+     const phrases = fresh.length ? fresh.map((l) => l.phrase) : (a.used || []);
+@@ -112,7 +115,7 @@
+     onGo(a.url, a.where, 'פתחתי את ' + a.where, { description, duration: fromNow ? 9000 : 6000, actionButtonStyle: PRESS, action: { label: fromNow ? 'ביטול' : 'לא נכון', onClick: () => { if (phrases.length) dropLessons(userId, projectId, phrases); if (now) keepFix(userId, now, NONE); toast('שכחתי. בפעם הבאה אשאל שוב.'); } } });
+   };
+   // an answer with buttons has to be seen whole: the keyboard closes
+-  const show = (a) => { setReply(a); if ((a.kind === 'ask' || a.kind === 'pick' || a.kind === 'help') && frame.current) frame.current.focus(); };
++  const show = (a) => { setReply(a); if ((a.kind === 'ask' || a.kind === 'pick' || a.kind === 'help' || a.kind === 'draft') && frame.current) frame.current.focus(); };
+   const send = async () => {
+     const said = text.trim();
+     if (!said || busy) return;
+@@ -120,11 +123,13 @@
+     const known = structure === null || (structure && structure.companies) ? structure : await loading.current();
+     asked.current = known;
+     const a = answer(said, known, projectId, learned, here);
++    // #655: her rules read a new defect — what she understood of it, for the person to approve (assistantDraft.js); null for every other answer
++    const made = draftOf(a, projectId, known, said);
+     // she was corrected on this very sentence: the model is not asked again. She goes to the page she was told; as long as she was not told one, she asks the person.
+     const fix = worthReading(a) ? fixOf(readFixes(userId), said) : null;
+-    if (fix) { const page = byFix(a, fix, projectId); setBusy(false); if (page) go({ ...page, fix: said }); else show(worthAsking(a) ? askPage(a) : a); return; }
++    if (fix) { const page = byFix(a, fix, projectId); setBusy(false); if (page) go({ ...page, fix: said }); else show(worthAsking(a) ? askPage(a) : made || a); return; }
+     let to = null;
+-    if (mayAsk(user) && worthReading(a)) {
++    if (mayAsk(user) && worthReading(a) && !(made && made.sure)) {   // a sentence that says "ליקוי" is an order her rules read by themselves: the model is not asked
+       setThinking(true);
+       const got = await understand(said, namesOf(known));                    // #651: the names of the project's buildings go with the sentence
+       if (!field.current) return;                                            // her window was closed meanwhile: nothing happens
+@@ -137,7 +142,7 @@
+       to = page && { ...page, model: said, read: !!read };
+     }
+     setBusy(false);
+-    if (to) go(to); else if (a.kind === 'go') go(a); else show(a);
++    if (to) go(to); else if (a.kind === 'go') go(a); else show(made || a);
+   };
+   // the manager answered her question: she learns from it (when what he said can be a lesson), and goes on — to the page, or to her next question
+   const answered = (choice) => {
+@@ -147,8 +152,10 @@
+     // her question about a sentence she was corrected on: the page that was pointed at is remembered for that sentence — unless it became a lesson of her notebook, which says the same
+     const page = reply.fixing && !t.lesson && choice.kind === 'page' ? choice.key : null;
+     if (page) { keepFix(userId, said, page); fixed.current = said; }
+-    if (t.next.kind === 'go') go(t.next); else show(t.next);
++    if (t.next.kind === 'go') go(t.next); else show(draftOf(t.next, projectId, asked.current || structure || null, said) || t.next);   // #655: with what she was just told, the sentence is a new defect
+   };
++  // #655: one row of her draft was fixed — that row changes, the others stay (assistantDraft.amend); a change she cannot make comes back as its reason
++  const fix = (change) => { const next = amend(reply, change, asked.current || structure || null, projectId); if (next && !next.error) setReply(next); return next; };
+   const pickExample = (sentence) => { setText(sentence); setReply(null); fixed.current = null; if (field.current) field.current.focus(); };
+   // on a phone the keyboard should open only when the field is touched; with a mouse the field is ready at once
+   const firstFocus = (e) => {
+@@ -158,7 +165,7 @@
+   };
+ 
+   const tries = examples(structure, projectId, here);
+-  const asking = !!reply && (reply.kind === 'ask' || reply.kind === 'pick');   // her question is open: the answer is one of her buttons (or a new sentence)
++  const asking = !!reply && (reply.kind === 'ask' || reply.kind === 'pick' || reply.kind === 'draft');   // her question is open: the answer is one of her buttons (or a new sentence)
+   return (
+     <Dialog.Root open onOpenChange={(next) => { if (!next) onClose(); }}>
+       <Dialog.Portal>
+@@ -183,7 +190,7 @@
+               <div className="min-w-0 flex-1 self-center pb-3">
+                 <p className="pl-9 text-xs text-slate-500"><span className="font-bold text-amber-600">ויולה</span> · העוזרת של BrikOps</p>
+                 <Dialog.Title className="mt-0.5 text-2xl font-bold text-slate-900">מה צריך?</Dialog.Title>
+-                <Dialog.Description className="mt-1 text-sm leading-snug text-slate-600">אמור או כתוב לאן, ואני מעבירה אותך.</Dialog.Description>
++                <Dialog.Description className="mt-1 text-sm leading-snug text-slate-600">אמור או כתוב לאן, או איזה ליקוי.</Dialog.Description>
+               </div>
+             </div>
+ 
+@@ -207,7 +214,7 @@
+                 </p>
+               </div>
+ 
+-              {thinking ? <AssistantThinking /> : reply && <AssistantReply reply={reply} onGo={go} onAnswer={answered} onTry={pickExample} />}
++              {thinking ? <AssistantThinking /> : reply && <AssistantReply reply={reply} onGo={go} onAnswer={answered} onTry={pickExample} onShow={show} onFix={fix} structure={asked.current || structure || null} />}
+ 
+               {!asking && (
+                 <>
+
+$ diff -u /tmp/batch655/before/NewDefectModal.js frontend/src/components/NewDefectModal.js
+--- /tmp/batch655/before/NewDefectModal.js	2026-10-22 07:53:35.160393025 +0000
++++ frontend/src/components/NewDefectModal.js	2026-12-15 06:03:44.686165631 +0000
+@@ -252,7 +252,7 @@
+     if (restoredImgs && restoredImgs.length) {
+       setImages(restoredImgs);
+       toast.info('הטיוטה והתמונות שוחזרו.');
+-    } else {
++    } else if (!draft.viola) {   // #655: fields Viola filled are not a draft that was restored — she says herself what is left to do
+       toast.info('הטיוטה שוחזרה. יש לצרף תמונות מחדש.');
+     }
+   }, [isOpen, hasPrefill, prefillData]);
+
+The three new files (text is in the spec, F1/F2/F3):
+  frontend/src/utils/assistantDraft.js  wc -l 169  wc -c 13667  md5 44e7a5df1b9e282920fd7de9cd30920d
+  frontend/src/components/assistant/AssistantDraft.jsx  wc -l 89  wc -c 6739  md5 512a2dfe801a4124baad372b16c290c3
+  frontend/src/utils/__tests__/assistantDraft.test.js  wc -l 235  wc -c 24361  md5 0d88d36d111387a60a773323d87b167e
+
+===============================================================================
+V2  LINES ADDED / REMOVED (no git)
+===============================================================================
+assistantDraft.js new (169 lines)
+AssistantDraft.jsx new (89 lines)
+assistantDraft.test.js new (235 lines)
+assistantGo.js +7/-1 (123 -> 129 lines)
+assistantHelp.js +6/-2 (41 -> 45 lines)
+assistantHelp.test.js +11/-4 (211 -> 218 lines)
+AssistantReply.jsx +4/-2 (86 -> 88 lines)
+AssistantSheet.jsx +15/-8 (244 -> 251 lines)
+NewDefectModal.js +1/-1 (1510 -> 1510 lines)
+Expected: assistantDraft.js new (169 lines); AssistantDraft.jsx new (89 lines); assistantDraft.test.js new (235 lines); assistantGo.js +7/-1 (123 -> 129 lines); assistantHelp.js +6/-2 (41 -> 45 lines); assistantHelp.test.js +11/-4 (211 -> 218 lines); AssistantReply.jsx +4/-2 (86 -> 88 lines); AssistantSheet.jsx +15/-8 (244 -> 251 lines); NewDefectModal.js +1/-1 (1510 -> 1510 lines).
+
+===============================================================================
+V3  WHAT WAS RUN
+===============================================================================
+== T1
+expected values: 25
+44e7a5df1b9e282920fd7de9cd30920d  frontend/src/utils/assistantDraft.js
+512a2dfe801a4124baad372b16c290c3  frontend/src/components/assistant/AssistantDraft.jsx
+0d88d36d111387a60a773323d87b167e  frontend/src/utils/__tests__/assistantDraft.test.js
+cca59bd10a64353f375e4421d9ca0809  frontend/src/utils/assistantGo.js
+407cf542f574402d59be04a5501364a2  frontend/src/utils/assistantHelp.js
+c4d8b9e8c90623e5d6b3b758de54912b  frontend/src/utils/__tests__/assistantHelp.test.js
+de08a4cf1e89699b7e5f64f31063c24e  frontend/src/components/assistant/AssistantReply.jsx
+54b1d5d935c993fc369cc28b38264fa5  frontend/src/components/assistant/AssistantSheet.jsx
+8d4475d41ac19c3a48ad8a3aa3608ea4  frontend/src/components/NewDefectModal.js
+d916cdca64d54aa586df283a1c85536c  frontend/src/utils/assistantParser.js
+babfd36e01e3c2f3a977a6e1c202719f  frontend/src/utils/assistantModel.js
+1cd8591a7fb5c382ca3f42309e3f14f1  frontend/src/utils/assistantReading.js
+8645e41e0e98d99113cf183c86c375b5  frontend/src/utils/assistantAsk.js
+201837127407fa6958f88bb93636b0a1  frontend/src/utils/defectDraft.js
+2c8f921c2aad3b746736520ca0641b3d  frontend/src/utils/categoryBuckets.js
+d1b20dfb13af965132678415ea1f776e  frontend/src/utils/taskCompany.js
+6ece33a5563828e3998ea9cac9e8b0ec  frontend/src/i18n/index.js
+49bc8ed87820d935b6e45a999e0367d2  frontend/src/i18n/he.json
+8321b0830e062c7284f25127480612ab  frontend/src/components/assistant/AssistantHelp.jsx
+f7b5298072ef0374111b656ce43f18f7  frontend/src/components/assistant/useArrival.js
+246c9e33065f1d130e66e104b3c5f365  frontend/src/pages/ApartmentDashboardPage.js
+5634ad0eaf2801dd6f5abaf114029063  frontend/src/config/features.js
+267bf6ab4aa5e330571dc1f56a9f0edb  frontend/src/index.css
+d01d89c23d5a2221e92b51bc71444385  frontend/package.json
+e3a7a6c4c818cbefd0d1fa588de62aae  frontend/tailwind.config.js
+frontend/src/utils/assistantDraft.js: OK
+frontend/src/components/assistant/AssistantDraft.jsx: OK
+frontend/src/utils/__tests__/assistantDraft.test.js: OK
+frontend/src/utils/assistantGo.js: OK
+frontend/src/utils/assistantHelp.js: OK
+frontend/src/utils/__tests__/assistantHelp.test.js: OK
+frontend/src/components/assistant/AssistantReply.jsx: OK
+frontend/src/components/assistant/AssistantSheet.jsx: OK
+frontend/src/components/NewDefectModal.js: OK
+frontend/src/utils/assistantParser.js: OK
+frontend/src/utils/assistantModel.js: OK
+frontend/src/utils/assistantReading.js: OK
+frontend/src/utils/assistantAsk.js: OK
+frontend/src/utils/defectDraft.js: OK
+frontend/src/utils/categoryBuckets.js: OK
+frontend/src/utils/taskCompany.js: OK
+frontend/src/i18n/index.js: OK
+frontend/src/i18n/he.json: OK
+frontend/src/components/assistant/AssistantHelp.jsx: OK
+frontend/src/components/assistant/useArrival.js: OK
+frontend/src/pages/ApartmentDashboardPage.js: OK
+frontend/src/config/features.js: OK
+frontend/src/index.css: OK
+frontend/package.json: OK
+frontend/tailwind.config.js: OK
+md5sum -c exit: 0
+== T2
+   169 frontend/src/utils/assistantDraft.js
+    89 frontend/src/components/assistant/AssistantDraft.jsx
+   235 frontend/src/utils/__tests__/assistantDraft.test.js
+   129 frontend/src/utils/assistantGo.js
+    45 frontend/src/utils/assistantHelp.js
+   218 frontend/src/utils/__tests__/assistantHelp.test.js
+    88 frontend/src/components/assistant/AssistantReply.jsx
+   251 frontend/src/components/assistant/AssistantSheet.jsx
+  1510 frontend/src/components/NewDefectModal.js
+  2734 total
+== T3
+$ grep -rlE 'assistantDraft|AssistantDraft' frontend/src | LC_ALL=C sort
+frontend/src/components/assistant/AssistantDraft.jsx
+frontend/src/components/assistant/AssistantReply.jsx
+frontend/src/components/assistant/AssistantSheet.jsx
+frontend/src/utils/__tests__/assistantDraft.test.js
+frontend/src/utils/__tests__/assistantHelp.test.js
+frontend/src/utils/assistantGo.js
+frontend/src/utils/assistantHelp.js
+$ grep -n 'viola' frontend/src/components/NewDefectModal.js
+255:    } else if (!draft.viola) {   // #655: fields Viola filled are not a draft that was restored — she says herself what is left to do
+$ grep -n 'saveDefectDraft' frontend/src/components/assistant/AssistantSheet.jsx
+10:import { saveDefectDraft } from '../../utils/defectDraft';
+104:    if (a.kind === 'draft') saveDefectDraft(a.draft);   // #655: "הכן את הליקוי" was pressed — the fields wait for the new-defect form of that apartment
+$ grep -nE 'newOf|NEW\.' frontend/src/utils/assistantGo.js
+36:export const newOf = (a) => (a && typeof a === 'object' && NEW.get(a)) || null;
+69:    NEW.set(later, r);
+$ grep -c "kind: 'later'" frontend/src/utils/assistantGo.js
+2
+$ grep -c 'understand(' frontend/src/components/assistant/AssistantSheet.jsx
+1
+$ grep -cE 'axios|fetch\(|XMLHttpRequest|localStorage|sessionStorage|document\.cookie|innerHTML|dangerouslySetInnerHTML|eval\(' frontend/src/utils/assistantDraft.js frontend/src/components/assistant/AssistantDraft.jsx
+frontend/src/utils/assistantDraft.js:0
+frontend/src/components/assistant/AssistantDraft.jsx:0
+exit: 1
+
+== T4 $ cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistant
+Test Suites: 12 passed, 12 total
+Tests:       694 passed, 694 total
+
+== T5 $ cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch655/verified-build npm run build
+Compiled successfully.
+$ find /tmp/batch655/verified-build -type f | wc -l   -> 350   (expected 350)
+$ ls /tmp/batch655/verified-build/static/js/ | grep '^main.*js$'   -> main.0a9ae300.js
+$ ls /tmp/batch655/verified-build/static/css/   -> main.867bd95e.css   (the build of #652 in this workspace: main.867bd95e.css)
+Browser: not run — local harness.
+
+== T6 files created or edited in this run
+Created:
+  frontend/src/utils/assistantDraft.js
+  frontend/src/components/assistant/AssistantDraft.jsx
+  frontend/src/utils/__tests__/assistantDraft.test.js
+  attached_assets/batch655-review-section.txt
+Edited (replaced whole):
+  frontend/src/utils/assistantGo.js
+  frontend/src/utils/assistantHelp.js
+  frontend/src/utils/__tests__/assistantHelp.test.js
+  frontend/src/components/assistant/AssistantReply.jsx
+  frontend/src/components/assistant/AssistantSheet.jsx
+  frontend/src/components/NewDefectModal.js
+Scratch: /tmp/batch655 (before/, new/, verified-build/, logs).
+$ find frontend/src -type f | wc -l   -> 346   (343 -> 346)
+frontend/src list, before vs after:
+58a59
+> frontend/src/components/assistant/AssistantDraft.jsx
+288a290
+> frontend/src/utils/__tests__/assistantDraft.test.js
+307a310
+> frontend/src/utils/assistantDraft.js
+backend: $ md5sum -c of all its 1433 files (no __pycache__) -> all OK, no backend file changed
+utils/assistantParser.js, utils/defectDraft.js and pages/ApartmentDashboardPage.js are not among them (md5 unchanged, T1).
+review.txt: $ sha256sum -c -> review.txt: OK; 1959116 bytes — untouched.
+No git command, no deploy, deploy.sh not run, no .env edit, no Replit Secret, no database change.
+
+===============================================================================
+V4
+===============================================================================
+Nothing to answer.
+
+===============================================================================
+V5
+===============================================================================
+ROLLBACK: delete the three new files and copy back the six files from /tmp/batch655/before (cp -p).
+
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
