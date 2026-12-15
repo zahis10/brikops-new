@@ -1,8 +1,9 @@
 // Tests of #659: speaking to Viola (utils/assistantVoice.js) — where she can listen and where she cannot, one listening in a browser (with a stand-in
 // for the browser's recognition, and the clock in the test's hands), and what she says when it ends with nothing.
+// #659b: she keeps the listening herself — the browser listens on, and she ends it (the square, six quiet seconds, the clocks), letting the microphone go.
 // Run in the plain Node environment:
 //   cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantVoice.test.js
-import { engineOf, appleTouch, spoken, wordsOf, problemOf, listenWeb, VOICE, LANG, FIRST_WORDS_MS, MAX_LISTEN_MS, END_WAIT_MS } from '../assistantVoice';
+import { engineOf, appleTouch, spoken, wordsOf, problemOf, listenWeb, VOICE, LANG, FIRST_WORDS_MS, QUIET_MS, MAX_LISTEN_MS, END_WAIT_MS } from '../assistantVoice';
 
 const UA = {
   safariIphone: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
@@ -69,8 +70,8 @@ describe('where she can listen', () => {
     expect(appleTouch(UA.safariIpadAsMac, 0)).toBe(false);
     expect(appleTouch(UA.chromeAndroid, 5)).toBe(false);
   });
-  test('Hebrew, and the three clocks of one listening', () => {
-    expect([LANG, FIRST_WORDS_MS, MAX_LISTEN_MS, END_WAIT_MS]).toEqual(['he-IL', 8000, 30000, 1500]);
+  test('Hebrew, and the four clocks of one listening', () => {
+    expect([LANG, FIRST_WORDS_MS, QUIET_MS, MAX_LISTEN_MS, END_WAIT_MS]).toEqual(['he-IL', 8000, 6000, 30000, 1500]);
   });
 });
 
@@ -89,7 +90,12 @@ describe('what was heard, as her field gets it', () => {
     expect(wordsOf([[{ transcript: 'נזילה' }, { transcript: 'מזילה' }], [{ transcript: 'בדירה 3' }]])).toBe('נזילה בדירה 3');
     expect(wordsOf([])).toBe('');
     expect(wordsOf(null)).toBe('');
-    expect(wordsOf([[{}], [{ transcript: 'כיור' }]])).toBe(' כיור');
+    expect(wordsOf([[{}], [{ transcript: ' כיור' }]])).toBe('כיור');
+  });
+  test('the whole text again (Safari, Chrome on Android): a result that repeats or extends the one before it takes its place', () => {
+    expect(wordsOf([[{ transcript: 'נזילה מתחת' }], [{ transcript: 'נזילה מתחת לכיור' }]])).toBe('נזילה מתחת לכיור');
+    expect(wordsOf([[{ transcript: 'בניין 4' }], [{ transcript: 'בניין 4' }], [{ transcript: ' דירה 2' }], [{ transcript: 'דירה 2 אינסטלציה' }]])).toBe('בניין 4 דירה 2 אינסטלציה');
+    expect(wordsOf([[{ transcript: 'נזילה מתחת לכיור' }], [{ transcript: 'נזילה' }]])).toBe('נזילה מתחת לכיור');
   });
 });
 
@@ -114,10 +120,10 @@ describe('what she says when it ended with nothing', () => {
 });
 
 describe('one listening in a browser', () => {
-  test('Hebrew, words as they are heard, one sentence; when the browser ends — what was heard', () => {
+  test('Hebrew, words as they are heard, and the browser listens on — it is not left to end at its first guess; when it ends — what was heard', () => {
     const { Recognition, made } = makeWeb(); const r = recorder();
     listenWeb(Recognition, r.opts); const x = made[0];
-    expect([x.lang, x.interimResults, x.continuous, x.maxAlternatives, x.calls]).toEqual(['he-IL', true, false, 1, ['start']]);
+    expect([x.lang, x.interimResults, x.continuous, x.maxAlternatives, x.calls]).toEqual(['he-IL', true, true, 1, ['start']]);
     x.hear('נזילה'); x.hear('נזילה מתחת', 'לכיור');
     expect(r.words).toEqual(['נזילה', 'נזילה מתחת לכיור']);
     x.end();
@@ -149,25 +155,42 @@ describe('one listening in a browser', () => {
     expect(r.ends).toEqual([['', 'aborted']]);
     expect(problemOf(r.ends[0][1])).toBeNull();
   });
-  test('stop: the browser is asked to stop, and what was heard so far is answered when it ends', () => {
+  test('stop: the browser is asked to stop, words that come meanwhile count, and what was heard is answered when it ends — the browser is not aborted then', () => {
     const { Recognition, made } = makeWeb(); const r = recorder();
-    const h = listenWeb(Recognition, r.opts); made[0].hear('בניין 9 דירה 3'); h.stop();
+    const h = listenWeb(Recognition, r.opts); made[0].hear('בניין 9 דירה'); h.stop();
     expect(made[0].calls).toEqual(['start', 'stop']);
+    expect(jest.getTimerCount()).toBe(2);
+    made[0].hear('בניין 9 דירה 3');
     expect(r.ends).toEqual([]);
+    expect(jest.getTimerCount()).toBe(2);
     made[0].end();
     expect(r.ends).toEqual([['בניין 9 דירה 3', null]]);
+    expect(made[0].calls).toEqual(['start', 'stop']);
   });
-  test('stop with a browser that never says that it ended: she does not wait for it forever', () => {
+  test('stop with a browser that never says that it ended: she does not wait for it forever, and its listening is aborted — the microphone is let go', () => {
     const { Recognition, made } = makeWeb(); const r = recorder();
     const h = listenWeb(Recognition, r.opts); made[0].hear('כיור'); h.stop(); h.stop();
+    expect(made[0].calls).toEqual(['start', 'stop']);
     jest.advanceTimersByTime(END_WAIT_MS - 1); expect(r.ends).toEqual([]);
     jest.advanceTimersByTime(1); expect(r.ends).toEqual([['כיור', null]]);
+    expect(made[0].calls).toEqual(['start', 'stop', 'abort']);
     made[0].end(); expect(r.ends).toHaveLength(1);
   });
-  test('stop when the browser refuses even that: it ends at once', () => {
+  test('stop when the browser refuses even that: it ends at once, and its listening is aborted', () => {
     const { Recognition, made } = makeWeb({ stopThrows: true }); const r = recorder();
     const h = listenWeb(Recognition, r.opts); made[0].hear('כיור'); h.stop();
     expect(r.ends).toEqual([['כיור', null]]);
+    expect(made[0].calls).toEqual(['start', 'stop', 'abort']);
+  });
+  test('after words, six seconds with no new word: she stops by herself; a new word starts the six seconds again, the same words again do not', () => {
+    const { Recognition, made } = makeWeb(); const r = recorder();
+    listenWeb(Recognition, r.opts); const x = made[0];
+    x.hear('נזילה'); jest.advanceTimersByTime(QUIET_MS - 1); expect(x.calls).toEqual(['start']);
+    x.hear('נזילה מתחת'); jest.advanceTimersByTime(QUIET_MS - 1); expect(x.calls).toEqual(['start']);
+    x.hear('נזילה מתחת'); jest.advanceTimersByTime(1); expect(x.calls).toEqual(['start', 'stop']);
+    expect(r.words).toEqual(['נזילה', 'נזילה מתחת']);
+    x.end();
+    expect(r.ends).toEqual([['נזילה מתחת', null]]);
   });
   test('abort (her window was closed): nothing is answered, nothing is said, and late events change nothing', () => {
     const { Recognition, made } = makeWeb(); const r = recorder();
@@ -201,15 +224,17 @@ describe('one listening in a browser', () => {
   test('once words were heard, the eight seconds no longer count', () => {
     const { Recognition, made } = makeWeb(); const r = recorder();
     listenWeb(Recognition, r.opts); made[0].hear('נזילה');
-    jest.advanceTimersByTime(FIRST_WORDS_MS + 5000); expect(made[0].calls).toEqual(['start']);
+    jest.advanceTimersByTime(5000); made[0].hear('נזילה מתחת');
+    jest.advanceTimersByTime(5000); expect(made[0].calls).toEqual(['start']);
     expect(r.ends).toEqual([]);
   });
-  test('one listening is never longer than thirty seconds', () => {
+  test('one listening is never longer than thirty seconds — also when he goes on speaking', () => {
     const { Recognition, made } = makeWeb(); const r = recorder();
-    listenWeb(Recognition, r.opts); made[0].hear('נזילה');
-    jest.advanceTimersByTime(MAX_LISTEN_MS - 1); expect(made[0].calls).toEqual(['start']);
+    listenWeb(Recognition, r.opts);
+    for (let k = 1; k <= 6; k += 1) { made[0].hear('מילה '.repeat(k).trim()); jest.advanceTimersByTime(5000 - (k === 6 ? 1 : 0)); }
+    expect(made[0].calls).toEqual(['start']);
     jest.advanceTimersByTime(1); expect(made[0].calls).toEqual(['start', 'stop']);
-    jest.advanceTimersByTime(END_WAIT_MS); expect(r.ends).toEqual([['נזילה', null]]);
+    jest.advanceTimersByTime(END_WAIT_MS); expect(r.ends).toEqual([['מילה מילה מילה מילה מילה מילה', null]]);
   });
   test('after it ended no clock of hers touches the browser again', () => {
     const { Recognition, made } = makeWeb(); const r = recorder();
