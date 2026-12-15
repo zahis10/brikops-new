@@ -33566,3 +33566,181 @@ V5
 ROLLBACK: delete the two new files and copy back reminder_service.py from /tmp/batch657/before (cp -p).
 
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#658 (15.12)
+===============================================================================
+Spec: #658 — in the new-defect form the photos come first: the photo buttons move from the bottom of the form to its top (frontend only)
+Plan: #705 (approved). Frontend only: 1 file REPLACED. 0 new, 0 deleted.
+
+--------------------------------------------------------------------------------
+STEP 0 (before any edit; read-only, no git)
+--------------------------------------------------------------------------------
+As it arrived: 88875 bytes, md5 5a59490e6923edba0ac8b793bb8043f4; CR count 0 -> LF line endings (no CRLF); last byte: newline (0a)
+Expected as written: 88875 bytes, md5 5a59490e6923edba0ac8b793bb8043f4 — equal; no CRLF reading was needed.
+$ wc -c / md5sum of the paste (unchanged):
+88875 attached_assets/Pasted--658-in-the-new-defect-form-the-photos-come-first-the-p_1797337308693.txt
+5a59490e6923edba0ac8b793bb8043f4  attached_assets/Pasted--658-in-the-new-defect-form-the-photos-come-first-the-p_1797337308693.txt
+$ tail -3
+--------------------------------------------------------------------------------
+END OF SPEC #658
+--------------------------------------------------------------------------------
+(ends with a dashed line, END OF SPEC #658 and a dashed line: the paste is complete)
+
+$ wc -c review.txt
+2026199 review.txt   (expected 2026199; < 3 MB)
+review.txt sha256 before: cedd944d2f0601550b0c1ef1637a5fbf0374cac9927660275df8ae2db806ef03
+
+md5sum and wc -l of the 10 files of CONTEXT (1 that changes + 9 not edited), before any edit:
+(NewDefectModal.js from the copy taken with cp -p before the edit; the 9 others are unchanged — T1 shows them again)
+  frontend/src/components/NewDefectModal.js  8d4475d41ac19c3a48ad8a3aa3608ea4  1510 lines  (expected 8d4475d41ac19c3a48ad8a3aa3608ea4 1510: OK)
+  frontend/src/utils/defectDraftImages.js  b58bd99b3deaa47333344ab0679e2950  8 lines  (expected b58bd99b3deaa47333344ab0679e2950 8: OK)
+  frontend/src/utils/defectDraft.js  201837127407fa6958f88bb93636b0a1  46 lines  (expected 201837127407fa6958f88bb93636b0a1 46: OK)
+  frontend/src/config/features.js  5634ad0eaf2801dd6f5abaf114029063  21 lines  (expected 5634ad0eaf2801dd6f5abaf114029063 21: OK)
+  frontend/src/components/DocumentScannerButton.jsx  2a2a30d8d587de1fc1cdd5252176eb54  91 lines  (expected 2a2a30d8d587de1fc1cdd5252176eb54 91: OK)
+  frontend/src/components/PhotoAnnotation.js  9e937c392fd857accb862c573d214f3b  986 lines  (expected 9e937c392fd857accb862c573d214f3b 986: OK)
+  frontend/src/pages/ApartmentDashboardPage.js  246c9e33065f1d130e66e104b3c5f365  1252 lines  (expected 246c9e33065f1d130e66e104b3c5f365 1252: OK)
+  frontend/src/index.css  267bf6ab4aa5e330571dc1f56a9f0edb  180 lines  (expected 267bf6ab4aa5e330571dc1f56a9f0edb 180: OK)
+  frontend/package.json  d01d89c23d5a2221e92b51bc71444385  115 lines  (expected d01d89c23d5a2221e92b51bc71444385 115: OK)
+  frontend/tailwind.config.js  e3a7a6c4c818cbefd0d1fa588de62aae  114 lines  (expected e3a7a6c4c818cbefd0d1fa588de62aae 114: OK)
+
+$ find frontend/src -type f | wc -l   -> 346   (expected 346)
+$ grep -c 'photosBlock' NewDefectModal.js (before)   -> 3   (expected 3)
+$ grep -c 'effectivePhotoFirst' NewDefectModal.js (before)   -> 5   (expected 5)
+$ grep -rl 'NewDefectModal' frontend/src --include='*.test.js'   -> (no output; exit 1) finds nothing, as expected
+Note: the picture ux/658-before-after.png named in the spec is not in this workspace (nothing depends on it).
+
+Copy kept under /tmp/batch658/before/ (cp -p):
+8d4475d41ac19c3a48ad8a3aa3608ea4  NewDefectModal.js
+1510 NewDefectModal.js
+
+Extraction: the F1 block extracted by script from the spec file, to /tmp/batch658/new/, and checked there
+(md5 = T1, lines, bytes, 0 CR, 0 tabs, 0 trailing spaces, 0 invisible characters, one final newline) before it was copied:
+F1 frontend/src/components/NewDefectModal.js spec lines 210-1717 1508 lines 69635 bytes 2b441fedc59b48286e618bbd204a0133 OK CR 0 tabs 0
+
+===============================================================================
+V1  THE CODE
+===============================================================================
+$ diff -u /tmp/batch658/before/NewDefectModal.js frontend/src/components/NewDefectModal.js
+--- /tmp/batch658/before/NewDefectModal.js	2026-12-15 07:06:54.576782799 +0000
++++ frontend/src/components/NewDefectModal.js	2026-12-15 12:32:52.151667890 +0000
+@@ -247,7 +247,7 @@
+     if (draft.assigneeId) setAssigneeId(draft.assigneeId);
+     clearDefectDraft();
+     // BATCH defect-photo-first E3e: restore stashed images (photo-first round-trip).
+-    // Classic mode / hard reload → nothing stashed → the exact original toast fires.
++    // Hard reload → nothing stashed → the exact original toast fires. (658: classic mode stashes too.)
+     const restoredImgs = takeDraftImages();
+     if (restoredImgs && restoredImgs.length) {
+       setImages(restoredImgs);
+@@ -923,8 +923,8 @@
+   if (!isOpen) return null;
+ 
+   // BATCH defect-photo-first E3c: the photos section, extracted VERBATIM from its
+-  // original bottom position. Rendered in exactly ONE place depending on mode:
+-  // classic → bottom (as today), photo-first → top (after location, before category).
++  // original bottom position. Rendered in exactly ONE place.
++  // 658: that place is the top (after location, before category) in both modes — the photo is the first thing to do.
+   const photosBlock = (
+           <div className="space-y-2" dir="rtl">
+             <label className="block text-sm font-medium text-slate-700">
+@@ -1127,8 +1127,8 @@
+           </div>
+           )}
+ 
+-          {/* BATCH defect-photo-first E3c: photo-first slot — same block, top position. */}
+-          {effectivePhotoFirst && photosBlock}
++          {/* BATCH defect-photo-first E3c: photo-first slot — same block, top position. 658: in both modes. */}
++          {photosBlock}
+ 
+           {/* BATCH AI Phase 2c E3d: AI suggestion block — after photos, before category. */}
+           {effectiveAiSuggest && aiState === 'analyzing' && (
+@@ -1364,7 +1364,7 @@
+                             return;
+                           }
+                           if (!projectId) { onClose(); return; }
+-                          if (effectivePhotoFirst) stashDraftImages(images);
++                          stashDraftImages(images);      // 658: the photos are chosen first now, in both modes — keep them over the round trip
+                           saveDefectDraft({
+                             projectId,
+                             buildingId,
+@@ -1400,8 +1400,6 @@
+               </>
+             )}
+           </div>
+-
+-          {!effectivePhotoFirst && photosBlock}
+         </div>
+ 
+         {uploadError && (
+
+===============================================================================
+V2  LINES ADDED / REMOVED (no git)
+===============================================================================
+NewDefectModal.js +6/-8 (1510 -> 1508 lines)
+Expected: NewDefectModal.js +6/-8 (1510 -> 1508 lines).
+
+===============================================================================
+V3  WHAT WAS RUN
+===============================================================================
+== T1
+expected values: 10
+frontend/src/components/NewDefectModal.js: OK
+frontend/src/utils/defectDraftImages.js: OK
+frontend/src/utils/defectDraft.js: OK
+frontend/src/config/features.js: OK
+frontend/src/components/DocumentScannerButton.jsx: OK
+frontend/src/components/PhotoAnnotation.js: OK
+frontend/src/pages/ApartmentDashboardPage.js: OK
+frontend/src/index.css: OK
+frontend/package.json: OK
+frontend/tailwind.config.js: OK
+md5sum -c exit: 0
+CR in the file: 0
+== T2
+1508 frontend/src/components/NewDefectModal.js
+== T3
+$ grep -n 'photosBlock' frontend/src/components/NewDefectModal.js
+928:  const photosBlock = (
+1131:          {photosBlock}
+$ grep -n 'effectivePhotoFirst' frontend/src/components/NewDefectModal.js
+127:  const effectivePhotoFirst = aiModeAllowed && photoFirst;
+129:  const effectiveAiSuggest = FEATURES.DEFECT_AI_SUGGEST && effectivePhotoFirst;
+$ grep -n 'stashDraftImages' frontend/src/components/NewDefectModal.js
+23:import { stashDraftImages, takeDraftImages, clearDraftImages } from '../utils/defectDraftImages';
+1367:                          stashDraftImages(images);      // 658: the photos are chosen first now, in both modes — keep them over the round trip
+$ grep -c 'צלם תמונה\|בחר מגלריה\|נדרשת לפחות תמונה אחת' frontend/src/components/NewDefectModal.js
+3
+
+== T4 $ cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch658/verified-build npm run build
+Compiled successfully.
+$ find /tmp/batch658/verified-build -type f | wc -l   -> 350   (expected 350)
+$ ls /tmp/batch658/verified-build/static/js/ | grep '^main.*js$'   -> main.0e59d203.js
+$ ls /tmp/batch658/verified-build/static/css/   -> main.867bd95e.css   (expected main.867bd95e.css, as the build of #656)
+No Jest run (no test file reads this form). Browser: not run — local harness.
+
+== T5 files created or edited in this run
+Created:
+  attached_assets/batch658-review-section.txt
+Edited (replaced whole):
+  frontend/src/components/NewDefectModal.js
+Scratch: /tmp/batch658 (before/, new/, verified-build/, logs).
+frontend/src: 346 files (was 346); md5 before vs after (FAILED = changed — expected only for NewDefectModal.js):
+  frontend/src/components/NewDefectModal.js: FAILED
+  md5sum: WARNING: 1 computed checksum did NOT match
+backend list (no __pycache__), before vs after (no output = same list):
+backend md5, before vs after (no output = nothing changed):
+No backend file; utils/defectDraftImages.js and utils/defectDraft.js are not among them (md5 unchanged, T1).
+review.txt: $ sha256sum -c -> review.txt: OK; 2026199 bytes — untouched.
+No git command, no deploy, deploy.sh not run, no .env edit, no Replit Secret, no database change.
+
+===============================================================================
+V4
+===============================================================================
+Nothing to answer.
+
+===============================================================================
+V5
+===============================================================================
+ROLLBACK: copy back NewDefectModal.js from /tmp/batch658/before (cp -p).
+
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
