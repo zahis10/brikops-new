@@ -1943,3 +1943,17 @@ mtime_ms = 1797338036307
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/512122bc-e8a9-4d7b-9b3c-2cb04fc65c48/6109a7a3-ceb8-456d-bb30-c174147399fe"
 storage_version_token = "1797338044307698"
 content_type = "text/plain"
+
+[[outputs]]
+id = "LZp5Al-JrD9LYQfDp_4Ng"
+uri = "file://attached_assets/batch659-review-section.txt"
+type = "text"
+title = "#659 review section"
+description = "Review section for spec #659 — a microphone in Viola's window"
+logical_id = "411cabad-7951-4115-85fc-5ffc2976e25a"
+content_hash = "sha256:d81b5f503d3eacc2dda2abb9f957d59765553147caabccbdd5aa99db22e01f91"
+size = 19321
+mtime_ms = 1797352135538
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/411cabad-7951-4115-85fc-5ffc2976e25a/c05123ae-9c99-44a5-88bf-1932c0e41c24"
+storage_version_token = "1797352144056884"
+content_type = "text/plain"

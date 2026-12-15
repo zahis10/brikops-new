@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import * as Dialog from '@radix-ui/react-dialog';
-import { Loader2, Mic, X } from 'lucide-react';
+import { Loader2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../../contexts/AuthContext';
 import { projectService, projectCompanyService } from '../../services/api';
@@ -17,9 +17,15 @@ import { readFixes, keepFix, fixOf, askPage, wrongQuestion, byFix, NONE, TEXT as
 import { companiesOf } from '../../utils/taskCompany';
 import AssistantReply from './AssistantReply';
 import AssistantThinking from './AssistantThinking';
+import AssistantVoiceField, { FIELD_ROOM } from './AssistantVoiceField';
+import { useDictation } from './useDictation';
 import VIOLA from './violaPicture';
 
 // Viola's window: one field. The manager writes — or dictates with the keyboard's microphone — where he wants to go, and she takes him there.
+// #659: or he speaks to her — the microphone in her field (AssistantVoiceField.jsx, useDictation.js), in a browser that can listen: the words go into the
+// field as they are heard, and when he stops she answers them, as if "המשך" was pressed. Speaking creates nothing by itself: her answer is what it is
+// for a typed sentence. Where she cannot listen (the store app, for now; a browser without speech recognition) there is no button, and the line about the
+// keyboard stays.
 // Going to a page happens at once (nothing is created). When she could not place a word she asks what it is, and what she is told she remembers
 // (her notebook, assistantNotebook.js); what she cannot do yet she says.
 // She is told which page is open (its address): on the list of the project's defects, what is said goes on top of the filter that list already shows.
@@ -52,6 +58,8 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
   const taught = useRef([]);                                                        // what she was taught just now, while this sentence was open
   const fixed = useRef(null);                                                       // the sentence she was told a page for just now, in her question about a correction
   const asked = useRef(null);                                                       // the project as she knew it when she answered the sentence that is open: her question is answered with the same
+  // #659: what is heard goes into the field as a typed sentence would; when listening ends with words, they are sent
+  const voice = useDictation({ max: MAX_TEXT, onWords: (words) => { setText(words); setReply(null); fixed.current = null; }, onDone: (words) => { setText(words); send(words); } });
 
   // the buildings, floors and apartments of the project — the same request the project page makes (and caches) — and its companies
   // (the request of the new-defect window, cached too): `companies` of the structure is null until they come.
@@ -116,8 +124,9 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
   };
   // an answer with buttons has to be seen whole: the keyboard closes
   const show = (a) => { setReply(a); if ((a.kind === 'ask' || a.kind === 'pick' || a.kind === 'help' || a.kind === 'draft') && frame.current) frame.current.focus(); };
-  const send = async () => {
-    const said = text.trim();
+  const send = async (heard) => {
+    if (typeof heard !== 'string' && voice.listening) return;   // #659: while she listens, what is heard is sent when listening ends — not by "המשך" or Enter
+    const said = (typeof heard === 'string' ? heard : text).trim();
     if (!said || busy) return;
     setBusy(true);
     const known = structure === null || (structure && structure.companies) ? structure : await loading.current();
@@ -196,22 +205,21 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
 
             <div className="space-y-3 px-4 pb-4 pt-4">
               <div>
-                <textarea
-                  ref={field}
-                  rows={2}
-                  maxLength={MAX_TEXT}
-                  value={text}
-                  onChange={(e) => { setText(e.target.value); setReply(null); fixed.current = null; }}
-                  onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
-                  enterKeyHint="go"
-                  aria-label="מה צריך?"
-                  placeholder={`למשל: ${tries[1]}`}
-                  className="block w-full resize-none rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
-                />
-                <p className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-500">
-                  <Mic className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  אפשר גם להכתיב, עם המיקרופון של המקלדת.
-                </p>
+                <AssistantVoiceField voice={voice} busy={busy}>
+                  <textarea
+                    ref={field}
+                    rows={2}
+                    maxLength={MAX_TEXT}
+                    value={text}
+                    onChange={(e) => { setText(e.target.value); setReply(null); fixed.current = null; }}
+                    onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
+                    enterKeyHint="go"
+                    aria-label="מה צריך?"
+                    placeholder={`למשל: ${tries[1]}`}
+                    className="block w-full resize-none rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
+                    style={voice.engine ? FIELD_ROOM : undefined}
+                  />
+                </AssistantVoiceField>
               </div>
 
               {thinking ? <AssistantThinking /> : reply && <AssistantReply reply={reply} onGo={go} onAnswer={answered} onTry={pickExample} onShow={show} onFix={fix} structure={asked.current || structure || null} />}
@@ -232,7 +240,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
                   <button
                     type="button"
                     onClick={send}
-                    disabled={!text.trim() || busy}
+                    disabled={!text.trim() || busy || voice.listening}
                     className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-amber-500 text-base font-semibold text-white hover:bg-amber-600 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2"
                   >
                     {busy && !thinking && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
