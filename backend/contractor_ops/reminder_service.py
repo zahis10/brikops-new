@@ -11,6 +11,7 @@ from .notification_service import (
 )
 from contractor_ops.utils.timezone import IL_TZ
 from contractor_ops.constants import TERMINAL_TASK_STATUSES
+from contractor_ops.digest_rest import digest_rest
 
 logger = logging.getLogger(__name__)
 
@@ -586,7 +587,8 @@ async def send_pm_digest(
         user_id = user.get("id", "")
 
         if not skip_preferences:
-            pref_skip = _check_user_reminder_prefs(user, "pm_digest")
+            # 657: the automatic digest rests for a user who switched WhatsApp off or has not used the app for 45 days
+            pref_skip = digest_rest(user, now, DORMANT_USER_DAYS) or _check_user_reminder_prefs(user, "pm_digest")
             if pref_skip:
                 logger.info(f"[DIGEST] Skipping PM digest for user {user_id}: {pref_skip}")
                 results.append({"user_id": user_id, "status": "skipped", "reason": pref_skip})

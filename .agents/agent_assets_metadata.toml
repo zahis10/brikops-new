@@ -1915,3 +1915,17 @@ mtime_ms = 1797323990994
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/167e76e0-b909-4ca5-bb5e-c2df7ad7b72c/2f69532c-e434-4077-be00-6153ce19c447"
 storage_version_token = "1797323998667063"
 content_type = "text/plain"
+
+[[outputs]]
+id = "pXKkWUi4AZ69eYrRsNC4a"
+uri = "file://attached_assets/batch657-review-section.txt"
+type = "text"
+title = "#657 review section"
+description = "Review section for spec #657 — the morning digest rests"
+logical_id = "02a05851-7e79-4467-88a4-14c139431bca"
+content_hash = "sha256:282363ff23deeac72da66a5ba1c81c62506b198fbd3c7e513f33ef5668da91c7"
+size = 10276
+mtime_ms = 1797331573478
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/02a05851-7e79-4467-88a4-14c139431bca/daf3049a-fcd8-4905-976a-9e0243febd24"
+storage_version_token = "1797331581810636"
+content_type = "text/plain"
