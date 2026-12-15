@@ -34037,3 +34037,346 @@ V5
 ROLLBACK: delete the four new files and copy back AssistantSheet.jsx from /tmp/batch659/before (cp -p).
 
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#659b (15.12) — Viola's microphone: she keeps the listening herself
+Replit review section. No git, no deploy, review.txt untouched.
+
+================================================================================
+STEP 0 (before any edit; read-only)
+================================================================================
+$ wc -c review.txt
+2055923 review.txt   (expected 2055923)
+
+The spec file as it arrived:
+$ wc -c / md5sum
+44653 attached_assets/Pasted--659b-Viola-s-microphone-she-keeps-the-listening-hersel_1797356362520.txt
+9c72e82db37ce4cbfb239de267f859ba  attached_assets/Pasted--659b-Viola-s-microphone-she-keeps-the-listening-hersel_1797356362520.txt
+CR characters: 0 — the paste arrived with LF line endings (no CRLF), with a final newline.
+So the as-arrived pair equals the as-written pair (44653 bytes, md5 9c72e82db37ce4cbfb239de267f859ba); no CRLF->LF reading was needed.
+The last three lines:
+--------------------------------------------------------------------------------
+END OF SPEC #659b
+--------------------------------------------------------------------------------
+
+md5sum of the 9 files (before):
+12c30005158e08c30374cd1ea3c46bb6  frontend/src/utils/assistantVoice.js
+ee5acbdedb311c8112556ba9427e540d  frontend/src/utils/__tests__/assistantVoice.test.js
+992456ddec8c1426ba26d6264cb5c524  frontend/src/components/assistant/useDictation.js
+f3004167283a95bb6d1ae3fb03700474  frontend/src/components/assistant/AssistantVoiceField.jsx
+68018646bd40f267f24e8c737fc7b6ce  frontend/src/components/assistant/AssistantSheet.jsx
+cca59bd10a64353f375e4421d9ca0809  frontend/src/utils/assistantGo.js
+267bf6ab4aa5e330571dc1f56a9f0edb  frontend/src/index.css
+d01d89c23d5a2221e92b51bc71444385  frontend/package.json
+e3a7a6c4c818cbefd0d1fa588de62aae  frontend/tailwind.config.js
+-> all 9 equal the CONTEXT values.
+$ find frontend/src -type f | wc -l
+350
+$ grep -c 'QUIET_MS' frontend/src/utils/assistantVoice.js
+0   (exit 1)
+Copies of the 2 files that change kept under /tmp/batch659b/before/ (cp -p).
+
+Extraction by script (/tmp/batch659b/extract.py) to /tmp/batch659b/new/, checked there, then copied into place:
+  F1 assistantVoice.js       spec lines 194–304  111 lines  7390 bytes  md5 8baabf0599cc0f0a2c46e6c1e913561a  (CR 0, tabs 0, trailing spaces 0)
+  F2 assistantVoice.test.js  spec lines 309–571  263 lines  17620 bytes md5 bca80ef706e2fabb158daf1914e332fb  (CR 0, tabs 0, trailing spaces 0)
+
+================================================================================
+V1  THE CODE
+================================================================================
+$ diff -u /tmp/batch659b/before/assistantVoice.js frontend/src/utils/assistantVoice.js
+--- /tmp/batch659b/before/assistantVoice.js	2026-12-15 16:27:20.231111159 +0000
++++ frontend/src/utils/assistantVoice.js	2026-12-15 18:00:12.298454795 +0000
+@@ -9,6 +9,7 @@
+ // file: the voice goes only to the speech service of the browser, as it does with the keyboard's microphone.
+ export const LANG = 'he-IL';
+ export const FIRST_WORDS_MS = 8000;   // nothing was heard at all: she stops listening by herself
++export const QUIET_MS = 6000;         // #659b: after words, this long with no new word: he has finished (Zahi, 15.12: 3 seconds is too short)
+ export const MAX_LISTEN_MS = 30000;   // one listening is never longer than this
+ export const END_WAIT_MS = 1500;      // after she asked the browser to stop: how long she waits for it to say that it ended
+ 
+@@ -38,8 +39,16 @@
+ // what was heard, as a sentence for her field: one line, spaces collapsed, cut to `max`
+ export const spoken = (words, max) => String(words || '').replace(/\s+/g, ' ').trim().slice(0, max).trim();
+ 
+-// the words of a result event of the browser, in order: the best alternative of every result
+-export const wordsOf = (results) => Array.from(results || []).map((r) => (r && r[0] && typeof r[0].transcript === 'string' ? r[0].transcript : '')).join(' ');
++// the words of a result event of the browser, as one text: the best alternative of every result, in order. Browsers hand them over in two ways — as
++// parts that follow each other (a result for each phrase), or as the whole text again (Safari, Chrome on Android): a result that repeats or extends
++// the one before it takes its place, instead of being added after it.
++export const wordsOf = (results) => Array.from(results || []).reduce((parts, r) => {
++  const said = r && r[0] && typeof r[0].transcript === 'string' ? r[0].transcript.trim() : '';
++  const last = parts.length ? parts[parts.length - 1] : null;
++  if (!said || (last !== null && last.startsWith(said))) return parts;
++  if (last !== null && said.startsWith(last)) parts[parts.length - 1] = said; else parts.push(said);
++  return parts;
++}, []).join(' ');
+ 
+ // what she says when listening ended with nothing. 'aborted' = the browser itself stopped it (the page was left, a call came in): she says nothing.
+ export const problemOf = (code) => {
+@@ -50,38 +59,45 @@
+ };
+ 
+ // One listening with the browser's own recognition (`Recognition` = window.SpeechRecognition || window.webkitSpeechRecognition).
+-// One sentence: the browser stops by itself when the speaker stops. onWords(words) — what was heard so far, every time it grows.
++// #659b: she keeps the listening herself, and the browser is asked to listen on (continuous). Asked for one sentence, Safari said that it ended at its
++// first guess — in the middle of a word — and went on holding the microphone, so that the next listening heard nothing (Zahi's iPad, 15.12).
++// It ends when he presses the square; after QUIET_MS with no new word; after FIRST_WORDS_MS when nothing was heard at all; after MAX_LISTEN_MS at most;
++// or when the browser itself ends it. When she ends it and the browser does not say that it ended, its listening is aborted: the microphone is let go.
++// onWords(words) — what was heard so far, every time it changes.
+ // end(words, code) is called exactly once, whatever the browser does: with what was heard and null — she answers it; or with '' and the reason —
+ // she answers nothing (what was already heard stays in her field, for the person to send or to fix).
+ // The handle: stop() — what was heard so far counts; abort() — her window was closed: `end` is not called at all.
+ export const listenWeb = (Recognition, { max, onWords, end }) => {
+-  let over = false, closed = false, words = '', failed = null, r = null;
+-  const t = { first: null, cap: null, wait: null };
++  let over = false, closed = false, ended = false, words = '', failed = null, r = null;
++  const t = { first: null, quiet: null, cap: null, wait: null };
+   const finish = (code) => {
+     if (over) return;
+     over = true;
+-    clearTimeout(t.first); clearTimeout(t.cap); clearTimeout(t.wait);
++    clearTimeout(t.first); clearTimeout(t.quiet); clearTimeout(t.cap); clearTimeout(t.wait);
++    if (r && !ended) { try { r.abort(); } catch (e) { /* it had already stopped */ } }
+     if (closed) return;
+     if (code) end('', code); else if (words) end(words, null); else end('', 'no-speech');
+   };
+   const stop = () => {
+-    if (over) return;
++    if (over || t.wait) return;
++    clearTimeout(t.quiet); t.quiet = null;
+     try { r.stop(); } catch (e) { finish(null); return; }
+-    if (!t.wait) t.wait = setTimeout(() => finish(null), END_WAIT_MS);   // a browser that never says that it ended
++    t.wait = setTimeout(() => finish(null), END_WAIT_MS);   // a browser that never says that it ended
+   };
+   try {
+     r = new Recognition();
+-    r.lang = LANG; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
++    r.lang = LANG; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
+     r.onresult = (e) => {
+       if (over) return;
+       const heard = spoken(wordsOf(e && e.results), max);
+-      if (!heard) return;
++      if (!heard || heard === words) return;
+       words = heard;
+       clearTimeout(t.first); t.first = null;
++      clearTimeout(t.quiet); t.quiet = t.wait ? null : setTimeout(stop, QUIET_MS);
+       onWords(words);
+     };
+     r.onerror = (e) => { failed = (e && e.error) || 'failed'; };
+-    r.onend = () => finish(failed === 'no-speech' ? null : failed);   // silence: what was heard (if anything) still counts
++    r.onend = () => { ended = true; finish(failed === 'no-speech' ? null : failed); };   // silence: what was heard (if anything) still counts
+     r.start();
+     t.first = setTimeout(stop, FIRST_WORDS_MS);
+     t.cap = setTimeout(stop, MAX_LISTEN_MS);
+@@ -90,6 +106,6 @@
+   }
+   return {
+     stop,
+-    abort: () => { if (over) return; closed = true; finish(null); try { r.abort(); } catch (e) { /* it had already stopped */ } },
++    abort: () => { if (over) return; closed = true; finish(null); },
+   };
+ };
+
+$ diff -u /tmp/batch659b/before/assistantVoice.test.js frontend/src/utils/__tests__/assistantVoice.test.js
+--- /tmp/batch659b/before/assistantVoice.test.js	2026-12-15 16:27:20.214666519 +0000
++++ frontend/src/utils/__tests__/assistantVoice.test.js	2026-12-15 18:00:12.312682520 +0000
+@@ -1,8 +1,9 @@
+ // Tests of #659: speaking to Viola (utils/assistantVoice.js) — where she can listen and where she cannot, one listening in a browser (with a stand-in
+ // for the browser's recognition, and the clock in the test's hands), and what she says when it ends with nothing.
++// #659b: she keeps the listening herself — the browser listens on, and she ends it (the square, six quiet seconds, the clocks), letting the microphone go.
+ // Run in the plain Node environment:
+ //   cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantVoice.test.js
+-import { engineOf, appleTouch, spoken, wordsOf, problemOf, listenWeb, VOICE, LANG, FIRST_WORDS_MS, MAX_LISTEN_MS, END_WAIT_MS } from '../assistantVoice';
++import { engineOf, appleTouch, spoken, wordsOf, problemOf, listenWeb, VOICE, LANG, FIRST_WORDS_MS, QUIET_MS, MAX_LISTEN_MS, END_WAIT_MS } from '../assistantVoice';
+ 
+ const UA = {
+   safariIphone: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
+@@ -69,8 +70,8 @@
+     expect(appleTouch(UA.safariIpadAsMac, 0)).toBe(false);
+     expect(appleTouch(UA.chromeAndroid, 5)).toBe(false);
+   });
+-  test('Hebrew, and the three clocks of one listening', () => {
+-    expect([LANG, FIRST_WORDS_MS, MAX_LISTEN_MS, END_WAIT_MS]).toEqual(['he-IL', 8000, 30000, 1500]);
++  test('Hebrew, and the four clocks of one listening', () => {
++    expect([LANG, FIRST_WORDS_MS, QUIET_MS, MAX_LISTEN_MS, END_WAIT_MS]).toEqual(['he-IL', 8000, 6000, 30000, 1500]);
+   });
+ });
+ 
+@@ -89,7 +90,12 @@
+     expect(wordsOf([[{ transcript: 'נזילה' }, { transcript: 'מזילה' }], [{ transcript: 'בדירה 3' }]])).toBe('נזילה בדירה 3');
+     expect(wordsOf([])).toBe('');
+     expect(wordsOf(null)).toBe('');
+-    expect(wordsOf([[{}], [{ transcript: 'כיור' }]])).toBe(' כיור');
++    expect(wordsOf([[{}], [{ transcript: ' כיור' }]])).toBe('כיור');
++  });
++  test('the whole text again (Safari, Chrome on Android): a result that repeats or extends the one before it takes its place', () => {
++    expect(wordsOf([[{ transcript: 'נזילה מתחת' }], [{ transcript: 'נזילה מתחת לכיור' }]])).toBe('נזילה מתחת לכיור');
++    expect(wordsOf([[{ transcript: 'בניין 4' }], [{ transcript: 'בניין 4' }], [{ transcript: ' דירה 2' }], [{ transcript: 'דירה 2 אינסטלציה' }]])).toBe('בניין 4 דירה 2 אינסטלציה');
++    expect(wordsOf([[{ transcript: 'נזילה מתחת לכיור' }], [{ transcript: 'נזילה' }]])).toBe('נזילה מתחת לכיור');
+   });
+ });
+ 
+@@ -114,10 +120,10 @@
+ });
+ 
+ describe('one listening in a browser', () => {
+-  test('Hebrew, words as they are heard, one sentence; when the browser ends — what was heard', () => {
++  test('Hebrew, words as they are heard, and the browser listens on — it is not left to end at its first guess; when it ends — what was heard', () => {
+     const { Recognition, made } = makeWeb(); const r = recorder();
+     listenWeb(Recognition, r.opts); const x = made[0];
+-    expect([x.lang, x.interimResults, x.continuous, x.maxAlternatives, x.calls]).toEqual(['he-IL', true, false, 1, ['start']]);
++    expect([x.lang, x.interimResults, x.continuous, x.maxAlternatives, x.calls]).toEqual(['he-IL', true, true, 1, ['start']]);
+     x.hear('נזילה'); x.hear('נזילה מתחת', 'לכיור');
+     expect(r.words).toEqual(['נזילה', 'נזילה מתחת לכיור']);
+     x.end();
+@@ -149,25 +155,42 @@
+     expect(r.ends).toEqual([['', 'aborted']]);
+     expect(problemOf(r.ends[0][1])).toBeNull();
+   });
+-  test('stop: the browser is asked to stop, and what was heard so far is answered when it ends', () => {
++  test('stop: the browser is asked to stop, words that come meanwhile count, and what was heard is answered when it ends — the browser is not aborted then', () => {
+     const { Recognition, made } = makeWeb(); const r = recorder();
+-    const h = listenWeb(Recognition, r.opts); made[0].hear('בניין 9 דירה 3'); h.stop();
++    const h = listenWeb(Recognition, r.opts); made[0].hear('בניין 9 דירה'); h.stop();
+     expect(made[0].calls).toEqual(['start', 'stop']);
++    expect(jest.getTimerCount()).toBe(2);
++    made[0].hear('בניין 9 דירה 3');
+     expect(r.ends).toEqual([]);
++    expect(jest.getTimerCount()).toBe(2);
+     made[0].end();
+     expect(r.ends).toEqual([['בניין 9 דירה 3', null]]);
++    expect(made[0].calls).toEqual(['start', 'stop']);
+   });
+-  test('stop with a browser that never says that it ended: she does not wait for it forever', () => {
++  test('stop with a browser that never says that it ended: she does not wait for it forever, and its listening is aborted — the microphone is let go', () => {
+     const { Recognition, made } = makeWeb(); const r = recorder();
+     const h = listenWeb(Recognition, r.opts); made[0].hear('כיור'); h.stop(); h.stop();
++    expect(made[0].calls).toEqual(['start', 'stop']);
+     jest.advanceTimersByTime(END_WAIT_MS - 1); expect(r.ends).toEqual([]);
+     jest.advanceTimersByTime(1); expect(r.ends).toEqual([['כיור', null]]);
++    expect(made[0].calls).toEqual(['start', 'stop', 'abort']);
+     made[0].end(); expect(r.ends).toHaveLength(1);
+   });
+-  test('stop when the browser refuses even that: it ends at once', () => {
++  test('stop when the browser refuses even that: it ends at once, and its listening is aborted', () => {
+     const { Recognition, made } = makeWeb({ stopThrows: true }); const r = recorder();
+     const h = listenWeb(Recognition, r.opts); made[0].hear('כיור'); h.stop();
+     expect(r.ends).toEqual([['כיור', null]]);
++    expect(made[0].calls).toEqual(['start', 'stop', 'abort']);
++  });
++  test('after words, six seconds with no new word: she stops by herself; a new word starts the six seconds again, the same words again do not', () => {
++    const { Recognition, made } = makeWeb(); const r = recorder();
++    listenWeb(Recognition, r.opts); const x = made[0];
++    x.hear('נזילה'); jest.advanceTimersByTime(QUIET_MS - 1); expect(x.calls).toEqual(['start']);
++    x.hear('נזילה מתחת'); jest.advanceTimersByTime(QUIET_MS - 1); expect(x.calls).toEqual(['start']);
++    x.hear('נזילה מתחת'); jest.advanceTimersByTime(1); expect(x.calls).toEqual(['start', 'stop']);
++    expect(r.words).toEqual(['נזילה', 'נזילה מתחת']);
++    x.end();
++    expect(r.ends).toEqual([['נזילה מתחת', null]]);
+   });
+   test('abort (her window was closed): nothing is answered, nothing is said, and late events change nothing', () => {
+     const { Recognition, made } = makeWeb(); const r = recorder();
+@@ -201,15 +224,17 @@
+   test('once words were heard, the eight seconds no longer count', () => {
+     const { Recognition, made } = makeWeb(); const r = recorder();
+     listenWeb(Recognition, r.opts); made[0].hear('נזילה');
+-    jest.advanceTimersByTime(FIRST_WORDS_MS + 5000); expect(made[0].calls).toEqual(['start']);
++    jest.advanceTimersByTime(5000); made[0].hear('נזילה מתחת');
++    jest.advanceTimersByTime(5000); expect(made[0].calls).toEqual(['start']);
+     expect(r.ends).toEqual([]);
+   });
+-  test('one listening is never longer than thirty seconds', () => {
++  test('one listening is never longer than thirty seconds — also when he goes on speaking', () => {
+     const { Recognition, made } = makeWeb(); const r = recorder();
+-    listenWeb(Recognition, r.opts); made[0].hear('נזילה');
+-    jest.advanceTimersByTime(MAX_LISTEN_MS - 1); expect(made[0].calls).toEqual(['start']);
++    listenWeb(Recognition, r.opts);
++    for (let k = 1; k <= 6; k += 1) { made[0].hear('מילה '.repeat(k).trim()); jest.advanceTimersByTime(5000 - (k === 6 ? 1 : 0)); }
++    expect(made[0].calls).toEqual(['start']);
+     jest.advanceTimersByTime(1); expect(made[0].calls).toEqual(['start', 'stop']);
+-    jest.advanceTimersByTime(END_WAIT_MS); expect(r.ends).toEqual([['נזילה', null]]);
++    jest.advanceTimersByTime(END_WAIT_MS); expect(r.ends).toEqual([['מילה מילה מילה מילה מילה מילה', null]]);
+   });
+   test('after it ended no clock of hers touches the browser again', () => {
+     const { Recognition, made } = makeWeb(); const r = recorder();
+
+================================================================================
+V2  LINES ADDED / REMOVED (no git; counted from diff)
+================================================================================
+  assistantVoice.js        +28/-12   (95 -> 111 lines)   expected +28/-12 — OK
+  assistantVoice.test.js   +40/-15   (238 -> 263 lines)  expected +40/-15 — OK
+
+================================================================================
+V3  WHAT WAS RUN
+================================================================================
+== T1
+8baabf0599cc0f0a2c46e6c1e913561a  frontend/src/utils/assistantVoice.js
+bca80ef706e2fabb158daf1914e332fb  frontend/src/utils/__tests__/assistantVoice.test.js
+992456ddec8c1426ba26d6264cb5c524  frontend/src/components/assistant/useDictation.js
+f3004167283a95bb6d1ae3fb03700474  frontend/src/components/assistant/AssistantVoiceField.jsx
+68018646bd40f267f24e8c737fc7b6ce  frontend/src/components/assistant/AssistantSheet.jsx
+cca59bd10a64353f375e4421d9ca0809  frontend/src/utils/assistantGo.js
+267bf6ab4aa5e330571dc1f56a9f0edb  frontend/src/index.css
+d01d89c23d5a2221e92b51bc71444385  frontend/package.json
+e3a7a6c4c818cbefd0d1fa588de62aae  frontend/tailwind.config.js
+== T2
+  111 frontend/src/utils/assistantVoice.js
+  263 frontend/src/utils/__tests__/assistantVoice.test.js
+  374 total
+== T3
+$ grep -n continuous
+62:// #659b: she keeps the listening herself, and the browser is asked to listen on (continuous). Asked for one sentence, Safari said that it ended at its
+89:    r.lang = LANG; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
+$ grep -n QUIET_MS
+12:export const QUIET_MS = 6000;         // #659b: after words, this long with no new word: he has finished (Zahi, 15.12: 3 seconds is too short)
+64:// It ends when he presses the square; after QUIET_MS with no new word; after FIRST_WORDS_MS when nothing was heard at all; after MAX_LISTEN_MS at most;
+96:      clearTimeout(t.quiet); t.quiet = t.wait ? null : setTimeout(stop, QUIET_MS);
+$ grep -c r.abort()
+1
+$ grep -rl SpeechRecognition
+frontend/src/components/assistant/useDictation.js
+frontend/src/utils/assistantVoice.js
+$ grep -cE forbidden
+0
+(exit 1)
+-> T1: all 9 equal the expected values. T2: 111 / 263. T3: all five as written.
+
+== T4
+$ cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistant
+Test Suites: 13 passed, 13 total
+Tests:       728 passed, 728 total
+
+== T5
+$ cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch659b/verified-build npm run build
+Compiled successfully.
+warnings in the build output: 0
+$ find /tmp/batch659b/verified-build -type f | wc -l
+350
+$ ls /tmp/batch659b/verified-build/static/js/ | grep '^main.*js$'
+main.0aa03f63.js
+$ ls /tmp/batch659b/verified-build/static/css/
+main.867bd95e.css
+-> CSS name equals the one of #658 and #659 (main.867bd95e.css).
+Browser: not run — local harness. Nothing was spoken to and no microphone was asked for.
+
+== T6  files created or edited in this run
+  frontend/src/utils/assistantVoice.js                  (replaced)
+  frontend/src/utils/__tests__/assistantVoice.test.js   (replaced)
+  attached_assets/batch659b-review-section.txt          (this section)
+  plus scratch under /tmp/batch659b
+Checked by md5 lists before/after:
+  backend (without __pycache__): 1437 files — unchanged
+  frontend/src: 350 -> 350 files; changed: only the 2 files above
+  frontend/ios, frontend/android, frontend/public: 729 files — unchanged
+  frontend/yarn.lock: OK
+  frontend/package-lock.json: OK
+  review.txt sha256: review.txt: OK
+
+================================================================================
+V4  (nothing to answer)
+================================================================================
+
+================================================================================
+V5
+================================================================================
+ROLLBACK: put back the 2 files from /tmp/batch659b/before/ (as in e2cd59c).
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
