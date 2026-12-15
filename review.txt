@@ -33049,3 +33049,343 @@ V5
 ROLLBACK: delete the three new files and copy back the six files from /tmp/batch655/before (cp -p).
 
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#656 (15.12)
+===============================================================================
+Spec: #656 — the user's own settings: the code of an account deletion is really sent, the reminder settings need no payment, the screen shows what is saved (backend + frontend)
+Plan: #703 (approved). Backend: 2 files NEW (one a test file), 2 files REPLACED. Frontend: 1 file REPLACED. 0 deleted.
+
+--------------------------------------------------------------------------------
+STEP 0 (before any edit; read-only, no git)
+--------------------------------------------------------------------------------
+Spec file — the paste arrived with CRLF line endings (4313 CRLF, no lone CR, no newline after the last dashed line).
+Read with every CRLF taken as LF, in memory only (approved by Zahi); the attached file was not changed.
+(a) as it arrived: 207910 bytes, md5 256b2e2ebdc36875cc61a30c4e4a8ac7
+(b) every CRLF read as LF: 203597 bytes, md5 0a6258aa35494e1f5f076a1fe98d8a74
+(c) with one newline added at the end: 203598 bytes, md5 66c8d4f27fcea12809e2f28e67bbe35e
+Expected: (a) 207910 / 256b2e2ebdc36875cc61a30c4e4a8ac7; (b) 203597 / 0a6258aa35494e1f5f076a1fe98d8a74; (c) 203598 / 66c8d4f27fcea12809e2f28e67bbe35e — all three equal.
+$ wc -c / md5sum of the paste as it is now (unchanged):
+207910 attached_assets/Pasted--656-the-user-s-own-settings-the-code-of-an-account-del_1797323491869.txt
+256b2e2ebdc36875cc61a30c4e4a8ac7  attached_assets/Pasted--656-the-user-s-own-settings-the-code-of-an-account-del_1797323491869.txt
+$ tail -3 (of the text read as LF)
+--------------------------------------------------------------------------------
+END OF SPEC #656
+--------------------------------------------------------------------------------
+(ends with a dashed line, END OF SPEC #656 and a dashed line: the paste is complete)
+
+$ wc -c review.txt
+1995075 review.txt   (expected 1995075; < 3 MB)
+review.txt sha256 before: 5bfcd720c30a6a2683e224708aaead7530fbfc20e2e8d6a0292c1257e49ff04c
+
+md5sum and wc -l of the 18 files of CONTEXT (3 that change + 15 not edited), before any edit:
+(the 3 that change, from the copies taken with cp -p before the edit; the 15 others are unchanged — T1 shows them again)
+  backend/contractor_ops/deletion_router.py  cbf7b609b1a85b1fd162bff49465687c  823 lines  (expected cbf7b609b1a85b1fd162bff49465687c 823: OK)
+  backend/server.py  18792132d5e18d24990e35568f7cf8e9  1648 lines  (expected 18792132d5e18d24990e35568f7cf8e9 1648: OK)
+  frontend/src/pages/AccountSettingsPage.js  88eab724281b14c7538b328d4b5ef6cc  1077 lines  (expected 88eab724281b14c7538b328d4b5ef6cc 1077: OK)
+  backend/contractor_ops/otp_service.py  fe8833793ac0dc7dbf07131e7d11f654  349 lines  (expected fe8833793ac0dc7dbf07131e7d11f654 349: OK)
+  backend/contractor_ops/auth_router.py  240b33c7e91c3182ebe04299e96b7b05  606 lines  (expected 240b33c7e91c3182ebe04299e96b7b05 606: OK)
+  backend/contractor_ops/reminder_router.py  02be1c528245b57fd0b02181c179bad3  205 lines  (expected 02be1c528245b57fd0b02181c179bad3 205: OK)
+  backend/contractor_ops/router.py  0dc019153058f2f2f8c5a5aa9c82ade8  787 lines  (expected 0dc019153058f2f2f8c5a5aa9c82ade8 787: OK)
+  backend/contractor_ops/billing.py  157820da7ed4afe733ca006c90ace95c  2217 lines  (expected 157820da7ed4afe733ca006c90ace95c 2217: OK)
+  backend/contractor_ops/ownership_transfer.py  60fb3a1a2521933bcb2e46a39de0c1e3  605 lines  (expected 60fb3a1a2521933bcb2e46a39de0c1e3 605: OK)
+  backend/contractor_ops/sms_service.py  50972cbadc1daae37a829b7aa526db2a  90 lines  (expected 50972cbadc1daae37a829b7aa526db2a 90: OK)
+  backend/requirements.txt  1ced35f6f8639013771892f611b9d9fb  128 lines  (expected 1ced35f6f8639013771892f611b9d9fb 128: OK)
+  frontend/src/contexts/AuthContext.js  bc01e811e52c5366e1e20f967b5c93eb  319 lines  (expected bc01e811e52c5366e1e20f967b5c93eb 319: OK)
+  frontend/src/services/api.js  d927553baec98f016073af55fb8855b6  2647 lines  (expected d927553baec98f016073af55fb8855b6 2647: OK)
+  frontend/src/i18n/he.json  49bc8ed87820d935b6e45a999e0367d2  696 lines  (expected 49bc8ed87820d935b6e45a999e0367d2 696: OK)
+  frontend/src/App.js  c5c140509215570b1cee7c6d28ffb2a0  737 lines  (expected c5c140509215570b1cee7c6d28ffb2a0 737: OK)
+  frontend/src/index.css  267bf6ab4aa5e330571dc1f56a9f0edb  180 lines  (expected 267bf6ab4aa5e330571dc1f56a9f0edb 180: OK)
+  frontend/package.json  d01d89c23d5a2221e92b51bc71444385  115 lines  (expected d01d89c23d5a2221e92b51bc71444385 115: OK)
+  frontend/tailwind.config.js  e3a7a6c4c818cbefd0d1fa588de62aae  114 lines  (expected e3a7a6c4c818cbefd0d1fa588de62aae 114: OK)
+
+$ ls of the two new paths (before the edit): each printed 'ls: cannot access ...: No such file or directory' — none existed.
+$ grep -rlE 'otp_delivery|schedule_delivery' backend frontend/src   -> (no output; exit 1) finds nothing, as expected
+$ grep -c 'reminder-preferences' backend/server.py   -> 0   (expected 0)
+$ grep -c '@router' backend/contractor_ops/deletion_router.py   -> 10   (expected 10)
+$ find frontend/src -type f | wc -l   -> 346   (expected 346)
+backend files: CONTEXT says 281. Here `find backend -type f` without __pycache__ gives 1433, of which 1123 are under backend/uploads
+  (the 281 likely counts tracked files; not checkable without git). Reported, not a check; T8 lists the difference before/after.
+
+Copies kept under /tmp/batch656/before/ (cp -p):
+88eab724281b14c7538b328d4b5ef6cc  AccountSettingsPage.js
+cbf7b609b1a85b1fd162bff49465687c  deletion_router.py
+18792132d5e18d24990e35568f7cf8e9  server.py
+  1077 AccountSettingsPage.js
+   823 deletion_router.py
+  1648 server.py
+  3548 total
+
+Extraction: the five F blocks extracted by script from the text read as LF, to /tmp/batch656/new/, and checked there
+(md5 = T1, lines, bytes, 0 CR, 0 tabs, 0 trailing spaces, 0 invisible characters, one final newline) before anything was copied:
+F1 backend/contractor_ops/otp_delivery.py spec lines 292-322 31 lines 1278 bytes f29b21450158f54465fa71df352adae8 OK CR 0
+F2 backend/contractor_ops/deletion_router.py spec lines 327-1151 825 lines 31209 bytes 83823383352cddc45ac9591fd82a2ddf OK CR 0
+F3 backend/server.py spec lines 1156-2804 1649 lines 74135 bytes dd30c91af8cf34edb3428c7a83404f7b OK CR 0
+F4 backend/tests/test_otp_delivery.py spec lines 2809-3222 414 lines 16419 bytes a99ae1702eb32e25e2c340c699d72585 OK CR 0
+F5 frontend/src/pages/AccountSettingsPage.js spec lines 3227-4310 1084 lines 51884 bytes 900ece1b1d9f55bf18bfd4465516b8e8 OK CR 0
+
+===============================================================================
+V1  THE CODE
+===============================================================================
+$ diff -u /tmp/batch656/before/deletion_router.py backend/contractor_ops/deletion_router.py
+--- /tmp/batch656/before/deletion_router.py	2026-04-06 17:04:50.356283970 +0000
++++ backend/contractor_ops/deletion_router.py	2026-12-15 08:38:07.867301900 +0000
+@@ -2,7 +2,7 @@
+ import logging
+ from datetime import datetime, timezone, timedelta
+ 
+-from fastapi import APIRouter, HTTPException, Depends, Request
++from fastapi import APIRouter, HTTPException, Depends, Request, BackgroundTasks
+ 
+ from contractor_ops.router import (
+     get_db, get_current_user, get_current_user_allow_pending_deletion,
+@@ -10,6 +10,7 @@
+     require_stepup, _create_token,
+ )
+ from contractor_ops.billing import get_user_org
++from contractor_ops.otp_delivery import schedule_delivery
+ 
+ logger = logging.getLogger(__name__)
+ 
+@@ -50,12 +51,12 @@
+         raise HTTPException(status_code=400, detail='לא נמצא מספר טלפון בחשבון')
+     result = await otp_svc.verify_otp(phone, otp_code)
+     if not result.get('success'):
+-        detail = result.get('error', 'קוד אימות שגוי')
++        detail = result.get('message') or 'קוד אימות שגוי'      # 656: the words of the code service, not its error key
+         raise HTTPException(status_code=403, detail=detail)
+ 
+ 
+ @router.post("/users/me/request-deletion-otp")
+-async def request_deletion_otp(user: dict = Depends(get_current_user)):
++async def request_deletion_otp(background_tasks: BackgroundTasks, user: dict = Depends(get_current_user)):
+     pw_hash = user.get('password_hash')
+     if pw_hash:
+         return {'auth_method': 'password', 'message': 'יש להזין סיסמה לאישור'}
+@@ -71,6 +72,7 @@
+         if error_type in ('rate_limited', 'too_many_attempts'):
+             raise HTTPException(status_code=429, detail=result['message'])
+         raise HTTPException(status_code=422, detail=result['message'])
++    schedule_delivery(background_tasks, otp_svc, phone, result)      # 656: the code was made and never sent
+     resp = {
+         'auth_method': 'otp',
+         'message': 'קוד אימות נשלח',
+
+$ diff -u /tmp/batch656/before/server.py backend/server.py
+--- /tmp/batch656/before/server.py	2026-10-14 10:51:07.565365835 +0000
++++ backend/server.py	2026-12-15 08:38:07.849040091 +0000
+@@ -1478,6 +1478,7 @@
+     '/api/debug/', '/api/updates/feed', '/api/webhooks/',
+     '/api/users/me/request-deletion', '/api/users/me/request-full-deletion',
+     '/api/users/me/cancel-deletion', '/api/users/me/request-deletion-otp',
++    '/api/users/me/reminder-preferences',      # 656: a user's own settings are open with or without a payment
+ )
+ 
+ @app.middleware("http")
+
+$ diff -u /tmp/batch656/before/AccountSettingsPage.js frontend/src/pages/AccountSettingsPage.js
+--- /tmp/batch656/before/AccountSettingsPage.js	2026-04-23 11:31:05.135660263 +0000
++++ frontend/src/pages/AccountSettingsPage.js	2026-12-15 08:38:07.765209192 +0000
+@@ -411,7 +411,7 @@
+ };
+ 
+ const AccountSettingsPage = () => {
+-  const { user, logout } = useAuth();
++  const { user, logout, refreshUser } = useAuth();
+   const { setShowCompleteForm, identityStatus, refreshIdentity } = useIdentity();
+   const navigate = useNavigate();
+   const location = useLocation();
+@@ -422,6 +422,10 @@
+   const [waNotifEnabled, setWaNotifEnabled] = useState(user?.whatsapp_notifications_enabled !== false);
+   const [waNotifSaving, setWaNotifSaving] = useState(false);
+   const [showWaConfirm, setShowWaConfirm] = useState(false);
++  // 656: these two are kept on the user, and the app loads the user once, when it starts. After a save here the user is
++  // read again (refreshUser below) and the two follow the user - so the screen shows what is saved, also after leaving it.
++  useEffect(() => { setWaLang(user?.preferred_language || 'he'); }, [user?.preferred_language]);
++  useEffect(() => { setWaNotifEnabled(user?.whatsapp_notifications_enabled !== false); }, [user?.whatsapp_notifications_enabled]);
+ 
+   const [reminderPrefs, setReminderPrefs] = useState(null);
+   const [reminderPrefsSaving, setReminderPrefsSaving] = useState(false);
+@@ -744,6 +748,7 @@
+               try {
+                 await authService.updateMyPreferredLanguage(newLang);
+                 setWaLang(newLang);
++                await refreshUser();
+                 if (user?.role === 'contractor') {
+                   setLanguage(newLang);
+                 }
+@@ -792,6 +797,7 @@
+                     try {
+                       await authService.updateWhatsAppNotifications(true);
+                       setWaNotifEnabled(true);
++                      await refreshUser();
+                       toast.success(t('account', 'wa_enabled'));
+                     } catch (err) {
+                       toast.error(err.response?.data?.detail || t('account', 'wa_update_error'));
+@@ -832,6 +838,7 @@
+                         try {
+                           await authService.updateWhatsAppNotifications(false);
+                           setWaNotifEnabled(false);
++                          await refreshUser();
+                           toast.success(t('account', 'wa_disabled'));
+                         } catch (err) {
+                           toast.error(err.response?.data?.detail || t('account', 'wa_update_error'));
+
+The two new files (text is in the spec, F1/F4):
+  backend/contractor_ops/otp_delivery.py  wc -l 31  wc -c 1278  md5 f29b21450158f54465fa71df352adae8
+  backend/tests/test_otp_delivery.py  wc -l 414  wc -c 16419  md5 a99ae1702eb32e25e2c340c699d72585
+
+===============================================================================
+V2  LINES ADDED / REMOVED (no git)
+===============================================================================
+otp_delivery.py new (31 lines)
+test_otp_delivery.py new (414 lines)
+deletion_router.py +5/-3 (823 -> 825 lines)
+server.py +1/-0 (1648 -> 1649 lines)
+AccountSettingsPage.js +8/-1 (1077 -> 1084 lines)
+Expected: otp_delivery.py new (31 lines); deletion_router.py +5/-3 (823 -> 825 lines); server.py +1/-0 (1648 -> 1649 lines); test_otp_delivery.py new (414 lines); AccountSettingsPage.js +8/-1 (1077 -> 1084 lines).
+
+===============================================================================
+V3  WHAT WAS RUN
+===============================================================================
+== T1
+expected values: 20
+f29b21450158f54465fa71df352adae8  backend/contractor_ops/otp_delivery.py
+83823383352cddc45ac9591fd82a2ddf  backend/contractor_ops/deletion_router.py
+dd30c91af8cf34edb3428c7a83404f7b  backend/server.py
+a99ae1702eb32e25e2c340c699d72585  backend/tests/test_otp_delivery.py
+900ece1b1d9f55bf18bfd4465516b8e8  frontend/src/pages/AccountSettingsPage.js
+fe8833793ac0dc7dbf07131e7d11f654  backend/contractor_ops/otp_service.py
+240b33c7e91c3182ebe04299e96b7b05  backend/contractor_ops/auth_router.py
+02be1c528245b57fd0b02181c179bad3  backend/contractor_ops/reminder_router.py
+0dc019153058f2f2f8c5a5aa9c82ade8  backend/contractor_ops/router.py
+157820da7ed4afe733ca006c90ace95c  backend/contractor_ops/billing.py
+60fb3a1a2521933bcb2e46a39de0c1e3  backend/contractor_ops/ownership_transfer.py
+50972cbadc1daae37a829b7aa526db2a  backend/contractor_ops/sms_service.py
+1ced35f6f8639013771892f611b9d9fb  backend/requirements.txt
+bc01e811e52c5366e1e20f967b5c93eb  frontend/src/contexts/AuthContext.js
+d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+49bc8ed87820d935b6e45a999e0367d2  frontend/src/i18n/he.json
+c5c140509215570b1cee7c6d28ffb2a0  frontend/src/App.js
+267bf6ab4aa5e330571dc1f56a9f0edb  frontend/src/index.css
+d01d89c23d5a2221e92b51bc71444385  frontend/package.json
+e3a7a6c4c818cbefd0d1fa588de62aae  frontend/tailwind.config.js
+backend/contractor_ops/otp_delivery.py: OK
+backend/contractor_ops/deletion_router.py: OK
+backend/server.py: OK
+backend/tests/test_otp_delivery.py: OK
+frontend/src/pages/AccountSettingsPage.js: OK
+backend/contractor_ops/otp_service.py: OK
+backend/contractor_ops/auth_router.py: OK
+backend/contractor_ops/reminder_router.py: OK
+backend/contractor_ops/router.py: OK
+backend/contractor_ops/billing.py: OK
+backend/contractor_ops/ownership_transfer.py: OK
+backend/contractor_ops/sms_service.py: OK
+backend/requirements.txt: OK
+frontend/src/contexts/AuthContext.js: OK
+frontend/src/services/api.js: OK
+frontend/src/i18n/he.json: OK
+frontend/src/App.js: OK
+frontend/src/index.css: OK
+frontend/package.json: OK
+frontend/tailwind.config.js: OK
+md5sum -c exit: 0
+CR in the five files: 0
+== T2
+    31 backend/contractor_ops/otp_delivery.py
+   825 backend/contractor_ops/deletion_router.py
+  1649 backend/server.py
+   414 backend/tests/test_otp_delivery.py
+  1084 frontend/src/pages/AccountSettingsPage.js
+  4003 total
+== T3
+$ grep -rlE 'otp_delivery|schedule_delivery' --include='*.py' --include='*.js' --include='*.jsx' backend frontend/src | LC_ALL=C sort
+backend/contractor_ops/deletion_router.py
+backend/contractor_ops/otp_delivery.py
+backend/tests/test_otp_delivery.py
+$ grep -nE 'schedule_delivery|BackgroundTasks' backend/contractor_ops/deletion_router.py
+5:from fastapi import APIRouter, HTTPException, Depends, Request, BackgroundTasks
+13:from contractor_ops.otp_delivery import schedule_delivery
+59:async def request_deletion_otp(background_tasks: BackgroundTasks, user: dict = Depends(get_current_user)):
+75:    schedule_delivery(background_tasks, otp_svc, phone, result)      # 656: the code was made and never sent
+$ grep -n 'the words of the code service' backend/contractor_ops/deletion_router.py
+54:        detail = result.get('message') or 'קוד אימות שגוי'      # 656: the words of the code service, not its error key
+$ grep -n 'reminder-preferences' backend/server.py
+1481:    '/api/users/me/reminder-preferences',      # 656: a user's own settings are open with or without a payment
+$ grep -c '@router' backend/contractor_ops/deletion_router.py
+10
+$ grep -cE '^(import|from) |environ|getenv' backend/contractor_ops/otp_delivery.py
+0
+exit: 1
+$ grep -n 'refreshUser' frontend/src/pages/AccountSettingsPage.js
+47:  const { refreshUser, forceUserStatus, replaceToken } = useAuth();
+414:  const { user, logout, refreshUser } = useAuth();
+426:  // read again (refreshUser below) and the two follow the user - so the screen shows what is saved, also after leaving it.
+751:                await refreshUser();
+800:                      await refreshUser();
+841:                          await refreshUser();
+== T4
+compileall exit: 0
+
+== T5 $ cd backend && python3 -m pytest tests/test_otp_delivery.py -q
+........................................................                 [100%]
+=============================== warnings summary ===============================
+contractor_ops/schemas.py:209
+  /home/runner/workspace/backend/contractor_ops/schemas.py:209: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.12/migration/
+    @validator('trade', pre=True, always=True)
+
+contractor_ops/schemas.py:618
+  /home/runner/workspace/backend/contractor_ops/schemas.py:618: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.12/migration/
+    @validator('trade', pre=True, always=True)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+56 passed, 2 warnings in 4.71s
+
+== T6
+$ curl -s -m 3 -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/   -> 000 (curl exit 7: connection refused)
+backend not running in the workspace (nothing was started, restarted or deployed; neither address was called, with or without a login; no SMS)
+
+== T7 $ cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch656/verified-build npm run build
+Compiled successfully.
+$ find /tmp/batch656/verified-build -type f | wc -l   -> 350   (expected 350)
+$ ls /tmp/batch656/verified-build/static/js/ | grep '^main.*js$'   -> main.011cd240.js
+$ ls /tmp/batch656/verified-build/static/css/   -> main.867bd95e.css
+Browser: not run — local harness.
+
+== T8 files created or edited in this run
+Created:
+  backend/contractor_ops/otp_delivery.py
+  backend/tests/test_otp_delivery.py
+  attached_assets/batch656-review-section.txt
+Edited (replaced whole):
+  backend/contractor_ops/deletion_router.py
+  backend/server.py
+  frontend/src/pages/AccountSettingsPage.js
+Scratch: /tmp/batch656 (before/, new/, spec-as-written.txt, verified-build/, logs).
+backend list (no __pycache__), before vs after:
+63a64
+> backend/contractor_ops/otp_delivery.py
+280a282
+> backend/tests/test_otp_delivery.py
+backend md5, before vs after (all files that existed before; FAILED = changed — expected only for the two replaced backend files):
+  backend/contractor_ops/deletion_router.py: FAILED
+  backend/server.py: FAILED
+  md5sum: WARNING: 2 computed checksums did NOT match
+frontend/src: 346 files (was 346); md5 before vs after (FAILED = changed — expected only for AccountSettingsPage.js):
+  frontend/src/pages/AccountSettingsPage.js: FAILED
+  md5sum: WARNING: 1 computed checksum did NOT match
+otp_service.py, ownership_transfer.py, reminder_router.py and contexts/AuthContext.js are not among them (md5 unchanged, T1).
+review.txt: $ sha256sum -c -> review.txt: OK; 1995075 bytes — untouched.
+No git command, no deploy, deploy.sh not run, no .env edit, no Replit Secret, no database change.
+
+===============================================================================
+V4
+===============================================================================
+Nothing to answer.
+
+===============================================================================
+V5
+===============================================================================
+ROLLBACK: delete the two new files and copy back the three files from /tmp/batch656/before (cp -p).
+
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
