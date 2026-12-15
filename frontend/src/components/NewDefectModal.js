@@ -247,7 +247,7 @@ const NewDefectModal = ({ isOpen, onClose, onSuccess, prefillData, onAddAnother 
     if (draft.assigneeId) setAssigneeId(draft.assigneeId);
     clearDefectDraft();
     // BATCH defect-photo-first E3e: restore stashed images (photo-first round-trip).
-    // Classic mode / hard reload → nothing stashed → the exact original toast fires.
+    // Hard reload → nothing stashed → the exact original toast fires. (658: classic mode stashes too.)
     const restoredImgs = takeDraftImages();
     if (restoredImgs && restoredImgs.length) {
       setImages(restoredImgs);
@@ -923,8 +923,8 @@ const NewDefectModal = ({ isOpen, onClose, onSuccess, prefillData, onAddAnother 
   if (!isOpen) return null;
 
   // BATCH defect-photo-first E3c: the photos section, extracted VERBATIM from its
-  // original bottom position. Rendered in exactly ONE place depending on mode:
-  // classic → bottom (as today), photo-first → top (after location, before category).
+  // original bottom position. Rendered in exactly ONE place.
+  // 658: that place is the top (after location, before category) in both modes — the photo is the first thing to do.
   const photosBlock = (
           <div className="space-y-2" dir="rtl">
             <label className="block text-sm font-medium text-slate-700">
@@ -1127,8 +1127,8 @@ const NewDefectModal = ({ isOpen, onClose, onSuccess, prefillData, onAddAnother 
           </div>
           )}
 
-          {/* BATCH defect-photo-first E3c: photo-first slot — same block, top position. */}
-          {effectivePhotoFirst && photosBlock}
+          {/* BATCH defect-photo-first E3c: photo-first slot — same block, top position. 658: in both modes. */}
+          {photosBlock}
 
           {/* BATCH AI Phase 2c E3d: AI suggestion block — after photos, before category. */}
           {effectiveAiSuggest && aiState === 'analyzing' && (
@@ -1364,7 +1364,7 @@ const NewDefectModal = ({ isOpen, onClose, onSuccess, prefillData, onAddAnother 
                             return;
                           }
                           if (!projectId) { onClose(); return; }
-                          if (effectivePhotoFirst) stashDraftImages(images);
+                          stashDraftImages(images);      // 658: the photos are chosen first now, in both modes — keep them over the round trip
                           saveDefectDraft({
                             projectId,
                             buildingId,
@@ -1400,8 +1400,6 @@ const NewDefectModal = ({ isOpen, onClose, onSuccess, prefillData, onAddAnother 
               </>
             )}
           </div>
-
-          {!effectivePhotoFirst && photosBlock}
         </div>
 
         {uploadError && (

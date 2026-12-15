@@ -1929,3 +1929,17 @@ mtime_ms = 1797331573478
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/02a05851-7e79-4467-88a4-14c139431bca/daf3049a-fcd8-4905-976a-9e0243febd24"
 storage_version_token = "1797331581810636"
 content_type = "text/plain"
+
+[[outputs]]
+id = "f8ab2a8fonQi2lOIZiiq5"
+uri = "file://attached_assets/batch658-review-section.txt"
+type = "text"
+title = "#658 review section"
+description = "Review section for spec #658 — photos first in the new-defect form"
+logical_id = "512122bc-e8a9-4d7b-9b3c-2cb04fc65c48"
+content_hash = "sha256:97423fc2ce552a2b29df48cf66a79935975838f41d80ca7d93b88957fb57d06d"
+size = 10401
+mtime_ms = 1797338036307
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/512122bc-e8a9-4d7b-9b3c-2cb04fc65c48/6109a7a3-ceb8-456d-bb30-c174147399fe"
+storage_version_token = "1797338044307698"
+content_type = "text/plain"
