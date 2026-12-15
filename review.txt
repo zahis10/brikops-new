@@ -33744,3 +33744,296 @@ V5
 ROLLBACK: copy back NewDefectModal.js from /tmp/batch658/before (cp -p).
 
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#659 (15.12)
+===============================================================================
+Spec: #659 — a microphone in Viola's window: he speaks, the words are written, and she answers (frontend only; in a browser)
+Plan: #706 (approved). Frontend only: 4 files NEW (one a test file), 1 file REPLACED. 0 deleted.
+
+--------------------------------------------------------------------------------
+STEP 0 (before any edit; read-only, no git)
+--------------------------------------------------------------------------------
+As it arrived: 75164 bytes, md5 e767cf333a201162940a17052d4907c4; CR count 0 -> LF line endings (no CRLF); last byte: newline (0a)
+Expected as written: 75164 bytes, md5 e767cf333a201162940a17052d4907c4 — equal; no CRLF reading was needed.
+$ wc -c / md5sum of the paste (unchanged):
+75164 attached_assets/Pasted--659-a-microphone-in-Viola-s-window-he-speaks-the-words_1797344588195.txt
+e767cf333a201162940a17052d4907c4  attached_assets/Pasted--659-a-microphone-in-Viola-s-window-he-speaks-the-words_1797344588195.txt
+$ tail -3
+--------------------------------------------------------------------------------
+END OF SPEC #659
+--------------------------------------------------------------------------------
+(ends with a dashed line, END OF SPEC #659 and a dashed line: the paste is complete)
+
+$ wc -c review.txt
+2036601 review.txt   (expected 2036601; < 3 MB)
+review.txt sha256 before: 12412a1cd33572acc29c78623901f0f4550cdd6ca19594158ec14dc698141d70
+
+md5sum and wc -l of the 11 files of CONTEXT (1 that changes + 10 not edited), before any edit:
+(AssistantSheet.jsx from the copy taken with cp -p before the edit; the 10 others are unchanged — T1 shows them again)
+  frontend/src/components/assistant/AssistantSheet.jsx  54b1d5d935c993fc369cc28b38264fa5  251 lines  (expected 54b1d5d935c993fc369cc28b38264fa5 251: OK)
+  frontend/src/utils/assistantGo.js  cca59bd10a64353f375e4421d9ca0809  129 lines  (expected cca59bd10a64353f375e4421d9ca0809 129: OK)
+  frontend/src/utils/assistantDraft.js  44e7a5df1b9e282920fd7de9cd30920d  169 lines  (expected 44e7a5df1b9e282920fd7de9cd30920d 169: OK)
+  frontend/src/utils/assistantSwitch.js  e150a485ceccba812dc4abe1b30413ed  25 lines  (expected e150a485ceccba812dc4abe1b30413ed 25: OK)
+  frontend/src/utils/assistantModel.js  babfd36e01e3c2f3a977a6e1c202719f  50 lines  (expected babfd36e01e3c2f3a977a6e1c202719f 50: OK)
+  frontend/src/components/assistant/AssistantReply.jsx  de08a4cf1e89699b7e5f64f31063c24e  88 lines  (expected de08a4cf1e89699b7e5f64f31063c24e 88: OK)
+  frontend/src/components/assistant/AssistantHost.jsx  c1a871cf31a06c114fa7cf960f31e301  39 lines  (expected c1a871cf31a06c114fa7cf960f31e301 39: OK)
+  frontend/src/services/assistantUnderstandService.js  eabfda745eb725757dce200a9e180775  29 lines  (expected eabfda745eb725757dce200a9e180775 29: OK)
+  frontend/src/index.css  267bf6ab4aa5e330571dc1f56a9f0edb  180 lines  (expected 267bf6ab4aa5e330571dc1f56a9f0edb 180: OK)
+  frontend/package.json  d01d89c23d5a2221e92b51bc71444385  115 lines  (expected d01d89c23d5a2221e92b51bc71444385 115: OK)
+  frontend/tailwind.config.js  e3a7a6c4c818cbefd0d1fa588de62aae  114 lines  (expected e3a7a6c4c818cbefd0d1fa588de62aae 114: OK)
+
+$ ls of the four new paths (before the edit):
+ls: cannot access 'frontend/src/utils/assistantVoice.js': No such file or directory
+ls: cannot access 'frontend/src/components/assistant/useDictation.js': No such file or directory
+ls: cannot access 'frontend/src/components/assistant/AssistantVoiceField.jsx': No such file or directory
+ls: cannot access 'frontend/src/utils/__tests__/assistantVoice.test.js': No such file or directory
+$ find frontend/src -type f | wc -l   -> 346   (expected 346)
+$ grep -rlE 'assistantVoice|useDictation|AssistantVoiceField|SpeechRecognition' frontend/src   -> (no output; exit 1) finds nothing, as expected
+Note: the picture ux/659-before-after.png named in the spec is not in this workspace (nothing depends on it).
+
+Copy kept under /tmp/batch659/before/ (cp -p):
+54b1d5d935c993fc369cc28b38264fa5  AssistantSheet.jsx
+251 AssistantSheet.jsx
+
+Extraction: the five F blocks extracted by script from the spec file, to /tmp/batch659/new/, and checked there
+(md5 = T1, lines, bytes, 0 CR, 0 tabs, 0 trailing spaces, 0 invisible characters, one final newline) before anything was copied:
+F1 frontend/src/utils/assistantVoice.js spec lines 291-385 95 lines 5906 bytes 12c30005158e08c30374cd1ea3c46bb6 OK CR 0 tabs 0
+F2 frontend/src/components/assistant/useDictation.js spec lines 390-440 51 lines 2373 bytes 992456ddec8c1426ba26d6264cb5c524 OK CR 0 tabs 0
+F3 frontend/src/components/assistant/AssistantVoiceField.jsx spec lines 445-488 44 lines 2563 bytes f3004167283a95bb6d1ae3fb03700474 OK CR 0 tabs 0
+F4 frontend/src/utils/__tests__/assistantVoice.test.js spec lines 493-730 238 lines 15269 bytes ee5acbdedb311c8112556ba9427e540d OK CR 0 tabs 0
+F5 frontend/src/components/assistant/AssistantSheet.jsx spec lines 735-993 259 lines 20176 bytes 68018646bd40f267f24e8c737fc7b6ce OK CR 0 tabs 0
+
+===============================================================================
+V1  THE CODE
+===============================================================================
+$ diff -u /tmp/batch659/before/AssistantSheet.jsx frontend/src/components/assistant/AssistantSheet.jsx
+--- /tmp/batch659/before/AssistantSheet.jsx	2026-12-15 07:06:54.576782799 +0000
++++ frontend/src/components/assistant/AssistantSheet.jsx	2026-12-15 16:27:20.165203166 +0000
+@@ -1,7 +1,7 @@
+ import React, { useCallback, useEffect, useRef, useState } from 'react';
+ import { useLocation } from 'react-router-dom';
+ import * as Dialog from '@radix-ui/react-dialog';
+-import { Loader2, Mic, X } from 'lucide-react';
++import { Loader2, X } from 'lucide-react';
+ import { toast } from 'sonner';
+ import { useAuth } from '../../contexts/AuthContext';
+ import { projectService, projectCompanyService } from '../../services/api';
+@@ -17,9 +17,15 @@
+ import { companiesOf } from '../../utils/taskCompany';
+ import AssistantReply from './AssistantReply';
+ import AssistantThinking from './AssistantThinking';
++import AssistantVoiceField, { FIELD_ROOM } from './AssistantVoiceField';
++import { useDictation } from './useDictation';
+ import VIOLA from './violaPicture';
+ 
+ // Viola's window: one field. The manager writes — or dictates with the keyboard's microphone — where he wants to go, and she takes him there.
++// #659: or he speaks to her — the microphone in her field (AssistantVoiceField.jsx, useDictation.js), in a browser that can listen: the words go into the
++// field as they are heard, and when he stops she answers them, as if "המשך" was pressed. Speaking creates nothing by itself: her answer is what it is
++// for a typed sentence. Where she cannot listen (the store app, for now; a browser without speech recognition) there is no button, and the line about the
++// keyboard stays.
+ // Going to a page happens at once (nothing is created). When she could not place a word she asks what it is, and what she is told she remembers
+ // (her notebook, assistantNotebook.js); what she cannot do yet she says.
+ // She is told which page is open (its address): on the list of the project's defects, what is said goes on top of the filter that list already shows.
+@@ -52,6 +58,8 @@
+   const taught = useRef([]);                                                        // what she was taught just now, while this sentence was open
+   const fixed = useRef(null);                                                       // the sentence she was told a page for just now, in her question about a correction
+   const asked = useRef(null);                                                       // the project as she knew it when she answered the sentence that is open: her question is answered with the same
++  // #659: what is heard goes into the field as a typed sentence would; when listening ends with words, they are sent
++  const voice = useDictation({ max: MAX_TEXT, onWords: (words) => { setText(words); setReply(null); fixed.current = null; }, onDone: (words) => { setText(words); send(words); } });
+ 
+   // the buildings, floors and apartments of the project — the same request the project page makes (and caches) — and its companies
+   // (the request of the new-defect window, cached too): `companies` of the structure is null until they come.
+@@ -116,8 +124,9 @@
+   };
+   // an answer with buttons has to be seen whole: the keyboard closes
+   const show = (a) => { setReply(a); if ((a.kind === 'ask' || a.kind === 'pick' || a.kind === 'help' || a.kind === 'draft') && frame.current) frame.current.focus(); };
+-  const send = async () => {
+-    const said = text.trim();
++  const send = async (heard) => {
++    if (typeof heard !== 'string' && voice.listening) return;   // #659: while she listens, what is heard is sent when listening ends — not by "המשך" or Enter
++    const said = (typeof heard === 'string' ? heard : text).trim();
+     if (!said || busy) return;
+     setBusy(true);
+     const known = structure === null || (structure && structure.companies) ? structure : await loading.current();
+@@ -196,22 +205,21 @@
+ 
+             <div className="space-y-3 px-4 pb-4 pt-4">
+               <div>
+-                <textarea
+-                  ref={field}
+-                  rows={2}
+-                  maxLength={MAX_TEXT}
+-                  value={text}
+-                  onChange={(e) => { setText(e.target.value); setReply(null); fixed.current = null; }}
+-                  onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
+-                  enterKeyHint="go"
+-                  aria-label="מה צריך?"
+-                  placeholder={`למשל: ${tries[1]}`}
+-                  className="block w-full resize-none rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
+-                />
+-                <p className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-500">
+-                  <Mic className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+-                  אפשר גם להכתיב, עם המיקרופון של המקלדת.
+-                </p>
++                <AssistantVoiceField voice={voice} busy={busy}>
++                  <textarea
++                    ref={field}
++                    rows={2}
++                    maxLength={MAX_TEXT}
++                    value={text}
++                    onChange={(e) => { setText(e.target.value); setReply(null); fixed.current = null; }}
++                    onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
++                    enterKeyHint="go"
++                    aria-label="מה צריך?"
++                    placeholder={`למשל: ${tries[1]}`}
++                    className="block w-full resize-none rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
++                    style={voice.engine ? FIELD_ROOM : undefined}
++                  />
++                </AssistantVoiceField>
+               </div>
+ 
+               {thinking ? <AssistantThinking /> : reply && <AssistantReply reply={reply} onGo={go} onAnswer={answered} onTry={pickExample} onShow={show} onFix={fix} structure={asked.current || structure || null} />}
+@@ -232,7 +240,7 @@
+                   <button
+                     type="button"
+                     onClick={send}
+-                    disabled={!text.trim() || busy}
++                    disabled={!text.trim() || busy || voice.listening}
+                     className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-amber-500 text-base font-semibold text-white hover:bg-amber-600 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2"
+                   >
+                     {busy && !thinking && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+
+The four new files (text is in the spec, F1–F4):
+  frontend/src/utils/assistantVoice.js  wc -l 95  wc -c 5906  md5 12c30005158e08c30374cd1ea3c46bb6
+  frontend/src/components/assistant/useDictation.js  wc -l 51  wc -c 2373  md5 992456ddec8c1426ba26d6264cb5c524
+  frontend/src/components/assistant/AssistantVoiceField.jsx  wc -l 44  wc -c 2563  md5 f3004167283a95bb6d1ae3fb03700474
+  frontend/src/utils/__tests__/assistantVoice.test.js  wc -l 238  wc -c 15269  md5 ee5acbdedb311c8112556ba9427e540d
+
+===============================================================================
+V2  LINES ADDED / REMOVED (no git)
+===============================================================================
+assistantVoice.js new (95 lines)
+useDictation.js new (51 lines)
+AssistantVoiceField.jsx new (44 lines)
+assistantVoice.test.js new (238 lines)
+AssistantSheet.jsx +28/-20 (251 -> 259 lines)
+Expected: assistantVoice.js new (95 lines); useDictation.js new (51 lines); AssistantVoiceField.jsx new (44 lines); assistantVoice.test.js new (238 lines); AssistantSheet.jsx +28/-20 (251 -> 259 lines).
+
+===============================================================================
+V3  WHAT WAS RUN
+===============================================================================
+== T1
+expected values: 15
+frontend/src/utils/assistantVoice.js: OK
+frontend/src/components/assistant/useDictation.js: OK
+frontend/src/components/assistant/AssistantVoiceField.jsx: OK
+frontend/src/utils/__tests__/assistantVoice.test.js: OK
+frontend/src/components/assistant/AssistantSheet.jsx: OK
+frontend/src/utils/assistantGo.js: OK
+frontend/src/utils/assistantDraft.js: OK
+frontend/src/utils/assistantSwitch.js: OK
+frontend/src/utils/assistantModel.js: OK
+frontend/src/components/assistant/AssistantReply.jsx: OK
+frontend/src/components/assistant/AssistantHost.jsx: OK
+frontend/src/services/assistantUnderstandService.js: OK
+frontend/src/index.css: OK
+frontend/package.json: OK
+frontend/tailwind.config.js: OK
+md5sum -c exit: 0
+CR in the five files: 0
+== T2
+   95 frontend/src/utils/assistantVoice.js
+   51 frontend/src/components/assistant/useDictation.js
+   44 frontend/src/components/assistant/AssistantVoiceField.jsx
+  238 frontend/src/utils/__tests__/assistantVoice.test.js
+  259 frontend/src/components/assistant/AssistantSheet.jsx
+  687 total
+== T3
+$ grep -rlE 'assistantVoice|useDictation|AssistantVoiceField' frontend/src | LC_ALL=C sort
+frontend/src/components/assistant/AssistantSheet.jsx
+frontend/src/components/assistant/AssistantVoiceField.jsx
+frontend/src/components/assistant/useDictation.js
+frontend/src/utils/__tests__/assistantVoice.test.js
+$ grep -rl 'SpeechRecognition' frontend/src | LC_ALL=C sort
+frontend/src/components/assistant/useDictation.js
+frontend/src/utils/assistantVoice.js
+$ grep -n 'isNativePlatform' frontend/src/components/assistant/useDictation.js
+10:  return engineOf({ native: Capacitor.isNativePlatform(), recognition: !!recognitionOf(), ua: nav.userAgent, touchPoints: nav.maxTouchPoints });
+$ grep -n 'voice\.' frontend/src/components/assistant/AssistantSheet.jsx
+128:    if (typeof heard !== 'string' && voice.listening) return;   // #659: while she listens, what is heard is sent when listening ends — not by "המשך" or Enter
+220:                    style={voice.engine ? FIELD_ROOM : undefined}
+243:                    disabled={!text.trim() || busy || voice.listening}
+$ grep -c 'understand(' frontend/src/components/assistant/AssistantSheet.jsx
+1
+$ grep -cE 'getUserMedia|MediaRecorder|axios|fetch\(|XMLHttpRequest|localStorage|sessionStorage|document\.cookie|innerHTML|dangerouslySetInnerHTML|eval\(' <the three new code files>
+frontend/src/utils/assistantVoice.js:0
+frontend/src/components/assistant/useDictation.js:0
+frontend/src/components/assistant/AssistantVoiceField.jsx:0
+exit: 1
+
+== T4 $ cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistant
+PASS src/utils/__tests__/assistantAsk.test.js
+PASS src/utils/__tests__/assistantHere.test.js
+PASS src/utils/__tests__/assistantDraft.test.js
+PASS src/utils/__tests__/assistantViola.test.js
+PASS src/utils/__tests__/assistantHelp.test.js
+PASS src/utils/__tests__/assistantFix.test.js
+PASS src/utils/__tests__/assistantVoice.test.js
+PASS src/utils/__tests__/assistantModel.test.js
+PASS src/utils/__tests__/assistantArrival.test.js
+PASS src/utils/__tests__/assistantReading.test.js
+PASS src/utils/__tests__/assistantCompany.test.js
+PASS src/utils/__tests__/assistantList.test.js
+PASS src/utils/__tests__/assistantParser.test.js
+Test Suites: 13 passed, 13 total
+Tests:       726 passed, 726 total
+Snapshots:   0 total
+Time:        8.58 s
+
+== T5 $ cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch659/verified-build npm run build
+Compiled successfully.
+$ find /tmp/batch659/verified-build -type f | wc -l   -> 350   (expected 350)
+$ ls /tmp/batch659/verified-build/static/js/ | grep '^main.*js$'   -> main.49171dcf.js
+$ ls /tmp/batch659/verified-build/static/css/   -> main.867bd95e.css   (expected main.867bd95e.css, as the build of #658)
+Browser: not run — local harness. Nothing was spoken to and no microphone was asked for.
+
+== T6 files created or edited in this run
+Created:
+  frontend/src/utils/assistantVoice.js
+  frontend/src/components/assistant/useDictation.js
+  frontend/src/components/assistant/AssistantVoiceField.jsx
+  frontend/src/utils/__tests__/assistantVoice.test.js
+  attached_assets/batch659-review-section.txt
+Edited (replaced whole):
+  frontend/src/components/assistant/AssistantSheet.jsx
+Scratch: /tmp/batch659 (before/, new/, verified-build/, logs).
+frontend/src list, before vs after:
+64a65
+> frontend/src/components/assistant/AssistantVoiceField.jsx
+66a68
+> frontend/src/components/assistant/useDictation.js
+298a301
+> frontend/src/utils/__tests__/assistantVoice.test.js
+320a324
+> frontend/src/utils/assistantVoice.js
+frontend/src: 350 files (was 346); md5 before vs after (FAILED = changed — expected only for AssistantSheet.jsx):
+  frontend/src/components/assistant/AssistantSheet.jsx: FAILED
+  md5sum: WARNING: 1 computed checksum did NOT match
+frontend/package.json, yarn.lock, package-lock.json — md5 before vs after (no output = nothing changed):
+frontend/ios, frontend/android, frontend/public — md5 before vs after (no output = nothing changed; 729 files):
+backend list (no __pycache__), before vs after (no output = same list):
+backend md5, before vs after (no output = nothing changed):
+review.txt: $ sha256sum -c -> review.txt: OK; 2036601 bytes — untouched.
+No git command, no deploy, deploy.sh not run, no .env edit, no Replit Secret, no database change.
+
+===============================================================================
+V4
+===============================================================================
+Nothing to answer.
+
+===============================================================================
+V5
+===============================================================================
+ROLLBACK: delete the four new files and copy back AssistantSheet.jsx from /tmp/batch659/before (cp -p).
+
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
