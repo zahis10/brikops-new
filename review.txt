@@ -34604,3 +34604,694 @@ V5
 ================================================================================
 ROLLBACK: put back the 2 files from /tmp/batch659c/before/ (as in 089d0d4).
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#660 (16.12) — Viola's microphone in the store app: the phone's own speech recognition (a plugin, its permissions, new version numbers)
+Replit review section. No git, no deploy, no install command, review.txt untouched.
+
+================================================================================
+STEP 0 (before any edit; read-only)
+================================================================================
+$ wc -c review.txt
+2091788 review.txt   (expected 2091788)
+
+The spec file as it arrived (it was attached twice; both copies are byte-identical):
+$ wc -c / md5sum
+114117 attached_assets/Pasted--660-Viola-s-microphone-in-the-store-app-the-phone-s-ow_1797410899054.txt
+114117 attached_assets/Pasted--660-Viola-s-microphone-in-the-store-app-the-phone-s-ow_1797415935441.txt
+3f4e0fce783c3cf569c5fe605fc391ef  attached_assets/Pasted--660-Viola-s-microphone-in-the-store-app-the-phone-s-ow_1797410899054.txt
+3f4e0fce783c3cf569c5fe605fc391ef  attached_assets/Pasted--660-Viola-s-microphone-in-the-store-app-the-phone-s-ow_1797415935441.txt
+CR characters: 0 — the paste arrived with LF line endings (no CRLF), with a final newline.
+So the as-arrived pair equals the as-written pair (114117 bytes, md5 3f4e0fce783c3cf569c5fe605fc391ef); no CRLF->LF reading was needed.
+The last three lines:
+--------------------------------------------------------------------------------
+END OF SPEC #660
+--------------------------------------------------------------------------------
+
+md5sum of the 19 files (before; the 11 that change, then the 8 that are not edited):
+bf6ffbd16e616d7f1120d2f3ea486981  frontend/src/utils/assistantVoice.js
+992456ddec8c1426ba26d6264cb5c524  frontend/src/components/assistant/useDictation.js
+d4349319ce85c525f1a530ca3ffb7ea9  frontend/src/utils/__tests__/assistantVoice.test.js
+d01d89c23d5a2221e92b51bc71444385  frontend/package.json
+75fdd78e6ae4db4443e90ed472e498c6  frontend/ios/App/App/Info.plist
+edf78d7c043d8fe9205a40716d318402  frontend/ios/App/App.xcodeproj/project.pbxproj
+140f57d6e868b067973682e7324a62c9  frontend/ios/App/Podfile
+adc9b7fb0baada84268828cc3ef856e6  frontend/android/app/build.gradle
+ab907496ce0b2cbb701069a0951c78a4  frontend/android/capacitor.settings.gradle
+f51477e934f5866323bc190ad2fa2b4f  frontend/android/app/capacitor.build.gradle
+b9f0af957d8aef5320d1588afe95aa38  frontend/yarn.lock
+f3004167283a95bb6d1ae3fb03700474  frontend/src/components/assistant/AssistantVoiceField.jsx
+68018646bd40f267f24e8c737fc7b6ce  frontend/src/components/assistant/AssistantSheet.jsx
+cca59bd10a64353f375e4421d9ca0809  frontend/src/utils/assistantGo.js
+267bf6ab4aa5e330571dc1f56a9f0edb  frontend/src/index.css
+e3a7a6c4c818cbefd0d1fa588de62aae  frontend/tailwind.config.js
+c4f521d1c54a47a2096488c990ddb82f  frontend/capacitor.config.json
+6b3353d433546c057c8ebc51c079bc9f  frontend/android/app/src/main/AndroidManifest.xml
+1e733875fba0c3b8587387797ec09c45  .github/workflows/deploy-frontend-capgo.yml
+-> all 19 equal the CONTEXT values (line counts too).
+$ find frontend/src -type f | wc -l
+350
+$ grep -c 'speech-recognition' frontend/package.json
+0   (exit 1)
+Copies of the 11 files that change kept under /tmp/batch660/before/ (cp -p, same relative paths).
+Picture ux/660-before-after.png: not in this workspace.
+
+Extraction by script (/tmp/batch660/extract.py) to /tmp/batch660/new/, checked there (md5, lines, bytes as in each title; CR 0, tabs 0,
+trailing spaces 0, invisible 0), then the 10 blocks copied into place and S1 written to /tmp/batch660/lock.py and run once:
+  F1 frontend/src/utils/assistantVoice.js spec 240 - 439 200 lines 12708 bytes 8ad479a459ad04f50d0b24a7c193a3de OK max 157 tabs 0 trail 0 inv 0
+  F2 frontend/src/components/assistant/useDictation.js spec 444 - 498 55 lines 2713 bytes 1b95392058ce65a19fe6e4384d9ec276 OK max 182 tabs 0 trail 0 inv 0
+  F3 frontend/src/utils/__tests__/assistantVoice.test.js spec 503 - 912 410 lines 28244 bytes 4cc082e3bb59c5d2b65975a1381dc319 OK max 236 tabs 0 trail 0 inv 0
+  F4 frontend/package.json spec 917 - 1032 116 lines 4109 bytes 0b462ba1174c56819a107820aba82f74 OK max 200 tabs 0 trail 0 inv 0
+  F5 frontend/ios/App/App/Info.plist spec 1037 - 1110 74 lines 4002 bytes eb93fdb5e702be27257de3f894a30256 OK max 227 tabs 0 trail 0 inv 0
+  F6 frontend/ios/App/App.xcodeproj/project.pbxproj spec 1115 - 1528 414 lines 25384 bytes c8798e733b444ca3936e2bbbc3a37404 OK max 461 tabs 0 trail 0 inv 0
+  F7 frontend/ios/App/Podfile spec 1533 - 1567 35 lines 1675 bytes 76bc35863521f3e9aa54ab2beb0947bb OK max 114 tabs 0 trail 0 inv 0
+  F8 frontend/android/app/build.gradle spec 1572 - 1632 61 lines 2611 bytes 73bed8c0ba126bea36000f3331df7510 OK max 154 tabs 0 trail 0 inv 0
+  F9 frontend/android/capacitor.settings.gradle spec 1637 - 1675 39 lines 1992 bytes 8e0cc75b55cf2a71b63124e3f4daa3cc OK max 139 tabs 0 trail 0 inv 0
+  F10 frontend/android/app/capacitor.build.gradle spec 1680 - 1709 30 lines 1040 bytes d63483c35dd170c4de2caca7ff613b67 OK max 77 tabs 0 trail 0 inv 0
+  S1 /tmp/batch660/lock.py spec 1714 - 1741 28 lines 1833 bytes 5a704e834dc493a0096860a66c2da3c8 OK max 166 tabs 0 trail 0 inv 0
+  ALL OK
+
+================================================================================
+V1  THE CODE
+================================================================================
+$ diff -u /tmp/batch660/before/frontend/src/utils/assistantVoice.js frontend/src/utils/assistantVoice.js
+--- /tmp/batch660/before/frontend/src/utils/assistantVoice.js	2026-12-16 07:08:00.468625706 +0000
++++ frontend/src/utils/assistantVoice.js	2026-12-16 10:28:00.605390389 +0000
+@@ -2,8 +2,8 @@
+ // #659c: it listens in ONE kind of place: Chrome — and the browsers built on it (Edge, Samsung Internet) — on a computer and on Android. Not Safari: on
+ // Zahi's iPad (15.12) Safari's recognition stopped hearing after one listening, and did not come back even after he left the page; Safari on a Mac is the
+ // same engine. Not on an iPhone or an iPad in any browser: they all run on Safari's engine there. Not in a page opened inside an Android app.
+-// The store app shows no microphone yet: it gets one of its own, through the phone's own speech recognition (a later batch). The page's own
+-// recognition is never used inside the store app, even where the page sees one.
++// #660: the store app listens through the phone's own speech recognition (the plugin @capacitor-community/speech-recognition, in an app version
++// that has it: listenApp). The page's own recognition is never used inside the store app, even where the page sees one.
+ // Wherever there is no button, the line about the keyboard's microphone stays as it is today.
+ // What is heard goes into her field as text — the same text as a typed sentence, cut to the same length. No sound is kept, and nothing is sent by this
+ // file: the voice goes only to the speech service of the browser, as it does with the keyboard's microphone.
+@@ -12,6 +12,9 @@
+ export const QUIET_MS = 6000;         // #659b: after words, this long with no new word: he has finished (Zahi, 15.12: 3 seconds is too short)
+ export const MAX_LISTEN_MS = 30000;   // one listening is never longer than this
+ export const END_WAIT_MS = 1500;      // after she asked the browser to stop: how long she waits for it to say that it ended
++export const APP_GAP_MS = 1500;       // #660: in the app, the next listening starts no sooner than this after the last one ended (the phone must let it go)
++export const APP_LAST_MS = 800;       // #660: the phone ended a listening by itself: how long she waits for its last words
++export const SETTLE_MS = 150;         // #660: after the phone's last words, before she answers
+ 
+ export const VOICE = {
+   idle: 'לחץ על המיקרופון ודבר.',
+@@ -29,9 +32,11 @@
+ // an iPhone or an iPad (an iPad may present itself as a Mac — then it is the touch screen that tells)
+ export const appleTouch = (ua, touchPoints) => APPLE_PHONE.test(ua) || (/Macintosh/.test(ua) && touchPoints > 1);
+ 
+-// 'web' where she can listen, null where she cannot. `native` = the store app; `recognition` = the browser has a recognition object.
+-export const engineOf = ({ native, recognition, ua, touchPoints }) => {
+-  if (native || !recognition) return null;
++// 'web' or 'app' where she can listen, null where she cannot. `native` = the store app; `plugin` = this version of the app has the phone's speech
++// recognition (#660; an older version does not: no button); `recognition` = the browser has a recognition object.
++export const engineOf = ({ native, plugin, recognition, ua, touchPoints }) => {
++  if (native) return plugin ? 'app' : null;
++  if (!recognition) return null;
+   const u = String(ua || '');
+   if (appleTouch(u, Number(touchPoints) || 0) || !CHROMIUM.test(u) || IN_APP.test(u)) return null;
+   return 'web';
+@@ -110,3 +115,86 @@
+     abort: () => { if (over) return; closed = true; finish(null); },
+   };
+ };
++
++// #660 — what the phone heard so far. It hands over the whole text again each time; when, after a pause, it starts over with a new part, the part
++// before is kept: a text that is shorter than the one before (of three words or more) and does not start with the same word is a new part.
++const wordList = (text) => String(text || '').trim().split(/\s+/).filter(Boolean);
++export const nextPart = (parts, said) => {
++  const kept = (parts && parts.kept) || '', current = (parts && parts.current) || '', now = String(said || '').trim();
++  if (!now) return { kept, current };
++  const a = wordList(current), b = wordList(now);
++  if (a.length >= 3 && b.length < a.length && b[0] !== a[0]) return { kept: `${kept} ${current}`.trim(), current: now };
++  return { kept, current: now };
++};
++export const textOf = (parts) => `${(parts && parts.kept) || ''} ${(parts && parts.current) || ''}`.trim();
++
++// #660 — one listening in the store app, through the phone's own speech recognition (`Plugin` = registerPlugin('SpeechRecognition')).
++// The same promise as listenWeb: words as they are heard; she ends it (the square, QUIET_MS, FIRST_WORDS_MS, MAX_LISTEN_MS) or the phone does; end is
++// called exactly once; abort() is silent. On the first press the phone asks for speech recognition and for the microphone; a "no" is the noMic line.
++// Learned from Safari (15.12): the phone lets the microphone go only some time after a listening ended, and a listening started before that can hear
++// nothing — so the next one starts no sooner than APP_GAP_MS after the last one ended; and she stops the phone when she ends a listening.
++let lastEnd = 0;
++export const listenApp = (Plugin, { max, onWords, end }) => {
++  let over = false, closed = false, stopping = false, started = false, words = '', parts = { kept: '', current: '' };
++  const t = { begin: null, first: null, quiet: null, cap: null, wait: null, settle: null };
++  const quietly = (fn) => { try { const r = fn(); if (r && r.catch) r.catch(() => {}); } catch (e) { /* the phone has already let it go */ } };
++  const finish = (code) => {
++    if (over) return;
++    over = true;
++    Object.values(t).forEach((x) => clearTimeout(x));
++    lastEnd = Date.now();
++    if (started && !stopping) quietly(() => Plugin.stop());   // the microphone is let go
++    quietly(() => Plugin.removeAllListeners());
++    if (closed) return;
++    if (code) end('', code); else if (words) end(words, null); else end('', 'no-speech');
++  };
++  const settle = (ms) => { clearTimeout(t.settle); t.settle = setTimeout(() => finish(null), ms); };
++  const stop = () => {
++    if (over || stopping) return;
++    stopping = true;
++    clearTimeout(t.quiet); t.quiet = null;
++    if (!started) { finish(null); return; }
++    quietly(() => Plugin.stop());
++    t.wait = setTimeout(() => finish(null), END_WAIT_MS);   // a phone that never hands over its last words
++  };
++  const heard = (e) => {
++    if (over) return;
++    if (stopping) settle(SETTLE_MS);   // the phone's last words, after the end: she answers right after them
++    parts = nextPart(parts, e && Array.isArray(e.matches) ? e.matches[0] : '');
++    const now = spoken(textOf(parts), max);
++    if (!now || now === words) return;
++    words = now;
++    clearTimeout(t.first); t.first = null;
++    clearTimeout(t.quiet); t.quiet = stopping ? null : setTimeout(stop, QUIET_MS);
++    onWords(words);
++  };
++  const state = (e) => {
++    if (over || !e || e.status !== 'stopped' || stopping) return;
++    stopping = true;   // the phone ended it by itself: its last words may still come
++    clearTimeout(t.quiet); t.quiet = null;
++    settle(APP_LAST_MS);
++  };
++  const begin = async () => {
++    try {
++      const has = await Plugin.checkPermissions();
++      if (over) return;
++      if (!has || has.speechRecognition !== 'granted') {
++        const asked = await Plugin.requestPermissions();
++        if (over) return;
++        if (!asked || asked.speechRecognition !== 'granted') { finish('not-allowed'); return; }
++      }
++      await Plugin.addListener('partialResults', heard);
++      await Plugin.addListener('listeningState', state);
++      if (over) return;
++      await Plugin.start({ language: LANG, maxResults: 1, partialResults: true, popup: false });
++      started = true;
++      if (over) { quietly(() => Plugin.stop()); return; }
++      t.first = setTimeout(stop, FIRST_WORDS_MS);
++      t.cap = setTimeout(stop, MAX_LISTEN_MS);
++    } catch (e) {
++      finish(/permission|denied|not allowed/i.test(String((e && e.message) || e)) ? 'not-allowed' : 'failed');   // a microphone in use elsewhere is "failed"
++    }
++  };
++  t.begin = setTimeout(begin, Math.max(0, lastEnd + APP_GAP_MS - Date.now()));
++  return { stop, abort: () => { if (over) return; closed = true; finish(null); } };
++};
+
+$ diff -u /tmp/batch660/before/frontend/src/components/assistant/useDictation.js frontend/src/components/assistant/useDictation.js
+--- /tmp/batch660/before/frontend/src/components/assistant/useDictation.js	2026-12-16 07:08:00.464625706 +0000
++++ frontend/src/components/assistant/useDictation.js	2026-12-16 10:28:00.623022699 +0000
+@@ -1,13 +1,16 @@
+ import { useCallback, useEffect, useRef, useState } from 'react';
+-import { Capacitor } from '@capacitor/core';
+-import { engineOf, listenWeb, problemOf } from '../../utils/assistantVoice';
++import { Capacitor, registerPlugin } from '@capacitor/core';
++import { engineOf, listenApp, listenWeb, problemOf } from '../../utils/assistantVoice';
+ 
+ // #659: the microphone of Viola's window. Where she can listen (assistantVoice.engineOf) is read once, when her window opens; where she cannot, there is
+-// no button. In the store app she cannot, in this batch: nothing here touches a microphone there.
++// no button. #660: in the store app she listens through the phone's own speech recognition — only in a version of the app that has it (an older
++// version: no button, and nothing here touches it).
+ const recognitionOf = () => (typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition)) || null;
++const PhoneSpeech = registerPlugin('SpeechRecognition');
+ export const voiceEngine = () => {
+   const nav = typeof navigator !== 'undefined' ? navigator : {};
+-  return engineOf({ native: Capacitor.isNativePlatform(), recognition: !!recognitionOf(), ua: nav.userAgent, touchPoints: nav.maxTouchPoints });
++  const native = Capacitor.isNativePlatform();
++  return engineOf({ native, plugin: native && Capacitor.isPluginAvailable('SpeechRecognition'), recognition: !!recognitionOf(), ua: nav.userAgent, touchPoints: nav.maxTouchPoints });
+ };
+ 
+ // onWords(words) — what was heard so far (it goes into her field as it is heard); onDone(words) — listening ended with words: she answers them.
+@@ -26,7 +29,7 @@
+     live.current = me;
+     setProblem(null);
+     setListening(true);
+-    me.handle = listenWeb(recognitionOf(), {
++    const one = {
+       max,
+       onWords: (words) => { if (live.current === me) told.current.onWords(words); },
+       end: (words, code) => {
+@@ -35,7 +38,8 @@
+         setListening(false);
+         if (words) told.current.onDone(words); else setProblem(problemOf(code));
+       },
+-    });
++    };
++    me.handle = engine === 'app' ? listenApp(PhoneSpeech, one) : listenWeb(recognitionOf(), one);
+   }, [engine, max]);
+ 
+   const stop = useCallback(() => { const me = live.current; if (me && me.handle) me.handle.stop(); }, []);
+
+$ diff -u /tmp/batch660/before/frontend/src/utils/__tests__/assistantVoice.test.js frontend/src/utils/__tests__/assistantVoice.test.js
+--- /tmp/batch660/before/frontend/src/utils/__tests__/assistantVoice.test.js	2026-12-16 07:08:00.468625706 +0000
++++ frontend/src/utils/__tests__/assistantVoice.test.js	2026-12-16 10:28:00.638343059 +0000
+@@ -1,10 +1,11 @@
+ // Tests of #659: speaking to Viola (utils/assistantVoice.js) — where she can listen and where she cannot, one listening in a browser (with a stand-in
+ // for the browser's recognition, and the clock in the test's hands), and what she says when it ends with nothing.
++// #660: in the store app, the phone's own speech recognition (listenApp, with a stand-in for the plugin), in a version of the app that has it.
+ // #659c: only Chrome and the browsers built on it, on a computer and on Android — not Safari, not an iPhone or an iPad, not a page inside an Android app.
+ // #659b: she keeps the listening herself — the browser listens on, and she ends it (the square, six quiet seconds, the clocks), letting the microphone go.
+ // Run in the plain Node environment:
+ //   cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantVoice.test.js
+-import { engineOf, appleTouch, spoken, wordsOf, problemOf, listenWeb, VOICE, LANG, FIRST_WORDS_MS, QUIET_MS, MAX_LISTEN_MS, END_WAIT_MS } from '../assistantVoice';
++import { engineOf, appleTouch, spoken, wordsOf, problemOf, listenWeb, listenApp, nextPart, textOf, VOICE, LANG, FIRST_WORDS_MS, QUIET_MS, MAX_LISTEN_MS, END_WAIT_MS, APP_GAP_MS, APP_LAST_MS, SETTLE_MS } from '../assistantVoice';
+ 
+ const UA = {
+   safariIphone: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
+@@ -45,10 +46,13 @@
+ afterEach(() => { jest.clearAllTimers(); jest.useRealTimers(); });
+ 
+ describe('where she can listen', () => {
+-  test('the store app: nowhere in this batch — not even where the page sees a recognition object', () => {
+-    expect(engineOf({ native: true, recognition: true, ua: UA.safariIphone, touchPoints: 5 })).toBeNull();
++  test('the store app: the phone\'s own recognition, in a version that has it; an older version: no button — not even where the page sees a recognition object', () => {
++    expect(engineOf({ native: true, plugin: true, recognition: false, ua: UA.safariIphone, touchPoints: 5 })).toBe('app');
++    expect(engineOf({ native: true, plugin: true, recognition: true, ua: UA.chromeAndroid, touchPoints: 5 })).toBe('app');
++    expect(engineOf({ native: true, plugin: false, recognition: true, ua: UA.safariIphone, touchPoints: 5 })).toBeNull();
+     expect(engineOf({ native: true, recognition: false, ua: UA.chromeAndroid, touchPoints: 5 })).toBeNull();
+     expect(engineOf({ native: true, recognition: true, ua: UA.chromeAndroid, touchPoints: 5 })).toBeNull();
++    expect(engineOf({ native: false, plugin: true, recognition: false, ua: UA.chromeAndroid, touchPoints: 5 })).toBeNull();
+   });
+   test('a browser without recognition of its own: no', () => {
+     expect(web(UA.chromeAndroid, 5, false)).toBeNull();
+@@ -82,6 +86,9 @@
+   test('Hebrew, and the four clocks of one listening', () => {
+     expect([LANG, FIRST_WORDS_MS, QUIET_MS, MAX_LISTEN_MS, END_WAIT_MS]).toEqual(['he-IL', 8000, 6000, 30000, 1500]);
+   });
++  test('the clocks of the app: the gap between two listenings, the phone\'s last words, and the moment after them', () => {
++    expect([APP_GAP_MS, APP_LAST_MS, SETTLE_MS]).toEqual([1500, 800, 150]);
++  });
+ });
+ 
+ describe('what was heard, as her field gets it', () => {
+@@ -270,3 +277,134 @@
+     expect(r.ends).toEqual([['', 'failed']]);
+   });
+ });
++
++// #660 — the store app: a stand-in for the phone's speech recognition (the plugin). The test says what it hears and what it does.
++const flush = async () => { for (let k = 0; k < 8; k += 1) await Promise.resolve(); };
++const go = async (ms = 0) => { jest.advanceTimersByTime(ms); await flush(); };
++const makeApp = ({ has = 'granted', asked = 'granted', startFails = null } = {}) => {
++  const calls = []; const on = {};
++  const Plugin = {
++    checkPermissions: async () => { calls.push('check'); return { speechRecognition: has }; },
++    requestPermissions: async () => { calls.push('ask'); return { speechRecognition: asked }; },
++    addListener: async (name, fn) => { on[name] = fn; return { remove: async () => {} }; },
++    removeAllListeners: async () => { calls.push('removeAll'); delete on.partialResults; delete on.listeningState; },
++    start: async (options) => { calls.push(['start', options]); if (startFails) throw new Error(startFails); },
++    stop: async () => { calls.push('stop'); },
++  };
++  return { Plugin, calls, on, say: (text) => on.partialResults && on.partialResults({ matches: [text] }), state: (status) => on.listeningState && on.listeningState({ status }) };
++};
++let clock = 1e9;
++const listen = async (app, r) => { const h = listenApp(app.Plugin, r.opts); await go(APP_GAP_MS); return h; };   // past the gap after the listening before it
++
++describe('one listening in the store app', () => {
++  beforeEach(() => { clock += 10 * 60 * 1000; jest.setSystemTime(clock); });
++  test('Hebrew, one result, words as they are heard, no window of the phone; the square: the phone is stopped, and its last words are answered', async () => {
++    const app = makeApp(); const r = recorder();
++    const h = await listen(app, r);
++    expect(app.calls).toEqual(['check', ['start', { language: 'he-IL', maxResults: 1, partialResults: true, popup: false }]]);
++    app.say('נזילה'); app.say('נזילה מתחת לכיור');
++    expect(r.words).toEqual(['נזילה', 'נזילה מתחת לכיור']);
++    h.stop(); h.stop();
++    expect(app.calls.filter((c) => c === 'stop')).toHaveLength(1);
++    app.state('stopped'); app.say('נזילה מתחת לכיור במטבח');
++    await go(SETTLE_MS - 1); expect(r.ends).toEqual([]);
++    await go(1); expect(r.ends).toEqual([['נזילה מתחת לכיור במטבח', null]]);
++    expect(app.calls.slice(-1)).toEqual(['removeAll']);
++    expect(app.calls.filter((c) => c === 'stop')).toHaveLength(1);
++  });
++  test('the first press: the phone asks; a "no" is the noMic line, and the phone is never started', async () => {
++    const app = makeApp({ has: 'prompt', asked: 'denied' }); const r = recorder();
++    await listen(app, r);
++    expect(app.calls).toEqual(['check', 'ask', 'removeAll']);
++    expect(r.ends).toEqual([['', 'not-allowed']]);
++    expect(problemOf(r.ends[0][1])).toBe(VOICE.noMic);
++  });
++  test('the first press: a "yes" — and she listens', async () => {
++    const app = makeApp({ has: 'prompt', asked: 'granted' }); const r = recorder();
++    await listen(app, r);
++    expect(app.calls.slice(0, 2)).toEqual(['check', 'ask']);
++    expect(app.calls[2][0]).toBe('start');
++  });
++  test('the phone refuses to start: a refused microphone or a missing permission is the noMic line; anything else — a microphone in use elsewhere too — is "failed"', async () => {
++    for (const [said, code] of [['User denied access to microphone', 'not-allowed'], ['Missing permission', 'not-allowed'], ['Ongoing speech recognition', 'failed'], ['Microphone is already in use by another application.', 'failed']]) {
++      const a = makeApp({ startFails: said }); const ra = recorder();
++      await listen(a, ra); expect(ra.ends).toEqual([['', code]]);
++    }
++  });
++  test('the square while the phone is still starting: it ends at once, and once — even when the start then fails', async () => {
++    let fail; const app = makeApp(); const r = recorder();
++    app.Plugin.start = () => new Promise((res, rej) => { fail = rej; });
++    const h = await listen(app, r); h.stop();
++    expect(r.ends).toEqual([['', 'no-speech']]);
++    fail(new Error('Ongoing speech recognition')); await flush();
++    expect(r.ends).toEqual([['', 'no-speech']]);
++  });
++  test('six seconds with no new word: she stops the phone by herself; a new word starts the six seconds again, the same words again do not', async () => {
++    const app = makeApp(); const r = recorder();
++    await listen(app, r);
++    app.say('נזילה'); await go(QUIET_MS - 1);
++    app.say('נזילה בכיור'); await go(QUIET_MS - 1);
++    app.say('נזילה בכיור'); expect(app.calls).not.toContain('stop');
++    await go(1); expect(app.calls).toContain('stop');
++    await go(END_WAIT_MS); expect(r.ends).toEqual([['נזילה בכיור', null]]);
++  });
++  test('the phone ended it by itself (a pause on Android): she waits for its last words, then answers; with none — what was heard', async () => {
++    const a = makeApp(); const ra = recorder();
++    await listen(a, ra); a.say('בניין 9'); a.state('stopped');
++    await go(APP_LAST_MS - 1); expect(ra.ends).toEqual([]);
++    a.say('בניין 9 דירה 3'); await go(SETTLE_MS); expect(ra.ends).toEqual([['בניין 9 דירה 3', null]]);
++    expect(a.calls).not.toContain('stop');
++    const b = makeApp(); const rb = recorder();
++    await listen(b, rb); b.say('בניין 9'); b.state('stopped');
++    await go(APP_LAST_MS); expect(rb.ends).toEqual([['בניין 9', null]]);
++  });
++  test('the square with a phone that never hands over its last words: she answers after END_WAIT_MS', async () => {
++    const app = makeApp(); const r = recorder();
++    const h = await listen(app, r); app.say('כיור'); h.stop();
++    await go(END_WAIT_MS - 1); expect(r.ends).toEqual([]);
++    await go(1); expect(r.ends).toEqual([['כיור', null]]);
++  });
++  test('nothing heard for eight seconds: she stops — "no-speech"; one listening is never longer than thirty seconds', async () => {
++    const a = makeApp(); const ra = recorder();
++    await listen(a, ra); await go(FIRST_WORDS_MS); expect(a.calls).toContain('stop');
++    await go(END_WAIT_MS); expect(ra.ends).toEqual([['', 'no-speech']]);
++    const b = makeApp(); const rb = recorder();
++    await listen(b, rb);
++    for (let k = 1; k <= 6; k += 1) { b.say('מילה '.repeat(k).trim()); await go(5000 - (k === 6 ? 1 : 0)); }
++    expect(b.calls).not.toContain('stop');
++    await go(1); expect(b.calls).toContain('stop');
++  });
++  test('her window closed while she listens: the phone is stopped, nothing is answered, nothing is said', async () => {
++    const app = makeApp(); const r = recorder();
++    const h = await listen(app, r); app.say('נזילה'); h.abort(); app.say('נזילה בדירה');
++    expect(app.calls.slice(-2)).toEqual(['stop', 'removeAll']);
++    expect(r.ends).toEqual([]); expect(r.words).toEqual(['נזילה']);
++    await go(MAX_LISTEN_MS); expect(jest.getTimerCount()).toBe(0);
++  });
++  test('her window closed while the phone checks the permission: it does not ask, and the phone is never started', async () => {
++    let answer; const app = makeApp({ has: 'prompt' }); const r = recorder();
++    app.Plugin.checkPermissions = () => new Promise((res) => { answer = res; });
++    const h = listenApp(app.Plugin, r.opts); await go(APP_GAP_MS);
++    h.abort(); answer({ speechRecognition: 'prompt' }); await flush();
++    expect(app.calls).not.toContain('ask');
++    expect(app.calls.some((c) => Array.isArray(c) && c[0] === 'start')).toBe(false);
++    expect(r.ends).toEqual([]);
++  });
++  test('the next listening starts no sooner than APP_GAP_MS after the last one ended', async () => {
++    const app = makeApp(); const r = recorder();
++    const h = await listen(app, r); app.say('כיור'); h.abort();
++    const next = makeApp(); const r2 = recorder();
++    listenApp(next.Plugin, r2.opts);
++    await go(APP_GAP_MS - 1); expect(next.calls).toEqual([]);
++    await go(1); expect(next.calls[0]).toBe('check');
++  });
++  test('after a pause the phone may start over with a new part: the part before is kept', () => {
++    let p = { kept: '', current: '' };
++    for (const said of ['תפתחי', 'תפתחי ליקוי', 'תפתחי ליקוי בבניין 4', 'דירה', 'דירה 2 אינסטלציה']) p = nextPart(p, said);
++    expect(textOf(p)).toBe('תפתחי ליקוי בבניין 4 דירה 2 אינסטלציה');
++    expect(textOf(nextPart({ kept: '', current: 'תפתחי ליקוי' }, 'תפתח ליקוי'))).toBe('תפתח ליקוי');
++    expect(textOf(nextPart({ kept: '', current: 'נזילה מתחת לכיור' }, 'נזילה'))).toBe('נזילה');
++    expect(textOf(nextPart({ kept: 'א', current: 'ב' }, ''))).toBe('א ב');
++    expect(textOf(nextPart(null, 'כיור'))).toBe('כיור');
++  });
++});
+
+$ diff -u /tmp/batch660/before/frontend/package.json frontend/package.json
+--- /tmp/batch660/before/frontend/package.json	2026-09-10 08:05:55.452153659 +0000
++++ frontend/package.json	2026-12-16 10:28:00.653681838 +0000
+@@ -5,6 +5,7 @@
+   "dependencies": {
+     "@capacitor-community/apple-sign-in": "^7.0.0",
+     "@capacitor-community/contacts": "^7.2.0",
++    "@capacitor-community/speech-recognition": "7.0.1",
+     "@capacitor/android": "^7.6.1",
+     "@capacitor/app": "^7",
+     "@capacitor/camera": "^7.0.5",
+
+$ diff -u /tmp/batch660/before/frontend/ios/App/App/Info.plist frontend/ios/App/App/Info.plist
+--- /tmp/batch660/before/frontend/ios/App/App/Info.plist	2026-05-18 18:54:28.618488806 +0000
++++ frontend/ios/App/App/Info.plist	2026-12-16 10:28:00.669519370 +0000
+@@ -53,6 +53,10 @@
+         <string>BrikOps שומר תמונות ליקויים בגלריה שלך לשמירה מקומית ותיעוד.</string>
+         <key>NSContactsUsageDescription</key>
+         <string>BrikOps מציג בורר אנשי קשר מקומי כדי לאפשר לך להזמין חברי צוות וקבלנים במהירות בלי להקליד מספר ידנית. אנו לא מעלים את ספר אנשי הקשר שלך לשרת — מספר הטלפון שבחרת נשמר רק על המכשיר שלך עד שתשלח את ההזמנה.</string>
++        <key>NSMicrophoneUsageDescription</key>
++        <string>BrikOps משתמש במיקרופון כדי שתוכל לדבר אל ויולה, העוזרת של האפליקציה, במקום להקליד.</string>
++        <key>NSSpeechRecognitionUsageDescription</key>
++        <string>BrikOps משתמש בזיהוי הדיבור של הטלפון כדי להפוך את מה שאמרת לויולה לטקסט. ההקלטה לא נשמרת ב-BrikOps.</string>
+         <key>CFBundleURLTypes</key>
+         <array>
+                 <dict>
+
+$ diff -u /tmp/batch660/before/frontend/ios/App/App.xcodeproj/project.pbxproj frontend/ios/App/App.xcodeproj/project.pbxproj
+--- /tmp/batch660/before/frontend/ios/App/App.xcodeproj/project.pbxproj	2026-07-21 10:35:20.829671155 +0000
++++ frontend/ios/App/App.xcodeproj/project.pbxproj	2026-12-16 10:28:00.686761469 +0000
+@@ -351,12 +351,12 @@
+                                 ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+                                 CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
+                                 CODE_SIGN_STYLE = Automatic;
+-                                CURRENT_PROJECT_VERSION = 14;
++                                CURRENT_PROJECT_VERSION = 15;
+                                 DEVELOPMENT_TEAM = 8FV5CZ886X;
+                                 INFOPLIST_FILE = App/Info.plist;
+                                 IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+                                 LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+-                                MARKETING_VERSION = 1.0.16;
++                                MARKETING_VERSION = 1.0.17;
+                                 OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
+                                 PRODUCT_BUNDLE_IDENTIFIER = com.brikops.app;
+                                 PRODUCT_NAME = "$(TARGET_NAME)";
+@@ -373,12 +373,12 @@
+                                 ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+                                 CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
+                                 CODE_SIGN_STYLE = Automatic;
+-                                CURRENT_PROJECT_VERSION = 14;
++                                CURRENT_PROJECT_VERSION = 15;
+                                 DEVELOPMENT_TEAM = 8FV5CZ886X;
+                                 INFOPLIST_FILE = App/Info.plist;
+                                 IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+                                 LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+-                                MARKETING_VERSION = 1.0.16;
++                                MARKETING_VERSION = 1.0.17;
+                                 PRODUCT_BUNDLE_IDENTIFIER = com.brikops.app;
+                                 PRODUCT_NAME = "$(TARGET_NAME)";
+                                 SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
+
+$ diff -u /tmp/batch660/before/frontend/ios/App/Podfile frontend/ios/App/Podfile
+--- /tmp/batch660/before/frontend/ios/App/Podfile	2026-05-18 18:54:28.619488805 +0000
++++ frontend/ios/App/Podfile	2026-12-16 10:28:00.701253809 +0000
+@@ -13,6 +13,7 @@
+   pod 'CapacitorCordova', :path => '../../node_modules/@capacitor/ios'
+   pod 'CapacitorCommunityAppleSignIn', :path => '../../node_modules/@capacitor-community/apple-sign-in'
+   pod 'CapacitorCommunityContacts', :path => '../../node_modules/@capacitor-community/contacts'
++  pod 'CapacitorCommunitySpeechRecognition', :path => '../../node_modules/@capacitor-community/speech-recognition'
+   pod 'CapacitorApp', :path => '../../node_modules/@capacitor/app'
+   pod 'CapacitorCamera', :path => '../../node_modules/@capacitor/camera'
+   pod 'CapacitorFilesystem', :path => '../../node_modules/@capacitor/filesystem'
+
+$ diff -u /tmp/batch660/before/frontend/android/app/build.gradle frontend/android/app/build.gradle
+--- /tmp/batch660/before/frontend/android/app/build.gradle	2026-08-05 08:15:11.750176972 +0000
++++ frontend/android/app/build.gradle	2026-12-16 10:28:00.713390389 +0000
+@@ -8,8 +8,8 @@
+         applicationId "com.brikops.app"
+         minSdkVersion rootProject.ext.minSdkVersion
+         targetSdkVersion rootProject.ext.targetSdkVersion
+-        versionCode 25
+-        versionName "1.0.25"
++        versionCode 26
++        versionName "1.0.26"
+         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+         aaptOptions {
+              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+
+$ diff -u /tmp/batch660/before/frontend/android/capacitor.settings.gradle frontend/android/capacitor.settings.gradle
+--- /tmp/batch660/before/frontend/android/capacitor.settings.gradle	2026-05-19 06:19:32.419064485 +0000
++++ frontend/android/capacitor.settings.gradle	2026-12-16 10:28:00.733193911 +0000
+@@ -8,6 +8,9 @@
+ include ':capacitor-community-contacts'
+ project(':capacitor-community-contacts').projectDir = new File('../node_modules/@capacitor-community/contacts/android')
+ 
++include ':capacitor-community-speech-recognition'
++project(':capacitor-community-speech-recognition').projectDir = new File('../node_modules/@capacitor-community/speech-recognition/android')
++
+ include ':capacitor-app'
+ project(':capacitor-app').projectDir = new File('../node_modules/@capacitor/app/android')
+ 
+
+$ diff -u /tmp/batch660/before/frontend/android/app/capacitor.build.gradle frontend/android/app/capacitor.build.gradle
+--- /tmp/batch660/before/frontend/android/app/capacitor.build.gradle	2026-05-19 06:19:32.420064484 +0000
++++ frontend/android/app/capacitor.build.gradle	2026-12-16 10:28:00.745390389 +0000
+@@ -11,6 +11,7 @@
+ dependencies {
+     implementation project(':capacitor-community-apple-sign-in')
+     implementation project(':capacitor-community-contacts')
++    implementation project(':capacitor-community-speech-recognition')
+     implementation project(':capacitor-app')
+     implementation project(':capacitor-camera')
+     implementation project(':capacitor-filesystem')
+
+$ diff -u /tmp/batch660/before/frontend/yarn.lock frontend/yarn.lock
+--- /tmp/batch660/before/frontend/yarn.lock	2026-09-10 08:05:55.564153659 +0000
++++ frontend/yarn.lock	2026-12-16 10:28:00.934860546 +0000
+@@ -1115,6 +1115,11 @@
+   resolved "https://registry.yarnpkg.com/@capacitor-community/contacts/-/contacts-7.2.0.tgz#f9ff00e237c52c3ca6a6ea7fe5dc87c2b0f6875d"
+   integrity sha512-s/DVHuhMYbIbkSCuZyx6+ZDIho2wuUdtcb+cre4igo5Fz26lkBlayRSo+tBBfJsYxLlrQX21Jy8rMmUCdz2GTQ==
+ 
++"@capacitor-community/speech-recognition@7.0.1":
++  version "7.0.1"
++  resolved "https://registry.yarnpkg.com/@capacitor-community/speech-recognition/-/speech-recognition-7.0.1.tgz#218e1c3bd8f7181312c9ce3af57fcdae7ede8e89"
++  integrity sha512-ykpBZziR575X0eURO5vXaD9gVrXXC/7Ra2qql/2KP6/jxWOqAFuw4eKjSPjwdAgGE6a/Z+v8FJm4SVh57MVwDA==
++
+ "@capacitor/android@^7.6.1":
+   version "7.6.1"
+   resolved "https://registry.npmjs.org/@capacitor/android/-/android-7.6.1.tgz"
+
+The output of S1:
+$ python3 /tmp/batch660/lock.py
+frontend/yarn.lock: b9f0af957d8aef5320d1588afe95aa38 -> bd23fe08eb46a3bfd35581b1a980b9f2 492825 bytes 11850 lines
+
+================================================================================
+V2  LINES ADDED / REMOVED (no git; counted from diff)
+================================================================================
+  frontend/src/utils/assistantVoice.js                    +93/-5   (112 -> 200 lines)
+  frontend/src/components/assistant/useDictation.js       +10/-6   (51 -> 55 lines)
+  frontend/src/utils/__tests__/assistantVoice.test.js     +141/-3   (272 -> 410 lines)
+  frontend/package.json                                   +1/-0   (115 -> 116 lines)
+  frontend/ios/App/App/Info.plist                         +4/-0   (70 -> 74 lines)
+  frontend/ios/App/App.xcodeproj/project.pbxproj          +4/-4   (414 -> 414 lines)
+  frontend/ios/App/Podfile                                +1/-0   (34 -> 35 lines)
+  frontend/android/app/build.gradle                       +2/-2   (61 -> 61 lines)
+  frontend/android/capacitor.settings.gradle              +3/-0   (36 -> 39 lines)
+  frontend/android/app/capacitor.build.gradle             +1/-0   (29 -> 30 lines)
+  frontend/yarn.lock                                      +5/-0   (11845 -> 11850 lines)
+-> all eleven equal the expected values.
+
+================================================================================
+V3  WHAT WAS RUN
+================================================================================
+== T1
+8ad479a459ad04f50d0b24a7c193a3de  frontend/src/utils/assistantVoice.js
+1b95392058ce65a19fe6e4384d9ec276  frontend/src/components/assistant/useDictation.js
+4cc082e3bb59c5d2b65975a1381dc319  frontend/src/utils/__tests__/assistantVoice.test.js
+0b462ba1174c56819a107820aba82f74  frontend/package.json
+eb93fdb5e702be27257de3f894a30256  frontend/ios/App/App/Info.plist
+c8798e733b444ca3936e2bbbc3a37404  frontend/ios/App/App.xcodeproj/project.pbxproj
+76bc35863521f3e9aa54ab2beb0947bb  frontend/ios/App/Podfile
+73bed8c0ba126bea36000f3331df7510  frontend/android/app/build.gradle
+8e0cc75b55cf2a71b63124e3f4daa3cc  frontend/android/capacitor.settings.gradle
+d63483c35dd170c4de2caca7ff613b67  frontend/android/app/capacitor.build.gradle
+bd23fe08eb46a3bfd35581b1a980b9f2  frontend/yarn.lock
+f3004167283a95bb6d1ae3fb03700474  frontend/src/components/assistant/AssistantVoiceField.jsx
+68018646bd40f267f24e8c737fc7b6ce  frontend/src/components/assistant/AssistantSheet.jsx
+cca59bd10a64353f375e4421d9ca0809  frontend/src/utils/assistantGo.js
+267bf6ab4aa5e330571dc1f56a9f0edb  frontend/src/index.css
+e3a7a6c4c818cbefd0d1fa588de62aae  frontend/tailwind.config.js
+c4f521d1c54a47a2096488c990ddb82f  frontend/capacitor.config.json
+6b3353d433546c057c8ebc51c079bc9f  frontend/android/app/src/main/AndroidManifest.xml
+1e733875fba0c3b8587387797ec09c45  .github/workflows/deploy-frontend-capgo.yml
+== T2
+   200 frontend/src/utils/assistantVoice.js
+    55 frontend/src/components/assistant/useDictation.js
+   410 frontend/src/utils/__tests__/assistantVoice.test.js
+   116 frontend/package.json
+    74 frontend/ios/App/App/Info.plist
+   414 frontend/ios/App/App.xcodeproj/project.pbxproj
+    35 frontend/ios/App/Podfile
+    61 frontend/android/app/build.gradle
+    39 frontend/android/capacitor.settings.gradle
+    30 frontend/android/app/capacitor.build.gradle
+ 11850 frontend/yarn.lock
+ 13284 total
+== T3
+$ grep -n 'speech-recognition' frontend/package.json frontend/ios/App/Podfile frontend/android/capacitor.settings.gradle frontend/android/app/capacitor.build.gradle
+frontend/package.json:8:    "@capacitor-community/speech-recognition": "7.0.1",
+frontend/ios/App/Podfile:16:  pod 'CapacitorCommunitySpeechRecognition', :path => '../../node_modules/@capacitor-community/speech-recognition'
+frontend/android/capacitor.settings.gradle:11:include ':capacitor-community-speech-recognition'
+frontend/android/capacitor.settings.gradle:12:project(':capacitor-community-speech-recognition').projectDir = new File('../node_modules/@capacitor-community/speech-recognition/android')
+frontend/android/app/capacitor.build.gradle:14:    implementation project(':capacitor-community-speech-recognition')
+$ grep -c '@capacitor-community/speech-recognition@7.0.1' frontend/yarn.lock
+1
+$ grep -n 'UsageDescription' frontend/ios/App/App/Info.plist
+48:        <key>NSCameraUsageDescription</key>
+50:        <key>NSPhotoLibraryUsageDescription</key>
+52:        <key>NSPhotoLibraryAddUsageDescription</key>
+54:        <key>NSContactsUsageDescription</key>
+56:        <key>NSMicrophoneUsageDescription</key>
+58:        <key>NSSpeechRecognitionUsageDescription</key>
+$ grep -n 'MARKETING_VERSION\|CURRENT_PROJECT_VERSION' frontend/ios/App/App.xcodeproj/project.pbxproj
+354:                                CURRENT_PROJECT_VERSION = 15;
+359:                                MARKETING_VERSION = 1.0.17;
+376:                                CURRENT_PROJECT_VERSION = 15;
+381:                                MARKETING_VERSION = 1.0.17;
+$ grep -n 'versionCode\|versionName' frontend/android/app/build.gradle
+11:        versionCode 26
+12:        versionName "1.0.26"
+$ grep -rn "^const [A-Za-z]* = registerPlugin('SpeechRecognition');" frontend/src
+frontend/src/components/assistant/useDictation.js:9:const PhoneSpeech = registerPlugin('SpeechRecognition');
+$ grep -rn "from '@capacitor-community/speech-recognition'" frontend/src | wc -l
+0
+$ grep -cE forbidden-APIs assistantVoice.js useDictation.js
+frontend/src/utils/assistantVoice.js:0
+frontend/src/components/assistant/useDictation.js:0
+(exit 1)
+== note 3
+$ grep -c 'replit.local' frontend/yarn.lock
+0
+(exit 1)
+-> T1: all 19 equal the expected values. T2: as expected. T3: all eight as written. replit.local in yarn.lock: 0.
+
+== T4
+$ cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistant
+Test Suites: 13 passed, 13 total
+Tests:       743 passed, 743 total
+
+== T5
+$ cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch660/verified-build npm run build
+Compiled successfully.
+warnings in the build output: 0
+$ find /tmp/batch660/verified-build -type f | wc -l
+350
+$ ls /tmp/batch660/verified-build/static/js/ | grep '^main.*js$'
+main.58f28182.js
+$ ls /tmp/batch660/verified-build/static/css/
+main.867bd95e.css
+-> CSS name equals the one of the last batches (main.867bd95e.css).
+Browser / phone: not run — local harness. No microphone was asked for.
+
+== T6  files created or edited in this run
+  frontend/src/utils/assistantVoice.js
+  frontend/src/components/assistant/useDictation.js
+  frontend/src/utils/__tests__/assistantVoice.test.js
+  frontend/package.json
+  frontend/ios/App/App/Info.plist
+  frontend/ios/App/App.xcodeproj/project.pbxproj
+  frontend/ios/App/Podfile
+  frontend/android/app/build.gradle
+  frontend/android/capacitor.settings.gradle
+  frontend/android/app/capacitor.build.gradle
+  frontend/yarn.lock
+  attached_assets/batch660-review-section.txt   (this section)
+  plus scratch under /tmp/batch660
+Checked by md5 lists before/after:
+  backend (without __pycache__): 1437 files — unchanged
+  frontend/src: 350 -> 350 files; changed: frontend/src/components/assistant/useDictation.js frontend/src/utils/assistantVoice.js frontend/src/utils/__tests__/assistantVoice.test.js 
+  frontend/ios, frontend/android, frontend/public: 729 files; changed: frontend/android/app/build.gradle frontend/android/app/capacitor.build.gradle frontend/android/capacitor.settings.gradle frontend/ios/App/App/Info.plist frontend/ios/App/App.xcodeproj/project.pbxproj frontend/ios/App/Podfile 
+  node_modules: unchanged (listing to depth 2 identical before/after; no install was run; @capacitor-community holds: apple-sign-in contacts )
+  frontend/package-lock.json: OK
+  review.txt sha256: review.txt: OK
+
+================================================================================
+V4  (nothing to answer)
+================================================================================
+
+================================================================================
+V5
+================================================================================
+ROLLBACK: put back the 11 files from /tmp/batch660/before/ (as in d50f39f).
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
