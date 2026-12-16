@@ -34380,3 +34380,227 @@ V5
 ================================================================================
 ROLLBACK: put back the 2 files from /tmp/batch659b/before/ (as in e2cd59c).
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#659c (15.12) — Viola's microphone only where it holds up: Chrome on a computer and on Android
+Replit review section. No git, no deploy, review.txt untouched.
+
+================================================================================
+STEP 0 (before any edit; read-only)
+================================================================================
+$ wc -c review.txt
+2077487 review.txt   (expected 2077487)
+
+The spec file as it arrived:
+$ wc -c / md5sum
+42864 attached_assets/Pasted--659c-Viola-s-microphone-only-where-it-holds-up-Chrome-_1797402096152.txt
+c4ce98f50f4821621a8a13321a7b7d0e  attached_assets/Pasted--659c-Viola-s-microphone-only-where-it-holds-up-Chrome-_1797402096152.txt
+CR characters: 0 — the paste arrived with LF line endings (no CRLF), with a final newline.
+So the as-arrived pair equals the as-written pair (42864 bytes, md5 c4ce98f50f4821621a8a13321a7b7d0e); no CRLF->LF reading was needed.
+The last three lines:
+--------------------------------------------------------------------------------
+END OF SPEC #659c
+--------------------------------------------------------------------------------
+
+md5sum of the 9 files (before):
+8baabf0599cc0f0a2c46e6c1e913561a  frontend/src/utils/assistantVoice.js
+bca80ef706e2fabb158daf1914e332fb  frontend/src/utils/__tests__/assistantVoice.test.js
+992456ddec8c1426ba26d6264cb5c524  frontend/src/components/assistant/useDictation.js
+f3004167283a95bb6d1ae3fb03700474  frontend/src/components/assistant/AssistantVoiceField.jsx
+68018646bd40f267f24e8c737fc7b6ce  frontend/src/components/assistant/AssistantSheet.jsx
+cca59bd10a64353f375e4421d9ca0809  frontend/src/utils/assistantGo.js
+267bf6ab4aa5e330571dc1f56a9f0edb  frontend/src/index.css
+d01d89c23d5a2221e92b51bc71444385  frontend/package.json
+e3a7a6c4c818cbefd0d1fa588de62aae  frontend/tailwind.config.js
+-> all 9 equal the CONTEXT values.
+$ find frontend/src -type f | wc -l
+350
+$ grep -c 'CHROMIUM' frontend/src/utils/assistantVoice.js
+0   (exit 1)
+Copies of the 2 files that change kept under /tmp/batch659c/before/ (cp -p).
+
+Extraction by script (/tmp/batch659c/extract.py) to /tmp/batch659c/new/, checked there, then copied into place:
+  F1 assistantVoice.js       spec lines 169–280  112 lines  7386 bytes  md5 bf6ffbd16e616d7f1120d2f3ea486981  (CR 0, tabs 0, trailing spaces 0, invisible 0)
+  F2 assistantVoice.test.js  spec lines 285–556  272 lines  18624 bytes md5 d4349319ce85c525f1a530ca3ffb7ea9  (CR 0, tabs 0, trailing spaces 0, invisible 0)
+
+================================================================================
+V1  THE CODE
+================================================================================
+$ diff -u /tmp/batch659c/before/assistantVoice.js frontend/src/utils/assistantVoice.js
+--- /tmp/batch659c/before/assistantVoice.js	2026-12-15 18:00:12.298454795 +0000
++++ frontend/src/utils/assistantVoice.js	2026-12-16 06:43:13.938901464 +0000
+@@ -1,9 +1,9 @@
+ // Speaking to Viola (#659) — the part with no React and no device of its own: where she can listen, how one listening runs, and what she says.
+-// This batch listens in ONE kind of place: a browser that has speech recognition of its own — Safari on an iPhone or an iPad, Chrome on Android and
+-// on a computer. The store app shows no microphone yet: there it is the app itself that must ask the phone for the microphone, and that comes with an
+-// app version of its own (a later batch). The page's own recognition is never used inside the store app, even where the page sees one.
+-// On an iPhone or an iPad only Safari itself can listen: the other browsers there (Chrome, Firefox, Edge, the Google app, a page opened inside another
+-// app) show the same recognition object and are then refused the phone's speech service. They get no button.
++// #659c: it listens in ONE kind of place: Chrome — and the browsers built on it (Edge, Samsung Internet) — on a computer and on Android. Not Safari: on
++// Zahi's iPad (15.12) Safari's recognition stopped hearing after one listening, and did not come back even after he left the page; Safari on a Mac is the
++// same engine. Not on an iPhone or an iPad in any browser: they all run on Safari's engine there. Not in a page opened inside an Android app.
++// The store app shows no microphone yet: it gets one of its own, through the phone's own speech recognition (a later batch). The page's own
++// recognition is never used inside the store app, even where the page sees one.
+ // Wherever there is no button, the line about the keyboard's microphone stays as it is today.
+ // What is heard goes into her field as text — the same text as a typed sentence, cut to the same length. No sound is kept, and nothing is sent by this
+ // file: the voice goes only to the speech service of the browser, as it does with the keyboard's microphone.
+@@ -24,7 +24,8 @@
+ };
+ 
+ const APPLE_PHONE = /iPad|iPhone|iPod/;
+-const OTHER_BROWSER = /CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|GSA\/|DuckDuckGo|YaBrowser|FBAN|FBAV|Instagram/;
++const CHROMIUM = /Chrom(?:e|ium)\/\d/;   // Chrome, and the browsers built on it
++const IN_APP = /; wv\)/;                 // a page opened inside an Android app
+ // an iPhone or an iPad (an iPad may present itself as a Mac — then it is the touch screen that tells)
+ export const appleTouch = (ua, touchPoints) => APPLE_PHONE.test(ua) || (/Macintosh/.test(ua) && touchPoints > 1);
+ 
+@@ -32,7 +33,7 @@
+ export const engineOf = ({ native, recognition, ua, touchPoints }) => {
+   if (native || !recognition) return null;
+   const u = String(ua || '');
+-  if (appleTouch(u, Number(touchPoints) || 0) && (OTHER_BROWSER.test(u) || !/Version\/\S/.test(u) || !/Safari\/\S/.test(u))) return null;
++  if (appleTouch(u, Number(touchPoints) || 0) || !CHROMIUM.test(u) || IN_APP.test(u)) return null;
+   return 'web';
+ };
+ 
+
+$ diff -u /tmp/batch659c/before/assistantVoice.test.js frontend/src/utils/__tests__/assistantVoice.test.js
+--- /tmp/batch659c/before/assistantVoice.test.js	2026-12-15 18:00:12.312682520 +0000
++++ frontend/src/utils/__tests__/assistantVoice.test.js	2026-12-16 06:43:13.956427439 +0000
+@@ -1,5 +1,6 @@
+ // Tests of #659: speaking to Viola (utils/assistantVoice.js) — where she can listen and where she cannot, one listening in a browser (with a stand-in
+ // for the browser's recognition, and the clock in the test's hands), and what she says when it ends with nothing.
++// #659c: only Chrome and the browsers built on it, on a computer and on Android — not Safari, not an iPhone or an iPad, not a page inside an Android app.
+ // #659b: she keeps the listening herself — the browser listens on, and she ends it (the square, six quiet seconds, the clocks), letting the microphone go.
+ // Run in the plain Node environment:
+ //   cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantVoice.test.js
+@@ -18,6 +19,9 @@
+   chromeAndroid: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
+   chromeWindows: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+   chromeMac: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
++  edgeWindows: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Edg/120.0.2210.91',
++  insideAnAppAndroid: 'Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/UQ1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.6099.230 Mobile Safari/537.36',
++  chromeNamedIpad: 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile/15E148 Safari/604.1',
+ };
+ const web = (ua, touchPoints = 0, recognition = true) => engineOf({ native: false, recognition, ua, touchPoints });
+ 
+@@ -44,25 +48,30 @@
+   test('the store app: nowhere in this batch — not even where the page sees a recognition object', () => {
+     expect(engineOf({ native: true, recognition: true, ua: UA.safariIphone, touchPoints: 5 })).toBeNull();
+     expect(engineOf({ native: true, recognition: false, ua: UA.chromeAndroid, touchPoints: 5 })).toBeNull();
++    expect(engineOf({ native: true, recognition: true, ua: UA.chromeAndroid, touchPoints: 5 })).toBeNull();
+   });
+   test('a browser without recognition of its own: no', () => {
+     expect(web(UA.chromeAndroid, 5, false)).toBeNull();
+     expect(web(UA.safariIphone, 5, false)).toBeNull();
+     expect(engineOf({})).toBeNull();
+   });
+-  test('Safari on an iPhone and on an iPad — also an iPad that presents itself as a Mac: yes', () => {
+-    expect(web(UA.safariIphone, 5)).toBe('web');
+-    expect(web(UA.safariIpad, 5)).toBe('web');
+-    expect(web(UA.safariIpadAsMac, 5)).toBe('web');
++  test('Safari — on an iPhone, on an iPad (also one that presents itself as a Mac) and on a Mac: no (#659c: it stopped hearing after one listening)', () => {
++    expect(web(UA.safariIphone, 5)).toBeNull();
++    expect(web(UA.safariIpad, 5)).toBeNull();
++    expect(web(UA.safariIpadAsMac, 5)).toBeNull();
++    expect(web(UA.safariIpadAsMac, 0)).toBeNull();
+   });
+-  test('every other browser on an iPhone or an iPad, and a page inside another app there: no button', () => {
+-    for (const ua of [UA.chromeIphone, UA.firefoxIphone, UA.edgeIphone, UA.googleAppIphone, UA.insideAnAppIphone, UA.instagramIphone]) expect(web(ua, 5)).toBeNull();
++  test('every other browser on an iPhone or an iPad, a page inside another app there, and one there that calls itself Chrome: no button', () => {
++    for (const ua of [UA.chromeIphone, UA.firefoxIphone, UA.edgeIphone, UA.googleAppIphone, UA.insideAnAppIphone, UA.instagramIphone, UA.chromeNamedIpad]) expect(web(ua, 5)).toBeNull();
+   });
+-  test('Chrome on Android and on a computer, Safari on a Mac: yes', () => {
++  test('Chrome on Android and on a computer, and Edge: yes', () => {
+     expect(web(UA.chromeAndroid, 5)).toBe('web');
+     expect(web(UA.chromeWindows)).toBe('web');
+     expect(web(UA.chromeMac)).toBe('web');
+-    expect(web(UA.safariIpadAsMac, 0)).toBe('web');
++    expect(web(UA.edgeWindows)).toBe('web');
++  });
++  test('a page opened inside an Android app: no', () => {
++    expect(web(UA.insideAnAppAndroid, 5)).toBeNull();
+   });
+   test('what counts as an iPhone or an iPad', () => {
+     expect(appleTouch(UA.safariIphone, 5)).toBe(true);
+
+================================================================================
+V2  LINES ADDED / REMOVED (no git; counted from diff)
+================================================================================
+  assistantVoice.js        +8/-7   (111 -> 112 lines)   expected +8/-7
+  assistantVoice.test.js   +17/-8   (263 -> 272 lines)  expected +17/-8
+
+================================================================================
+V3  WHAT WAS RUN
+================================================================================
+== T1
+bf6ffbd16e616d7f1120d2f3ea486981  frontend/src/utils/assistantVoice.js
+d4349319ce85c525f1a530ca3ffb7ea9  frontend/src/utils/__tests__/assistantVoice.test.js
+992456ddec8c1426ba26d6264cb5c524  frontend/src/components/assistant/useDictation.js
+f3004167283a95bb6d1ae3fb03700474  frontend/src/components/assistant/AssistantVoiceField.jsx
+68018646bd40f267f24e8c737fc7b6ce  frontend/src/components/assistant/AssistantSheet.jsx
+cca59bd10a64353f375e4421d9ca0809  frontend/src/utils/assistantGo.js
+267bf6ab4aa5e330571dc1f56a9f0edb  frontend/src/index.css
+d01d89c23d5a2221e92b51bc71444385  frontend/package.json
+e3a7a6c4c818cbefd0d1fa588de62aae  frontend/tailwind.config.js
+== T2
+  112 frontend/src/utils/assistantVoice.js
+  272 frontend/src/utils/__tests__/assistantVoice.test.js
+  384 total
+== T3
+$ grep -n 'CHROMIUM\|IN_APP'
+27:const CHROMIUM = /Chrom(?:e|ium)\/\d/;   // Chrome, and the browsers built on it
+28:const IN_APP = /; wv\)/;                 // a page opened inside an Android app
+36:  if (appleTouch(u, Number(touchPoints) || 0) || !CHROMIUM.test(u) || IN_APP.test(u)) return null;
+$ grep -c 'OTHER_BROWSER'
+0
+(exit 1)
+$ grep -c 'r.continuous = true'
+1
+$ grep -rl 'SpeechRecognition' frontend/src | LC_ALL=C sort
+frontend/src/components/assistant/useDictation.js
+frontend/src/utils/assistantVoice.js
+$ grep -cE forbidden-APIs
+0
+(exit 1)
+-> T1: all 9 equal the expected values. T2: 112 / 272. T3: all five as written.
+
+== T4
+$ cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistant
+Test Suites: 13 passed, 13 total
+Tests:       729 passed, 729 total
+
+== T5
+$ cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch659c/verified-build npm run build
+Compiled successfully.
+warnings in the build output: 0
+$ find /tmp/batch659c/verified-build -type f | wc -l
+350
+$ ls /tmp/batch659c/verified-build/static/js/ | grep '^main.*js$'
+main.26a41e93.js
+$ ls /tmp/batch659c/verified-build/static/css/
+main.867bd95e.css
+-> CSS name equals the one of #658, #659 and #659b (main.867bd95e.css).
+Browser: not run — local harness. Nothing was spoken to and no microphone was asked for.
+
+== T6  files created or edited in this run
+  frontend/src/utils/assistantVoice.js                  (replaced)
+  frontend/src/utils/__tests__/assistantVoice.test.js   (replaced)
+  attached_assets/batch659c-review-section.txt          (this section)
+  plus scratch under /tmp/batch659c
+Checked by md5 lists before/after:
+  backend (without __pycache__): 1437 files — unchanged
+  frontend/src: 350 -> 350 files; changed: frontend/src/utils/assistantVoice.js frontend/src/utils/__tests__/assistantVoice.test.js 
+  frontend/ios, frontend/android, frontend/public: 729 files — unchanged
+  frontend/yarn.lock: OK
+  frontend/package-lock.json: OK
+  review.txt sha256: review.txt: OK
+
+================================================================================
+V4  (nothing to answer)
+================================================================================
+
+================================================================================
+V5
+================================================================================
+ROLLBACK: put back the 2 files from /tmp/batch659c/before/ (as in 089d0d4).
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
