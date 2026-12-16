@@ -1,10 +1,11 @@
 // Tests of #659: speaking to Viola (utils/assistantVoice.js) — where she can listen and where she cannot, one listening in a browser (with a stand-in
 // for the browser's recognition, and the clock in the test's hands), and what she says when it ends with nothing.
+// #660: in the store app, the phone's own speech recognition (listenApp, with a stand-in for the plugin), in a version of the app that has it.
 // #659c: only Chrome and the browsers built on it, on a computer and on Android — not Safari, not an iPhone or an iPad, not a page inside an Android app.
 // #659b: she keeps the listening herself — the browser listens on, and she ends it (the square, six quiet seconds, the clocks), letting the microphone go.
 // Run in the plain Node environment:
 //   cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantVoice.test.js
-import { engineOf, appleTouch, spoken, wordsOf, problemOf, listenWeb, VOICE, LANG, FIRST_WORDS_MS, QUIET_MS, MAX_LISTEN_MS, END_WAIT_MS } from '../assistantVoice';
+import { engineOf, appleTouch, spoken, wordsOf, problemOf, listenWeb, listenApp, nextPart, textOf, VOICE, LANG, FIRST_WORDS_MS, QUIET_MS, MAX_LISTEN_MS, END_WAIT_MS, APP_GAP_MS, APP_LAST_MS, SETTLE_MS } from '../assistantVoice';
 
 const UA = {
   safariIphone: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
@@ -45,10 +46,13 @@ beforeEach(() => { jest.useFakeTimers(); });
 afterEach(() => { jest.clearAllTimers(); jest.useRealTimers(); });
 
 describe('where she can listen', () => {
-  test('the store app: nowhere in this batch — not even where the page sees a recognition object', () => {
-    expect(engineOf({ native: true, recognition: true, ua: UA.safariIphone, touchPoints: 5 })).toBeNull();
+  test('the store app: the phone\'s own recognition, in a version that has it; an older version: no button — not even where the page sees a recognition object', () => {
+    expect(engineOf({ native: true, plugin: true, recognition: false, ua: UA.safariIphone, touchPoints: 5 })).toBe('app');
+    expect(engineOf({ native: true, plugin: true, recognition: true, ua: UA.chromeAndroid, touchPoints: 5 })).toBe('app');
+    expect(engineOf({ native: true, plugin: false, recognition: true, ua: UA.safariIphone, touchPoints: 5 })).toBeNull();
     expect(engineOf({ native: true, recognition: false, ua: UA.chromeAndroid, touchPoints: 5 })).toBeNull();
     expect(engineOf({ native: true, recognition: true, ua: UA.chromeAndroid, touchPoints: 5 })).toBeNull();
+    expect(engineOf({ native: false, plugin: true, recognition: false, ua: UA.chromeAndroid, touchPoints: 5 })).toBeNull();
   });
   test('a browser without recognition of its own: no', () => {
     expect(web(UA.chromeAndroid, 5, false)).toBeNull();
@@ -81,6 +85,9 @@ describe('where she can listen', () => {
   });
   test('Hebrew, and the four clocks of one listening', () => {
     expect([LANG, FIRST_WORDS_MS, QUIET_MS, MAX_LISTEN_MS, END_WAIT_MS]).toEqual(['he-IL', 8000, 6000, 30000, 1500]);
+  });
+  test('the clocks of the app: the gap between two listenings, the phone\'s last words, and the moment after them', () => {
+    expect([APP_GAP_MS, APP_LAST_MS, SETTLE_MS]).toEqual([1500, 800, 150]);
   });
 });
 
@@ -268,5 +275,136 @@ describe('one listening in a browser', () => {
     const { Recognition, made } = makeWeb(); const r = recorder();
     listenWeb(Recognition, r.opts); made[0].onerror(null); made[0].end();
     expect(r.ends).toEqual([['', 'failed']]);
+  });
+});
+
+// #660 — the store app: a stand-in for the phone's speech recognition (the plugin). The test says what it hears and what it does.
+const flush = async () => { for (let k = 0; k < 8; k += 1) await Promise.resolve(); };
+const go = async (ms = 0) => { jest.advanceTimersByTime(ms); await flush(); };
+const makeApp = ({ has = 'granted', asked = 'granted', startFails = null } = {}) => {
+  const calls = []; const on = {};
+  const Plugin = {
+    checkPermissions: async () => { calls.push('check'); return { speechRecognition: has }; },
+    requestPermissions: async () => { calls.push('ask'); return { speechRecognition: asked }; },
+    addListener: async (name, fn) => { on[name] = fn; return { remove: async () => {} }; },
+    removeAllListeners: async () => { calls.push('removeAll'); delete on.partialResults; delete on.listeningState; },
+    start: async (options) => { calls.push(['start', options]); if (startFails) throw new Error(startFails); },
+    stop: async () => { calls.push('stop'); },
+  };
+  return { Plugin, calls, on, say: (text) => on.partialResults && on.partialResults({ matches: [text] }), state: (status) => on.listeningState && on.listeningState({ status }) };
+};
+let clock = 1e9;
+const listen = async (app, r) => { const h = listenApp(app.Plugin, r.opts); await go(APP_GAP_MS); return h; };   // past the gap after the listening before it
+
+describe('one listening in the store app', () => {
+  beforeEach(() => { clock += 10 * 60 * 1000; jest.setSystemTime(clock); });
+  test('Hebrew, one result, words as they are heard, no window of the phone; the square: the phone is stopped, and its last words are answered', async () => {
+    const app = makeApp(); const r = recorder();
+    const h = await listen(app, r);
+    expect(app.calls).toEqual(['check', ['start', { language: 'he-IL', maxResults: 1, partialResults: true, popup: false }]]);
+    app.say('נזילה'); app.say('נזילה מתחת לכיור');
+    expect(r.words).toEqual(['נזילה', 'נזילה מתחת לכיור']);
+    h.stop(); h.stop();
+    expect(app.calls.filter((c) => c === 'stop')).toHaveLength(1);
+    app.state('stopped'); app.say('נזילה מתחת לכיור במטבח');
+    await go(SETTLE_MS - 1); expect(r.ends).toEqual([]);
+    await go(1); expect(r.ends).toEqual([['נזילה מתחת לכיור במטבח', null]]);
+    expect(app.calls.slice(-1)).toEqual(['removeAll']);
+    expect(app.calls.filter((c) => c === 'stop')).toHaveLength(1);
+  });
+  test('the first press: the phone asks; a "no" is the noMic line, and the phone is never started', async () => {
+    const app = makeApp({ has: 'prompt', asked: 'denied' }); const r = recorder();
+    await listen(app, r);
+    expect(app.calls).toEqual(['check', 'ask', 'removeAll']);
+    expect(r.ends).toEqual([['', 'not-allowed']]);
+    expect(problemOf(r.ends[0][1])).toBe(VOICE.noMic);
+  });
+  test('the first press: a "yes" — and she listens', async () => {
+    const app = makeApp({ has: 'prompt', asked: 'granted' }); const r = recorder();
+    await listen(app, r);
+    expect(app.calls.slice(0, 2)).toEqual(['check', 'ask']);
+    expect(app.calls[2][0]).toBe('start');
+  });
+  test('the phone refuses to start: a refused microphone or a missing permission is the noMic line; anything else — a microphone in use elsewhere too — is "failed"', async () => {
+    for (const [said, code] of [['User denied access to microphone', 'not-allowed'], ['Missing permission', 'not-allowed'], ['Ongoing speech recognition', 'failed'], ['Microphone is already in use by another application.', 'failed']]) {
+      const a = makeApp({ startFails: said }); const ra = recorder();
+      await listen(a, ra); expect(ra.ends).toEqual([['', code]]);
+    }
+  });
+  test('the square while the phone is still starting: it ends at once, and once — even when the start then fails', async () => {
+    let fail; const app = makeApp(); const r = recorder();
+    app.Plugin.start = () => new Promise((res, rej) => { fail = rej; });
+    const h = await listen(app, r); h.stop();
+    expect(r.ends).toEqual([['', 'no-speech']]);
+    fail(new Error('Ongoing speech recognition')); await flush();
+    expect(r.ends).toEqual([['', 'no-speech']]);
+  });
+  test('six seconds with no new word: she stops the phone by herself; a new word starts the six seconds again, the same words again do not', async () => {
+    const app = makeApp(); const r = recorder();
+    await listen(app, r);
+    app.say('נזילה'); await go(QUIET_MS - 1);
+    app.say('נזילה בכיור'); await go(QUIET_MS - 1);
+    app.say('נזילה בכיור'); expect(app.calls).not.toContain('stop');
+    await go(1); expect(app.calls).toContain('stop');
+    await go(END_WAIT_MS); expect(r.ends).toEqual([['נזילה בכיור', null]]);
+  });
+  test('the phone ended it by itself (a pause on Android): she waits for its last words, then answers; with none — what was heard', async () => {
+    const a = makeApp(); const ra = recorder();
+    await listen(a, ra); a.say('בניין 9'); a.state('stopped');
+    await go(APP_LAST_MS - 1); expect(ra.ends).toEqual([]);
+    a.say('בניין 9 דירה 3'); await go(SETTLE_MS); expect(ra.ends).toEqual([['בניין 9 דירה 3', null]]);
+    expect(a.calls).not.toContain('stop');
+    const b = makeApp(); const rb = recorder();
+    await listen(b, rb); b.say('בניין 9'); b.state('stopped');
+    await go(APP_LAST_MS); expect(rb.ends).toEqual([['בניין 9', null]]);
+  });
+  test('the square with a phone that never hands over its last words: she answers after END_WAIT_MS', async () => {
+    const app = makeApp(); const r = recorder();
+    const h = await listen(app, r); app.say('כיור'); h.stop();
+    await go(END_WAIT_MS - 1); expect(r.ends).toEqual([]);
+    await go(1); expect(r.ends).toEqual([['כיור', null]]);
+  });
+  test('nothing heard for eight seconds: she stops — "no-speech"; one listening is never longer than thirty seconds', async () => {
+    const a = makeApp(); const ra = recorder();
+    await listen(a, ra); await go(FIRST_WORDS_MS); expect(a.calls).toContain('stop');
+    await go(END_WAIT_MS); expect(ra.ends).toEqual([['', 'no-speech']]);
+    const b = makeApp(); const rb = recorder();
+    await listen(b, rb);
+    for (let k = 1; k <= 6; k += 1) { b.say('מילה '.repeat(k).trim()); await go(5000 - (k === 6 ? 1 : 0)); }
+    expect(b.calls).not.toContain('stop');
+    await go(1); expect(b.calls).toContain('stop');
+  });
+  test('her window closed while she listens: the phone is stopped, nothing is answered, nothing is said', async () => {
+    const app = makeApp(); const r = recorder();
+    const h = await listen(app, r); app.say('נזילה'); h.abort(); app.say('נזילה בדירה');
+    expect(app.calls.slice(-2)).toEqual(['stop', 'removeAll']);
+    expect(r.ends).toEqual([]); expect(r.words).toEqual(['נזילה']);
+    await go(MAX_LISTEN_MS); expect(jest.getTimerCount()).toBe(0);
+  });
+  test('her window closed while the phone checks the permission: it does not ask, and the phone is never started', async () => {
+    let answer; const app = makeApp({ has: 'prompt' }); const r = recorder();
+    app.Plugin.checkPermissions = () => new Promise((res) => { answer = res; });
+    const h = listenApp(app.Plugin, r.opts); await go(APP_GAP_MS);
+    h.abort(); answer({ speechRecognition: 'prompt' }); await flush();
+    expect(app.calls).not.toContain('ask');
+    expect(app.calls.some((c) => Array.isArray(c) && c[0] === 'start')).toBe(false);
+    expect(r.ends).toEqual([]);
+  });
+  test('the next listening starts no sooner than APP_GAP_MS after the last one ended', async () => {
+    const app = makeApp(); const r = recorder();
+    const h = await listen(app, r); app.say('כיור'); h.abort();
+    const next = makeApp(); const r2 = recorder();
+    listenApp(next.Plugin, r2.opts);
+    await go(APP_GAP_MS - 1); expect(next.calls).toEqual([]);
+    await go(1); expect(next.calls[0]).toBe('check');
+  });
+  test('after a pause the phone may start over with a new part: the part before is kept', () => {
+    let p = { kept: '', current: '' };
+    for (const said of ['תפתחי', 'תפתחי ליקוי', 'תפתחי ליקוי בבניין 4', 'דירה', 'דירה 2 אינסטלציה']) p = nextPart(p, said);
+    expect(textOf(p)).toBe('תפתחי ליקוי בבניין 4 דירה 2 אינסטלציה');
+    expect(textOf(nextPart({ kept: '', current: 'תפתחי ליקוי' }, 'תפתח ליקוי'))).toBe('תפתח ליקוי');
+    expect(textOf(nextPart({ kept: '', current: 'נזילה מתחת לכיור' }, 'נזילה'))).toBe('נזילה');
+    expect(textOf(nextPart({ kept: 'א', current: 'ב' }, ''))).toBe('א ב');
+    expect(textOf(nextPart(null, 'כיור'))).toBe('כיור');
   });
 });

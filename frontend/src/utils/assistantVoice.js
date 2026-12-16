@@ -2,8 +2,8 @@
 // #659c: it listens in ONE kind of place: Chrome — and the browsers built on it (Edge, Samsung Internet) — on a computer and on Android. Not Safari: on
 // Zahi's iPad (15.12) Safari's recognition stopped hearing after one listening, and did not come back even after he left the page; Safari on a Mac is the
 // same engine. Not on an iPhone or an iPad in any browser: they all run on Safari's engine there. Not in a page opened inside an Android app.
-// The store app shows no microphone yet: it gets one of its own, through the phone's own speech recognition (a later batch). The page's own
-// recognition is never used inside the store app, even where the page sees one.
+// #660: the store app listens through the phone's own speech recognition (the plugin @capacitor-community/speech-recognition, in an app version
+// that has it: listenApp). The page's own recognition is never used inside the store app, even where the page sees one.
 // Wherever there is no button, the line about the keyboard's microphone stays as it is today.
 // What is heard goes into her field as text — the same text as a typed sentence, cut to the same length. No sound is kept, and nothing is sent by this
 // file: the voice goes only to the speech service of the browser, as it does with the keyboard's microphone.
@@ -12,6 +12,9 @@ export const FIRST_WORDS_MS = 8000;   // nothing was heard at all: she stops lis
 export const QUIET_MS = 6000;         // #659b: after words, this long with no new word: he has finished (Zahi, 15.12: 3 seconds is too short)
 export const MAX_LISTEN_MS = 30000;   // one listening is never longer than this
 export const END_WAIT_MS = 1500;      // after she asked the browser to stop: how long she waits for it to say that it ended
+export const APP_GAP_MS = 1500;       // #660: in the app, the next listening starts no sooner than this after the last one ended (the phone must let it go)
+export const APP_LAST_MS = 800;       // #660: the phone ended a listening by itself: how long she waits for its last words
+export const SETTLE_MS = 150;         // #660: after the phone's last words, before she answers
 
 export const VOICE = {
   idle: 'לחץ על המיקרופון ודבר.',
@@ -29,9 +32,11 @@ const IN_APP = /; wv\)/;                 // a page opened inside an Android app
 // an iPhone or an iPad (an iPad may present itself as a Mac — then it is the touch screen that tells)
 export const appleTouch = (ua, touchPoints) => APPLE_PHONE.test(ua) || (/Macintosh/.test(ua) && touchPoints > 1);
 
-// 'web' where she can listen, null where she cannot. `native` = the store app; `recognition` = the browser has a recognition object.
-export const engineOf = ({ native, recognition, ua, touchPoints }) => {
-  if (native || !recognition) return null;
+// 'web' or 'app' where she can listen, null where she cannot. `native` = the store app; `plugin` = this version of the app has the phone's speech
+// recognition (#660; an older version does not: no button); `recognition` = the browser has a recognition object.
+export const engineOf = ({ native, plugin, recognition, ua, touchPoints }) => {
+  if (native) return plugin ? 'app' : null;
+  if (!recognition) return null;
   const u = String(ua || '');
   if (appleTouch(u, Number(touchPoints) || 0) || !CHROMIUM.test(u) || IN_APP.test(u)) return null;
   return 'web';
@@ -109,4 +114,87 @@ export const listenWeb = (Recognition, { max, onWords, end }) => {
     stop,
     abort: () => { if (over) return; closed = true; finish(null); },
   };
+};
+
+// #660 — what the phone heard so far. It hands over the whole text again each time; when, after a pause, it starts over with a new part, the part
+// before is kept: a text that is shorter than the one before (of three words or more) and does not start with the same word is a new part.
+const wordList = (text) => String(text || '').trim().split(/\s+/).filter(Boolean);
+export const nextPart = (parts, said) => {
+  const kept = (parts && parts.kept) || '', current = (parts && parts.current) || '', now = String(said || '').trim();
+  if (!now) return { kept, current };
+  const a = wordList(current), b = wordList(now);
+  if (a.length >= 3 && b.length < a.length && b[0] !== a[0]) return { kept: `${kept} ${current}`.trim(), current: now };
+  return { kept, current: now };
+};
+export const textOf = (parts) => `${(parts && parts.kept) || ''} ${(parts && parts.current) || ''}`.trim();
+
+// #660 — one listening in the store app, through the phone's own speech recognition (`Plugin` = registerPlugin('SpeechRecognition')).
+// The same promise as listenWeb: words as they are heard; she ends it (the square, QUIET_MS, FIRST_WORDS_MS, MAX_LISTEN_MS) or the phone does; end is
+// called exactly once; abort() is silent. On the first press the phone asks for speech recognition and for the microphone; a "no" is the noMic line.
+// Learned from Safari (15.12): the phone lets the microphone go only some time after a listening ended, and a listening started before that can hear
+// nothing — so the next one starts no sooner than APP_GAP_MS after the last one ended; and she stops the phone when she ends a listening.
+let lastEnd = 0;
+export const listenApp = (Plugin, { max, onWords, end }) => {
+  let over = false, closed = false, stopping = false, started = false, words = '', parts = { kept: '', current: '' };
+  const t = { begin: null, first: null, quiet: null, cap: null, wait: null, settle: null };
+  const quietly = (fn) => { try { const r = fn(); if (r && r.catch) r.catch(() => {}); } catch (e) { /* the phone has already let it go */ } };
+  const finish = (code) => {
+    if (over) return;
+    over = true;
+    Object.values(t).forEach((x) => clearTimeout(x));
+    lastEnd = Date.now();
+    if (started && !stopping) quietly(() => Plugin.stop());   // the microphone is let go
+    quietly(() => Plugin.removeAllListeners());
+    if (closed) return;
+    if (code) end('', code); else if (words) end(words, null); else end('', 'no-speech');
+  };
+  const settle = (ms) => { clearTimeout(t.settle); t.settle = setTimeout(() => finish(null), ms); };
+  const stop = () => {
+    if (over || stopping) return;
+    stopping = true;
+    clearTimeout(t.quiet); t.quiet = null;
+    if (!started) { finish(null); return; }
+    quietly(() => Plugin.stop());
+    t.wait = setTimeout(() => finish(null), END_WAIT_MS);   // a phone that never hands over its last words
+  };
+  const heard = (e) => {
+    if (over) return;
+    if (stopping) settle(SETTLE_MS);   // the phone's last words, after the end: she answers right after them
+    parts = nextPart(parts, e && Array.isArray(e.matches) ? e.matches[0] : '');
+    const now = spoken(textOf(parts), max);
+    if (!now || now === words) return;
+    words = now;
+    clearTimeout(t.first); t.first = null;
+    clearTimeout(t.quiet); t.quiet = stopping ? null : setTimeout(stop, QUIET_MS);
+    onWords(words);
+  };
+  const state = (e) => {
+    if (over || !e || e.status !== 'stopped' || stopping) return;
+    stopping = true;   // the phone ended it by itself: its last words may still come
+    clearTimeout(t.quiet); t.quiet = null;
+    settle(APP_LAST_MS);
+  };
+  const begin = async () => {
+    try {
+      const has = await Plugin.checkPermissions();
+      if (over) return;
+      if (!has || has.speechRecognition !== 'granted') {
+        const asked = await Plugin.requestPermissions();
+        if (over) return;
+        if (!asked || asked.speechRecognition !== 'granted') { finish('not-allowed'); return; }
+      }
+      await Plugin.addListener('partialResults', heard);
+      await Plugin.addListener('listeningState', state);
+      if (over) return;
+      await Plugin.start({ language: LANG, maxResults: 1, partialResults: true, popup: false });
+      started = true;
+      if (over) { quietly(() => Plugin.stop()); return; }
+      t.first = setTimeout(stop, FIRST_WORDS_MS);
+      t.cap = setTimeout(stop, MAX_LISTEN_MS);
+    } catch (e) {
+      finish(/permission|denied|not allowed/i.test(String((e && e.message) || e)) ? 'not-allowed' : 'failed');   // a microphone in use elsewhere is "failed"
+    }
+  };
+  t.begin = setTimeout(begin, Math.max(0, lastEnd + APP_GAP_MS - Date.now()));
+  return { stop, abort: () => { if (over) return; closed = true; finish(null); } };
 };

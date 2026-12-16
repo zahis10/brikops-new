@@ -1115,6 +1115,11 @@
   resolved "https://registry.yarnpkg.com/@capacitor-community/contacts/-/contacts-7.2.0.tgz#f9ff00e237c52c3ca6a6ea7fe5dc87c2b0f6875d"
   integrity sha512-s/DVHuhMYbIbkSCuZyx6+ZDIho2wuUdtcb+cre4igo5Fz26lkBlayRSo+tBBfJsYxLlrQX21Jy8rMmUCdz2GTQ==
 
+"@capacitor-community/speech-recognition@7.0.1":
+  version "7.0.1"
+  resolved "https://registry.yarnpkg.com/@capacitor-community/speech-recognition/-/speech-recognition-7.0.1.tgz#218e1c3bd8f7181312c9ce3af57fcdae7ede8e89"
+  integrity sha512-ykpBZziR575X0eURO5vXaD9gVrXXC/7Ra2qql/2KP6/jxWOqAFuw4eKjSPjwdAgGE6a/Z+v8FJm4SVh57MVwDA==
+
 "@capacitor/android@^7.6.1":
   version "7.6.1"
   resolved "https://registry.npmjs.org/@capacitor/android/-/android-7.6.1.tgz"

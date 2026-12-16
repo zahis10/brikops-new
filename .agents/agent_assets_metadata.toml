@@ -1985,3 +1985,17 @@ mtime_ms = 1797403479913
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/f1faf157-96e0-4336-8884-1cb829ea30f0/cd321c76-6369-4171-9e77-f9ea9f0ae3cf"
 storage_version_token = "1797403487410116"
 content_type = "text/plain"
+
+[[outputs]]
+id = "gfFHCSf_ehLb1nzWinoIF"
+uri = "file://attached_assets/batch660-review-section.txt"
+type = "text"
+title = "#660 review section"
+description = "STEP 0, V1–V5, all eleven diffs, the output of S1, T1–T6 results"
+logical_id = "bbd48b17-c470-49a2-8cda-3432a47bab1c"
+content_hash = "sha256:e5d901a96c3a31ffee49bd3ef72ebde6ffd9c7c994eb11cc616abe456438c7b6"
+size = 45637
+mtime_ms = 1797416986177
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/bbd48b17-c470-49a2-8cda-3432a47bab1c/c1aa1f99-1ac5-432f-ab3a-ac11003a7d99"
+storage_version_token = "1797416993836236"
+content_type = "text/plain"

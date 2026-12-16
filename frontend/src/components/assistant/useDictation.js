@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Capacitor } from '@capacitor/core';
-import { engineOf, listenWeb, problemOf } from '../../utils/assistantVoice';
+import { Capacitor, registerPlugin } from '@capacitor/core';
+import { engineOf, listenApp, listenWeb, problemOf } from '../../utils/assistantVoice';
 
 // #659: the microphone of Viola's window. Where she can listen (assistantVoice.engineOf) is read once, when her window opens; where she cannot, there is
-// no button. In the store app she cannot, in this batch: nothing here touches a microphone there.
+// no button. #660: in the store app she listens through the phone's own speech recognition — only in a version of the app that has it (an older
+// version: no button, and nothing here touches it).
 const recognitionOf = () => (typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition)) || null;
+const PhoneSpeech = registerPlugin('SpeechRecognition');
 export const voiceEngine = () => {
   const nav = typeof navigator !== 'undefined' ? navigator : {};
-  return engineOf({ native: Capacitor.isNativePlatform(), recognition: !!recognitionOf(), ua: nav.userAgent, touchPoints: nav.maxTouchPoints });
+  const native = Capacitor.isNativePlatform();
+  return engineOf({ native, plugin: native && Capacitor.isPluginAvailable('SpeechRecognition'), recognition: !!recognitionOf(), ua: nav.userAgent, touchPoints: nav.maxTouchPoints });
 };
 
 // onWords(words) — what was heard so far (it goes into her field as it is heard); onDone(words) — listening ended with words: she answers them.
@@ -26,7 +29,7 @@ export function useDictation({ max, onWords, onDone }) {
     live.current = me;
     setProblem(null);
     setListening(true);
-    me.handle = listenWeb(recognitionOf(), {
+    const one = {
       max,
       onWords: (words) => { if (live.current === me) told.current.onWords(words); },
       end: (words, code) => {
@@ -35,7 +38,8 @@ export function useDictation({ max, onWords, onDone }) {
         setListening(false);
         if (words) told.current.onDone(words); else setProblem(problemOf(code));
       },
-    });
+    };
+    me.handle = engine === 'app' ? listenApp(PhoneSpeech, one) : listenWeb(recognitionOf(), one);
   }, [engine, max]);
 
   const stop = useCallback(() => { const me = live.current; if (me && me.handle) me.handle.stop(); }, []);

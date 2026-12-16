@@ -53,6 +53,10 @@
         <string>BrikOps שומר תמונות ליקויים בגלריה שלך לשמירה מקומית ותיעוד.</string>
         <key>NSContactsUsageDescription</key>
         <string>BrikOps מציג בורר אנשי קשר מקומי כדי לאפשר לך להזמין חברי צוות וקבלנים במהירות בלי להקליד מספר ידנית. אנו לא מעלים את ספר אנשי הקשר שלך לשרת — מספר הטלפון שבחרת נשמר רק על המכשיר שלך עד שתשלח את ההזמנה.</string>
+        <key>NSMicrophoneUsageDescription</key>
+        <string>BrikOps משתמש במיקרופון כדי שתוכל לדבר אל ויולה, העוזרת של האפליקציה, במקום להקליד.</string>
+        <key>NSSpeechRecognitionUsageDescription</key>
+        <string>BrikOps משתמש בזיהוי הדיבור של הטלפון כדי להפוך את מה שאמרת לויולה לטקסט. ההקלטה לא נשמרת ב-BrikOps.</string>
         <key>CFBundleURLTypes</key>
         <array>
                 <dict>
