@@ -1,9 +1,9 @@
 // Speaking to Viola (#659) — the part with no React and no device of its own: where she can listen, how one listening runs, and what she says.
-// This batch listens in ONE kind of place: a browser that has speech recognition of its own — Safari on an iPhone or an iPad, Chrome on Android and
-// on a computer. The store app shows no microphone yet: there it is the app itself that must ask the phone for the microphone, and that comes with an
-// app version of its own (a later batch). The page's own recognition is never used inside the store app, even where the page sees one.
-// On an iPhone or an iPad only Safari itself can listen: the other browsers there (Chrome, Firefox, Edge, the Google app, a page opened inside another
-// app) show the same recognition object and are then refused the phone's speech service. They get no button.
+// #659c: it listens in ONE kind of place: Chrome — and the browsers built on it (Edge, Samsung Internet) — on a computer and on Android. Not Safari: on
+// Zahi's iPad (15.12) Safari's recognition stopped hearing after one listening, and did not come back even after he left the page; Safari on a Mac is the
+// same engine. Not on an iPhone or an iPad in any browser: they all run on Safari's engine there. Not in a page opened inside an Android app.
+// The store app shows no microphone yet: it gets one of its own, through the phone's own speech recognition (a later batch). The page's own
+// recognition is never used inside the store app, even where the page sees one.
 // Wherever there is no button, the line about the keyboard's microphone stays as it is today.
 // What is heard goes into her field as text — the same text as a typed sentence, cut to the same length. No sound is kept, and nothing is sent by this
 // file: the voice goes only to the speech service of the browser, as it does with the keyboard's microphone.
@@ -24,7 +24,8 @@ export const VOICE = {
 };
 
 const APPLE_PHONE = /iPad|iPhone|iPod/;
-const OTHER_BROWSER = /CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|GSA\/|DuckDuckGo|YaBrowser|FBAN|FBAV|Instagram/;
+const CHROMIUM = /Chrom(?:e|ium)\/\d/;   // Chrome, and the browsers built on it
+const IN_APP = /; wv\)/;                 // a page opened inside an Android app
 // an iPhone or an iPad (an iPad may present itself as a Mac — then it is the touch screen that tells)
 export const appleTouch = (ua, touchPoints) => APPLE_PHONE.test(ua) || (/Macintosh/.test(ua) && touchPoints > 1);
 
@@ -32,7 +33,7 @@ export const appleTouch = (ua, touchPoints) => APPLE_PHONE.test(ua) || (/Macinto
 export const engineOf = ({ native, recognition, ua, touchPoints }) => {
   if (native || !recognition) return null;
   const u = String(ua || '');
-  if (appleTouch(u, Number(touchPoints) || 0) && (OTHER_BROWSER.test(u) || !/Version\/\S/.test(u) || !/Safari\/\S/.test(u))) return null;
+  if (appleTouch(u, Number(touchPoints) || 0) || !CHROMIUM.test(u) || IN_APP.test(u)) return null;
   return 'web';
 };
 

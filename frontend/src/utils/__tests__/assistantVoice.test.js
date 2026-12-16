@@ -1,5 +1,6 @@
 // Tests of #659: speaking to Viola (utils/assistantVoice.js) — where she can listen and where she cannot, one listening in a browser (with a stand-in
 // for the browser's recognition, and the clock in the test's hands), and what she says when it ends with nothing.
+// #659c: only Chrome and the browsers built on it, on a computer and on Android — not Safari, not an iPhone or an iPad, not a page inside an Android app.
 // #659b: she keeps the listening herself — the browser listens on, and she ends it (the square, six quiet seconds, the clocks), letting the microphone go.
 // Run in the plain Node environment:
 //   cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantVoice.test.js
@@ -18,6 +19,9 @@ const UA = {
   chromeAndroid: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
   chromeWindows: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
   chromeMac: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+  edgeWindows: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Edg/120.0.2210.91',
+  insideAnAppAndroid: 'Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/UQ1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.6099.230 Mobile Safari/537.36',
+  chromeNamedIpad: 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile/15E148 Safari/604.1',
 };
 const web = (ua, touchPoints = 0, recognition = true) => engineOf({ native: false, recognition, ua, touchPoints });
 
@@ -44,25 +48,30 @@ describe('where she can listen', () => {
   test('the store app: nowhere in this batch — not even where the page sees a recognition object', () => {
     expect(engineOf({ native: true, recognition: true, ua: UA.safariIphone, touchPoints: 5 })).toBeNull();
     expect(engineOf({ native: true, recognition: false, ua: UA.chromeAndroid, touchPoints: 5 })).toBeNull();
+    expect(engineOf({ native: true, recognition: true, ua: UA.chromeAndroid, touchPoints: 5 })).toBeNull();
   });
   test('a browser without recognition of its own: no', () => {
     expect(web(UA.chromeAndroid, 5, false)).toBeNull();
     expect(web(UA.safariIphone, 5, false)).toBeNull();
     expect(engineOf({})).toBeNull();
   });
-  test('Safari on an iPhone and on an iPad — also an iPad that presents itself as a Mac: yes', () => {
-    expect(web(UA.safariIphone, 5)).toBe('web');
-    expect(web(UA.safariIpad, 5)).toBe('web');
-    expect(web(UA.safariIpadAsMac, 5)).toBe('web');
+  test('Safari — on an iPhone, on an iPad (also one that presents itself as a Mac) and on a Mac: no (#659c: it stopped hearing after one listening)', () => {
+    expect(web(UA.safariIphone, 5)).toBeNull();
+    expect(web(UA.safariIpad, 5)).toBeNull();
+    expect(web(UA.safariIpadAsMac, 5)).toBeNull();
+    expect(web(UA.safariIpadAsMac, 0)).toBeNull();
   });
-  test('every other browser on an iPhone or an iPad, and a page inside another app there: no button', () => {
-    for (const ua of [UA.chromeIphone, UA.firefoxIphone, UA.edgeIphone, UA.googleAppIphone, UA.insideAnAppIphone, UA.instagramIphone]) expect(web(ua, 5)).toBeNull();
+  test('every other browser on an iPhone or an iPad, a page inside another app there, and one there that calls itself Chrome: no button', () => {
+    for (const ua of [UA.chromeIphone, UA.firefoxIphone, UA.edgeIphone, UA.googleAppIphone, UA.insideAnAppIphone, UA.instagramIphone, UA.chromeNamedIpad]) expect(web(ua, 5)).toBeNull();
   });
-  test('Chrome on Android and on a computer, Safari on a Mac: yes', () => {
+  test('Chrome on Android and on a computer, and Edge: yes', () => {
     expect(web(UA.chromeAndroid, 5)).toBe('web');
     expect(web(UA.chromeWindows)).toBe('web');
     expect(web(UA.chromeMac)).toBe('web');
-    expect(web(UA.safariIpadAsMac, 0)).toBe('web');
+    expect(web(UA.edgeWindows)).toBe('web');
+  });
+  test('a page opened inside an Android app: no', () => {
+    expect(web(UA.insideAnAppAndroid, 5)).toBeNull();
   });
   test('what counts as an iPhone or an iPad', () => {
     expect(appleTouch(UA.safariIphone, 5)).toBe(true);

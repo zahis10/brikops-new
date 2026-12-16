@@ -1971,3 +1971,17 @@ mtime_ms = 1797357701452
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/876edb4e-c47f-4a3b-95df-1ea21d99c0ed/ccfce555-f582-4ff1-9a6a-cfd2f97837d2"
 storage_version_token = "1797357710207581"
 content_type = "text/plain"
+
+[[outputs]]
+id = "QNyyYTJd0JRPAHLaRguBd"
+uri = "file://attached_assets/batch659c-review-section.txt"
+type = "text"
+title = "#659c review section"
+description = "STEP 0, V1–V5, both diffs, T1–T6 results"
+logical_id = "f1faf157-96e0-4336-8884-1cb829ea30f0"
+content_hash = "sha256:f57510361c734496915d5dc193720b9843d5c410e50dd761540c262f9895b7f9"
+size = 14300
+mtime_ms = 1797403479913
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/f1faf157-96e0-4336-8884-1cb829ea30f0/cd321c76-6369-4171-9e77-f9ea9f0ae3cf"
+storage_version_token = "1797403487410116"
+content_type = "text/plain"
