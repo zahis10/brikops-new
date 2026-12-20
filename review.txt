@@ -35416,3 +35416,155 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#663 (20.12) — Privacy policy: microphone, speech recognition and Viola
+
+STEP 0 — Read-only checks before edits
+$ wc -c review.txt
+2143462 review.txt
+a80c5be514cc7ea132f569a549fa85ce4d2d2b26a81346ece9d8a1ca5d3f1a9d  review.txt
+$ wc -c attached_assets/Pasted--663-the-privacy-policy-says-what-happens-with-the-micr_1797755287504.txt
+31921 attached_assets/Pasted--663-the-privacy-policy-says-what-happens-with-the-micr_1797755287504.txt
+$ md5sum attached_assets/Pasted--663-the-privacy-policy-says-what-happens-with-the-micr_1797755287504.txt
+b9c653d18d5ad309c51016ef5d9a00b9  attached_assets/Pasted--663-the-privacy-policy-says-what-happens-with-the-micr_1797755287504.txt
+As received = as written: LF, 0 CR, 0 CRLF, final newline present. Last three lines:
+--------------------------------------------------------------------------------
+END OF SPEC #663
+--------------------------------------------------------------------------------
+md5sum and wc -l before (all five match CONTEXT):
+831ca3eecef91af95e2c48cdfbb67871  frontend/public/legal/privacy.html
+89f32e0cd12abd2b7c8e196e2fa1cbe6  frontend/public/legal/terms.html
+536e877b2d8d33f7ad6afade5f69526a  frontend/public/legal/data-deletion.html
+669ee4de29f2339a3dc73680f7ac4352  frontend/public/legal/security.html
+6c1a0ac3026f1400d1dc03cc2d6dffa7  frontend/public/_headers
+  149 frontend/public/legal/privacy.html
+  115 frontend/public/legal/terms.html
+  101 frontend/public/legal/data-deletion.html
+  133 frontend/public/legal/security.html
+   19 frontend/public/_headers
+  517 total
+$ grep -c 'Anthropic' frontend/public/legal/privacy.html
+0
+$ grep -c '<h2>' frontend/public/legal/privacy.html
+11
+Rollback copy (cp -p): /tmp/batch663/before/frontend/public/legal/privacy.html
+
+Script extraction before copying (lines, bytes, md5, CR count):
+F1 staged: /tmp/batch663/new/frontend/public/legal/privacy.html 165 17344 ced37e13321dc6e408633c3823975277 CR 0
+UTF-8, LF, one final newline, no tabs or trailing spaces. Exact byte match after copy.
+
+V1 — The code
+$ diff -u /tmp/batch663/before/frontend/public/legal/privacy.html frontend/public/legal/privacy.html
+--- /tmp/batch663/before/frontend/public/legal/privacy.html	2026-05-13 18:08:09.811045280 +0000
++++ frontend/public/legal/privacy.html	2026-12-20 08:34:04.371625053 +0000
+@@ -22,7 +22,7 @@
+   <div class="container">
+     <span class="logo">BrikOps</span>
+     <h1>מדיניות פרטיות</h1>
+-    <p class="updated">עדכון אחרון: מאי 2026</p>
++    <p class="updated">עדכון אחרון: דצמבר 2026</p>
+ 
+     <h2>1. מבוא</h2>
+     <p>ברוכים הבאים ל-BrikOps ("האפליקציה", "השירות", "אנחנו"). אנו מחויבים להגן על פרטיותכם. מדיניות פרטיות זו מסבירה כיצד אנו אוספים, משתמשים, מאחסנים ומגנים על המידע שלכם בעת השימוש בשירות.</p>
+@@ -35,6 +35,7 @@
+       <li><strong>מידע מקצועי:</strong> שם חברה, תפקיד, מקצוע (במקרה של קבלנים).</li>
+       <li><strong>נתוני שימוש:</strong> פעולות שביצעתם באפליקציה, תאריכים, כתובות IP, סוג דפדפן ומכשיר.</li>
+       <li><strong>תוכן שהועלה:</strong> תמונות, קבצים ותיעוד שהעליתם לצורך ניהול משימות וליקויים.</li>
++      <li><strong>בקשות לעוזרת האישית (ויולה):</strong> משפטים שאתם כותבים או אומרים לעוזרת מעובדים כדי לבצע את בקשתכם. המשפטים עצמם אינם נשמרים אצלנו אחרי העיבוד. נשמרים נתוני שימוש טכניים (מי פנה לעוזרת, מתי, ועלות העיבוד) ותוצאת פענוח של בקשות בלי זיהוי המשתמש, כדי שבקשה זהה לא תעובד פעמיים.</li>
+       <li><strong>נתוני מיקום:</strong> איננו אוספים נתוני מיקום מדויקים. מידע על פרויקטים ובניינים נמסר על ידכם.</li>
+     </ul>
+ 
+@@ -62,6 +63,7 @@
+       <li><strong>Green Invoice / Morning</strong> — הנפקת חשבוניות מס.</li>
+       <li><strong>Google OAuth</strong> — אימות זהות דרך חשבון Google.</li>
+       <li><strong>Apple Sign-In</strong> — אימות זהות דרך חשבון Apple.</li>
++      <li><strong>Anthropic (Claude API)</strong> — הבנת בקשות שנכתבו או נאמרו לעוזרת האישית. נשלחים אליה רק המשפט עצמו ושמות הבניינים בפרויקט. לא נשלחים שמכם, פרטי הקשר שלכם, תמונות או פרטי ליקויים. לפי התנאים המסחריים של Anthropic, היא אינה רשאית לאמן את המודלים שלה על התוכן הזה.</li>
+     </ul>
+     <p>כל ספקי השירות הנ"ל פועלים בהתאם להסכמי עיבוד נתונים ולתקנות אבטחת מידע.</p>
+     <p><strong>משתמשים אחרים בפרויקט:</strong> מנהלי פרויקט רואים את פרטי הקבלנים המשויכים לפרויקט ולהפך, במסגרת ניהול המשימות.</p>
+@@ -111,6 +113,13 @@
+       <li><strong>BrikOps אינה מעתיקה, אינה משדרת ואינה שומרת את ספר אנשי הקשר שלכם.</strong></li>
+     </ul>
+ 
++    <p><strong>מיקרופון וזיהוי דיבור:</strong></p>
++    <ul>
++      <li><strong>שימוש:</strong> כדי לדבר אל העוזרת האישית במקום להקליד. המיקרופון מופעל רק אחרי לחיצה על כפתור המיקרופון בחלון של העוזרת, ונכבה כשמסיימים לדבר או בלחיצה נוספת.</li>
++      <li><strong>מי הופך את הקול לטקסט:</strong> שירות זיהוי הדיבור של מערכת ההפעלה או של הדפדפן (Apple באייפון ובאייפד; באנדרואיד ובדפדפן Chrome בדרך כלל Google). לשם כך הקול עשוי להישלח לשרתים שלהן, לפי מדיניות הפרטיות שלהן והגדרות המכשיר.</li>
++      <li><strong>מה מגיע אלינו:</strong> הטקסט בלבד. BrikOps אינה מקליטה ואינה שומרת את הקול.</li>
++    </ul>
++
+     <p><strong>קישורים אוניברסליים (Universal Links / App Links):</strong></p>
+     <ul>
+       <li>קישורים מהדומיין <code>app.brikops.com</code> שתקבלו ב-WhatsApp, SMS, דוא"ל או ערוץ אחר יפתחו את אפליקציית BrikOps ישירות אם היא מותקנת במכשירכם. אם אינה מותקנת, הקישור ייפתח בדפדפן (כמו היום).</li>
+@@ -125,6 +134,13 @@
+     </ul>
+     <p>חסימת הרשאה לא תמנע מכם להשתמש באפליקציה — היא רק תשבית את התכונה הספציפית. לדוגמה, חסימת גישה לאנשי קשר תסתיר את כפתור "בחר מאנשי קשר", אך תוכלו עדיין להזין שם וטלפון ידנית.</p>
+ 
++    <h2>7ב. העוזרת האישית (ויולה) ובינה מלאכותית</h2>
++    <p>העוזרת האישית זמינה רק בחשבונות שהיא הופעלה עבורם, והשימוש בה הוא רשות.</p>
++    <p>כדי להבין בקשה בשפה חופשית, המשפט נשלח לשרתי BrikOps, ומהם לספק בינה מלאכותית חיצוני (ראו סעיף 4). העוזרת מציגה רק מידע שאתם רשאים לראות באפליקציה.</p>
++    <p>העוזרת מכינה פעולות ואינה מבצעת אותן לבד: ליקוי או שינוי נוצרים רק אחרי שראיתם את מה שהכינה ואישרתם.</p>
++    <p>העוזרת זוכרת תיקונים שלימדתם אותה. הזיכרון הזה נשמר במכשיר שלכם בלבד, לא בשרתים שלנו.</p>
++    <p>העוזרת עלולה לטעות בהבנת הבקשה. בדקו את מה שהכינה לפני האישור.</p>
++
+     <h2>8. הזכויות שלכם</h2>
+     <p>בהתאם לחוקי הגנת הפרטיות בישראל, עומדות לכם הזכויות הבאות:</p>
+     <ul>
+
+V2 — Lines added/removed
+privacy.html +17/-1 (149 -> 165 lines; includes two added blank lines)
+
+V3 — Checks
+T1 — md5sum (5/5 match)
+ced37e13321dc6e408633c3823975277  frontend/public/legal/privacy.html
+89f32e0cd12abd2b7c8e196e2fa1cbe6  frontend/public/legal/terms.html
+536e877b2d8d33f7ad6afade5f69526a  frontend/public/legal/data-deletion.html
+669ee4de29f2339a3dc73680f7ac4352  frontend/public/legal/security.html
+6c1a0ac3026f1400d1dc03cc2d6dffa7  frontend/public/_headers
+
+T2 — wc -l frontend/public/legal/privacy.html
+165 frontend/public/legal/privacy.html
+
+T3 — Commands from the workspace root and exact stdout
+$ grep -n 'עדכון אחרון' frontend/public/legal/privacy.html
+25:    <p class="updated">עדכון אחרון: דצמבר 2026</p>
+$ grep -c 'Anthropic' frontend/public/legal/privacy.html
+1
+$ grep -c 'מיקרופון' frontend/public/legal/privacy.html
+2
+$ grep -n '<h2>' frontend/public/legal/privacy.html
+27:    <h2>1. מבוא</h2>
+31:    <h2>2. מידע שאנו אוספים</h2>
+42:    <h2>3. כיצד אנו משתמשים במידע</h2>
+52:    <h2>4. שיתוף מידע עם צדדים שלישיים</h2>
+72:    <h2>5. אחסון ואבטחת מידע</h2>
+75:    <h2>6. תקופת שמירת מידע</h2>
+86:    <h2>7. עוגיות (Cookies) ומעקב</h2>
+95:    <h2>7א. גישה לתכונות מכשיר נייד</h2>
+137:    <h2>7ב. העוזרת האישית (ויולה) ובינה מלאכותית</h2>
+144:    <h2>8. הזכויות שלכם</h2>
+156:    <h2>9. שינויים במדיניות</h2>
+159:    <h2>10. יצירת קשר</h2>
+$ grep -c '<li>' frontend/public/legal/privacy.html; grep -c '</li>' frontend/public/legal/privacy.html
+49
+49
+$ grep -c '<p' frontend/public/legal/privacy.html; grep -c '</p>' frontend/public/legal/privacy.html
+37
+37
+$ grep -c '<script' frontend/public/legal/privacy.html
+0
+The final grep exited 1 as expected (0 matches).
+
+T4 — No tests, build, browser or phone run.
+
+T5 — Files edited or created:
+frontend/public/legal/privacy.html (replaced)
+attached_assets/batch663-review-section.txt (new review section)
+Scratch only under /tmp/batch663/. Before/after checksums show no other changes in frontend/public, frontend/src, frontend/ios, frontend/android, backend or package and lock files.
+review.txt unchanged (2143462 bytes; SHA-256 verified). No install, Git, deploy, workflow, environment, secret or database changes.
+T6 — Owner verification after deployment; not performed here.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
