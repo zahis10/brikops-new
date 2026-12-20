@@ -9,9 +9,9 @@ from datetime import datetime, timezone
 
 MODEL_MODE_KEY = 'assistant_model_mode'
 MODEL_ID_KEY = 'assistant_model_id'
-# off = nobody; admin = super admins only. "all" is not here yet: it comes with the consent screen,
-# and until then the server refuses it.
-MODEL_MODES = ('off', 'admin')
+# off = nobody; admin = super admins only; chosen = the super admins, and the managers they chose — each of them
+# only after he agreed (assistant_access.py, assistant_router.py). "all" is not here: the server refuses it.
+MODEL_MODES = ('off', 'admin', 'chosen')
 # The models that may be chosen, cheapest first. The id is what is sent to the provider.
 MODELS = ('claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-fable-5-2')
 DEFAULT_MODEL = 'claude-sonnet-5-5'

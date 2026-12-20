@@ -36,6 +36,7 @@ class FakeDb:
 @pytest.mark.parametrize('doc,expected', [
     (None, 'off'), ({}, 'off'), ('all', 'off'),
     ({'value': 'off'}, 'off'), ({'value': 'admin'}, 'admin'), ({'value': 'all'}, 'all'),
+    ({'value': 'chosen'}, 'chosen'), ({'value': 'Chosen'}, 'off'), ({'value': 'chosen '}, 'off'),
     ({'value': 'ALL'}, 'off'), ({'value': ' all'}, 'off'), ({'value': 'everyone'}, 'off'),
     ({'value': True}, 'off'), ({'value': 1}, 'off'), ({'value': None}, 'off'),
     ({'value': ['all']}, 'off'), ({'value': {'mode': 'all'}}, 'off'),
@@ -46,7 +47,7 @@ def test_coerce_mode(doc, expected):
 
 def test_key_modes_and_default():
     assert ASSISTANT_MODE_KEY == 'assistant_mode'
-    assert ASSISTANT_MODES == ('off', 'admin', 'all')
+    assert ASSISTANT_MODES == ('off', 'admin', 'chosen', 'all')
     assert ASSISTANT_MODE_KEY != DEFECT_AI_MODE_KEY
     assert coerce_mode(None, 'admin') == 'admin'
     assert coerce_mode({'value': 'nonsense'}, 'all') == 'all'
@@ -56,7 +57,7 @@ def test_nothing_stored_reads_as_off():
     assert asyncio.run(get_assistant_mode(FakeDb())) == 'off'
 
 
-@pytest.mark.parametrize('mode', ['admin', 'all', 'off'])
+@pytest.mark.parametrize('mode', ['admin', 'chosen', 'all', 'off'])
 def test_set_then_get(mode):
     db = FakeDb()
     stored = asyncio.run(set_assistant_mode(db, mode, 'user-1'))

@@ -1,12 +1,16 @@
 // Who sees the assistant (Viola) and on which screens — the small, pure part (no React, no network).
 // The switch itself lives on the server: feature_flags.assistant_mode of GET /api/config/features, set by the row
 // "העוזרת האישית (ויולה)" of the admin page.
-//   off   -> nobody
-//   admin -> the platform's super admins only (to try her on a real project before everybody gets her)
-//   all   -> every signed-in user
+//   off    -> nobody
+//   admin  -> the platform's super admins only (to try her on a real project before everybody gets her)
+//   chosen -> the super admins, and the managers they chose for her: the list is on the server, and the app asks only about its own user (utils/assistantAccess.js)
+//   all    -> every signed-in user
 // Anything else — a missing value, a value this build does not know — is "off".
-export const cleanMode = (value) => (value === 'admin' || value === 'all' ? value : 'off');
-export const canSee = (mode, user) => !!user && (mode === 'all' || (mode === 'admin' && user.platform_role === 'super_admin'));
+export const cleanMode = (value) => (value === 'admin' || value === 'chosen' || value === 'all' ? value : 'off');
+// `access` is what the server said about this user (cleanAccess of utils/assistantAccess.js), or nothing: a regular user sees her on "chosen" only when he is one of the chosen.
+export const canSee = (mode, user, access) => !!user && (mode === 'all'
+  || ((mode === 'admin' || mode === 'chosen') && user.platform_role === 'super_admin')
+  || (mode === 'chosen' && !!access && access.chosen === true));
 
 // She lives on the screens of a project: /projects/<id>/<something>.
 // (The bare /projects/<id> is only a redirect, or the contractor's own page.)

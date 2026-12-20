@@ -34,7 +34,7 @@ async def get_feature_flags():
     }
 
 
-# The assistant's switch for the whole platform (off / admin / all). Super admin only.
+# The assistant's switch for the whole platform (off / admin / chosen / all). Super admin only.
 # The public read is "assistant_mode" in /config/features above.
 @router.get("/admin/config/assistant-mode")
 async def admin_get_assistant_mode(user: dict = Depends(require_super_admin)):
@@ -56,7 +56,7 @@ async def admin_set_assistant_mode(request: Request, user: dict = Depends(requir
         body = None
     mode = body.get('mode') if isinstance(body, dict) else None
     if not isinstance(mode, str) or mode not in ASSISTANT_MODES:
-        raise HTTPException(status_code=400, detail='mode must be one of: off, admin, all')
+        raise HTTPException(status_code=400, detail='mode must be one of: off, admin, chosen, all')
     db = get_db()
     stored = await set_assistant_mode(db, mode, user['id'])
     await db.audit_events.insert_one({
@@ -67,7 +67,7 @@ async def admin_set_assistant_mode(request: Request, user: dict = Depends(requir
     return {'ok': True, 'mode': mode, 'updated_at': stored['updated_at'], 'updated_by': user['id']}
 
 
-# The AI model behind the assistant: its own switch (off / admin), which model is used, the cap of the month, and a
+# The AI model behind the assistant: its own switch (off / admin / chosen), which model is used, the cap of the month, and a
 # connection test. Super admin only. The key of the provider never leaves the server: these answers say only
 # whether one is configured.
 def _model_answer(settings: dict) -> dict:
@@ -102,7 +102,7 @@ async def admin_set_assistant_model(request: Request, user: dict = Depends(requi
     if mode is None and model is None and cap is None:
         raise HTTPException(status_code=400, detail='mode, model or cap_usd is required')
     if mode is not None and (not isinstance(mode, str) or mode not in MODEL_MODES):
-        raise HTTPException(status_code=400, detail='mode must be one of: off, admin')
+        raise HTTPException(status_code=400, detail='mode must be one of: off, admin, chosen')
     if model is not None and (not isinstance(model, str) or model not in MODELS):
         raise HTTPException(status_code=400, detail='unknown model')
     if cap is not None and (type(cap) is not int or cap not in CAPS_USD):
@@ -163,7 +163,7 @@ async def admin_test_assistant_model(user: dict = Depends(require_super_admin)):
 
 
 # What Viola asks the model when her own rules did not understand a sentence: which page of the project was meant.
-# For super admins only, for now — the model's switch is 'off' or 'admin'. The guards, in this order: the sentence
+# For super admins only (the managers they chose ask through assistant_router.py). The guards, in this order: the sentence
 # itself (one line, 1 to 300 characters), the model's switch and the key, the pace of this user (10 a minute, 200 a
 # day), what is remembered of the same sentence — and only then the model, inside the cap of the month.
 @router.post("/admin/assistant/understand")

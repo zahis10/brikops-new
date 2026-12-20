@@ -19,6 +19,8 @@ import AssistantReply from './AssistantReply';
 import AssistantThinking from './AssistantThinking';
 import AssistantVoiceField, { FIELD_ROOM } from './AssistantVoiceField';
 import { useDictation } from './useDictation';
+import { useAssistantConsent } from './useAssistantAccess';
+import AssistantConsent from './AssistantConsent';
 import VIOLA from './violaPicture';
 
 // Viola's window: one field. The manager writes — or dictates with the keyboard's microphone — where he wants to go, and she takes him there.
@@ -35,6 +37,9 @@ import VIOLA from './violaPicture';
 // window opens again on it (`wrong`, from AssistantButton), she asks which page was meant — and the next time she goes there by herself.
 // She knows the companies of the project (#646): they are asked for when her window opens, next to its structure, so that a company named in a sentence — by its
 // name, or by the name of its contact — is understood: "הליקויים הפתוחים של אלקטרה". The list stays in her own rules: it is not sent anywhere, and it is not kept on the device.
+// A manager the super admin chose for her (the switches on "נבחרים") reads once, in the place of her field, what goes to the model and what does not
+// (AssistantConsent.jsx); a sentence of his goes to the model only after he agreed — the server itself refuses without it. Without his consent she works
+// with her fixed rules alone. The line "פרטיות ו-AI" under her button opens that text again. For the super admins nothing of this is shown.
 // The button of her message — "לא נכון", "ביטול" — is pressed with a thumb, on site: 44 px high, as every button of hers (the app's messages give theirs 24 px).
 // It is the message's own style for that one button (sonner's actionButtonStyle): no CSS is added, and no other message of the app changes.
 const PRESS = { height: 44, minWidth: 64, padding: '0 14px', fontSize: 14, borderRadius: 10 };
@@ -57,6 +62,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
   const [learned, setLearned] = useState(() => readNotebook(userId, projectId));   // what she was taught before
   const taught = useRef([]);                                                        // what she was taught just now, while this sentence was open
   const fixed = useRef(null);                                                       // the sentence she was told a page for just now, in her question about a correction
+  const consent = useAssistantConsent();                                            // a chosen manager: his consent to the model (nothing for a super admin)
   const asked = useRef(null);                                                       // the project as she knew it when she answered the sentence that is open: her question is answered with the same
   // #659: what is heard goes into the field as a typed sentence would; when listening ends with words, they are sent
   const voice = useDictation({ max: MAX_TEXT, onWords: (words) => { setText(words); setReply(null); fixed.current = null; }, onDone: (words) => { setText(words); send(words); } });
@@ -138,9 +144,9 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
     const fix = worthReading(a) ? fixOf(readFixes(userId), said) : null;
     if (fix) { const page = byFix(a, fix, projectId); setBusy(false); if (page) go({ ...page, fix: said }); else show(worthAsking(a) ? askPage(a) : made || a); return; }
     let to = null;
-    if (mayAsk(user) && worthReading(a) && !(made && made.sure)) {   // a sentence that says "ליקוי" is an order her rules read by themselves: the model is not asked
+    if ((mayAsk(user) || consent.ask) && worthReading(a) && !(made && made.sure)) {   // a sentence that says "ליקוי" is an order her rules read by themselves: the model is not asked
       setThinking(true);
-      const got = await understand(said, namesOf(known));                    // #651: the names of the project's buildings go with the sentence
+      const got = await understand(said, namesOf(known), consent.ask);       // #651: the names of the project's buildings go with the sentence
       if (!field.current) return;                                            // her window was closed meanwhile: nothing happens
       setThinking(false);
       if (field.current.value.trim() !== said) { setBusy(false); return; }   // the sentence was changed meanwhile: the answer to the old one is dropped
@@ -198,12 +204,13 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
               <img src={VIOLA} alt="" draggable={false} className="block shrink-0" style={{ width: 104 }} />
               <div className="min-w-0 flex-1 self-center pb-3">
                 <p className="pl-9 text-xs text-slate-500"><span className="font-bold text-amber-600">ויולה</span> · העוזרת של BrikOps</p>
-                <Dialog.Title className="mt-0.5 text-2xl font-bold text-slate-900">מה צריך?</Dialog.Title>
-                <Dialog.Description className="mt-1 text-sm leading-snug text-slate-600">אמור או כתוב לאן, או איזה ליקוי.</Dialog.Description>
+                <Dialog.Title className="mt-0.5 text-2xl font-bold text-slate-900">{consent.open ? (consent.agreed ? 'פרטיות ו-AI' : 'לפני שמתחילים') : 'מה צריך?'}</Dialog.Title>
+                <Dialog.Description className="mt-1 text-sm leading-snug text-slate-600">{consent.open ? (consent.agreed ? 'מה נשלח למודל, ואיך מבטלים.' : 'פעם אחת, לפני השימוש הראשון.') : 'אמור או כתוב לאן, או איזה ליקוי.'}</Dialog.Description>
               </div>
             </div>
 
-            <div className="space-y-3 px-4 pb-4 pt-4">
+            {consent.open && <AssistantConsent consent={consent} />}
+            <div className="space-y-3 px-4 pb-4 pt-4" hidden={consent.open}>
               <div>
                 <AssistantVoiceField voice={voice} busy={busy}>
                   <textarea
@@ -248,6 +255,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
                   </button>
                 </>
               )}
+              {consent.offered && <button type="button" onClick={consent.show} className="mx-auto flex min-h-[44px] items-center px-3 text-xs text-slate-500 underline">פרטיות ו-AI</button>}
             </div>
           </div>
         </Dialog.Content>

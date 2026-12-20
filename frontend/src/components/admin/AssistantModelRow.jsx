@@ -1,6 +1,7 @@
-// The AI model behind the assistant, inside the admin card "הגדרות פלטפורמה": its own switch (off / only the super admins), which model is used,
+// The AI model behind the assistant, inside the admin card "הגדרות פלטפורמה": its own switch (off / only the super admins / the super admins and the
+// managers they chose — each of them after he agreed, AssistantConsent.jsx), which model is used,
 // and whether the server has a key for it. Viola's own switch is the row above this one; with the model off she works with her fixed rules alone.
-// "כולם" is not offered yet: it comes with the consent screen. Without a key on the server the model cannot be turned on.
+// "כולם" is not offered: the server refuses it. Without a key on the server the model cannot be turned on.
 // Under the line about the key: the connection test, the calls of the month and the cap (AssistantModelCheck.jsx).
 // The row loads and saves by itself (services/assistantModelService.js).
 import React, { useEffect, useState } from 'react';
@@ -12,6 +13,7 @@ import AssistantModelCheck from './AssistantModelCheck';
 const MODES = [
   { mode: 'off', label: 'כבוי', status: 'כבוי — ויולה עובדת רק עם הכללים הקבועים שלה', saved: 'המודל כבוי' },
   { mode: 'admin', label: 'רק אני', status: 'רק אני — המודל פועל רק אצל מנהלי המערכת', saved: 'המודל פועל רק אצל מנהלי המערכת' },
+  { mode: 'chosen', label: 'נבחרים', status: 'נבחרים — המודל עונה לך ולמנהלים שבחרת, אחרי שהסכימו', saved: 'המודל עונה לך ולמנהלים שבחרת, אחרי שהסכימו' },
 ];
 const NAMES = {
   'claude-haiku-5-5': 'Haiku 5.5 — הכי מהיר וזול',
@@ -60,7 +62,7 @@ export default function AssistantModelRow() {
       ) : (
         <>
           <div className="text-xs text-slate-500 mt-0.5">{current.status}</div>
-          <div role="radiogroup" aria-label="מי משתמש במודל" className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">
+          <div role="radiogroup" aria-label="מי משתמש במודל" className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
             {MODES.map((option) => {
               const on = option.mode === current.mode;
               return (
@@ -102,7 +104,7 @@ export default function AssistantModelRow() {
             onSave={save}
             onUsage={(usage) => setConfig((c) => ({ ...c, usage }))}
           />
-          <div className="text-xs text-slate-400 mt-2">"כולם" ייפתח אחרי שיהיה מסך הסכמה למשתמשים.</div>
+          <div className="text-xs text-slate-400 mt-2">"כולם" ייפתח בצעד נפרד, עם תקרת עלות לכל ארגון.</div>
           {config?.updated_at && <div className="text-xs text-slate-400 mt-1">עודכן {new Date(config.updated_at).toLocaleString('he-IL')}</div>}
         </>
       )}

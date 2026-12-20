@@ -3,8 +3,9 @@ from datetime import datetime, timezone
 
 DEFECT_AI_MODE_KEY = 'defect_ai_mode_enabled'
 ASSISTANT_MODE_KEY = 'assistant_mode'
-# The assistant (the round button with Viola): nobody / super admins only / every user.
-ASSISTANT_MODES = ('off', 'admin', 'all')
+# The assistant (the round button with Viola): nobody / super admins only / the super admins and the managers they
+# chose (assistant_access.py) / every user.
+ASSISTANT_MODES = ('off', 'admin', 'chosen', 'all')
 
 
 def coerce_flag(doc, default: bool = False) -> bool:
@@ -31,7 +32,7 @@ async def set_defect_ai_mode(db, enabled: bool, actor_id: str) -> dict:
 
 
 def coerce_mode(doc, default: str = 'off') -> str:
-    """Accept only the three known modes; missing or malformed values use default."""
+    """Accept only the known modes; missing or malformed values use default."""
     if not isinstance(doc, dict):
         return default
     value = doc.get('value')

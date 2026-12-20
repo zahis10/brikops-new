@@ -36,7 +36,7 @@ def run(coro):
 
 
 def test_the_lists_are_what_the_admin_page_offers():
-    assert am.MODEL_MODES == ('off', 'admin')
+    assert am.MODEL_MODES == ('off', 'admin', 'chosen')
     assert am.MODELS == ('claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-fable-5-2')
     assert am.DEFAULT_MODEL == 'claude-sonnet-5-5' and am.DEFAULT_MODEL in am.MODELS
     assert am.KEY_ENV == 'ANTHROPIC_API_KEY'
@@ -46,7 +46,7 @@ def test_the_lists_are_what_the_admin_page_offers():
 
 @pytest.mark.parametrize('doc,expected', [
     (None, 'off'), ({}, 'off'), ('admin', 'off'),
-    ({'value': 'off'}, 'off'), ({'value': 'admin'}, 'admin'),
+    ({'value': 'off'}, 'off'), ({'value': 'admin'}, 'admin'), ({'value': 'chosen'}, 'chosen'), ({'value': 'Chosen'}, 'off'),
     ({'value': 'all'}, 'off'), ({'value': 'ADMIN'}, 'off'), ({'value': ' admin'}, 'off'),
     ({'value': True}, 'off'), ({'value': 1}, 'off'), ({'value': None}, 'off'), ({'value': ['admin']}, 'off'),
 ])
@@ -87,6 +87,8 @@ def test_a_mode_a_model_or_both_are_saved():
     s = run(am.set_model_settings(db, 'user-2', mode='admin'))
     assert (s['mode'], s['model'], s['updated_by']) == ('admin', 'claude-opus-5-5', 'user-2')
     assert db.app_config.docs[am.MODEL_ID_KEY]['updated_by'] == 'user-1'   # the model was not touched
+    s = run(am.set_model_settings(db, 'user-2', mode='chosen'))
+    assert (s['mode'], s['model']) == ('chosen', 'claude-opus-5-5')
     s = run(am.set_model_settings(db, 'user-3', mode='off', model='claude-haiku-5-5'))
     assert (s['mode'], s['model'], s['updated_by']) == ('off', 'claude-haiku-5-5', 'user-3')
     assert db.app_config.docs[am.MODEL_MODE_KEY] == {'key': am.MODEL_MODE_KEY, 'value': 'off', 'updated_at': s['updated_at'], 'updated_by': 'user-3'}

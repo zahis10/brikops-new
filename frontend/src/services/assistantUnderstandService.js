@@ -2,22 +2,24 @@
 // The answer: { page, reading } — the key of a page (a short word the app itself knows) or null, and, from a server that has it (#648), the model's reading of
 // the whole sentence (utils/assistantReading.js checks it: it is used as data only) or null. Any failure — no reception, the model is off, the cap of the month,
 // too many questions, a slow answer — is simply "no answer": Viola goes on by herself, exactly as she did before there was a model.
-// Server: POST /api/admin/assistant/understand { text, buildings? } -> { page, reading, source } (super admins only, for now).
+// Server: POST /api/admin/assistant/understand { text, buildings? } -> { page, reading, source } — the super admins' address; a manager the super admin chose, who agreed
+// to it (utils/assistantAccess.js), asks the same question at POST /api/assistant/understand. Which of the two is asked is said by the caller (`chosen`).
 // #651: with the sentence go the NAMES of the project's buildings (no people, no companies, nothing else of the project), so that the model can say which
 // of them the sentence names — it answers with their places in that list. Which names go is decided in one place: utils/assistantReading.js (namesOf);
 // without names the model reads the sentence alone, as before.
 import axios from 'axios';
 import { API, getAuthHeader } from './api';
+import { understandPath } from '../utils/assistantAccess';
 
 const WAIT_MS = 8000;             // she does not keep a person waiting longer than this for the model
 const PAUSE_MS = 5 * 60 * 1000;   // after the server said the address is not for this user, it is not asked again for a few minutes
 let pausedUntil = 0;
 
-export async function understand(text, buildings) {
+export async function understand(text, buildings, chosen) {
   if (Date.now() < pausedUntil) return null;
   try {
     const names = Array.isArray(buildings) && buildings.length ? buildings : null;
-    const response = await axios.post(`${API}/admin/assistant/understand`, names ? { text, buildings: names } : { text }, { headers: getAuthHeader(), timeout: WAIT_MS });
+    const response = await axios.post(`${API}${understandPath(chosen)}`, names ? { text, buildings: names } : { text }, { headers: getAuthHeader(), timeout: WAIT_MS });
     const data = response.data && typeof response.data === 'object' ? response.data : {};
     return { page: typeof data.page === 'string' ? data.page : null, reading: data.reading && typeof data.reading === 'object' ? data.reading : null };
   } catch (err) {

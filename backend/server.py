@@ -447,6 +447,9 @@ app.include_router(qc_notif_router)
 from contractor_ops.config_router import router as config_router
 app.include_router(config_router)
 
+from contractor_ops.assistant_router import router as assistant_router   # 661: the assistant for the managers the super admin chose
+app.include_router(assistant_router)
+
 from contractor_ops.execution_matrix_router import router as execution_matrix_router
 app.include_router(execution_matrix_router)
 
@@ -1479,6 +1482,7 @@ PAYWALL_EXEMPT_PREFIXES = (
     '/api/users/me/request-deletion', '/api/users/me/request-full-deletion',
     '/api/users/me/cancel-deletion', '/api/users/me/request-deletion-otp',
     '/api/users/me/reminder-preferences',      # 656: a user's own settings are open with or without a payment
+    '/api/assistant/',                         # 661: the assistant's own addresses — guarded by her list, the consent and the cap
 )
 
 @app.middleware("http")
