@@ -36262,3 +36262,227 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#665 (20.12) — Viola’s greeting, window and help example
+
+STEP 0 — Read-only baseline
+$ wc -c review.txt
+2200843 review.txt
+fe6fb4a39ea9eb3c5cf176111dead3a79330885ae1fe99b7f7c53541a89f9492  review.txt
+$ wc -c attached_assets/Pasted--665-Viola-s-own-words-her-greeting-the-head-of-her-win_1797776942277.txt
+75818 attached_assets/Pasted--665-Viola-s-own-words-her-greeting-the-head-of-her-win_1797776942277.txt
+$ md5sum attached_assets/Pasted--665-Viola-s-own-words-her-greeting-the-head-of-her-win_1797776942277.txt
+0d5cc144afdeb145415c02ceffd16571  attached_assets/Pasted--665-Viola-s-own-words-her-greeting-the-head-of-her-win_1797776942277.txt
+As received = as written: LF, 0 CR, 0 CRLF, one final newline. Last three lines:
+--------------------------------------------------------------------------------
+END OF SPEC #665
+--------------------------------------------------------------------------------
+Before: md5sum and wc -l (9/9 match CONTEXT)
+407cf542f574402d59be04a5501364a2  frontend/src/utils/assistantHelp.js
+c4d8b9e8c90623e5d6b3b758de54912b  frontend/src/utils/__tests__/assistantHelp.test.js
+5edbe34e7b09ba78ecb0e1a80fda8680  frontend/src/components/assistant/AssistantButton.jsx
+945533bab5d333c81bab72a8e111bc90  frontend/src/components/assistant/AssistantSheet.jsx
+cca59bd10a64353f375e4421d9ca0809  frontend/src/utils/assistantGo.js
+de08a4cf1e89699b7e5f64f31063c24e  frontend/src/components/assistant/AssistantReply.jsx
+8321b0830e062c7284f25127480612ab  frontend/src/components/assistant/AssistantHelp.jsx
+267bf6ab4aa5e330571dc1f56a9f0edb  frontend/src/index.css
+e3a7a6c4c818cbefd0d1fa588de62aae  frontend/tailwind.config.js
+   45 frontend/src/utils/assistantHelp.js
+  218 frontend/src/utils/__tests__/assistantHelp.test.js
+  133 frontend/src/components/assistant/AssistantButton.jsx
+  267 frontend/src/components/assistant/AssistantSheet.jsx
+  129 frontend/src/utils/assistantGo.js
+   88 frontend/src/components/assistant/AssistantReply.jsx
+   24 frontend/src/components/assistant/AssistantHelp.jsx
+  180 frontend/src/index.css
+  114 frontend/tailwind.config.js
+ 1198 total
+$ find frontend/src -type f | wc -l
+359
+$ grep -rn 'אמור לי מה צריך\|מה צריך?\|אמור או כתוב לאן\|אפשר למשל:' frontend/src --include='*.js' --include='*.jsx' | wc -l
+5
+Persistent originals saved using cp -p under attached_assets/batch665-before/; verified against CONTEXT before replacement.
+Extracted by script into /tmp/batch665/new and verified before whole-file copying. UTF-8, LF, one final newline, no tabs or trailing spaces.
+F1 frontend/src/utils/assistantHelp.js 46 lines 4500 bytes c278987d5054db96ff02a4548ba3fe5f CR 0 OK
+F2 frontend/src/utils/__tests__/assistantHelp.test.js 223 lines 26208 bytes 7dfdcaf7f6f1aae267ad7dc02952fc0c CR 0 OK
+F3 frontend/src/components/assistant/AssistantButton.jsx 133 lines 6999 bytes 0339a62d3d88e5db81675db619823465 CR 0 OK
+F4 frontend/src/components/assistant/AssistantSheet.jsx 268 lines 21678 bytes da285c30f9b9d27bfad4c31e5fc9dd10 CR 0 OK
+
+V1 — The code
+
+$ diff -u attached_assets/batch665-before/frontend/src/utils/assistantHelp.js frontend/src/utils/assistantHelp.js
+--- attached_assets/batch665-before/frontend/src/utils/assistantHelp.js	2026-12-15 07:06:54.576782799 +0000
++++ frontend/src/utils/assistantHelp.js	2026-12-20 14:38:35.730659979 +0000
+@@ -18,6 +18,7 @@
+   /^(?:איך|כיצד) (?:זה עובד|את עובדת)$/,
+ ];
+ export const isHelp = (text) => { const t = plain(text); return !!t && ASKS.some((re) => re.test(t)); };
++export const HELP_ASK = 'מה את יודעת לעשות?';   // #665: the question itself, offered as the last of the examples under her field
+ 
+ export const HELP = {
+   head: 'מה אני יודעת לעשות',
+
+$ diff -u attached_assets/batch665-before/frontend/src/utils/__tests__/assistantHelp.test.js frontend/src/utils/__tests__/assistantHelp.test.js
+--- attached_assets/batch665-before/frontend/src/utils/__tests__/assistantHelp.test.js	2026-12-15 07:06:54.576782799 +0000
++++ frontend/src/utils/__tests__/assistantHelp.test.js	2026-12-20 14:38:35.752757967 +0000
+@@ -5,7 +5,7 @@
+ // Run in the plain Node environment:
+ //   cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantHelp.test.js
+ import { answer, examples, TEXT } from '../assistantGo';
+-import { isHelp, helpAnswer, HELP } from '../assistantHelp';
++import { isHelp, helpAnswer, HELP, HELP_ASK } from '../assistantHelp';
+ import { draftOf } from '../assistantDraft';
+ import { withoutOpening, withoutWhich, inPlural } from '../assistantList';
+ import { parseCommand, pageAddress, israelDay } from '../assistantParser';
+@@ -29,6 +29,11 @@
+     const mark = (n) => String.fromCodePoint(n);
+     for (const text of [mark(0x200f) + 'מה את יודעת לעשות' + mark(0x200e) + '?', mark(0x202b) + 'עזרה' + mark(0x202c), mark(0x2067) + 'מה את עושה' + mark(0x2069), 'עזרה'.split('').join(mark(0x05b0))]) expect([text, isHelp(text)]).toEqual([text, true]);
+   });
++  test('the question offered as the last example under her field (#665) is one she answers', () => {
++    expect(HELP_ASK).toBe('מה את יודעת לעשות?');
++    expect([isHelp(HELP_ASK), ask(HELP_ASK).kind]).toEqual([true, 'help']);
++    expect(examples(S, 'P')).not.toContain(HELP_ASK);   // the window adds it after the three sentences that belong to the project
++  });
+   test('her answer: what she can do, a sentence to try next to four of the five things, and what she cannot do yet', () => {
+     expect(ask('מה את יודעת לעשות?')).toEqual({ kind: 'help', head: 'מה אני יודעת לעשות', text: 'לחיצה על דוגמה מעתיקה אותה לשורה שלמעלה.', items: [
+       { text: 'להעביר אותך לכל דף בפרויקט, לבניין או לדירה', example: 'הליקויים של בניין 1 דירה 1' },
+
+$ diff -u attached_assets/batch665-before/frontend/src/components/assistant/AssistantButton.jsx frontend/src/components/assistant/AssistantButton.jsx
+--- attached_assets/batch665-before/frontend/src/components/assistant/AssistantButton.jsx	2026-12-07 10:00:44.322708796 +0000
++++ frontend/src/components/assistant/AssistantButton.jsx	2026-12-20 14:38:35.767590753 +0000
+@@ -120,7 +120,7 @@
+           >
+             <span className="block">היי, אני ויולה,</span>
+             <span className="block">העוזרת האישית שלך.</span>
+-            <span className="block font-bold">אמור לי מה צריך.</span>
++            <span className="block font-bold">במה אפשר לעזור?</span>
+             <span className="absolute top-1/2 -mt-1.5 w-3 h-3 rotate-45 bg-white border-l border-b border-slate-200" style={{ left: -6 }} />
+           </button>
+         )}
+
+$ diff -u attached_assets/batch665-before/frontend/src/components/assistant/AssistantSheet.jsx frontend/src/components/assistant/AssistantSheet.jsx
+--- attached_assets/batch665-before/frontend/src/components/assistant/AssistantSheet.jsx	2026-12-20 12:29:17.496653337 +0000
++++ frontend/src/components/assistant/AssistantSheet.jsx	2026-12-20 14:38:35.782659979 +0000
+@@ -6,6 +6,7 @@
+ import { useAuth } from '../../contexts/AuthContext';
+ import { projectService, projectCompanyService } from '../../services/api';
+ import { answer, examples, teach, MAX_TEXT } from '../../utils/assistantGo';
++import { HELP_ASK } from '../../utils/assistantHelp';
+ import { draftOf, amend } from '../../utils/assistantDraft';
+ import { saveDefectDraft } from '../../utils/defectDraft';
+ import { learnedText, usedText } from '../../utils/assistantAsk';
+@@ -204,8 +205,8 @@
+               <img src={VIOLA} alt="" draggable={false} className="block shrink-0" style={{ width: 104 }} />
+               <div className="min-w-0 flex-1 self-center pb-3">
+                 <p className="pl-9 text-xs text-slate-500"><span className="font-bold text-amber-600">ויולה</span> · העוזרת של BrikOps</p>
+-                <Dialog.Title className="mt-0.5 text-2xl font-bold text-slate-900">{consent.open ? (consent.agreed ? 'פרטיות ו-AI' : 'לפני שמתחילים') : 'מה צריך?'}</Dialog.Title>
+-                <Dialog.Description className="mt-1 text-sm leading-snug text-slate-600">{consent.open ? (consent.agreed ? 'מה נשלח למודל, ואיך מבטלים.' : 'פעם אחת, לפני השימוש הראשון.') : 'אמור או כתוב לאן, או איזה ליקוי.'}</Dialog.Description>
++                <Dialog.Title className="mt-0.5 text-2xl font-bold text-slate-900">{consent.open ? (consent.agreed ? 'פרטיות ו-AI' : 'לפני שמתחילים') : 'במה אפשר לעזור?'}</Dialog.Title>
++                <Dialog.Description className="mt-1 text-sm leading-snug text-slate-600">{consent.open ? (consent.agreed ? 'מה נשלח למודל, ואיך מבטלים.' : 'פעם אחת, לפני השימוש הראשון.') : 'אפשר לכתוב או לדבר. אני פותחת דפים, מציגה ליקויים ומכינה ליקוי חדש.'}</Dialog.Description>
+               </div>
+             </div>
+ 
+@@ -221,7 +222,7 @@
+                     onChange={(e) => { setText(e.target.value); setReply(null); fixed.current = null; }}
+                     onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
+                     enterKeyHint="go"
+-                    aria-label="מה צריך?"
++                    aria-label="במה אפשר לעזור?"
+                     placeholder={`למשל: ${tries[1]}`}
+                     className="block w-full resize-none rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
+                     style={voice.engine ? FIELD_ROOM : undefined}
+@@ -234,9 +235,9 @@
+               {!asking && (
+                 <>
+                   <div hidden={!!reply && reply.kind === 'help'}>
+-                    <p className="mb-1.5 text-xs text-slate-500">אפשר למשל:</p>
++                    <p className="mb-1.5 text-xs text-slate-500">דוגמאות למה שאפשר לבקש:</p>
+                     <div className="flex flex-wrap gap-2">
+-                      {tries.map((sentence) => (
++                      {[...tries, HELP_ASK].map((sentence) => (   // 665: the last one asks her what she can do
+                         <button key={sentence} type="button" onClick={() => pickExample(sentence)} className="min-h-[44px] rounded-full border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-700 hover:bg-slate-100">
+                           {sentence}
+                         </button>
+
+V2 — Lines added/removed
+assistantHelp.js +1/-0 (45 -> 46 lines)
+assistantHelp.test.js +6/-1 (218 -> 223 lines)
+AssistantButton.jsx +1/-1 (133 -> 133 lines)
+AssistantSheet.jsx +6/-5 (267 -> 268 lines)
+
+V3 — Checks
+T1 — md5sum (9/9 match)
+c278987d5054db96ff02a4548ba3fe5f  frontend/src/utils/assistantHelp.js
+7dfdcaf7f6f1aae267ad7dc02952fc0c  frontend/src/utils/__tests__/assistantHelp.test.js
+0339a62d3d88e5db81675db619823465  frontend/src/components/assistant/AssistantButton.jsx
+da285c30f9b9d27bfad4c31e5fc9dd10  frontend/src/components/assistant/AssistantSheet.jsx
+cca59bd10a64353f375e4421d9ca0809  frontend/src/utils/assistantGo.js
+de08a4cf1e89699b7e5f64f31063c24e  frontend/src/components/assistant/AssistantReply.jsx
+8321b0830e062c7284f25127480612ab  frontend/src/components/assistant/AssistantHelp.jsx
+267bf6ab4aa5e330571dc1f56a9f0edb  frontend/src/index.css
+e3a7a6c4c818cbefd0d1fa588de62aae  frontend/tailwind.config.js
+T2 — wc -l
+   46 frontend/src/utils/assistantHelp.js
+  223 frontend/src/utils/__tests__/assistantHelp.test.js
+  133 frontend/src/components/assistant/AssistantButton.jsx
+  268 frontend/src/components/assistant/AssistantSheet.jsx
+  670 total
+T3 — Four commands from the workspace root and exact output
+$ grep -rn 'אמור לי מה צריך\|מה צריך?\|אמור או כתוב לאן\|אפשר למשל:' frontend/src --include='*.js' --include='*.jsx' | wc -l
+0
+$ grep -n 'במה אפשר לעזור?' frontend/src/components/assistant/AssistantButton.jsx frontend/src/components/assistant/AssistantSheet.jsx
+frontend/src/components/assistant/AssistantButton.jsx:123:            <span className="block font-bold">במה אפשר לעזור?</span>
+frontend/src/components/assistant/AssistantSheet.jsx:208:                <Dialog.Title className="mt-0.5 text-2xl font-bold text-slate-900">{consent.open ? (consent.agreed ? 'פרטיות ו-AI' : 'לפני שמתחילים') : 'במה אפשר לעזור?'}</Dialog.Title>
+frontend/src/components/assistant/AssistantSheet.jsx:225:                    aria-label="במה אפשר לעזור?"
+$ grep -c 'דוגמאות למה שאפשר לבקש:\|אפשר לכתוב או לדבר. אני פותחת דפים, מציגה ליקויים ומכינה ליקוי חדש.' frontend/src/components/assistant/AssistantSheet.jsx
+2
+$ grep -rn 'HELP_ASK' frontend/src --include='*.js' --include='*.jsx'
+frontend/src/components/assistant/AssistantSheet.jsx:9:import { HELP_ASK } from '../../utils/assistantHelp';
+frontend/src/components/assistant/AssistantSheet.jsx:240:                      {[...tries, HELP_ASK].map((sentence) => (   // 665: the last one asks her what she can do
+frontend/src/utils/__tests__/assistantHelp.test.js:8:import { isHelp, helpAnswer, HELP, HELP_ASK } from '../assistantHelp';
+frontend/src/utils/__tests__/assistantHelp.test.js:33:    expect(HELP_ASK).toBe('מה את יודעת לעשות?');
+frontend/src/utils/__tests__/assistantHelp.test.js:34:    expect([isHelp(HELP_ASK), ask(HELP_ASK).kind]).toEqual([true, 'help']);
+frontend/src/utils/__tests__/assistantHelp.test.js:35:    expect(examples(S, 'P')).not.toContain(HELP_ASK);   // the window adds it after the three sentences that belong to the project
+frontend/src/utils/assistantHelp.js:21:export const HELP_ASK = 'מה את יודעת לעשות?';   // #665: the question itself, offered as the last of the examples under her field
+T4 — Jest
+$ cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistant
+Test Suites: 14 passed, 14 total
+Tests:       756 passed, 756 total
+T5 — CI build
+$ cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch665/verified-build npm run build
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Compiled successfully.
+$ find /tmp/batch665/verified-build -type f | wc -l
+350
+$ ls /tmp/batch665/verified-build/static/js/ | grep '^main.*js$'
+main.78c97537.js
+$ ls /tmp/batch665/verified-build/static/css/
+main.efca9630.css
+Browser: not run — local harness. No phone run. No update or install.
+
+T6 — Files created or edited
+REPLACE  frontend/src/utils/assistantHelp.js
+REPLACE  frontend/src/utils/__tests__/assistantHelp.test.js
+REPLACE  frontend/src/components/assistant/AssistantButton.jsx
+REPLACE  frontend/src/components/assistant/AssistantSheet.jsx
+NEW  attached_assets/batch665-review-section.txt
+Persistent backups:
+attached_assets/batch665-before/frontend/src/utils/assistantHelp.js
+attached_assets/batch665-before/frontend/src/utils/__tests__/assistantHelp.test.js
+attached_assets/batch665-before/frontend/src/components/assistant/AssistantButton.jsx
+attached_assets/batch665-before/frontend/src/components/assistant/AssistantSheet.jsx
+Scratch and CI build under /tmp/batch665 only.
+$ find frontend/src -type f | wc -l
+359
+Before/after checksum comparison: only the four specified files changed in backend, frontend/src, public, iOS, Android, package and lock files and Tailwind config (excluding caches and environment files). review.txt SHA-256 unchanged. No server start, Git, deployment, workflow, environment or secret changes.
+T7 — Reserved for owner verification after staging deployment.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
