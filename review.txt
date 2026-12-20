@@ -35295,3 +35295,124 @@ V5
 ================================================================================
 ROLLBACK: put back the 11 files from /tmp/batch660/before/ (as in d50f39f).
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#662 (17.12) — Legal pages open in the browser on iPhone
+
+STEP 0 — read-only checks before edits
+$ wc -c review.txt
+2137426 review.txt
+5ca9a35dc84d4046c0175abb97aaa2556904a16c89b02f299e23f9ee37c9e925  review.txt
+$ wc -c and md5sum of the paste as received
+19728 attached_assets/Pasted--662-the-legal-pages-open-in-the-browser-a-link-of-app-_1797750111498.txt
+e0a8f5ad6140a3f9fe5b5169d41e9a1a  attached_assets/Pasted--662-the-legal-pages-open-in-the-browser-a-link-of-app-_1797750111498.txt
+LF, 0 CR, 0 CRLF, final newline present. As received = as written. Last three lines:
+--------------------------------------------------------------------------------
+END OF SPEC #662
+--------------------------------------------------------------------------------
+Before: md5sum and wc -l (all nine match CONTEXT)
+f536cd729b67cd5c32c002bb64ebd018  frontend/public/.well-known/apple-app-site-association
+bb126b5776f84247049512c37f89a1a7  frontend/public/.well-known/assetlinks.json
+6c1a0ac3026f1400d1dc03cc2d6dffa7  frontend/public/_headers
+831ca3eecef91af95e2c48cdfbb67871  frontend/public/legal/privacy.html
+89f32e0cd12abd2b7c8e196e2fa1cbe6  frontend/public/legal/terms.html
+536e877b2d8d33f7ad6afade5f69526a  frontend/public/legal/data-deletion.html
+669ee4de29f2339a3dc73680f7ac4352  frontend/public/legal/security.html
+6b3353d433546c057c8ebc51c079bc9f  frontend/android/app/src/main/AndroidManifest.xml
+c5c140509215570b1cee7c6d28ffb2a0  frontend/src/App.js
+   15 frontend/public/.well-known/apple-app-site-association
+   13 frontend/public/.well-known/assetlinks.json
+   19 frontend/public/_headers
+  149 frontend/public/legal/privacy.html
+  115 frontend/public/legal/terms.html
+  101 frontend/public/legal/data-deletion.html
+  133 frontend/public/legal/security.html
+   58 frontend/android/app/src/main/AndroidManifest.xml
+  737 frontend/src/App.js
+ 1340 total
+$ find frontend/src -type f | wc -l
+350
+$ ls frontend/src/utils/__tests__/appLinksFile.test.js
+ls: cannot access 'frontend/src/utils/__tests__/appLinksFile.test.js': No such file or directory
+Rollback: cp -p backup at /tmp/batch662/before/frontend/public/.well-known/apple-app-site-association; restore that file and remove the new test.
+
+Script extraction before copying (lines, bytes, md5, CR count):
+/tmp/batch662/new/frontend/public/.well-known/apple-app-site-association 16 355 80d267aeaf6a409e63c24d2b8e1cd927 CR 0
+/tmp/batch662/new/frontend/src/utils/__tests__/appLinksFile.test.js 81 3660 f88fe09134a6eb7ac93deddbb32bc6fa CR 0
+Both exact matches. ASCII, LF, one final newline, no tabs or trailing spaces.
+
+V1 — The code
+$ diff -u /tmp/batch662/before/frontend/public/.well-known/apple-app-site-association frontend/public/.well-known/apple-app-site-association
+--- /tmp/batch662/before/frontend/public/.well-known/apple-app-site-association	2026-05-15 12:05:04.876115849 +0000
++++ frontend/public/.well-known/apple-app-site-association	2026-12-20 07:06:24.589396703 +0000
+@@ -7,6 +7,7 @@
+       {
+         "appIDs": ["8FV5CZ886X.com.brikops.app"],
+         "components": [
++          { "/": "/legal/*", "exclude": true, "comment": "The legal pages open in the browser, not in the app" },
+           { "/": "/*" }
+         ]
+       }
+
+81 frontend/src/utils/__tests__/appLinksFile.test.js
+3660 frontend/src/utils/__tests__/appLinksFile.test.js
+f88fe09134a6eb7ac93deddbb32bc6fa  frontend/src/utils/__tests__/appLinksFile.test.js
+
+V2 — Lines added/removed
+frontend/public/.well-known/apple-app-site-association +1/-0 (15 -> 16 lines)
+frontend/src/utils/__tests__/appLinksFile.test.js +81/-0 (new)
+
+V3 — Checks
+T1 — md5sum (all 10 match)
+80d267aeaf6a409e63c24d2b8e1cd927  frontend/public/.well-known/apple-app-site-association
+f88fe09134a6eb7ac93deddbb32bc6fa  frontend/src/utils/__tests__/appLinksFile.test.js
+bb126b5776f84247049512c37f89a1a7  frontend/public/.well-known/assetlinks.json
+6c1a0ac3026f1400d1dc03cc2d6dffa7  frontend/public/_headers
+831ca3eecef91af95e2c48cdfbb67871  frontend/public/legal/privacy.html
+89f32e0cd12abd2b7c8e196e2fa1cbe6  frontend/public/legal/terms.html
+536e877b2d8d33f7ad6afade5f69526a  frontend/public/legal/data-deletion.html
+669ee4de29f2339a3dc73680f7ac4352  frontend/public/legal/security.html
+6b3353d433546c057c8ebc51c079bc9f  frontend/android/app/src/main/AndroidManifest.xml
+c5c140509215570b1cee7c6d28ffb2a0  frontend/src/App.js
+
+T2 — wc -l
+  16 frontend/public/.well-known/apple-app-site-association
+  81 frontend/src/utils/__tests__/appLinksFile.test.js
+  97 total
+
+T3 — from workspace root
+$ python3 -m json.tool frontend/public/.well-known/apple-app-site-association > /dev/null && echo valid
+valid
+$ grep -n '"/"' frontend/public/.well-known/apple-app-site-association
+10:          { "/": "/legal/*", "exclude": true, "comment": "The legal pages open in the browser, not in the app" },
+11:          { "/": "/*" }
+$ grep -c '"exclude": true' frontend/public/.well-known/apple-app-site-association
+1
+$ grep -c '8FV5CZ886X.com.brikops.app' frontend/public/.well-known/apple-app-site-association
+2
+$ ls frontend/public/legal
+data-deletion.html
+privacy.html
+security.html
+terms.html
+
+T4 — Jest
+$ cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/appLinksFile.test.js
+Test Suites: 1 passed, 1 total
+Tests:       23 passed, 23 total
+
+T5 — source files
+$ find frontend/src -type f | wc -l
+351
+
+T6 — Files edited or created
+frontend/public/.well-known/apple-app-site-association (replaced)
+frontend/src/utils/__tests__/appLinksFile.test.js (new)
+attached_assets/batch662-review-section.txt (new review section)
+Scratch only under /tmp/batch662/. Before/after checksums: no other changes in frontend/src, public, backend, iOS, Android, package or lock files. review.txt unchanged (2137426 bytes, SHA-256 verified).
+No install, build, browser or phone run. No git, deploy, .env, Secret, workflow or database changes.
+T7 — Deferred to owner after deployment; Apple cache and real iPhone behavior not verified here.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
