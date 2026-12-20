@@ -35568,3 +35568,302 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#661 (20.12) — Viola for selected managers: switches, list and consent
+
+STEP 0 — measured again at resumption
+$ wc -c review.txt
+2154340 review.txt
+$ sha256sum review.txt
+e2c4b824992878c16eb0a6a828127eff0e88bbdc381ee6b13e7f9c63393e39af  review.txt
+$ wc -c attached_assets/Pasted--661-Viola-for-the-managers-Zahi-chooses-in-her-two-swi_1797764313895.txt
+253678 attached_assets/Pasted--661-Viola-for-the-managers-Zahi-chooses-in-her-two-swi_1797764313895.txt
+$ md5sum attached_assets/Pasted--661-Viola-for-the-managers-Zahi-chooses-in-her-two-swi_1797764313895.txt
+ff25cc70d9ef609e70d0c1dbff2d3163  attached_assets/Pasted--661-Viola-for-the-managers-Zahi-chooses-in-her-two-swi_1797764313895.txt
+As received = as written: LF, 0 CR, 0 CRLF, one final newline. No conversion needed. Last three lines:
+--------------------------------------------------------------------------------
+END OF SPEC #661
+--------------------------------------------------------------------------------
+review.txt SHA-256 from the first run: e2c4b824992878c16eb0a6a828127eff0e88bbdc381ee6b13e7f9c63393e39af (unchanged).
+
+Before edits — from the first run. All 28 CONTEXT MD5 and line count comparisons passed. Values below are the verified CONTEXT values, not recovered raw command output.
+b067f6c95b47abe9e9eab911f5a621ed  backend/contractor_ops/platform_flags.py  55 lines (from the first run)
+55407e1af34ee79e08728ba3c2024a2f  backend/contractor_ops/assistant_model.py  63 lines (from the first run)
+2044b9274838afd9d2a6b4a1bf1317ea  backend/contractor_ops/config_router.py  193 lines (from the first run)
+dd30c91af8cf34edb3428c7a83404f7b  backend/server.py  1649 lines (from the first run)
+61a58b95efda29c0d2d9beebd74411ef  backend/tests/test_assistant_mode.py  98 lines (from the first run)
+92157dcfb61fa2e25fad338c03e95924  backend/tests/test_assistant_model.py  123 lines (from the first run)
+e150a485ceccba812dc4abe1b30413ed  frontend/src/utils/assistantSwitch.js  25 lines (from the first run)
+c1a871cf31a06c114fa7cf960f31e301  frontend/src/components/assistant/AssistantHost.jsx  39 lines (from the first run)
+68018646bd40f267f24e8c737fc7b6ce  frontend/src/components/assistant/AssistantSheet.jsx  259 lines (from the first run)
+eabfda745eb725757dce200a9e180775  frontend/src/services/assistantUnderstandService.js  29 lines (from the first run)
+316a0b81f386725640b76c7093b32cee  frontend/src/components/admin/AssistantModeRow.jsx  104 lines (from the first run)
+1e11c9cd26b555a510a73b57bb0f2e33  frontend/src/components/admin/AssistantModelRow.jsx  111 lines (from the first run)
+194b699ed0c055de52bcafd776b7b990  frontend/src/components/admin/PlatformFeatureToggles.js  56 lines (from the first run)
+ced37e13321dc6e408633c3823975277  frontend/public/legal/privacy.html  165 lines (from the first run)
+66be677459587dae054fca6336b9d7b4  backend/contractor_ops/assistant_understand.py  302 lines (from the first run)
+bd4bf340ee235dc1e51a2dc85a697984  backend/contractor_ops/assistant_model_usage.py  137 lines (from the first run)
+9b0d7715688b855d5d9db71ede9ca505  backend/contractor_ops/assistant_model_client.py  139 lines (from the first run)
+124a4957da796c884813e904f8bc706e  backend/contractor_ops/rate_limit.py  70 lines (from the first run)
+cfbdaf288da6a2b43d43e96168465e14  backend/contractor_ops/phone_utils.py  101 lines (from the first run)
+0dc019153058f2f2f8c5a5aa9c82ade8  backend/contractor_ops/router.py  787 lines (from the first run)
+5edbe34e7b09ba78ecb0e1a80fda8680  frontend/src/components/assistant/AssistantButton.jsx  133 lines (from the first run)
+29bef7f1f772e5fb0f9ffe774b4ff7ee  frontend/src/components/assistant/useAssistantMode.js  45 lines (from the first run)
+babfd36e01e3c2f3a977a6e1c202719f  frontend/src/utils/assistantModel.js  50 lines (from the first run)
+feb98e36c7176001de81993ea4ec1650  frontend/src/utils/roleLabels.js  26 lines (from the first run)
+5a0f4397f78e70a1e55fe949ab4c11f3  frontend/src/components/admin/AssistantModelCheck.jsx  83 lines (from the first run)
+1e19a1cce1e95d2de3e14a6f24c79291  frontend/src/utils/__tests__/assistantViola.test.js  195 lines (from the first run)
+267bf6ab4aa5e330571dc1f56a9f0edb  frontend/src/index.css  180 lines (from the first run)
+e3a7a6c4c818cbefd0d1fa588de62aae  frontend/tailwind.config.js  114 lines (from the first run)
+ls of new paths — from the first run:
+ls: cannot access 'backend/contractor_ops/assistant_access.py': No such file or directory (from the first run)
+ls: cannot access 'backend/contractor_ops/assistant_router.py': No such file or directory (from the first run)
+ls: cannot access 'backend/tests/test_assistant_access.py': No such file or directory (from the first run)
+ls: cannot access 'frontend/src/utils/assistantAccess.js': No such file or directory (from the first run)
+ls: cannot access 'frontend/src/utils/__tests__/assistantAccess.test.js': No such file or directory (from the first run)
+ls: cannot access 'frontend/src/services/assistantAccessService.js': No such file or directory (from the first run)
+ls: cannot access 'frontend/src/services/assistantChosenService.js': No such file or directory (from the first run)
+ls: cannot access 'frontend/src/components/assistant/useAssistantAccess.js': No such file or directory (from the first run)
+ls: cannot access 'frontend/src/components/assistant/AssistantConsent.jsx': No such file or directory (from the first run)
+ls: cannot access 'frontend/src/components/admin/AssistantChosenRow.jsx': No such file or directory (from the first run)
+$ find frontend/src -type f | wc -l
+351 (from the first run)
+$ grep -c "'chosen'" backend/contractor_ops/platform_flags.py backend/contractor_ops/assistant_model.py
+backend/contractor_ops/platform_flags.py:0 (from the first run)
+backend/contractor_ops/assistant_model.py:0 (from the first run)
+$ grep -c 'assistant' backend/server.py
+0 (from the first run)
+From the first run: cp -p backups were made before copying. All 24 blocks passed staging checks before copying. Original /tmp files and pre-edit snapshot: not available.
+Resumption: all 38 hashes matched before any write; 358 frontend/src files. No application file rewritten. All 24 current files also compared byte for byte with F1–F24, UTF-8 LF, zero CR.
+
+V1 — Current files, per approved fallback
+Original backups: not available. No originals were recreated. One independently verified copy was found; its diff follows the tables.
+14 replacements — wc -l and md5sum
+56 backend/contractor_ops/platform_flags.py
+2092bb365ef1d4f6c64081350e09bc65  backend/contractor_ops/platform_flags.py
+63 backend/contractor_ops/assistant_model.py
+b1f87cd912c0168cc0c7f83e53f92d5c  backend/contractor_ops/assistant_model.py
+193 backend/contractor_ops/config_router.py
+1491fddbbbea30057352aee2fb664877  backend/contractor_ops/config_router.py
+1653 backend/server.py
+b8d62f8e055fe9752a3780616a3b3ba1  backend/server.py
+99 backend/tests/test_assistant_mode.py
+b58e0071b9c64b9915d86f5ae086897e  backend/tests/test_assistant_mode.py
+125 backend/tests/test_assistant_model.py
+7344960c1b9c8b476d2d4c62b2ba7074  backend/tests/test_assistant_model.py
+29 frontend/src/utils/assistantSwitch.js
+ddf8319506392e9f400f9eaf22a3af57  frontend/src/utils/assistantSwitch.js
+43 frontend/src/components/assistant/AssistantHost.jsx
+b4c694204fd3c4a27fef213ef5615bb9  frontend/src/components/assistant/AssistantHost.jsx
+267 frontend/src/components/assistant/AssistantSheet.jsx
+945533bab5d333c81bab72a8e111bc90  frontend/src/components/assistant/AssistantSheet.jsx
+31 frontend/src/services/assistantUnderstandService.js
+d4cbc5a1f4aad7d8073d66324c0a33d1  frontend/src/services/assistantUnderstandService.js
+106 frontend/src/components/admin/AssistantModeRow.jsx
+856a7c86740a4affbaede863c0376fe7  frontend/src/components/admin/AssistantModeRow.jsx
+113 frontend/src/components/admin/AssistantModelRow.jsx
+ed8a533790452f38c25d08a0e607ac77  frontend/src/components/admin/AssistantModelRow.jsx
+58 frontend/src/components/admin/PlatformFeatureToggles.js
+be528c5ed25a21a73f9beb9697726b54  frontend/src/components/admin/PlatformFeatureToggles.js
+166 frontend/public/legal/privacy.html
+622b64cf8c54223aee1d20e4cc401a87  frontend/public/legal/privacy.html
+10 new files — wc -l and md5sum
+87 backend/contractor_ops/assistant_access.py
+6a4b475b72ed963ed3b5140e0a4cdac8  backend/contractor_ops/assistant_access.py
+186 backend/contractor_ops/assistant_router.py
+5438d8f8f4e49bccc033732190aa3fbf  backend/contractor_ops/assistant_router.py
+178 backend/tests/test_assistant_access.py
+37d56343b8cb2a62caf2da26deb00bc4  backend/tests/test_assistant_access.py
+22 frontend/src/utils/assistantAccess.js
+1a2f83f4018a56cad7701b9b9ba61b66  frontend/src/utils/assistantAccess.js
+71 frontend/src/utils/__tests__/assistantAccess.test.js
+fb713896041890f7dc63789c4b713a7c  frontend/src/utils/__tests__/assistantAccess.test.js
+23 frontend/src/services/assistantAccessService.js
+a7cd773a7365b9e4e88f3bd42d8996a8  frontend/src/services/assistantAccessService.js
+20 frontend/src/services/assistantChosenService.js
+d8d31b3988d249192754cd666731cb4e  frontend/src/services/assistantChosenService.js
+91 frontend/src/components/assistant/useAssistantAccess.js
+fcbbe22206e5cfb4a9155eb75617af9f  frontend/src/components/assistant/useAssistantAccess.js
+52 frontend/src/components/assistant/AssistantConsent.jsx
+c5db9250b51b3fe832746ed90e3456ac  frontend/src/components/assistant/AssistantConsent.jsx
+138 frontend/src/components/admin/AssistantChosenRow.jsx
+de19376b615655e5d7ac19778ec9a42f  frontend/src/components/admin/AssistantChosenRow.jsx
+ced37e13321dc6e408633c3823975277  frontend/build/legal/privacy.html
+$ diff -u frontend/build/legal/privacy.html frontend/public/legal/privacy.html
+--- frontend/build/legal/privacy.html	2026-12-20 10:20:27.905919516 +0000
++++ frontend/public/legal/privacy.html	2026-12-20 11:17:33.479589723 +0000
+@@ -137,6 +137,7 @@
+     <h2>7ב. העוזרת האישית (ויולה) ובינה מלאכותית</h2>
+     <p>העוזרת האישית זמינה רק בחשבונות שהיא הופעלה עבורם, והשימוש בה הוא רשות.</p>
+     <p>כדי להבין בקשה בשפה חופשית, המשפט נשלח לשרתי BrikOps, ומהם לספק בינה מלאכותית חיצוני (ראו סעיף 4). העוזרת מציגה רק מידע שאתם רשאים לראות באפליקציה.</p>
++    <p>לפני השימוש הראשון העוזרת מציגה מה נשלח לספק הבינה המלאכותית ומה לא, ומבקשת את הסכמתכם. ההסכמה ניתנת פעם אחת, ואפשר לבטל אותה בכל רגע מהחלון של העוזרת ("פרטיות ו-AI"); מאותו רגע המשפטים שלכם אינם נשלחים לספק, והעוזרת ממשיכה לעבוד בלעדיו.</p>
+     <p>העוזרת מכינה פעולות ואינה מבצעת אותן לבד: ליקוי או שינוי נוצרים רק אחרי שראיתם את מה שהכינה ואישרתם.</p>
+     <p>העוזרת זוכרת תיקונים שלימדתם אותה. הזיכרון הזה נשמר במכשיר שלכם בלבד, לא בשרתים שלנו.</p>
+     <p>העוזרת עלולה לטעות בהבנת הבקשה. בדקו את מה שהכינה לפני האישור.</p>
+
+V2 — Lines added/removed
+not measured — the copies of the originals were lost with /tmp
+Only independently verified exception: privacy.html +1/-0 (165 -> 166). Current lengths of the 10 new files are in V1.
+
+V3 — Resumed checks
+T1 — md5sum: 24 batch files and 14 unchanged files
+6a4b475b72ed963ed3b5140e0a4cdac8  backend/contractor_ops/assistant_access.py
+5438d8f8f4e49bccc033732190aa3fbf  backend/contractor_ops/assistant_router.py
+37d56343b8cb2a62caf2da26deb00bc4  backend/tests/test_assistant_access.py
+2092bb365ef1d4f6c64081350e09bc65  backend/contractor_ops/platform_flags.py
+b1f87cd912c0168cc0c7f83e53f92d5c  backend/contractor_ops/assistant_model.py
+1491fddbbbea30057352aee2fb664877  backend/contractor_ops/config_router.py
+b8d62f8e055fe9752a3780616a3b3ba1  backend/server.py
+b58e0071b9c64b9915d86f5ae086897e  backend/tests/test_assistant_mode.py
+7344960c1b9c8b476d2d4c62b2ba7074  backend/tests/test_assistant_model.py
+1a2f83f4018a56cad7701b9b9ba61b66  frontend/src/utils/assistantAccess.js
+fb713896041890f7dc63789c4b713a7c  frontend/src/utils/__tests__/assistantAccess.test.js
+a7cd773a7365b9e4e88f3bd42d8996a8  frontend/src/services/assistantAccessService.js
+d8d31b3988d249192754cd666731cb4e  frontend/src/services/assistantChosenService.js
+fcbbe22206e5cfb4a9155eb75617af9f  frontend/src/components/assistant/useAssistantAccess.js
+c5db9250b51b3fe832746ed90e3456ac  frontend/src/components/assistant/AssistantConsent.jsx
+de19376b615655e5d7ac19778ec9a42f  frontend/src/components/admin/AssistantChosenRow.jsx
+ddf8319506392e9f400f9eaf22a3af57  frontend/src/utils/assistantSwitch.js
+b4c694204fd3c4a27fef213ef5615bb9  frontend/src/components/assistant/AssistantHost.jsx
+945533bab5d333c81bab72a8e111bc90  frontend/src/components/assistant/AssistantSheet.jsx
+d4cbc5a1f4aad7d8073d66324c0a33d1  frontend/src/services/assistantUnderstandService.js
+856a7c86740a4affbaede863c0376fe7  frontend/src/components/admin/AssistantModeRow.jsx
+ed8a533790452f38c25d08a0e607ac77  frontend/src/components/admin/AssistantModelRow.jsx
+be528c5ed25a21a73f9beb9697726b54  frontend/src/components/admin/PlatformFeatureToggles.js
+622b64cf8c54223aee1d20e4cc401a87  frontend/public/legal/privacy.html
+66be677459587dae054fca6336b9d7b4  backend/contractor_ops/assistant_understand.py
+bd4bf340ee235dc1e51a2dc85a697984  backend/contractor_ops/assistant_model_usage.py
+9b0d7715688b855d5d9db71ede9ca505  backend/contractor_ops/assistant_model_client.py
+124a4957da796c884813e904f8bc706e  backend/contractor_ops/rate_limit.py
+cfbdaf288da6a2b43d43e96168465e14  backend/contractor_ops/phone_utils.py
+0dc019153058f2f2f8c5a5aa9c82ade8  backend/contractor_ops/router.py
+5edbe34e7b09ba78ecb0e1a80fda8680  frontend/src/components/assistant/AssistantButton.jsx
+29bef7f1f772e5fb0f9ffe774b4ff7ee  frontend/src/components/assistant/useAssistantMode.js
+babfd36e01e3c2f3a977a6e1c202719f  frontend/src/utils/assistantModel.js
+feb98e36c7176001de81993ea4ec1650  frontend/src/utils/roleLabels.js
+5a0f4397f78e70a1e55fe949ab4c11f3  frontend/src/components/admin/AssistantModelCheck.jsx
+1e19a1cce1e95d2de3e14a6f24c79291  frontend/src/utils/__tests__/assistantViola.test.js
+267bf6ab4aa5e330571dc1f56a9f0edb  frontend/src/index.css
+e3a7a6c4c818cbefd0d1fa588de62aae  frontend/tailwind.config.js
+T2 — wc -l
+    87 backend/contractor_ops/assistant_access.py
+   186 backend/contractor_ops/assistant_router.py
+   178 backend/tests/test_assistant_access.py
+    56 backend/contractor_ops/platform_flags.py
+    63 backend/contractor_ops/assistant_model.py
+   193 backend/contractor_ops/config_router.py
+  1653 backend/server.py
+    99 backend/tests/test_assistant_mode.py
+   125 backend/tests/test_assistant_model.py
+    22 frontend/src/utils/assistantAccess.js
+    71 frontend/src/utils/__tests__/assistantAccess.test.js
+    23 frontend/src/services/assistantAccessService.js
+    20 frontend/src/services/assistantChosenService.js
+    91 frontend/src/components/assistant/useAssistantAccess.js
+    52 frontend/src/components/assistant/AssistantConsent.jsx
+   138 frontend/src/components/admin/AssistantChosenRow.jsx
+    29 frontend/src/utils/assistantSwitch.js
+    43 frontend/src/components/assistant/AssistantHost.jsx
+   267 frontend/src/components/assistant/AssistantSheet.jsx
+    31 frontend/src/services/assistantUnderstandService.js
+   106 frontend/src/components/admin/AssistantModeRow.jsx
+   113 frontend/src/components/admin/AssistantModelRow.jsx
+    58 frontend/src/components/admin/PlatformFeatureToggles.js
+   166 frontend/public/legal/privacy.html
+  3870 total
+T3 — Seven commands and their exact output
+$ grep -n "'chosen'" backend/contractor_ops/platform_flags.py backend/contractor_ops/assistant_model.py
+backend/contractor_ops/platform_flags.py:8:ASSISTANT_MODES = ('off', 'admin', 'chosen', 'all')
+backend/contractor_ops/assistant_model.py:14:MODEL_MODES = ('off', 'admin', 'chosen')
+$ grep -n 'assistant' backend/server.py
+450:from contractor_ops.assistant_router import router as assistant_router   # 661: the assistant for the managers the super admin chose
+451:app.include_router(assistant_router)
+1485:    '/api/assistant/',                         # 661: the assistant's own addresses — guarded by her list, the consent and the cap
+$ grep -n 'Depends(' backend/contractor_ops/assistant_router.py
+48:async def assistant_access(user: dict = Depends(get_current_user)):
+60:async def assistant_agree(request: Request, user: dict = Depends(get_current_user)):
+75:async def assistant_withdraw(user: dict = Depends(get_current_user)):
+88:async def assistant_understand(request: Request, user: dict = Depends(get_current_user)):
+152:async def admin_list_chosen(user: dict = Depends(require_super_admin)):
+158:async def admin_add_chosen(request: Request, user: dict = Depends(require_super_admin)):
+179:async def admin_remove_chosen(user_id: str, user: dict = Depends(require_super_admin)):
+$ grep -c 'logger\|logging\|print(' backend/contractor_ops/assistant_access.py backend/contractor_ops/assistant_router.py
+backend/contractor_ops/assistant_access.py:0
+backend/contractor_ops/assistant_router.py:0
+$ grep -rn 'assistant/understand' frontend/src --include='*.js' --include='*.jsx' | grep -v __tests__
+frontend/src/services/assistantUnderstandService.js:5:// Server: POST /api/admin/assistant/understand { text, buildings? } -> { page, reading, source } — the super admins' address; a manager the super admin chose, who agreed
+frontend/src/services/assistantUnderstandService.js:6:// to it (utils/assistantAccess.js), asks the same question at POST /api/assistant/understand. Which of the two is asked is said by the caller (`chosen`).
+frontend/src/utils/assistantAccess.js:22:export const understandPath = (chosen) => (chosen === true ? '/assistant/understand' : '/admin/assistant/understand');
+$ grep -c 'localStorage\|sessionStorage\|document.cookie\|indexedDB' frontend/src/utils/assistantAccess.js frontend/src/services/assistantAccessService.js frontend/src/services/assistantChosenService.js frontend/src/components/assistant/useAssistantAccess.js frontend/src/components/assistant/AssistantConsent.jsx frontend/src/components/admin/AssistantChosenRow.jsx
+frontend/src/utils/assistantAccess.js:0
+frontend/src/services/assistantAccessService.js:0
+frontend/src/services/assistantChosenService.js:0
+frontend/src/components/assistant/useAssistantAccess.js:0
+frontend/src/components/assistant/AssistantConsent.jsx:0
+frontend/src/components/admin/AssistantChosenRow.jsx:0
+$ grep -c 'chosen' frontend/public/legal/privacy.html frontend/src/index.css frontend/tailwind.config.js
+frontend/public/legal/privacy.html:0
+frontend/src/index.css:0
+frontend/tailwind.config.js:0
+Zero-count greps returned status 1 as expected.
+T4 — pytest
+$ cd backend && python3 -m pytest tests/test_assistant_access.py tests/test_assistant_mode.py tests/test_assistant_model.py tests/test_assistant_understand.py tests/test_assistant_model_usage.py tests/test_assistant_model_client.py -q
+708 passed in 5.78s
+T5 — Jest
+$ cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistant
+Test Suites: 14 passed, 14 total
+Tests:       755 passed, 755 total
+T6 — CI build
+$ cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch661/verified-build npm run build
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Compiled successfully.
+$ find /tmp/batch661/verified-build -type f | wc -l
+350
+$ ls /tmp/batch661/verified-build/static/js/ | grep '^main.*js$'
+main.9395d96b.js
+$ ls /tmp/batch661/verified-build/static/css/
+main.a2f4c8b2.css
+Browser: not run — local harness. No phone run. No Browserslist update.
+
+T7 — Files created or edited in this batch (first-run file operations verified against current blocks, plus this report):
+NEW  backend/contractor_ops/assistant_access.py
+NEW  backend/contractor_ops/assistant_router.py
+NEW  backend/tests/test_assistant_access.py
+REPLACE  backend/contractor_ops/platform_flags.py
+REPLACE  backend/contractor_ops/assistant_model.py
+REPLACE  backend/contractor_ops/config_router.py
+REPLACE  backend/server.py
+REPLACE  backend/tests/test_assistant_mode.py
+REPLACE  backend/tests/test_assistant_model.py
+NEW  frontend/src/utils/assistantAccess.js
+NEW  frontend/src/utils/__tests__/assistantAccess.test.js
+NEW  frontend/src/services/assistantAccessService.js
+NEW  frontend/src/services/assistantChosenService.js
+NEW  frontend/src/components/assistant/useAssistantAccess.js
+NEW  frontend/src/components/assistant/AssistantConsent.jsx
+NEW  frontend/src/components/admin/AssistantChosenRow.jsx
+REPLACE  frontend/src/utils/assistantSwitch.js
+REPLACE  frontend/src/components/assistant/AssistantHost.jsx
+REPLACE  frontend/src/components/assistant/AssistantSheet.jsx
+REPLACE  frontend/src/services/assistantUnderstandService.js
+REPLACE  frontend/src/components/admin/AssistantModeRow.jsx
+REPLACE  frontend/src/components/admin/AssistantModelRow.jsx
+REPLACE  frontend/src/components/admin/PlatformFeatureToggles.js
+REPLACE  frontend/public/legal/privacy.html
+NEW  attached_assets/batch661-review-section.txt
+Scratch and verified build under /tmp/batch661 only.
+$ find frontend/src -type f | wc -l
+358
+The first-run full pre-edit snapshot is not available. The list above records actual batch writes, not a reconstructed tree diff. On resumption the before/after checksum lists matched for backend, frontend/src, public, ios, android, package and lock files and Tailwind config (excluding caches and environment files). All 38 T1 checksums still matched after the build.
+No native changes, installs, updates, server start, database writes, additions to the list, invitations, AI provider requests, Git, deployment, environment or secret edits. review.txt untouched.
+T8 — Reserved for the owner after staging deployment; not run.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
