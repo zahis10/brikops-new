@@ -35867,3 +35867,398 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#664 (20.12) — Choose Viola managers from the user list
+
+STEP 0 — Read-only baseline
+$ wc -c review.txt
+2176816 review.txt
+$ sha256sum review.txt
+c548d6bde5d1cdb0f63388328333f2cd2480b666b4f01c550ce8d4ee109b84c5  review.txt
+$ wc -c attached_assets/Pasted--664-The-managers-of-Viola-are-chosen-from-a-list-of-th_1797773834179.txt
+61414 attached_assets/Pasted--664-The-managers-of-Viola-are-chosen-from-a-list-of-th_1797773834179.txt
+$ md5sum attached_assets/Pasted--664-The-managers-of-Viola-are-chosen-from-a-list-of-th_1797773834179.txt
+8788bb9a7cdae7535ef7cc25792a1cb2  attached_assets/Pasted--664-The-managers-of-Viola-are-chosen-from-a-list-of-th_1797773834179.txt
+As received = as written. LF, 0 CR, 0 CRLF, one final newline. Last three lines:
+--------------------------------------------------------------------------------
+END OF SPEC #664
+--------------------------------------------------------------------------------
+Before: md5sum of three replacements followed by eight unchanged files (all hashes and line counts match CONTEXT)
+5438d8f8f4e49bccc033732190aa3fbf  backend/contractor_ops/assistant_router.py
+de19376b615655e5d7ac19778ec9a42f  frontend/src/components/admin/AssistantChosenRow.jsx
+d8d31b3988d249192754cd666731cb4e  frontend/src/services/assistantChosenService.js
+6a4b475b72ed963ed3b5140e0a4cdac8  backend/contractor_ops/assistant_access.py
+0dc019153058f2f2f8c5a5aa9c82ade8  backend/contractor_ops/router.py
+cfbdaf288da6a2b43d43e96168465e14  backend/contractor_ops/phone_utils.py
+37d56343b8cb2a62caf2da26deb00bc4  backend/tests/test_assistant_access.py
+be528c5ed25a21a73f9beb9697726b54  frontend/src/components/admin/PlatformFeatureToggles.js
+feb98e36c7176001de81993ea4ec1650  frontend/src/utils/roleLabels.js
+267bf6ab4aa5e330571dc1f56a9f0edb  frontend/src/index.css
+e3a7a6c4c818cbefd0d1fa588de62aae  frontend/tailwind.config.js
+
+  186 backend/contractor_ops/assistant_router.py
+  138 frontend/src/components/admin/AssistantChosenRow.jsx
+   20 frontend/src/services/assistantChosenService.js
+   87 backend/contractor_ops/assistant_access.py
+  787 backend/contractor_ops/router.py
+  101 backend/contractor_ops/phone_utils.py
+  178 backend/tests/test_assistant_access.py
+   58 frontend/src/components/admin/PlatformFeatureToggles.js
+   26 frontend/src/utils/roleLabels.js
+  180 frontend/src/index.css
+  114 frontend/tailwind.config.js
+ 1875 total
+
+$ ls backend/contractor_ops/assistant_candidates.py backend/tests/test_assistant_candidates.py frontend/src/components/admin/AssistantChosenPicker.jsx
+ls: cannot access 'backend/contractor_ops/assistant_candidates.py': No such file or directory
+ls: cannot access 'backend/tests/test_assistant_candidates.py': No such file or directory
+ls: cannot access 'frontend/src/components/admin/AssistantChosenPicker.jsx': No such file or directory
+
+$ find frontend/src -type f | wc -l
+358
+$ grep -c '"@radix-ui/react-dialog"' frontend/package.json
+1
+Persistent rollback copies, cp -p, verified before copying F1–F6:
+5438d8f8f4e49bccc033732190aa3fbf  attached_assets/batch664-before/backend/contractor_ops/assistant_router.py
+de19376b615655e5d7ac19778ec9a42f  attached_assets/batch664-before/frontend/src/components/admin/AssistantChosenRow.jsx
+d8d31b3988d249192754cd666731cb4e  attached_assets/batch664-before/frontend/src/services/assistantChosenService.js
+
+Extracted by script into /tmp/batch664/new and verified before whole-file copying. UTF-8, LF, one final newline, no tabs or trailing spaces.
+F1 backend/contractor_ops/assistant_candidates.py 73 lines 4005 bytes 75b375d36cdf597f00a339121c663b45 CR 0 OK
+F2 backend/tests/test_assistant_candidates.py 211 lines 10461 bytes c3e2525cc5a28121c25fa7abd31de16c CR 0 OK
+F3 backend/contractor_ops/assistant_router.py 204 lines 10982 bytes ad8e6779d3d96093b5b6b0d0ac64a441 CR 0 OK
+F4 frontend/src/components/admin/AssistantChosenPicker.jsx 94 lines 6292 bytes aaad38d0873be4f68a64eba535fe9385 CR 0 OK
+F5 frontend/src/components/admin/AssistantChosenRow.jsx 127 lines 7283 bytes 4acbe636d85044c1658e31ba79449b45 CR 0 OK
+F6 frontend/src/services/assistantChosenService.js 25 lines 1382 bytes 385513f13e73bbd18d3e4e7c42ab7e62 CR 0 OK
+
+V1 — The code
+
+NEW  backend/contractor_ops/assistant_candidates.py
+$ wc -l backend/contractor_ops/assistant_candidates.py
+73 backend/contractor_ops/assistant_candidates.py
+$ md5sum backend/contractor_ops/assistant_candidates.py
+75b375d36cdf597f00a339121c663b45  backend/contractor_ops/assistant_candidates.py
+
+NEW  backend/tests/test_assistant_candidates.py
+$ wc -l backend/tests/test_assistant_candidates.py
+211 backend/tests/test_assistant_candidates.py
+$ md5sum backend/tests/test_assistant_candidates.py
+c3e2525cc5a28121c25fa7abd31de16c  backend/tests/test_assistant_candidates.py
+
+REPLACE  backend/contractor_ops/assistant_router.py
+$ diff -u attached_assets/batch664-before/backend/contractor_ops/assistant_router.py backend/contractor_ops/assistant_router.py
+--- attached_assets/batch664-before/backend/contractor_ops/assistant_router.py	2026-12-20 12:29:17.488653337 +0000
++++ backend/contractor_ops/assistant_router.py	2026-12-20 13:43:08.601446923 +0000
+@@ -1,6 +1,7 @@
+ """The assistant (Viola) for the managers the super admin chose (#661).
+ 
+-For a signed-in user: what is open to him, his consent, and the model's address. For the super admin: the list.
++For a signed-in user: what is open to him, his consent, and the model's address. For the super admin: the list,
++and the users of the app he chooses it from (#664; assistant_candidates.py).
+ The switches themselves stay where they were (config_router.py), and so does the super admins' own address of the
+ model: this file only adds. The guards of the model's address, in this order: the sentence (one line, 1 to 300
+ characters); the user — on the list, and agreed; the two switches and the key; the pace of this user (10 a minute,
+@@ -16,6 +17,7 @@
+ router = APIRouter(prefix="/api")
+ 
+ NOT_FOUND = 'לא נמצא משתמש עם מספר הטלפון הזה.'
++NO_USER = 'המשתמש לא נמצא. סגור את הרשימה, פתח אותה שוב ונסה שוב.'
+ FULL = 'ברשימה כבר {n} מנהלים. כדי להוסיף צריך קודם להסיר מישהו.'
+ 
+ 
+@@ -117,6 +119,7 @@
+ async def _people(db) -> list:
+     """The list as the admin page shows it: a name, a phone, a role and a project to know the person by, and whether he agreed."""
+     from contractor_ops.assistant_access import agreed, list_chosen
++    from contractor_ops.assistant_candidates import describe
+     docs = await list_chosen(db)
+     ids = [d['_id'] for d in docs]
+     if not ids:
+@@ -132,12 +135,10 @@
+     people = []
+     for d in docs:
+         u = by_id.get(d['_id'])
+-        mine = sorted((m for m in members if m.get('user_id') == d['_id'] and name_of.get(m.get('project_id'))), key=lambda m: name_of[m['project_id']])
+         people.append({
+             'user_id': d['_id'], 'exists': u is not None,
+             'name': (u or {}).get('name') or '', 'phone': (u or {}).get('phone_e164') or '',
+-            'role': (mine[0].get('role') if mine else None) or (u or {}).get('role') or '',
+-            'project': name_of[mine[0]['project_id']] if mine else '', 'more_projects': max(0, len(mine) - 1),
++            **describe(u, [m for m in members if m.get('user_id') == d['_id']], name_of),   # 664: the same words as in the list he chooses from
+             'added_at': d.get('added_at'), 'consent': agreed(d), 'consent_at': d.get('consent_at') if agreed(d) else None,
+         })
+     return people
+@@ -154,19 +155,36 @@
+     return await _answer(get_db())
+ 
+ 
++# 664: the users of the app, for the list he chooses from — a name, a role and a project of each; no phone, no e-mail.
++@router.get("/admin/assistant/candidates")
++async def admin_list_candidates(q: str = '', user: dict = Depends(require_super_admin)):
++    from contractor_ops.router import get_db
++    from contractor_ops.assistant_candidates import list_candidates
++    return await list_candidates(get_db(), q)
++
++
+ @router.post("/admin/assistant/chosen")
+ async def admin_add_chosen(request: Request, user: dict = Depends(require_super_admin)):
+     from contractor_ops.router import get_db
+     from contractor_ops.assistant_access import MAX_CHOSEN, add_chosen
+     from contractor_ops.phone_utils import normalize_israeli_phone
+-    try:
+-        phone = normalize_israeli_phone((await _body(request)).get('phone'))['phone_e164']
+-    except ValueError as exc:
+-        raise HTTPException(status_code=400, detail=str(exc))
++    body = await _body(request)
+     db = get_db()
+-    target = await db.users.find_one({'phone_e164': phone}, {'_id': 0, 'id': 1})
+-    if not target or not target.get('id'):
+-        raise HTTPException(status_code=404, detail=NOT_FOUND)
++    if body.get('user_id') is not None:      # 664: chosen from the list — the id itself, and only a plain one
++        wanted = body['user_id']
++        if not isinstance(wanted, str) or not 1 <= len(wanted) <= 64:
++            raise HTTPException(status_code=400, detail=NO_USER)
++        target = await db.users.find_one({'id': wanted}, {'_id': 0, 'id': 1})
++        if not target or not target.get('id'):
++            raise HTTPException(status_code=404, detail=NO_USER)
++    else:                                    # by a phone number: the way of 661, kept for an app that was not refreshed yet
++        try:
++            phone = normalize_israeli_phone(body.get('phone'))['phone_e164']
++        except ValueError as exc:
++            raise HTTPException(status_code=400, detail=str(exc))
++        target = await db.users.find_one({'phone_e164': phone}, {'_id': 0, 'id': 1})
++        if not target or not target.get('id'):
++            raise HTTPException(status_code=404, detail=NOT_FOUND)
+     result = await add_chosen(db, target['id'], user['id'])
+     if result == 'full':
+         raise HTTPException(status_code=409, detail=FULL.format(n=MAX_CHOSEN))
+
+NEW  frontend/src/components/admin/AssistantChosenPicker.jsx
+$ wc -l frontend/src/components/admin/AssistantChosenPicker.jsx
+94 frontend/src/components/admin/AssistantChosenPicker.jsx
+$ md5sum frontend/src/components/admin/AssistantChosenPicker.jsx
+aaad38d0873be4f68a64eba535fe9385  frontend/src/components/admin/AssistantChosenPicker.jsx
+
+REPLACE  frontend/src/components/admin/AssistantChosenRow.jsx
+$ diff -u attached_assets/batch664-before/frontend/src/components/admin/AssistantChosenRow.jsx frontend/src/components/admin/AssistantChosenRow.jsx
+--- attached_assets/batch664-before/frontend/src/components/admin/AssistantChosenRow.jsx	2026-12-20 12:29:17.492653337 +0000
++++ frontend/src/components/admin/AssistantChosenRow.jsx	2026-12-20 13:43:08.660216068 +0000
+@@ -1,11 +1,12 @@
+ // The managers the super admin chose for the assistant, inside the admin card "הגדרות פלטפורמה", between her two switches: they are the "נבחרים" of both.
+-// A manager is added by his phone number — the server finds the user — and taken off with the X, after one question, because his consent goes with him.
++// A manager is chosen from the list of the app's users (AssistantChosenPicker.jsx, #664) and taken off with the X, after one question, because his consent goes with him.
+ // Next to each: whether he already agreed to what is sent to the AI model. The row loads and saves by itself (services/assistantChosenService.js).
+ import React, { useEffect, useState } from 'react';
+-import { Loader2, X } from 'lucide-react';
++import { Loader2, UserPlus, X } from 'lucide-react';
+ import { toast } from 'sonner';
+ import { assistantChosenService } from '../../services/assistantChosenService';
+ import { getRoleLabel } from '../../utils/roleLabels';
++import AssistantChosenPicker from './AssistantChosenPicker';
+ import {
+   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+@@ -22,7 +23,7 @@
+   const [loading, setLoading] = useState(true);
+   const [error, setError] = useState('');
+   const [saving, setSaving] = useState(false);
+-  const [phone, setPhone] = useState('');
++  const [picking, setPicking] = useState(false);   // the list he chooses from is open
+   const [leaving, setLeaving] = useState(null);   // the person whose X was pressed, while the question is open
+ 
+   useEffect(() => {
+@@ -38,14 +39,12 @@
+   const max = Number.isInteger(data?.max) ? data.max : 10;
+   const full = people.length >= max;
+ 
+-  const add = async () => {
+-    const value = phone.trim();
+-    if (!value || saving || full) return;
++  const add = async (person) => {
++    if (!person || saving || full) return;
+     setSaving(true);
+     try {
+-      const next = await assistantChosenService.add(value);
++      const next = await assistantChosenService.add(person.user_id);
+       setData(next);
+-      setPhone('');
+       toast.success(next.added ? 'נוסף לרשימה' : 'כבר ברשימה');
+     } catch (err) {
+       toast.error(said(err, 'לא נוסף. נסה שוב.'));
+@@ -94,29 +93,19 @@
+               ))}
+             </ul>
+           )}
+-          <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); add(); }}>
+-            <input
+-              type="tel"
+-              inputMode="tel"
+-              autoComplete="off"
+-              value={phone}
+-              onChange={(e) => setPhone(e.target.value)}
+-              disabled={saving || full}
+-              aria-label="מספר הטלפון של המנהל"
+-              placeholder="מספר הטלפון של המנהל"
+-              className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-right text-base text-slate-800 placeholder:text-sm placeholder:text-slate-400 disabled:opacity-60"
+-            />
+-            <button
+-              type="submit"
+-              disabled={saving || full || !phone.trim()}
+-              className="min-h-[44px] shrink-0 rounded-lg border border-slate-300 bg-white px-[18px] text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-60"
+-            >
+-              הוספה
+-            </button>
+-          </form>
++          <button
++            type="button"
++            disabled={saving || full}
++            onClick={() => setPicking(true)}
++            className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-[18px] text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-60"
++          >
++            <UserPlus className="h-[18px] w-[18px]" aria-hidden="true" />
++            הוספת מנהל
++          </button>
+           {full && <div className="text-xs text-slate-400 mt-2">הרשימה מלאה. כדי להוסיף צריך קודם להסיר מישהו.</div>}
+         </>
+       )}
++      <AssistantChosenPicker open={picking} onClose={() => setPicking(false)} chosenIds={new Set(people.map((p) => p.user_id))} full={full} saving={saving} onPick={add} />
+       <AlertDialog open={!!leaving} onOpenChange={(open) => { if (!open) setLeaving(null); }}>
+         <AlertDialogContent dir="rtl" className="w-[calc(100%-2rem)] rounded-xl">
+           <AlertDialogHeader className="text-right sm:text-right">
+
+REPLACE  frontend/src/services/assistantChosenService.js
+$ diff -u attached_assets/batch664-before/frontend/src/services/assistantChosenService.js frontend/src/services/assistantChosenService.js
+--- attached_assets/batch664-before/frontend/src/services/assistantChosenService.js	2026-12-20 12:29:17.496653337 +0000
++++ frontend/src/services/assistantChosenService.js	2026-12-20 13:43:08.682802975 +0000
+@@ -1,6 +1,7 @@
+ // The managers the super admin chose for the assistant (super admin only): the row "המנהלים שבחרתי" of the admin page.
+-// Server: GET /api/admin/assistant/chosen; POST the same address { phone }; DELETE /api/admin/assistant/chosen/<user id>.
++// Server: GET /api/admin/assistant/chosen; POST the same address { user_id }; DELETE /api/admin/assistant/chosen/<user id>.
+ // Every answer carries the whole list: { people: [{ user_id, name, phone, role, project, more_projects, consent, consent_at, exists }], max }.
++// The list he chooses from (#664): GET /api/admin/assistant/candidates?q=<a name or a phone> -> { people: [{ user_id, name, role, project, more_projects }], more }.
+ import axios from 'axios';
+ import { API, getAuthHeader } from './api';
+ 
+@@ -9,8 +10,12 @@
+     const response = await axios.get(`${API}/admin/assistant/chosen`, { headers: getAuthHeader() });
+     return response.data;
+   },
+-  async add(phone) {
+-    const response = await axios.post(`${API}/admin/assistant/chosen`, { phone }, { headers: getAuthHeader() });
++  async candidates(q) {
++    const response = await axios.get(`${API}/admin/assistant/candidates`, { headers: getAuthHeader(), params: q ? { q } : {} });
++    return response.data;
++  },
++  async add(userId) {
++    const response = await axios.post(`${API}/admin/assistant/chosen`, { user_id: userId }, { headers: getAuthHeader() });
+     return response.data;
+   },
+   async remove(userId) {
+
+V2 — Lines added/removed
+assistant_candidates.py new (73 lines)
+test_assistant_candidates.py new (211 lines)
+assistant_router.py +29/-11 (186 -> 204 lines)
+AssistantChosenPicker.jsx new (94 lines)
+AssistantChosenRow.jsx +17/-28 (138 -> 127 lines)
+assistantChosenService.js +8/-3 (20 -> 25 lines)
+
+V3 — Checks
+T1 — md5sum (14/14 match)
+75b375d36cdf597f00a339121c663b45  backend/contractor_ops/assistant_candidates.py
+c3e2525cc5a28121c25fa7abd31de16c  backend/tests/test_assistant_candidates.py
+ad8e6779d3d96093b5b6b0d0ac64a441  backend/contractor_ops/assistant_router.py
+aaad38d0873be4f68a64eba535fe9385  frontend/src/components/admin/AssistantChosenPicker.jsx
+4acbe636d85044c1658e31ba79449b45  frontend/src/components/admin/AssistantChosenRow.jsx
+385513f13e73bbd18d3e4e7c42ab7e62  frontend/src/services/assistantChosenService.js
+6a4b475b72ed963ed3b5140e0a4cdac8  backend/contractor_ops/assistant_access.py
+0dc019153058f2f2f8c5a5aa9c82ade8  backend/contractor_ops/router.py
+cfbdaf288da6a2b43d43e96168465e14  backend/contractor_ops/phone_utils.py
+37d56343b8cb2a62caf2da26deb00bc4  backend/tests/test_assistant_access.py
+be528c5ed25a21a73f9beb9697726b54  frontend/src/components/admin/PlatformFeatureToggles.js
+feb98e36c7176001de81993ea4ec1650  frontend/src/utils/roleLabels.js
+267bf6ab4aa5e330571dc1f56a9f0edb  frontend/src/index.css
+e3a7a6c4c818cbefd0d1fa588de62aae  frontend/tailwind.config.js
+T2 — wc -l
+   73 backend/contractor_ops/assistant_candidates.py
+  211 backend/tests/test_assistant_candidates.py
+  204 backend/contractor_ops/assistant_router.py
+   94 frontend/src/components/admin/AssistantChosenPicker.jsx
+  127 frontend/src/components/admin/AssistantChosenRow.jsx
+   25 frontend/src/services/assistantChosenService.js
+  734 total
+T3 — Seven commands from the workspace root and exact output
+$ grep -n 'Depends(' backend/contractor_ops/assistant_router.py
+50:async def assistant_access(user: dict = Depends(get_current_user)):
+62:async def assistant_agree(request: Request, user: dict = Depends(get_current_user)):
+77:async def assistant_withdraw(user: dict = Depends(get_current_user)):
+90:async def assistant_understand(request: Request, user: dict = Depends(get_current_user)):
+153:async def admin_list_chosen(user: dict = Depends(require_super_admin)):
+160:async def admin_list_candidates(q: str = '', user: dict = Depends(require_super_admin)):
+167:async def admin_add_chosen(request: Request, user: dict = Depends(require_super_admin)):
+197:async def admin_remove_chosen(user_id: str, user: dict = Depends(require_super_admin)):
+$ grep -c 'insert_\|update_\|delete_\|replace_\|logger\|logging\|print(' backend/contractor_ops/assistant_candidates.py
+0
+$ grep -c "phone_e164': 1\|email" backend/contractor_ops/assistant_candidates.py
+0
+$ grep -n "user_id'\|NO_USER" backend/contractor_ops/assistant_router.py
+20:NO_USER = 'המשתמש לא נמצא. סגור את הרשימה, פתח אותה שוב ונסה שוב.'
+130:        {'user_id': {'$in': ids}}, {'_id': 0, 'user_id': 1, 'project_id': 1, 'role': 1},
+139:            'user_id': d['_id'], 'exists': u is not None,
+141:            **describe(u, [m for m in members if m.get('user_id') == d['_id']], name_of),   # 664: the same words as in the list he chooses from
+173:    if body.get('user_id') is not None:      # 664: chosen from the list — the id itself, and only a plain one
+174:        wanted = body['user_id']
+176:            raise HTTPException(status_code=400, detail=NO_USER)
+179:            raise HTTPException(status_code=404, detail=NO_USER)
+192:        await _audit(db, 'assistant_chosen', user['id'], {'action': 'add', 'user_id': target['id']})
+203:        await _audit(db, 'assistant_chosen', user['id'], {'action': 'remove', 'user_id': user_id})
+$ grep -rn 'assistant/candidates' frontend/src --include='*.js' --include='*.jsx'
+frontend/src/services/assistantChosenService.js:4:// The list he chooses from (#664): GET /api/admin/assistant/candidates?q=<a name or a phone> -> { people: [{ user_id, name, role, project, more_projects }], more }.
+frontend/src/services/assistantChosenService.js:14:    const response = await axios.get(`${API}/admin/assistant/candidates`, { headers: getAuthHeader(), params: q ? { q } : {} });
+$ grep -c 'type="tel"\|setPhone' frontend/src/components/admin/AssistantChosenRow.jsx
+0
+$ grep -c 'localStorage\|sessionStorage\|document.cookie\|indexedDB\|WebkitOverflowScrolling' frontend/src/components/admin/AssistantChosenPicker.jsx
+0
+Zero-count greps exited 1 as expected.
+T4 — Server tests
+$ cd backend && python3 -m pytest tests/test_assistant_candidates.py tests/test_assistant_access.py tests/test_assistant_mode.py tests/test_assistant_model.py tests/test_assistant_understand.py tests/test_assistant_model_usage.py tests/test_assistant_model_client.py -q
+777 passed in 10.14s
+T5 — CI build
+$ cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch664/verified-build npm run build
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Compiled successfully.
+$ find /tmp/batch664/verified-build -type f | wc -l
+350
+$ ls /tmp/batch664/verified-build/static/js/ | grep '^main.*js$'
+main.b1d17e61.js
+$ ls /tmp/batch664/verified-build/static/css/
+main.efca9630.css
+Browser: not run — local harness. No phone run. No update or install.
+
+T6 — Files created or edited
+NEW  backend/contractor_ops/assistant_candidates.py
+NEW  backend/tests/test_assistant_candidates.py
+REPLACE  backend/contractor_ops/assistant_router.py
+NEW  frontend/src/components/admin/AssistantChosenPicker.jsx
+REPLACE  frontend/src/components/admin/AssistantChosenRow.jsx
+REPLACE  frontend/src/services/assistantChosenService.js
+NEW  attached_assets/batch664-review-section.txt
+Persistent backups:
+attached_assets/batch664-before/backend/contractor_ops/assistant_router.py
+attached_assets/batch664-before/frontend/src/components/admin/AssistantChosenRow.jsx
+attached_assets/batch664-before/frontend/src/services/assistantChosenService.js
+Scratch and CI build under /tmp/batch664 only.
+$ find frontend/src -type f | wc -l
+359
+Before/after checksum comparison: only the six specified files changed in backend, frontend/src, public, iOS, Android, package and lock files and Tailwind config (excluding caches and environment files). review.txt SHA-256 unchanged. No server start, database writes, Git, deployment, workflow, environment or secret changes.
+T7 — Reserved for owner verification after staging deployment.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
