@@ -2013,3 +2013,17 @@ mtime_ms = 1797750417444
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/139f9c9e-3ba4-43d0-8af8-bfb4b873bf61/7656d483-dfd9-4156-83bb-b364b9daf950"
 storage_version_token = "1797750424752436"
 content_type = "text/plain"
+
+[[outputs]]
+id = "Mbz5fCz8baeGoC2kEeRHp"
+uri = "file://attached_assets/batch663-review-section.txt"
+type = "text"
+title = "Batch #663 — Review section"
+description = "STEP 0 and V1–V5, with the complete unified diff and exact T3 output."
+logical_id = "27b41d23-9a7e-4c16-b623-ca5713457347"
+content_hash = "sha256:dc907a5a55303397336fe8958b33413ea47450512a43ef6fbf4d7e38eadda9cf"
+size = 10877
+mtime_ms = 1797755665548
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/27b41d23-9a7e-4c16-b623-ca5713457347/2fef2c94-8034-4bea-abd3-b1582fb38b6f"
+storage_version_token = "1797755673143983"
+content_type = "text/plain"
