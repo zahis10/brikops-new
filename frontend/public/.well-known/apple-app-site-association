@@ -7,6 +7,7 @@
       {
         "appIDs": ["8FV5CZ886X.com.brikops.app"],
         "components": [
+          { "/": "/legal/*", "exclude": true, "comment": "The legal pages open in the browser, not in the app" },
           { "/": "/*" }
         ]
       }

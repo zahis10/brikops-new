@@ -1999,3 +1999,17 @@ mtime_ms = 1797416986177
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/bbd48b17-c470-49a2-8cda-3432a47bab1c/c1aa1f99-1ac5-432f-ab3a-ac11003a7d99"
 storage_version_token = "1797416993836236"
 content_type = "text/plain"
+
+[[outputs]]
+id = "UvkRJxAgTVdKI5hX0xM9h"
+uri = "file://attached_assets/batch662-review-section.txt"
+type = "text"
+title = "Batch #662 — Review section"
+description = "Complete STEP 0 and V1–V5, including the original diff and T1–T6 results."
+logical_id = "139f9c9e-3ba4-43d0-8af8-bfb4b873bf61"
+content_hash = "sha256:a8ccdd85929c76d1d10f15c7cffdf054ee6b54e1a05a67c524245f7195f694b7"
+size = 6035
+mtime_ms = 1797750417444
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/139f9c9e-3ba4-43d0-8af8-bfb4b873bf61/7656d483-dfd9-4156-83bb-b364b9daf950"
+storage_version_token = "1797750424752436"
+content_type = "text/plain"
