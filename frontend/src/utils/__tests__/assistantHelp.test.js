@@ -5,7 +5,7 @@
 // Run in the plain Node environment:
 //   cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantHelp.test.js
 import { answer, examples, TEXT } from '../assistantGo';
-import { isHelp, helpAnswer, HELP } from '../assistantHelp';
+import { isHelp, helpAnswer, HELP, HELP_ASK } from '../assistantHelp';
 import { draftOf } from '../assistantDraft';
 import { withoutOpening, withoutWhich, inPlural } from '../assistantList';
 import { parseCommand, pageAddress, israelDay } from '../assistantParser';
@@ -28,6 +28,11 @@ describe('asked what she can do, she says it', () => {
     // direction marks around the sentence (a keyboard, or a paste, may add them) and vowel points change nothing; they are written here by their numbers, never as characters
     const mark = (n) => String.fromCodePoint(n);
     for (const text of [mark(0x200f) + 'מה את יודעת לעשות' + mark(0x200e) + '?', mark(0x202b) + 'עזרה' + mark(0x202c), mark(0x2067) + 'מה את עושה' + mark(0x2069), 'עזרה'.split('').join(mark(0x05b0))]) expect([text, isHelp(text)]).toEqual([text, true]);
+  });
+  test('the question offered as the last example under her field (#665) is one she answers', () => {
+    expect(HELP_ASK).toBe('מה את יודעת לעשות?');
+    expect([isHelp(HELP_ASK), ask(HELP_ASK).kind]).toEqual([true, 'help']);
+    expect(examples(S, 'P')).not.toContain(HELP_ASK);   // the window adds it after the three sentences that belong to the project
   });
   test('her answer: what she can do, a sentence to try next to four of the five things, and what she cannot do yet', () => {
     expect(ask('מה את יודעת לעשות?')).toEqual({ kind: 'help', head: 'מה אני יודעת לעשות', text: 'לחיצה על דוגמה מעתיקה אותה לשורה שלמעלה.', items: [

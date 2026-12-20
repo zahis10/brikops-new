@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { useAuth } from '../../contexts/AuthContext';
 import { projectService, projectCompanyService } from '../../services/api';
 import { answer, examples, teach, MAX_TEXT } from '../../utils/assistantGo';
+import { HELP_ASK } from '../../utils/assistantHelp';
 import { draftOf, amend } from '../../utils/assistantDraft';
 import { saveDefectDraft } from '../../utils/defectDraft';
 import { learnedText, usedText } from '../../utils/assistantAsk';
@@ -204,8 +205,8 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
               <img src={VIOLA} alt="" draggable={false} className="block shrink-0" style={{ width: 104 }} />
               <div className="min-w-0 flex-1 self-center pb-3">
                 <p className="pl-9 text-xs text-slate-500"><span className="font-bold text-amber-600">ויולה</span> · העוזרת של BrikOps</p>
-                <Dialog.Title className="mt-0.5 text-2xl font-bold text-slate-900">{consent.open ? (consent.agreed ? 'פרטיות ו-AI' : 'לפני שמתחילים') : 'מה צריך?'}</Dialog.Title>
-                <Dialog.Description className="mt-1 text-sm leading-snug text-slate-600">{consent.open ? (consent.agreed ? 'מה נשלח למודל, ואיך מבטלים.' : 'פעם אחת, לפני השימוש הראשון.') : 'אמור או כתוב לאן, או איזה ליקוי.'}</Dialog.Description>
+                <Dialog.Title className="mt-0.5 text-2xl font-bold text-slate-900">{consent.open ? (consent.agreed ? 'פרטיות ו-AI' : 'לפני שמתחילים') : 'במה אפשר לעזור?'}</Dialog.Title>
+                <Dialog.Description className="mt-1 text-sm leading-snug text-slate-600">{consent.open ? (consent.agreed ? 'מה נשלח למודל, ואיך מבטלים.' : 'פעם אחת, לפני השימוש הראשון.') : 'אפשר לכתוב או לדבר. אני פותחת דפים, מציגה ליקויים ומכינה ליקוי חדש.'}</Dialog.Description>
               </div>
             </div>
 
@@ -221,7 +222,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
                     onChange={(e) => { setText(e.target.value); setReply(null); fixed.current = null; }}
                     onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
                     enterKeyHint="go"
-                    aria-label="מה צריך?"
+                    aria-label="במה אפשר לעזור?"
                     placeholder={`למשל: ${tries[1]}`}
                     className="block w-full resize-none rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
                     style={voice.engine ? FIELD_ROOM : undefined}
@@ -234,9 +235,9 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
               {!asking && (
                 <>
                   <div hidden={!!reply && reply.kind === 'help'}>
-                    <p className="mb-1.5 text-xs text-slate-500">אפשר למשל:</p>
+                    <p className="mb-1.5 text-xs text-slate-500">דוגמאות למה שאפשר לבקש:</p>
                     <div className="flex flex-wrap gap-2">
-                      {tries.map((sentence) => (
+                      {[...tries, HELP_ASK].map((sentence) => (   // 665: the last one asks her what she can do
                         <button key={sentence} type="button" onClick={() => pickExample(sentence)} className="min-h-[44px] rounded-full border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-700 hover:bg-slate-100">
                           {sentence}
                         </button>

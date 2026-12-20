@@ -120,7 +120,7 @@ const AssistantButton = ({ projectId }) => {
           >
             <span className="block">היי, אני ויולה,</span>
             <span className="block">העוזרת האישית שלך.</span>
-            <span className="block font-bold">אמור לי מה צריך.</span>
+            <span className="block font-bold">במה אפשר לעזור?</span>
             <span className="absolute top-1/2 -mt-1.5 w-3 h-3 rotate-45 bg-white border-l border-b border-slate-200" style={{ left: -6 }} />
           </button>
         )}

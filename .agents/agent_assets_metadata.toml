@@ -2055,3 +2055,17 @@ mtime_ms = 1797774320494
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/e93c9092-1f90-4dce-88bc-7b36c06012cc/4e6cb177-6539-4181-ac4e-5e52eed97118"
 storage_version_token = "1797774329860773"
 content_type = "text/plain"
+
+[[outputs]]
+id = "Uz1sMk-B4s8NjlZrU7j4M"
+uri = "file://attached_assets/batch665-review-section.txt"
+type = "text"
+title = "Batch #665 — Review section"
+description = "STEP 0 and V1–V5 with all four diffs, exact T3 outputs, Jest results and CI build details."
+logical_id = "7e2e68c7-8cfb-478f-b617-e1cbd99bd30c"
+content_hash = "sha256:3dc7f62a01a35639f8be0682d052829ff38ab475e89d55fc89b71e9b933e2355"
+size = 16376
+mtime_ms = 1797777607693
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/7e2e68c7-8cfb-478f-b617-e1cbd99bd30c/733faf99-329f-4414-8b20-e958204da403"
+storage_version_token = "1797777615886247"
+content_type = "text/plain"

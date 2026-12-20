@@ -18,6 +18,7 @@ const ASKS = [
   /^(?:איך|כיצד) (?:זה עובד|את עובדת)$/,
 ];
 export const isHelp = (text) => { const t = plain(text); return !!t && ASKS.some((re) => re.test(t)); };
+export const HELP_ASK = 'מה את יודעת לעשות?';   // #665: the question itself, offered as the last of the examples under her field
 
 export const HELP = {
   head: 'מה אני יודעת לעשות',
