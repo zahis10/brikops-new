@@ -2027,3 +2027,17 @@ mtime_ms = 1797755665548
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/27b41d23-9a7e-4c16-b623-ca5713457347/2fef2c94-8034-4bea-abd3-b1582fb38b6f"
 storage_version_token = "1797755673143983"
 content_type = "text/plain"
+
+[[outputs]]
+id = "eyigvfM-crPdDH2brlMoi"
+uri = "file://attached_assets/batch661-review-section.txt"
+type = "text"
+title = "Batch #661 — Review section"
+description = "STEP 0 and V1–V5, including the approved fallback, verified privacy diff, exact T3 outputs and both Browserslist notices."
+logical_id = "4da1065b-cb91-49f5-99b5-e167d4748127"
+content_hash = "sha256:37924b231e49c8c47b2ee2e92ad2fa063803c6386eff0bcce4edd55d4116d317"
+size = 22475
+mtime_ms = 1797767618252
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/4da1065b-cb91-49f5-99b5-e167d4748127/a5119e05-fd3a-4c02-bb5b-f642597af15e"
+storage_version_token = "1797767627938684"
+content_type = "text/plain"
