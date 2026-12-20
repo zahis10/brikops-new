@@ -1,6 +1,7 @@
 """The assistant (Viola) for the managers the super admin chose (#661).
 
-For a signed-in user: what is open to him, his consent, and the model's address. For the super admin: the list.
+For a signed-in user: what is open to him, his consent, and the model's address. For the super admin: the list,
+and the users of the app he chooses it from (#664; assistant_candidates.py).
 The switches themselves stay where they were (config_router.py), and so does the super admins' own address of the
 model: this file only adds. The guards of the model's address, in this order: the sentence (one line, 1 to 300
 characters); the user — on the list, and agreed; the two switches and the key; the pace of this user (10 a minute,
@@ -16,6 +17,7 @@ from contractor_ops.router import get_current_user, require_super_admin
 router = APIRouter(prefix="/api")
 
 NOT_FOUND = 'לא נמצא משתמש עם מספר הטלפון הזה.'
+NO_USER = 'המשתמש לא נמצא. סגור את הרשימה, פתח אותה שוב ונסה שוב.'
 FULL = 'ברשימה כבר {n} מנהלים. כדי להוסיף צריך קודם להסיר מישהו.'
 
 
@@ -117,6 +119,7 @@ async def assistant_understand(request: Request, user: dict = Depends(get_curren
 async def _people(db) -> list:
     """The list as the admin page shows it: a name, a phone, a role and a project to know the person by, and whether he agreed."""
     from contractor_ops.assistant_access import agreed, list_chosen
+    from contractor_ops.assistant_candidates import describe
     docs = await list_chosen(db)
     ids = [d['_id'] for d in docs]
     if not ids:
@@ -132,12 +135,10 @@ async def _people(db) -> list:
     people = []
     for d in docs:
         u = by_id.get(d['_id'])
-        mine = sorted((m for m in members if m.get('user_id') == d['_id'] and name_of.get(m.get('project_id'))), key=lambda m: name_of[m['project_id']])
         people.append({
             'user_id': d['_id'], 'exists': u is not None,
             'name': (u or {}).get('name') or '', 'phone': (u or {}).get('phone_e164') or '',
-            'role': (mine[0].get('role') if mine else None) or (u or {}).get('role') or '',
-            'project': name_of[mine[0]['project_id']] if mine else '', 'more_projects': max(0, len(mine) - 1),
+            **describe(u, [m for m in members if m.get('user_id') == d['_id']], name_of),   # 664: the same words as in the list he chooses from
             'added_at': d.get('added_at'), 'consent': agreed(d), 'consent_at': d.get('consent_at') if agreed(d) else None,
         })
     return people
@@ -154,19 +155,36 @@ async def admin_list_chosen(user: dict = Depends(require_super_admin)):
     return await _answer(get_db())
 
 
+# 664: the users of the app, for the list he chooses from — a name, a role and a project of each; no phone, no e-mail.
+@router.get("/admin/assistant/candidates")
+async def admin_list_candidates(q: str = '', user: dict = Depends(require_super_admin)):
+    from contractor_ops.router import get_db
+    from contractor_ops.assistant_candidates import list_candidates
+    return await list_candidates(get_db(), q)
+
+
 @router.post("/admin/assistant/chosen")
 async def admin_add_chosen(request: Request, user: dict = Depends(require_super_admin)):
     from contractor_ops.router import get_db
     from contractor_ops.assistant_access import MAX_CHOSEN, add_chosen
     from contractor_ops.phone_utils import normalize_israeli_phone
-    try:
-        phone = normalize_israeli_phone((await _body(request)).get('phone'))['phone_e164']
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
+    body = await _body(request)
     db = get_db()
-    target = await db.users.find_one({'phone_e164': phone}, {'_id': 0, 'id': 1})
-    if not target or not target.get('id'):
-        raise HTTPException(status_code=404, detail=NOT_FOUND)
+    if body.get('user_id') is not None:      # 664: chosen from the list — the id itself, and only a plain one
+        wanted = body['user_id']
+        if not isinstance(wanted, str) or not 1 <= len(wanted) <= 64:
+            raise HTTPException(status_code=400, detail=NO_USER)
+        target = await db.users.find_one({'id': wanted}, {'_id': 0, 'id': 1})
+        if not target or not target.get('id'):
+            raise HTTPException(status_code=404, detail=NO_USER)
+    else:                                    # by a phone number: the way of 661, kept for an app that was not refreshed yet
+        try:
+            phone = normalize_israeli_phone(body.get('phone'))['phone_e164']
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+        target = await db.users.find_one({'phone_e164': phone}, {'_id': 0, 'id': 1})
+        if not target or not target.get('id'):
+            raise HTTPException(status_code=404, detail=NOT_FOUND)
     result = await add_chosen(db, target['id'], user['id'])
     if result == 'full':
         raise HTTPException(status_code=409, detail=FULL.format(n=MAX_CHOSEN))

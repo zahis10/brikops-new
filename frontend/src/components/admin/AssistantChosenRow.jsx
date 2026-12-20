@@ -1,11 +1,12 @@
 // The managers the super admin chose for the assistant, inside the admin card "הגדרות פלטפורמה", between her two switches: they are the "נבחרים" of both.
-// A manager is added by his phone number — the server finds the user — and taken off with the X, after one question, because his consent goes with him.
+// A manager is chosen from the list of the app's users (AssistantChosenPicker.jsx, #664) and taken off with the X, after one question, because his consent goes with him.
 // Next to each: whether he already agreed to what is sent to the AI model. The row loads and saves by itself (services/assistantChosenService.js).
 import React, { useEffect, useState } from 'react';
-import { Loader2, X } from 'lucide-react';
+import { Loader2, UserPlus, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { assistantChosenService } from '../../services/assistantChosenService';
 import { getRoleLabel } from '../../utils/roleLabels';
+import AssistantChosenPicker from './AssistantChosenPicker';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -22,7 +23,7 @@ export default function AssistantChosenRow() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
-  const [phone, setPhone] = useState('');
+  const [picking, setPicking] = useState(false);   // the list he chooses from is open
   const [leaving, setLeaving] = useState(null);   // the person whose X was pressed, while the question is open
 
   useEffect(() => {
@@ -38,14 +39,12 @@ export default function AssistantChosenRow() {
   const max = Number.isInteger(data?.max) ? data.max : 10;
   const full = people.length >= max;
 
-  const add = async () => {
-    const value = phone.trim();
-    if (!value || saving || full) return;
+  const add = async (person) => {
+    if (!person || saving || full) return;
     setSaving(true);
     try {
-      const next = await assistantChosenService.add(value);
+      const next = await assistantChosenService.add(person.user_id);
       setData(next);
-      setPhone('');
       toast.success(next.added ? 'נוסף לרשימה' : 'כבר ברשימה');
     } catch (err) {
       toast.error(said(err, 'לא נוסף. נסה שוב.'));
@@ -94,29 +93,19 @@ export default function AssistantChosenRow() {
               ))}
             </ul>
           )}
-          <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); add(); }}>
-            <input
-              type="tel"
-              inputMode="tel"
-              autoComplete="off"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              disabled={saving || full}
-              aria-label="מספר הטלפון של המנהל"
-              placeholder="מספר הטלפון של המנהל"
-              className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-right text-base text-slate-800 placeholder:text-sm placeholder:text-slate-400 disabled:opacity-60"
-            />
-            <button
-              type="submit"
-              disabled={saving || full || !phone.trim()}
-              className="min-h-[44px] shrink-0 rounded-lg border border-slate-300 bg-white px-[18px] text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-60"
-            >
-              הוספה
-            </button>
-          </form>
+          <button
+            type="button"
+            disabled={saving || full}
+            onClick={() => setPicking(true)}
+            className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-[18px] text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-60"
+          >
+            <UserPlus className="h-[18px] w-[18px]" aria-hidden="true" />
+            הוספת מנהל
+          </button>
           {full && <div className="text-xs text-slate-400 mt-2">הרשימה מלאה. כדי להוסיף צריך קודם להסיר מישהו.</div>}
         </>
       )}
+      <AssistantChosenPicker open={picking} onClose={() => setPicking(false)} chosenIds={new Set(people.map((p) => p.user_id))} full={full} saving={saving} onPick={add} />
       <AlertDialog open={!!leaving} onOpenChange={(open) => { if (!open) setLeaving(null); }}>
         <AlertDialogContent dir="rtl" className="w-[calc(100%-2rem)] rounded-xl">
           <AlertDialogHeader className="text-right sm:text-right">

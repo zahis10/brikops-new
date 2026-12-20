@@ -2041,3 +2041,17 @@ mtime_ms = 1797767618252
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/4da1065b-cb91-49f5-99b5-e167d4748127/a5119e05-fd3a-4c02-bb5b-f642597af15e"
 storage_version_token = "1797767627938684"
 content_type = "text/plain"
+
+[[outputs]]
+id = "114GONZMVDJNIk3M1A13I"
+uri = "file://attached_assets/batch664-review-section.txt"
+type = "text"
+title = "Batch #664 — Review section"
+description = "STEP 0 and V1–V5, all three original diffs, exact T3 outputs, pytest results and CI build details."
+logical_id = "e93c9092-1f90-4dce-88bc-7b36c06012cc"
+content_hash = "sha256:766a08ed294b44ddcde6251d93345dac9de597aac8e24fbdce1f20973da9403e"
+size = 24026
+mtime_ms = 1797774320494
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/e93c9092-1f90-4dce-88bc-7b36c06012cc/4e6cb177-6539-4181-ac4e-5e52eed97118"
+storage_version_token = "1797774329860773"
+content_type = "text/plain"
