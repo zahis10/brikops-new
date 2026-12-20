@@ -5,6 +5,7 @@ import { BillingProvider, useBilling } from './contexts/BillingContext';
 import { IdentityProvider } from './contexts/IdentityContext';
 import { setPaywallCallback } from './services/api';
 import { setLanguage } from './i18n';
+import { keepIntended, someoneArrived } from './utils/intendedPath';
 import { Toaster } from './components/ui/sonner';
 import TrialBanner from './components/TrialBanner';
 import CompleteAccountBanner from './components/CompleteAccountBanner';
@@ -83,8 +84,6 @@ const SafetyProjectRegistrationPage = React.lazy(() => import('./pages/SafetyPro
 const WorkDiaryPage = React.lazy(() => import('./pages/WorkDiaryPage'));
 const SpareTilesPage = React.lazy(() => import('./pages/SpareTilesPage'));
 
-const INTENDED_PATH_KEY = 'intendedPath';
-
 // Wave 2b: BrikSplash now owns its own lifecycle and is mounted once at
 // the App shell (see <AppShell/> below). The placeholder here is a tiny
 // non-splash gradient used ONLY for the rare network-error case inside
@@ -98,7 +97,7 @@ const INTENDED_PATH_KEY = 'intendedPath';
 // to browser automatically.
 //
 // Auth-bounce for logged-out users: protected routes already redirect
-// to /login while storing INTENDED_PATH_KEY + deepLinkSource='external'.
+// to /login while keeping the address + deepLinkSource='external' (utils/intendedPath.js).
 // After login, the existing LoginPage/WaLoginPage/OnboardingPage logic
 // navigates back to the intended path. No new code needed for that flow.
 const DeepLinkHandler = () => {
@@ -116,6 +115,7 @@ const DeepLinkHandler = () => {
         if (u.hostname !== 'app.brikops.com') return;
         const path = u.pathname + (u.search || '') + (u.hash || '');
         if (!path || path === '/') return;
+        someoneArrived();   // #667: a link was opened — its address is kept, also after a logout on purpose
         try { sessionStorage.setItem('deepLinkSource', 'external'); } catch {}
         navigate(path);
       } catch (err) {
@@ -173,8 +173,7 @@ const ProtectedRoute = ({ children, allowedRoles, requireSuperAdmin }) => {
   if (!user) {
     const currentPath = location.pathname + location.search + location.hash;
     if (currentPath && currentPath !== '/' && currentPath !== '/login' && currentPath !== '/projects') {
-      sessionStorage.setItem(INTENDED_PATH_KEY, currentPath);
-      sessionStorage.setItem('deepLinkSource', 'external');
+      keepIntended(currentPath);   // #667: not the page someone logged out from on purpose (utils/intendedPath.js)
     }
     return <Navigate to="/login" replace />;
   }

@@ -6,6 +6,7 @@ import { cacheClearAll } from '../services/offlineCache';
 import { setLanguage } from '../i18n';
 import { FEATURES } from '../config/features';
 import { flushOutbox } from '../services/offlineSync';
+import { leaveOnPurpose, someoneArrived } from '../utils/intendedPath';
 
 const AuthContext = createContext(null);
 
@@ -213,6 +214,9 @@ export const AuthProvider = ({ children }) => {
     }
   }, [token, fetchCurrentUser, fetchFeatures]);
 
+  // #667: someone is logged in — from now on the login wall keeps the page a session ends on, as before a logout on purpose
+  useEffect(() => { if (user) someoneArrived(); }, [user]);
+
   const login = async (email, password) => {
     try {
       const response = await axios.post(`${API}/auth/login`, { email, password });
@@ -263,6 +267,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
+    leaveOnPurpose();   // #667: the page that is being left is not where the next login goes (utils/intendedPath.js)
     if (retryTimerRef.current) {
       clearTimeout(retryTimerRef.current);
       retryTimerRef.current = null;

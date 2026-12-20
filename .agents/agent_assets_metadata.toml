@@ -2083,3 +2083,17 @@ mtime_ms = 1797785562592
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/c4fb75c5-60b7-4c20-a8c4-011def514258/6e7b6ad8-2922-46a3-8f3c-9b5896bb1709"
 storage_version_token = "1797785571249964"
 content_type = "text/plain"
+
+[[outputs]]
+id = "zu5S1lMKuJYcDNqTBFYze"
+uri = "file://attached_assets/batch667-review-section.txt"
+type = "text"
+title = "Batch #667 — Review section"
+description = "STEP 0 and V1–V5, both full diffs, new-file measurements, exact T3 outputs, tests, build and root comparison."
+logical_id = "2b599cee-d5ec-4387-95cc-6739c0e7e3d5"
+content_hash = "sha256:326596c068930a93732f54b45fa7990c4e0dc9fe0799b61acb567392d2d13d74"
+size = 11120
+mtime_ms = 1797795587205
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/2b599cee-d5ec-4387-95cc-6739c0e7e3d5/3352ba1b-699b-4a78-b4cc-a1414bbe4e19"
+storage_version_token = "1797795601419089"
+content_type = "text/plain"
