@@ -35,7 +35,7 @@ describe('asked what she can do, she says it', () => {
     expect(examples(S, 'P')).not.toContain(HELP_ASK);   // the window adds it after the three sentences that belong to the project
   });
   test('her answer: what she can do, a sentence to try next to four of the five things, and what she cannot do yet', () => {
-    expect(ask('מה את יודעת לעשות?')).toEqual({ kind: 'help', head: 'מה אני יודעת לעשות', text: 'לחיצה על דוגמה מעתיקה אותה לשורה שלמעלה.', items: [
+    expect(ask('מה את יודעת לעשות?')).toEqual({ kind: 'help', head: 'מה אני יודעת לעשות', text: 'לחץ על דוגמה כדי לנסות אותה.', items: [
       { text: 'להעביר אותך לכל דף בפרויקט, לבניין או לדירה', example: 'הליקויים של בניין 1 דירה 1' },
       { text: 'לפתוח רשימת ליקויים מסוננת: לפי תחום, מצב, איחור, מילה, בניין או דירה', example: 'הליקויים הפתוחים של החשמלאי' },
       { text: 'להמשיך מרשימה שכבר פתוחה', example: 'רק הפתוחים' },

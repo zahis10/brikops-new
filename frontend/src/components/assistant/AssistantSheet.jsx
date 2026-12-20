@@ -24,11 +24,13 @@ import { useAssistantConsent } from './useAssistantAccess';
 import AssistantConsent from './AssistantConsent';
 import VIOLA from './violaPicture';
 
-// Viola's window: one field. The manager writes — or dictates with the keyboard's microphone — where he wants to go, and she takes him there.
+// Viola's window: one field. The manager writes where he wants to go, and she takes him there.
 // #659: or he speaks to her — the microphone in her field (AssistantVoiceField.jsx, useDictation.js), in a browser that can listen: the words go into the
 // field as they are heard, and when he stops she answers them, as if "המשך" was pressed. Speaking creates nothing by itself: her answer is what it is
-// for a typed sentence. Where she cannot listen (the store app, for now; a browser without speech recognition) there is no button, and the line about the
-// keyboard stays.
+// for a typed sentence. Where she cannot listen (an iPhone's browser; a version of the store app from before #660) there is no button, and nothing is said
+// about speaking (#666): the line under her title leaves "לדבר" out, and the line about the keyboard's microphone is gone.
+// #666: an example of hers that is pressed — under her field, or in her answer about what she can do — is answered at once, as if it was written and
+// "המשך" was pressed. Her own rules answer it: the model is never asked about a sentence she offered herself.
 // Going to a page happens at once (nothing is created). When she could not place a word she asks what it is, and what she is told she remembers
 // (her notebook, assistantNotebook.js); what she cannot do yet she says.
 // She is told which page is open (its address): on the list of the project's defects, what is said goes on top of the filter that list already shows.
@@ -131,7 +133,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
   };
   // an answer with buttons has to be seen whole: the keyboard closes
   const show = (a) => { setReply(a); if ((a.kind === 'ask' || a.kind === 'pick' || a.kind === 'help' || a.kind === 'draft') && frame.current) frame.current.focus(); };
-  const send = async (heard) => {
+  const send = async (heard, own) => {   // own (#666): an example of hers that was pressed
     if (typeof heard !== 'string' && voice.listening) return;   // #659: while she listens, what is heard is sent when listening ends — not by "המשך" or Enter
     const said = (typeof heard === 'string' ? heard : text).trim();
     if (!said || busy) return;
@@ -145,7 +147,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
     const fix = worthReading(a) ? fixOf(readFixes(userId), said) : null;
     if (fix) { const page = byFix(a, fix, projectId); setBusy(false); if (page) go({ ...page, fix: said }); else show(worthAsking(a) ? askPage(a) : made || a); return; }
     let to = null;
-    if ((mayAsk(user) || consent.ask) && worthReading(a) && !(made && made.sure)) {   // a sentence that says "ליקוי" is an order her rules read by themselves: the model is not asked
+    if (!own && (mayAsk(user) || consent.ask) && worthReading(a) && !(made && made.sure)) {   // a sentence that says "ליקוי" is an order her rules read by themselves: the model is not asked
       setThinking(true);
       const got = await understand(said, namesOf(known), consent.ask);       // #651: the names of the project's buildings go with the sentence
       if (!field.current) return;                                            // her window was closed meanwhile: nothing happens
@@ -172,7 +174,10 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
   };
   // #655: one row of her draft was fixed — that row changes, the others stay (assistantDraft.amend); a change she cannot make comes back as its reason
   const fix = (change) => { const next = amend(reply, change, asked.current || structure || null, projectId); if (next && !next.error) setReply(next); return next; };
-  const pickExample = (sentence) => { setText(sentence); setReply(null); fixed.current = null; if (field.current) field.current.focus(); };
+  // #666: an example that is pressed is answered at once — by her own rules alone (`own`). While she answers, or listens, a press does nothing.
+  const runExample = (sentence) => { if (busy || voice.listening) return; setText(sentence); setReply(null); fixed.current = null; send(sentence, true); };
+  // "ביטול" on her draft of a new defect: the sentence goes back into her field, to be changed and sent again
+  const backToField = (sentence) => { setText(sentence); setReply(null); fixed.current = null; if (field.current) field.current.focus(); };
   // on a phone the keyboard should open only when the field is touched; with a mouse the field is ready at once
   const firstFocus = (e) => {
     const touch = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
@@ -206,7 +211,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
               <div className="min-w-0 flex-1 self-center pb-3">
                 <p className="pl-9 text-xs text-slate-500"><span className="font-bold text-amber-600">ויולה</span> · העוזרת של BrikOps</p>
                 <Dialog.Title className="mt-0.5 text-2xl font-bold text-slate-900">{consent.open ? (consent.agreed ? 'פרטיות ו-AI' : 'לפני שמתחילים') : 'במה אפשר לעזור?'}</Dialog.Title>
-                <Dialog.Description className="mt-1 text-sm leading-snug text-slate-600">{consent.open ? (consent.agreed ? 'מה נשלח למודל, ואיך מבטלים.' : 'פעם אחת, לפני השימוש הראשון.') : 'אפשר לכתוב או לדבר. אני פותחת דפים, מציגה ליקויים ומכינה ליקוי חדש.'}</Dialog.Description>
+                <Dialog.Description className="mt-1 text-sm leading-snug text-slate-600">{consent.open ? (consent.agreed ? 'מה נשלח למודל, ואיך מבטלים.' : 'פעם אחת, לפני השימוש הראשון.') : `${voice.engine ? 'אפשר לכתוב או לדבר. ' : ''}אני פותחת דפים, מציגה ליקויים ומכינה ליקוי חדש.`}</Dialog.Description>
               </div>
             </div>
 
@@ -230,7 +235,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
                 </AssistantVoiceField>
               </div>
 
-              {thinking ? <AssistantThinking /> : reply && <AssistantReply reply={reply} onGo={go} onAnswer={answered} onTry={pickExample} onShow={show} onFix={fix} structure={asked.current || structure || null} />}
+              {thinking ? <AssistantThinking /> : reply && <AssistantReply reply={reply} onGo={go} onAnswer={answered} onTry={runExample} onBack={backToField} onShow={show} onFix={fix} structure={asked.current || structure || null} />}
 
               {!asking && (
                 <>
@@ -238,7 +243,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
                     <p className="mb-1.5 text-xs text-slate-500">דוגמאות למה שאפשר לבקש:</p>
                     <div className="flex flex-wrap gap-2">
                       {[...tries, HELP_ASK].map((sentence) => (   // 665: the last one asks her what she can do
-                        <button key={sentence} type="button" onClick={() => pickExample(sentence)} className="min-h-[44px] rounded-full border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-700 hover:bg-slate-100">
+                        <button key={sentence} type="button" onClick={() => runExample(sentence)} disabled={busy || voice.listening} className="min-h-[44px] rounded-full border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-700 hover:bg-slate-100 disabled:opacity-50">
                           {sentence}
                         </button>
                       ))}

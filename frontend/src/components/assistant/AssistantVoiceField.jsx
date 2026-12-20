@@ -3,7 +3,8 @@ import { Mic, Square } from 'lucide-react';
 import { VOICE } from '../../utils/assistantVoice';
 
 // #659: Viola's field with its microphone. `children` is the field itself — the window keeps it, with everything it does. `voice` is useDictation's.
-// Where she cannot listen (voice.engine is null) nothing is added to the field, and the line under it is the line of today.
+// Where she cannot listen (voice.engine is null) nothing is added to the field, and nothing is written under it (#666: the line about the keyboard's
+// microphone was taken away — it told the manager nothing he could use).
 // The button is round, 44 px, at the end of the field (its left side: the text is written from the right). While she listens it is red, with a square —
 // the same press stops her — and the line under the field says that she listens. While she answers (`busy`) the button rests.
 // The window's one main button stays "המשך"; this one is never orange. Only classes that the app's CSS already has: the room the button needs inside
@@ -27,15 +28,10 @@ const AssistantVoiceField = ({ voice, busy, children }) => (
         </button>
       )}
     </div>
-    {voice.engine ? (
+    {voice.engine && (
       <p aria-live="polite" className={`mt-1.5 flex items-center gap-1.5 text-xs ${voice.listening ? 'text-red-600' : 'text-slate-500'}`}>
         {voice.listening ? <span className="h-2 w-2 shrink-0 rounded-full bg-red-500 animate-pulse" aria-hidden="true" /> : <Mic className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
         {voice.listening ? VOICE.listening : (voice.problem || VOICE.idle)}
-      </p>
-    ) : (
-      <p className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-500">
-        <Mic className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        אפשר גם להכתיב, עם המיקרופון של המקלדת.
       </p>
     )}
   </>

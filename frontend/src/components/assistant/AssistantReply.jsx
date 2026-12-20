@@ -15,7 +15,7 @@ const CHIP = 'min-h-[44px] rounded-xl border border-slate-300 bg-white px-3.5 te
 const YES = 'min-h-[44px] rounded-xl bg-amber-500 px-5 text-sm font-semibold text-white hover:bg-amber-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2';
 const NONE = 'min-h-[44px] rounded-xl border border-dashed border-slate-400 px-3.5 text-sm font-medium text-slate-700 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400';
 
-const AssistantReply = ({ reply, onGo, onAnswer, onTry, onShow, onFix, structure }) => {
+const AssistantReply = ({ reply, onGo, onAnswer, onTry, onBack, onShow, onFix, structure }) => {
   const box = useRef(null);
   const [refused, setRefused] = useState(null);   // the question whose guess was answered "no, something else"
   const other = refused === reply;
@@ -43,7 +43,7 @@ const AssistantReply = ({ reply, onGo, onAnswer, onTry, onShow, onFix, structure
       </div>
 
       {reply.kind === 'help' && <AssistantHelp items={reply.items} note={reply.note} onTry={onTry} />}
-      {reply.kind === 'draft' && <AssistantDraft key={reply.said} reply={reply} structure={structure} onMake={() => onGo(reply)} onCancel={() => onTry(reply.said)} onFix={onFix} />}
+      {reply.kind === 'draft' && <AssistantDraft key={reply.said} reply={reply} structure={structure} onMake={() => onGo(reply)} onCancel={() => onBack(reply.said)} onFix={onFix} />}
       {reply.kind === 'pick' && (
         <div className="mt-3 flex flex-wrap gap-2">
           {reply.options.map((option) => <button key={option.url} type="button" onClick={() => (option.kind && onShow ? onShow(option) : onGo(option))} className={CHIP}>{option.label}</button>)}

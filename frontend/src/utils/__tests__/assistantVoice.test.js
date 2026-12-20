@@ -130,7 +130,7 @@ describe('what she says when it ended with nothing', () => {
     expect(VOICE.idle).toBe('לחץ על המיקרופון ודבר.');
     expect(VOICE.listening).toBe('מקשיבה… כשתסיים, לחץ על הריבוע.');
     expect(VOICE.noSpeech).toBe('לא שמעתי. לחץ שוב ודבר.');
-    expect(VOICE.failed).toBe('זיהוי הדיבור לא זמין כרגע. אפשר לכתוב, או להכתיב עם המיקרופון של המקלדת.');
+    expect(VOICE.failed).toBe('זיהוי הדיבור לא זמין כרגע. אפשר לכתוב.');
     expect([VOICE.start, VOICE.stop]).toEqual(['דיבור', 'סיום הדיבור']);
   });
 });

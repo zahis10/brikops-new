@@ -1,7 +1,7 @@
 import React from 'react';
 
 // What Viola can do today, inside her answer box (#640): a short list, and next to each thing one sentence to try.
-// Pressing a sentence puts it in her field — as the examples under the field do — and the manager sends it.
+// Pressing a sentence answers it at once (#666) — as the examples under her field do.
 const TRY = 'mt-1.5 min-h-[44px] rounded-full border border-amber-300 bg-white px-3.5 text-sm text-slate-800 hover:bg-amber-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400';
 
 const AssistantHelp = ({ items, note, onTry }) => (

@@ -4,7 +4,7 @@
 // same engine. Not on an iPhone or an iPad in any browser: they all run on Safari's engine there. Not in a page opened inside an Android app.
 // #660: the store app listens through the phone's own speech recognition (the plugin @capacitor-community/speech-recognition, in an app version
 // that has it: listenApp). The page's own recognition is never used inside the store app, even where the page sees one.
-// Wherever there is no button, the line about the keyboard's microphone stays as it is today.
+// Wherever there is no button nothing is said about speaking (#666: the line about the keyboard's microphone was taken away, from her messages too).
 // What is heard goes into her field as text — the same text as a typed sentence, cut to the same length. No sound is kept, and nothing is sent by this
 // file: the voice goes only to the speech service of the browser, as it does with the keyboard's microphone.
 export const LANG = 'he-IL';
@@ -21,7 +21,7 @@ export const VOICE = {
   listening: 'מקשיבה… כשתסיים, לחץ על הריבוע.',
   noMic: 'אין לי גישה למיקרופון. צריך לאשר אותה בדפדפן או בהגדרות הטלפון. אפשר גם לכתוב.',
   noSpeech: 'לא שמעתי. לחץ שוב ודבר.',
-  failed: 'זיהוי הדיבור לא זמין כרגע. אפשר לכתוב, או להכתיב עם המיקרופון של המקלדת.',
+  failed: 'זיהוי הדיבור לא זמין כרגע. אפשר לכתוב.',
   start: 'דיבור',
   stop: 'סיום הדיבור',
 };
