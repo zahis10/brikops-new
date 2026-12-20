@@ -36486,3 +36486,384 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#666 (20.12) — Viola: one-tap examples and microphone guidance
+
+STEP 0 — Read-only baseline
+$ wc -c review.txt
+2217220 review.txt
+0083198e3aca27dd6e877490c73097a818cb9ab695076c3c323342e652d14724  review.txt
+$ wc -c attached_assets/Pasted--666-Viola-the-line-about-the-keyboard-s-microphone-goe_1797785225229.txt
+124933 attached_assets/Pasted--666-Viola-the-line-about-the-keyboard-s-microphone-goe_1797785225229.txt
+$ md5sum attached_assets/Pasted--666-Viola-the-line-about-the-keyboard-s-microphone-goe_1797785225229.txt
+2e06ed5d12ffebc7000bc648b1e919c0  attached_assets/Pasted--666-Viola-the-line-about-the-keyboard-s-microphone-goe_1797785225229.txt
+As received = as written: LF, 0 CR, 0 CRLF, one final newline. Last three lines:
+--------------------------------------------------------------------------------
+END OF SPEC #666
+--------------------------------------------------------------------------------
+Before: md5sum and wc -l (14/14 match CONTEXT)
+8ad479a459ad04f50d0b24a7c193a3de  frontend/src/utils/assistantVoice.js
+4cc082e3bb59c5d2b65975a1381dc319  frontend/src/utils/__tests__/assistantVoice.test.js
+c278987d5054db96ff02a4548ba3fe5f  frontend/src/utils/assistantHelp.js
+7dfdcaf7f6f1aae267ad7dc02952fc0c  frontend/src/utils/__tests__/assistantHelp.test.js
+f3004167283a95bb6d1ae3fb03700474  frontend/src/components/assistant/AssistantVoiceField.jsx
+8321b0830e062c7284f25127480612ab  frontend/src/components/assistant/AssistantHelp.jsx
+de08a4cf1e89699b7e5f64f31063c24e  frontend/src/components/assistant/AssistantReply.jsx
+da285c30f9b9d27bfad4c31e5fc9dd10  frontend/src/components/assistant/AssistantSheet.jsx
+cca59bd10a64353f375e4421d9ca0809  frontend/src/utils/assistantGo.js
+babfd36e01e3c2f3a977a6e1c202719f  frontend/src/utils/assistantModel.js
+1b95392058ce65a19fe6e4384d9ec276  frontend/src/components/assistant/useDictation.js
+512a2dfe801a4124baad372b16c290c3  frontend/src/components/assistant/AssistantDraft.jsx
+267bf6ab4aa5e330571dc1f56a9f0edb  frontend/src/index.css
+e3a7a6c4c818cbefd0d1fa588de62aae  frontend/tailwind.config.js
+   200 frontend/src/utils/assistantVoice.js
+   410 frontend/src/utils/__tests__/assistantVoice.test.js
+    46 frontend/src/utils/assistantHelp.js
+   223 frontend/src/utils/__tests__/assistantHelp.test.js
+    44 frontend/src/components/assistant/AssistantVoiceField.jsx
+    24 frontend/src/components/assistant/AssistantHelp.jsx
+    88 frontend/src/components/assistant/AssistantReply.jsx
+   268 frontend/src/components/assistant/AssistantSheet.jsx
+   129 frontend/src/utils/assistantGo.js
+    50 frontend/src/utils/assistantModel.js
+    55 frontend/src/components/assistant/useDictation.js
+    89 frontend/src/components/assistant/AssistantDraft.jsx
+   180 frontend/src/index.css
+   114 frontend/tailwind.config.js
+  1920 total
+$ find frontend/src -type f | wc -l
+359
+$ grep -rn 'המקלדת\|מעתיקה אותה לשורה\|pickExample' frontend/src --include='*.js' --include='*.jsx' | wc -l
+8
+$ ls -A1 > attached_assets/batch666-before/root-before.txt
+$ wc -l attached_assets/batch666-before/root-before.txt
+238 attached_assets/batch666-before/root-before.txt
+Persistent originals saved using cp -p under attached_assets/batch666-before/; verified against CONTEXT before replacement.
+Extracted by script into /tmp/batch666/new and verified before whole-file copying. UTF-8, LF, one final newline, no tabs or trailing spaces.
+F1 frontend/src/utils/assistantVoice.js 200 lines 12702 bytes b3e351f1abce9e402dbe753ecf58416f CR 0 OK
+F2 frontend/src/utils/__tests__/assistantVoice.test.js 410 lines 28183 bytes 0aefec8d4cfe57c57e82307b0d6bd829 CR 0 OK
+F3 frontend/src/utils/assistantHelp.js 46 lines 4526 bytes 5dbec16839e6cb0727a183eed60e1665 CR 0 OK
+F4 frontend/src/utils/__tests__/assistantHelp.test.js 223 lines 26185 bytes 55a6074ecc4c77a2d0c646ce1c673f38 CR 0 OK
+F5 frontend/src/components/assistant/AssistantVoiceField.jsx 40 lines 2419 bytes 733b7400e3ebed6b4c6cacbc62eca7d7 CR 0 OK
+F6 frontend/src/components/assistant/AssistantHelp.jsx 24 lines 1206 bytes c0ee25c211ec1c63178215eecd0241e1 CR 0 OK
+F7 frontend/src/components/assistant/AssistantReply.jsx 88 lines 5905 bytes 50efc3fb01b5156fbeb9dd7fff89b4cd CR 0 OK
+F8 frontend/src/components/assistant/AssistantSheet.jsx 273 lines 22590 bytes 1998bf5f71a0c34e7281edfc42f4acf0 CR 0 OK
+
+V1 — The code
+
+$ diff -u attached_assets/batch666-before/frontend/src/utils/assistantVoice.js frontend/src/utils/assistantVoice.js
+--- attached_assets/batch666-before/frontend/src/utils/assistantVoice.js	2026-12-16 13:49:56.710287867 +0000
++++ frontend/src/utils/assistantVoice.js	2026-12-20 16:50:54.883850748 +0000
+@@ -4,7 +4,7 @@
+ // same engine. Not on an iPhone or an iPad in any browser: they all run on Safari's engine there. Not in a page opened inside an Android app.
+ // #660: the store app listens through the phone's own speech recognition (the plugin @capacitor-community/speech-recognition, in an app version
+ // that has it: listenApp). The page's own recognition is never used inside the store app, even where the page sees one.
+-// Wherever there is no button, the line about the keyboard's microphone stays as it is today.
++// Wherever there is no button nothing is said about speaking (#666: the line about the keyboard's microphone was taken away, from her messages too).
+ // What is heard goes into her field as text — the same text as a typed sentence, cut to the same length. No sound is kept, and nothing is sent by this
+ // file: the voice goes only to the speech service of the browser, as it does with the keyboard's microphone.
+ export const LANG = 'he-IL';
+@@ -21,7 +21,7 @@
+   listening: 'מקשיבה… כשתסיים, לחץ על הריבוע.',
+   noMic: 'אין לי גישה למיקרופון. צריך לאשר אותה בדפדפן או בהגדרות הטלפון. אפשר גם לכתוב.',
+   noSpeech: 'לא שמעתי. לחץ שוב ודבר.',
+-  failed: 'זיהוי הדיבור לא זמין כרגע. אפשר לכתוב, או להכתיב עם המיקרופון של המקלדת.',
++  failed: 'זיהוי הדיבור לא זמין כרגע. אפשר לכתוב.',
+   start: 'דיבור',
+   stop: 'סיום הדיבור',
+ };
+
+$ diff -u attached_assets/batch666-before/frontend/src/utils/__tests__/assistantVoice.test.js frontend/src/utils/__tests__/assistantVoice.test.js
+--- attached_assets/batch666-before/frontend/src/utils/__tests__/assistantVoice.test.js	2026-12-16 13:49:56.710287867 +0000
++++ frontend/src/utils/__tests__/assistantVoice.test.js	2026-12-20 16:50:54.899850748 +0000
+@@ -130,7 +130,7 @@
+     expect(VOICE.idle).toBe('לחץ על המיקרופון ודבר.');
+     expect(VOICE.listening).toBe('מקשיבה… כשתסיים, לחץ על הריבוע.');
+     expect(VOICE.noSpeech).toBe('לא שמעתי. לחץ שוב ודבר.');
+-    expect(VOICE.failed).toBe('זיהוי הדיבור לא זמין כרגע. אפשר לכתוב, או להכתיב עם המיקרופון של המקלדת.');
++    expect(VOICE.failed).toBe('זיהוי הדיבור לא זמין כרגע. אפשר לכתוב.');
+     expect([VOICE.start, VOICE.stop]).toEqual(['דיבור', 'סיום הדיבור']);
+   });
+ });
+
+$ diff -u attached_assets/batch666-before/frontend/src/utils/assistantHelp.js frontend/src/utils/assistantHelp.js
+--- attached_assets/batch666-before/frontend/src/utils/assistantHelp.js	2026-12-20 16:22:55.887431461 +0000
++++ frontend/src/utils/assistantHelp.js	2026-12-20 16:50:54.916381250 +0000
+@@ -22,7 +22,7 @@
+ 
+ export const HELP = {
+   head: 'מה אני יודעת לעשות',
+-  text: 'לחיצה על דוגמה מעתיקה אותה לשורה שלמעלה.',
++  text: 'לחץ על דוגמה כדי לנסות אותה.',   // #666: a pressed example is answered at once
+   go: 'להעביר אותך לכל דף בפרויקט, לבניין או לדירה',
+   list: 'לפתוח רשימת ליקויים מסוננת: לפי תחום, מצב, איחור, מילה, בניין או דירה',
+   more: 'להמשיך מרשימה שכבר פתוחה',
+
+$ diff -u attached_assets/batch666-before/frontend/src/utils/__tests__/assistantHelp.test.js frontend/src/utils/__tests__/assistantHelp.test.js
+--- attached_assets/batch666-before/frontend/src/utils/__tests__/assistantHelp.test.js	2026-12-20 16:22:55.887431461 +0000
++++ frontend/src/utils/__tests__/assistantHelp.test.js	2026-12-20 16:50:54.933279585 +0000
+@@ -35,7 +35,7 @@
+     expect(examples(S, 'P')).not.toContain(HELP_ASK);   // the window adds it after the three sentences that belong to the project
+   });
+   test('her answer: what she can do, a sentence to try next to four of the five things, and what she cannot do yet', () => {
+-    expect(ask('מה את יודעת לעשות?')).toEqual({ kind: 'help', head: 'מה אני יודעת לעשות', text: 'לחיצה על דוגמה מעתיקה אותה לשורה שלמעלה.', items: [
++    expect(ask('מה את יודעת לעשות?')).toEqual({ kind: 'help', head: 'מה אני יודעת לעשות', text: 'לחץ על דוגמה כדי לנסות אותה.', items: [
+       { text: 'להעביר אותך לכל דף בפרויקט, לבניין או לדירה', example: 'הליקויים של בניין 1 דירה 1' },
+       { text: 'לפתוח רשימת ליקויים מסוננת: לפי תחום, מצב, איחור, מילה, בניין או דירה', example: 'הליקויים הפתוחים של החשמלאי' },
+       { text: 'להמשיך מרשימה שכבר פתוחה', example: 'רק הפתוחים' },
+
+$ diff -u attached_assets/batch666-before/frontend/src/components/assistant/AssistantVoiceField.jsx frontend/src/components/assistant/AssistantVoiceField.jsx
+--- attached_assets/batch666-before/frontend/src/components/assistant/AssistantVoiceField.jsx	2026-12-16 07:08:00.464625706 +0000
++++ frontend/src/components/assistant/AssistantVoiceField.jsx	2026-12-20 16:50:54.950824210 +0000
+@@ -3,7 +3,8 @@
+ import { VOICE } from '../../utils/assistantVoice';
+ 
+ // #659: Viola's field with its microphone. `children` is the field itself — the window keeps it, with everything it does. `voice` is useDictation's.
+-// Where she cannot listen (voice.engine is null) nothing is added to the field, and the line under it is the line of today.
++// Where she cannot listen (voice.engine is null) nothing is added to the field, and nothing is written under it (#666: the line about the keyboard's
++// microphone was taken away — it told the manager nothing he could use).
+ // The button is round, 44 px, at the end of the field (its left side: the text is written from the right). While she listens it is red, with a square —
+ // the same press stops her — and the line under the field says that she listens. While she answers (`busy`) the button rests.
+ // The window's one main button stays "המשך"; this one is never orange. Only classes that the app's CSS already has: the room the button needs inside
+@@ -27,16 +28,11 @@
+         </button>
+       )}
+     </div>
+-    {voice.engine ? (
++    {voice.engine && (
+       <p aria-live="polite" className={`mt-1.5 flex items-center gap-1.5 text-xs ${voice.listening ? 'text-red-600' : 'text-slate-500'}`}>
+         {voice.listening ? <span className="h-2 w-2 shrink-0 rounded-full bg-red-500 animate-pulse" aria-hidden="true" /> : <Mic className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+         {voice.listening ? VOICE.listening : (voice.problem || VOICE.idle)}
+       </p>
+-    ) : (
+-      <p className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-500">
+-        <Mic className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+-        אפשר גם להכתיב, עם המיקרופון של המקלדת.
+-      </p>
+     )}
+   </>
+ );
+
+$ diff -u attached_assets/batch666-before/frontend/src/components/assistant/AssistantHelp.jsx frontend/src/components/assistant/AssistantHelp.jsx
+--- attached_assets/batch666-before/frontend/src/components/assistant/AssistantHelp.jsx	2026-12-06 06:21:44.526495032 +0000
++++ frontend/src/components/assistant/AssistantHelp.jsx	2026-12-20 16:50:54.963850748 +0000
+@@ -1,7 +1,7 @@
+ import React from 'react';
+ 
+ // What Viola can do today, inside her answer box (#640): a short list, and next to each thing one sentence to try.
+-// Pressing a sentence puts it in her field — as the examples under the field do — and the manager sends it.
++// Pressing a sentence answers it at once (#666) — as the examples under her field do.
+ const TRY = 'mt-1.5 min-h-[44px] rounded-full border border-amber-300 bg-white px-3.5 text-sm text-slate-800 hover:bg-amber-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400';
+ 
+ const AssistantHelp = ({ items, note, onTry }) => (
+
+$ diff -u attached_assets/batch666-before/frontend/src/components/assistant/AssistantReply.jsx frontend/src/components/assistant/AssistantReply.jsx
+--- attached_assets/batch666-before/frontend/src/components/assistant/AssistantReply.jsx	2026-12-15 07:06:54.576782799 +0000
++++ frontend/src/components/assistant/AssistantReply.jsx	2026-12-20 16:50:54.981005030 +0000
+@@ -15,7 +15,7 @@
+ const YES = 'min-h-[44px] rounded-xl bg-amber-500 px-5 text-sm font-semibold text-white hover:bg-amber-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2';
+ const NONE = 'min-h-[44px] rounded-xl border border-dashed border-slate-400 px-3.5 text-sm font-medium text-slate-700 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400';
+ 
+-const AssistantReply = ({ reply, onGo, onAnswer, onTry, onShow, onFix, structure }) => {
++const AssistantReply = ({ reply, onGo, onAnswer, onTry, onBack, onShow, onFix, structure }) => {
+   const box = useRef(null);
+   const [refused, setRefused] = useState(null);   // the question whose guess was answered "no, something else"
+   const other = refused === reply;
+@@ -43,7 +43,7 @@
+       </div>
+ 
+       {reply.kind === 'help' && <AssistantHelp items={reply.items} note={reply.note} onTry={onTry} />}
+-      {reply.kind === 'draft' && <AssistantDraft key={reply.said} reply={reply} structure={structure} onMake={() => onGo(reply)} onCancel={() => onTry(reply.said)} onFix={onFix} />}
++      {reply.kind === 'draft' && <AssistantDraft key={reply.said} reply={reply} structure={structure} onMake={() => onGo(reply)} onCancel={() => onBack(reply.said)} onFix={onFix} />}
+       {reply.kind === 'pick' && (
+         <div className="mt-3 flex flex-wrap gap-2">
+           {reply.options.map((option) => <button key={option.url} type="button" onClick={() => (option.kind && onShow ? onShow(option) : onGo(option))} className={CHIP}>{option.label}</button>)}
+
+$ diff -u attached_assets/batch666-before/frontend/src/components/assistant/AssistantSheet.jsx frontend/src/components/assistant/AssistantSheet.jsx
+--- attached_assets/batch666-before/frontend/src/components/assistant/AssistantSheet.jsx	2026-12-20 16:22:55.887431461 +0000
++++ frontend/src/components/assistant/AssistantSheet.jsx	2026-12-20 16:50:55.004624385 +0000
+@@ -24,11 +24,13 @@
+ import AssistantConsent from './AssistantConsent';
+ import VIOLA from './violaPicture';
+ 
+-// Viola's window: one field. The manager writes — or dictates with the keyboard's microphone — where he wants to go, and she takes him there.
++// Viola's window: one field. The manager writes where he wants to go, and she takes him there.
+ // #659: or he speaks to her — the microphone in her field (AssistantVoiceField.jsx, useDictation.js), in a browser that can listen: the words go into the
+ // field as they are heard, and when he stops she answers them, as if "המשך" was pressed. Speaking creates nothing by itself: her answer is what it is
+-// for a typed sentence. Where she cannot listen (the store app, for now; a browser without speech recognition) there is no button, and the line about the
+-// keyboard stays.
++// for a typed sentence. Where she cannot listen (an iPhone's browser; a version of the store app from before #660) there is no button, and nothing is said
++// about speaking (#666): the line under her title leaves "לדבר" out, and the line about the keyboard's microphone is gone.
++// #666: an example of hers that is pressed — under her field, or in her answer about what she can do — is answered at once, as if it was written and
++// "המשך" was pressed. Her own rules answer it: the model is never asked about a sentence she offered herself.
+ // Going to a page happens at once (nothing is created). When she could not place a word she asks what it is, and what she is told she remembers
+ // (her notebook, assistantNotebook.js); what she cannot do yet she says.
+ // She is told which page is open (its address): on the list of the project's defects, what is said goes on top of the filter that list already shows.
+@@ -131,7 +133,7 @@
+   };
+   // an answer with buttons has to be seen whole: the keyboard closes
+   const show = (a) => { setReply(a); if ((a.kind === 'ask' || a.kind === 'pick' || a.kind === 'help' || a.kind === 'draft') && frame.current) frame.current.focus(); };
+-  const send = async (heard) => {
++  const send = async (heard, own) => {   // own (#666): an example of hers that was pressed
+     if (typeof heard !== 'string' && voice.listening) return;   // #659: while she listens, what is heard is sent when listening ends — not by "המשך" or Enter
+     const said = (typeof heard === 'string' ? heard : text).trim();
+     if (!said || busy) return;
+@@ -145,7 +147,7 @@
+     const fix = worthReading(a) ? fixOf(readFixes(userId), said) : null;
+     if (fix) { const page = byFix(a, fix, projectId); setBusy(false); if (page) go({ ...page, fix: said }); else show(worthAsking(a) ? askPage(a) : made || a); return; }
+     let to = null;
+-    if ((mayAsk(user) || consent.ask) && worthReading(a) && !(made && made.sure)) {   // a sentence that says "ליקוי" is an order her rules read by themselves: the model is not asked
++    if (!own && (mayAsk(user) || consent.ask) && worthReading(a) && !(made && made.sure)) {   // a sentence that says "ליקוי" is an order her rules read by themselves: the model is not asked
+       setThinking(true);
+       const got = await understand(said, namesOf(known), consent.ask);       // #651: the names of the project's buildings go with the sentence
+       if (!field.current) return;                                            // her window was closed meanwhile: nothing happens
+@@ -172,7 +174,10 @@
+   };
+   // #655: one row of her draft was fixed — that row changes, the others stay (assistantDraft.amend); a change she cannot make comes back as its reason
+   const fix = (change) => { const next = amend(reply, change, asked.current || structure || null, projectId); if (next && !next.error) setReply(next); return next; };
+-  const pickExample = (sentence) => { setText(sentence); setReply(null); fixed.current = null; if (field.current) field.current.focus(); };
++  // #666: an example that is pressed is answered at once — by her own rules alone (`own`). While she answers, or listens, a press does nothing.
++  const runExample = (sentence) => { if (busy || voice.listening) return; setText(sentence); setReply(null); fixed.current = null; send(sentence, true); };
++  // "ביטול" on her draft of a new defect: the sentence goes back into her field, to be changed and sent again
++  const backToField = (sentence) => { setText(sentence); setReply(null); fixed.current = null; if (field.current) field.current.focus(); };
+   // on a phone the keyboard should open only when the field is touched; with a mouse the field is ready at once
+   const firstFocus = (e) => {
+     const touch = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+@@ -206,7 +211,7 @@
+               <div className="min-w-0 flex-1 self-center pb-3">
+                 <p className="pl-9 text-xs text-slate-500"><span className="font-bold text-amber-600">ויולה</span> · העוזרת של BrikOps</p>
+                 <Dialog.Title className="mt-0.5 text-2xl font-bold text-slate-900">{consent.open ? (consent.agreed ? 'פרטיות ו-AI' : 'לפני שמתחילים') : 'במה אפשר לעזור?'}</Dialog.Title>
+-                <Dialog.Description className="mt-1 text-sm leading-snug text-slate-600">{consent.open ? (consent.agreed ? 'מה נשלח למודל, ואיך מבטלים.' : 'פעם אחת, לפני השימוש הראשון.') : 'אפשר לכתוב או לדבר. אני פותחת דפים, מציגה ליקויים ומכינה ליקוי חדש.'}</Dialog.Description>
++                <Dialog.Description className="mt-1 text-sm leading-snug text-slate-600">{consent.open ? (consent.agreed ? 'מה נשלח למודל, ואיך מבטלים.' : 'פעם אחת, לפני השימוש הראשון.') : `${voice.engine ? 'אפשר לכתוב או לדבר. ' : ''}אני פותחת דפים, מציגה ליקויים ומכינה ליקוי חדש.`}</Dialog.Description>
+               </div>
+             </div>
+ 
+@@ -230,7 +235,7 @@
+                 </AssistantVoiceField>
+               </div>
+ 
+-              {thinking ? <AssistantThinking /> : reply && <AssistantReply reply={reply} onGo={go} onAnswer={answered} onTry={pickExample} onShow={show} onFix={fix} structure={asked.current || structure || null} />}
++              {thinking ? <AssistantThinking /> : reply && <AssistantReply reply={reply} onGo={go} onAnswer={answered} onTry={runExample} onBack={backToField} onShow={show} onFix={fix} structure={asked.current || structure || null} />}
+ 
+               {!asking && (
+                 <>
+@@ -238,7 +243,7 @@
+                     <p className="mb-1.5 text-xs text-slate-500">דוגמאות למה שאפשר לבקש:</p>
+                     <div className="flex flex-wrap gap-2">
+                       {[...tries, HELP_ASK].map((sentence) => (   // 665: the last one asks her what she can do
+-                        <button key={sentence} type="button" onClick={() => pickExample(sentence)} className="min-h-[44px] rounded-full border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-700 hover:bg-slate-100">
++                        <button key={sentence} type="button" onClick={() => runExample(sentence)} disabled={busy || voice.listening} className="min-h-[44px] rounded-full border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-700 hover:bg-slate-100 disabled:opacity-50">
+                           {sentence}
+                         </button>
+                       ))}
+
+V2 — Lines added/removed
+assistantVoice.js +2/-2 (200 -> 200 lines)
+assistantVoice.test.js +1/-1 (410 -> 410 lines)
+assistantHelp.js +1/-1 (46 -> 46 lines)
+assistantHelp.test.js +1/-1 (223 -> 223 lines)
+AssistantVoiceField.jsx +3/-7 (44 -> 40 lines)
+AssistantHelp.jsx +1/-1 (24 -> 24 lines)
+AssistantReply.jsx +2/-2 (88 -> 88 lines)
+AssistantSheet.jsx +14/-9 (268 -> 273 lines)
+
+V3 — Checks
+T1 — md5sum (14/14 match)
+b3e351f1abce9e402dbe753ecf58416f  frontend/src/utils/assistantVoice.js
+0aefec8d4cfe57c57e82307b0d6bd829  frontend/src/utils/__tests__/assistantVoice.test.js
+5dbec16839e6cb0727a183eed60e1665  frontend/src/utils/assistantHelp.js
+55a6074ecc4c77a2d0c646ce1c673f38  frontend/src/utils/__tests__/assistantHelp.test.js
+733b7400e3ebed6b4c6cacbc62eca7d7  frontend/src/components/assistant/AssistantVoiceField.jsx
+c0ee25c211ec1c63178215eecd0241e1  frontend/src/components/assistant/AssistantHelp.jsx
+50efc3fb01b5156fbeb9dd7fff89b4cd  frontend/src/components/assistant/AssistantReply.jsx
+1998bf5f71a0c34e7281edfc42f4acf0  frontend/src/components/assistant/AssistantSheet.jsx
+cca59bd10a64353f375e4421d9ca0809  frontend/src/utils/assistantGo.js
+babfd36e01e3c2f3a977a6e1c202719f  frontend/src/utils/assistantModel.js
+1b95392058ce65a19fe6e4384d9ec276  frontend/src/components/assistant/useDictation.js
+512a2dfe801a4124baad372b16c290c3  frontend/src/components/assistant/AssistantDraft.jsx
+267bf6ab4aa5e330571dc1f56a9f0edb  frontend/src/index.css
+e3a7a6c4c818cbefd0d1fa588de62aae  frontend/tailwind.config.js
+T2 — wc -l
+   200 frontend/src/utils/assistantVoice.js
+   410 frontend/src/utils/__tests__/assistantVoice.test.js
+    46 frontend/src/utils/assistantHelp.js
+   223 frontend/src/utils/__tests__/assistantHelp.test.js
+    40 frontend/src/components/assistant/AssistantVoiceField.jsx
+    24 frontend/src/components/assistant/AssistantHelp.jsx
+    88 frontend/src/components/assistant/AssistantReply.jsx
+   273 frontend/src/components/assistant/AssistantSheet.jsx
+  1304 total
+T3 — Nine commands from the workspace root and exact output
+$ grep -rn 'המקלדת\|מעתיקה אותה לשורה\|pickExample' frontend/src --include='*.js' --include='*.jsx' | wc -l
+0
+$ grep -rlF 'לחץ על דוגמה כדי לנסות אותה.' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+frontend/src/utils/__tests__/assistantHelp.test.js
+frontend/src/utils/assistantHelp.js
+$ grep -rlF 'זיהוי הדיבור לא זמין כרגע. אפשר לכתוב.' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+frontend/src/utils/__tests__/assistantVoice.test.js
+frontend/src/utils/assistantVoice.js
+$ grep -c 'runExample' frontend/src/components/assistant/AssistantSheet.jsx
+3
+$ grep -c 'backToField' frontend/src/components/assistant/AssistantSheet.jsx
+2
+$ grep -c '!own && (mayAsk(user) || consent.ask)' frontend/src/components/assistant/AssistantSheet.jsx
+1
+$ grep -c 'onBack' frontend/src/components/assistant/AssistantReply.jsx
+2
+$ grep -c "voice.engine ? 'אפשר לכתוב או לדבר. ' : ''" frontend/src/components/assistant/AssistantSheet.jsx
+1
+$ grep -c 'voice.engine && (' frontend/src/components/assistant/AssistantVoiceField.jsx
+2
+T4 — Jest
+$ cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistant
+Test Suites: 14 passed, 14 total
+Tests:       756 passed, 756 total
+T5 — CI build
+$ cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch666/verified-build npm run build
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Compiled successfully.
+$ find /tmp/batch666/verified-build -type f | wc -l
+350
+$ ls /tmp/batch666/verified-build/static/js/ | grep '^main.*js$'
+main.ef0bf553.js
+$ ls /tmp/batch666/verified-build/static/css/
+main.efca9630.css
+Browser: not run — local harness. No phone run. No update or install.
+
+T6 — Files created or edited
+REPLACE  frontend/src/utils/assistantVoice.js
+REPLACE  frontend/src/utils/__tests__/assistantVoice.test.js
+REPLACE  frontend/src/utils/assistantHelp.js
+REPLACE  frontend/src/utils/__tests__/assistantHelp.test.js
+REPLACE  frontend/src/components/assistant/AssistantVoiceField.jsx
+REPLACE  frontend/src/components/assistant/AssistantHelp.jsx
+REPLACE  frontend/src/components/assistant/AssistantReply.jsx
+REPLACE  frontend/src/components/assistant/AssistantSheet.jsx
+NEW  attached_assets/batch666-review-section.txt
+Persistent backups and workspace listing:
+attached_assets/batch666-before/frontend/src/utils/assistantVoice.js
+attached_assets/batch666-before/frontend/src/utils/__tests__/assistantVoice.test.js
+attached_assets/batch666-before/frontend/src/utils/assistantHelp.js
+attached_assets/batch666-before/frontend/src/utils/__tests__/assistantHelp.test.js
+attached_assets/batch666-before/frontend/src/components/assistant/AssistantVoiceField.jsx
+attached_assets/batch666-before/frontend/src/components/assistant/AssistantHelp.jsx
+attached_assets/batch666-before/frontend/src/components/assistant/AssistantReply.jsx
+attached_assets/batch666-before/frontend/src/components/assistant/AssistantSheet.jsx
+attached_assets/batch666-before/root-before.txt
+Scratch and CI build under /tmp/batch666 only.
+$ find frontend/src -type f | wc -l
+359
+$ ls -A1 | diff attached_assets/batch666-before/root-before.txt -
+(no output; exit 0 — identical root listing)
+Before/after checksum comparison: only the eight specified files changed in backend, frontend/src, public, iOS, Android, package and lock files and Tailwind config (excluding caches and environment files). review.txt SHA-256 unchanged. No server start, Git, deployment, workflow, environment or secret changes.
+T7 — Reserved for owner verification after staging deployment.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
