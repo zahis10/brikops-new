@@ -37871,3 +37871,175 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#672 (21.12)
+
+STEP 0 — Before edits
+2295221 review.txt
+25992 attached_assets/Pasted--672-The-test-accounts-of-development-cannot-be-used-on_1797862704379.txt
+7d7fefabdc23ca3a183a2d664671e413  attached_assets/Pasted--672-The-test-accounts-of-development-cannot-be-used-on_1797862704379.txt
+LF, zero CRLF, zero CR, one final LF. No normalization needed. END OF SPEC #672 and both dashed lines present.
+0dc019153058f2f2f8c5a5aa9c82ade8  backend/contractor_ops/router.py
+2873b0d837823bb5ba7280378c8e6965  backend/contractor_ops/onboarding_router.py
+240b33c7e91c3182ebe04299e96b7b05  backend/contractor_ops/auth_router.py
+7dd70d4424138e7dd10610c4c49941ea  backend/config.py
+d1319d62095287984e722c77dd311d5c  backend/contractor_ops/auth_lockout.py
+5635fc4b0c13c779b28e2d98867efe39  backend/contractor_ops/auth_messages.py
+   787 backend/contractor_ops/router.py
+  2256 backend/contractor_ops/onboarding_router.py
+   606 backend/contractor_ops/auth_router.py
+   336 backend/config.py
+    94 backend/contractor_ops/auth_lockout.py
+    25 backend/contractor_ops/auth_messages.py
+  4104 total
+ls: cannot access 'backend/contractor_ops/demo_accounts.py': No such file or directory
+ls: cannot access 'backend/tests/test_demo_accounts.py': No such file or directory
+find backend -name '*.py' | wc -l
+268
+grep -rlw 'demo_accounts' backend --include='*.py' | LC_ALL=C sort
+(no output)
+grep -c --include='*.py' '^        if not user:$' backend/contractor_ops/router.py
+2
+grep -c --include='*.py' '^        if not user:$' backend/contractor_ops/onboarding_router.py
+3
+2873b0d837823bb5ba7280378c8e6965  attached_assets/batch672-before/onboarding_router.py
+0dc019153058f2f2f8c5a5aa9c82ade8  attached_assets/batch672-before/router.py
+238 attached_assets/batch672-before/root-before.txt
+
+Both originals verified byte for byte against their persistent copies. F1 and F2 extracted to /tmp/batch672/new and verified before copying: UTF-8, LF, zero CR, one final LF, no tabs or trailing spaces. Staged sizes and MD5 values match V1.
+
+V1 — Code
+diff -u attached_assets/batch672-before/router.py backend/contractor_ops/router.py
+--- attached_assets/batch672-before/router.py	2026-09-16 09:29:00.953101087 +0000
++++ backend/contractor_ops/router.py	2026-12-21 14:45:22.484921794 +0000
+@@ -26,6 +26,7 @@
+     ensure_indexes as stepup_ensure_indexes,
+ )
+ from contractor_ops.activity_hours import record_presence, should_stamp
++from contractor_ops import demo_accounts
+ 
+ _router_otp_service = None
+ 
+@@ -200,7 +201,7 @@
+         if payload.get('secret_version') != JWT_SECRET_VERSION:
+             raise HTTPException(status_code=401, detail='Token secret version mismatch')
+         user = await db.users.find_one({'id': payload['user_id']}, {'_id': 0})
+-        if not user:
++        if not user or demo_accounts.blocked(user):   # #672: a test account of development is nobody on a real server (demo_accounts.py)
+             raise HTTPException(status_code=401, detail='User not found')
+         if user.get('user_status') == 'pending_pm_approval':
+             raise HTTPException(status_code=403, detail='Account pending approval')
+@@ -250,7 +251,7 @@
+         if payload.get('secret_version') != JWT_SECRET_VERSION:
+             raise HTTPException(status_code=401, detail='Token secret version mismatch')
+         user = await db.users.find_one({'id': payload['user_id']}, {'_id': 0})
+-        if not user:
++        if not user or demo_accounts.blocked(user):   # #672: a test account of development is nobody on a real server (demo_accounts.py)
+             raise HTTPException(status_code=401, detail='User not found')
+         if user.get('user_status') == 'pending_pm_approval':
+             raise HTTPException(status_code=403, detail='Account pending approval')
+
+diff -u attached_assets/batch672-before/onboarding_router.py backend/contractor_ops/onboarding_router.py
+--- attached_assets/batch672-before/onboarding_router.py	2026-09-06 11:13:12.619827358 +0000
++++ backend/contractor_ops/onboarding_router.py	2026-12-21 14:45:23.868921794 +0000
+@@ -582,7 +582,8 @@
+         await check_lockout(db, identifier, client_ip)
+ 
+         user = await db.users.find_one({'phone_e164': req.phone_e164}, {'_id': 0})
+-        if not user:
++        from contractor_ops import demo_accounts
++        if not user or demo_accounts.blocked(user):   # #672: a test account of development is answered as a wrong password is (demo_accounts.py)
+             await record_auth_failure_and_raise(db, identifier, client_ip)
+ 
+         pw_hash = user.get('password_hash')
+
+25 backend/contractor_ops/demo_accounts.py
+1579 backend/contractor_ops/demo_accounts.py
+be2ff57233f5acbaa9b6a207e2fe971d  backend/contractor_ops/demo_accounts.py
+
+84 backend/tests/test_demo_accounts.py
+3799 backend/tests/test_demo_accounts.py
+fab04224f6ffa1588f16764ab915f10d  backend/tests/test_demo_accounts.py
+
+V2 — Lines added/removed
+demo_accounts.py new (25 lines)
+test_demo_accounts.py new (84 lines)
+router.py +3/-2 (787 -> 788 lines, 30797 bytes, three hunks)
+onboarding_router.py +2/-1 (2256 -> 2257 lines, 99380 bytes, one hunk in login_with_phone only)
+
+V3 — Checks
+T1 — md5sum
+be2ff57233f5acbaa9b6a207e2fe971d  backend/contractor_ops/demo_accounts.py
+fab04224f6ffa1588f16764ab915f10d  backend/tests/test_demo_accounts.py
+f18779a59cbf9ebcbc942426ff3f6321  backend/contractor_ops/router.py
+b415cdda182832b73a6fdf8701b46bf5  backend/contractor_ops/onboarding_router.py
+240b33c7e91c3182ebe04299e96b7b05  backend/contractor_ops/auth_router.py
+7dd70d4424138e7dd10610c4c49941ea  backend/config.py
+d1319d62095287984e722c77dd311d5c  backend/contractor_ops/auth_lockout.py
+5635fc4b0c13c779b28e2d98867efe39  backend/contractor_ops/auth_messages.py
+
+T2 — wc -l
+    25 backend/contractor_ops/demo_accounts.py
+    84 backend/tests/test_demo_accounts.py
+   788 backend/contractor_ops/router.py
+  2257 backend/contractor_ops/onboarding_router.py
+  3154 total
+
+T3
+grep -rlw 'demo_accounts' backend --include='*.py' | LC_ALL=C sort
+backend/contractor_ops/onboarding_router.py
+backend/contractor_ops/router.py
+backend/tests/test_demo_accounts.py
+
+grep -c 'demo_accounts.blocked(user)' backend/contractor_ops/router.py
+2
+
+grep -c 'demo_accounts.blocked(user)' backend/contractor_ops/onboarding_router.py
+1
+
+grep -c --include='*.py' '^        if not user:$' backend/contractor_ops/router.py
+0
+
+grep -c --include='*.py' '^        if not user:$' backend/contractor_ops/onboarding_router.py
+2
+
+grep -c "raise HTTPException(status_code=401, detail='User not found')" backend/contractor_ops/router.py
+2
+
+grep -cE '^(import|from) |environ|getenv|get_db' backend/contractor_ops/demo_accounts.py
+0
+
+
+T4
+python3 -m compileall backend/ -q ; echo "compileall exit: $?"
+compileall exit: 0
+
+T5
+cd backend && python3 -m pytest tests/test_demo_accounts.py -q
+...................................................                      [100%]
+51 passed in 0.34s
+
+T6: nothing was called
+
+T7 — Files created or edited
+backend/contractor_ops/demo_accounts.py
+backend/tests/test_demo_accounts.py
+backend/contractor_ops/router.py
+backend/contractor_ops/onboarding_router.py
+attached_assets/batch672-review-section.txt
+attached_assets/batch672-before/onboarding_router.py
+attached_assets/batch672-before/root-before.txt
+attached_assets/batch672-before/router.py
+/tmp/batch672/ (scratch: staged blocks, diffs and check outputs)
+No frontend edits or build. No installs, Git, deploy, server startup, login attempts or database access.
+find backend -name '*.py' | wc -l
+270
+ls -A1 | diff attached_assets/batch672-before/root-before.txt -
+(no output; exit 0)
+review.txt untouched: 2295221 bytes, SHA-256 unchanged.
+T8 — Staging verification reserved for Zahi; not run.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
