@@ -36867,3 +36867,225 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#667 (20.12) — After intentional logout, the next login starts on the user’s own first page
+
+STEP 0 — Read-only baseline
+$ wc -c review.txt
+2245935 review.txt
+2fe8e3460937dfab93e4b66a3935631327cb6de44c306aec08b7ae8a82ce8cb7  review.txt
+$ wc -c attached_assets/Pasted--667-After-login-a-person-lands-on-his-own-first-page-n_1797795018198.txt
+60870 attached_assets/Pasted--667-After-login-a-person-lands-on-his-own-first-page-n_1797795018198.txt
+$ md5sum attached_assets/Pasted--667-After-login-a-person-lands-on-his-own-first-page-n_1797795018198.txt
+9aa1956d58476a14ab0a738aba72649a  attached_assets/Pasted--667-After-login-a-person-lands-on-his-own-first-page-n_1797795018198.txt
+As received = as written: LF, 0 CR, 0 CRLF, one final newline. Last three lines:
+--------------------------------------------------------------------------------
+END OF SPEC #667
+--------------------------------------------------------------------------------
+Before: md5sum and wc -l (6/6 match CONTEXT)
+bc01e811e52c5366e1e20f967b5c93eb  frontend/src/contexts/AuthContext.js
+c5c140509215570b1cee7c6d28ffb2a0  frontend/src/App.js
+4bd661b40dab45559e2d44921871ff37  frontend/src/pages/LoginPage.js
+d83975e7403b8f6b020aa1f50bb84cc4  frontend/src/pages/WaLoginPage.js
+71f294231ebfaf9d8a8428a496859245  frontend/src/pages/OnboardingPage.js
+cb47f03e47f2f3db79ae650b65c9ed12  frontend/src/pages/TaskDetailPage.js
+   319 frontend/src/contexts/AuthContext.js
+   737 frontend/src/App.js
+  1105 frontend/src/pages/LoginPage.js
+    59 frontend/src/pages/WaLoginPage.js
+  1815 frontend/src/pages/OnboardingPage.js
+  2099 frontend/src/pages/TaskDetailPage.js
+  6134 total
+$ ls frontend/src/utils/intendedPath.js frontend/src/utils/__tests__/intendedPath.test.js
+ls: cannot access 'frontend/src/utils/intendedPath.js': No such file or directory
+ls: cannot access 'frontend/src/utils/__tests__/intendedPath.test.js': No such file or directory
+$ find frontend/src -type f | wc -l
+359
+$ grep -c 'INTENDED_PATH_KEY' frontend/src/App.js
+3
+$ grep -rn 'keepIntended\|leaveOnPurpose\|someoneArrived' frontend/src --include='*.js' --include='*.jsx' | wc -l
+0
+$ ls -A1 > attached_assets/batch667-before/root-before.txt
+$ wc -l attached_assets/batch667-before/root-before.txt
+238 attached_assets/batch667-before/root-before.txt
+Persistent originals saved using cp -p under attached_assets/batch667-before/; verified against CONTEXT before replacement.
+Extracted by script into /tmp/batch667/new and verified before whole-file copying. UTF-8, LF, one final newline, no tabs or trailing spaces.
+F1 frontend/src/utils/intendedPath.js 31 lines 2039 bytes a6e39ccf97e72ae3442ee491ae64f14c CR 0 OK
+F2 frontend/src/utils/__tests__/intendedPath.test.js 67 lines 3521 bytes 9a919d1cd04755f2d8b4c5fa08781fb3 CR 0 OK
+F3 frontend/src/contexts/AuthContext.js 324 lines 12489 bytes 65924391fc0f3f83826ba8e494e122c3 CR 0 OK
+F4 frontend/src/App.js 736 lines 27038 bytes e6bed1b16756a128a903a5e839654adb CR 0 OK
+
+V1 — The code
+
+$ wc -l frontend/src/utils/intendedPath.js
+31 frontend/src/utils/intendedPath.js
+$ wc -c frontend/src/utils/intendedPath.js
+2039 frontend/src/utils/intendedPath.js
+$ md5sum frontend/src/utils/intendedPath.js
+a6e39ccf97e72ae3442ee491ae64f14c  frontend/src/utils/intendedPath.js
+
+$ wc -l frontend/src/utils/__tests__/intendedPath.test.js
+67 frontend/src/utils/__tests__/intendedPath.test.js
+$ wc -c frontend/src/utils/__tests__/intendedPath.test.js
+3521 frontend/src/utils/__tests__/intendedPath.test.js
+$ md5sum frontend/src/utils/__tests__/intendedPath.test.js
+9a919d1cd04755f2d8b4c5fa08781fb3  frontend/src/utils/__tests__/intendedPath.test.js
+
+$ diff -u attached_assets/batch667-before/frontend/src/contexts/AuthContext.js frontend/src/contexts/AuthContext.js
+--- attached_assets/batch667-before/frontend/src/contexts/AuthContext.js	2026-06-07 13:26:00.132579824 +0000
++++ frontend/src/contexts/AuthContext.js	2026-12-20 19:38:28.107233578 +0000
+@@ -6,6 +6,7 @@
+ import { setLanguage } from '../i18n';
+ import { FEATURES } from '../config/features';
+ import { flushOutbox } from '../services/offlineSync';
++import { leaveOnPurpose, someoneArrived } from '../utils/intendedPath';
+ 
+ const AuthContext = createContext(null);
+ 
+@@ -213,6 +214,9 @@
+     }
+   }, [token, fetchCurrentUser, fetchFeatures]);
+ 
++  // #667: someone is logged in — from now on the login wall keeps the page a session ends on, as before a logout on purpose
++  useEffect(() => { if (user) someoneArrived(); }, [user]);
++
+   const login = async (email, password) => {
+     try {
+       const response = await axios.post(`${API}/auth/login`, { email, password });
+@@ -263,6 +267,7 @@
+   };
+ 
+   const logout = () => {
++    leaveOnPurpose();   // #667: the page that is being left is not where the next login goes (utils/intendedPath.js)
+     if (retryTimerRef.current) {
+       clearTimeout(retryTimerRef.current);
+       retryTimerRef.current = null;
+
+$ diff -u attached_assets/batch667-before/frontend/src/App.js frontend/src/App.js
+--- attached_assets/batch667-before/frontend/src/App.js	2026-12-01 11:12:03.013161195 +0000
++++ frontend/src/App.js	2026-12-20 19:38:28.118260300 +0000
+@@ -5,6 +5,7 @@
+ import { IdentityProvider } from './contexts/IdentityContext';
+ import { setPaywallCallback } from './services/api';
+ import { setLanguage } from './i18n';
++import { keepIntended, someoneArrived } from './utils/intendedPath';
+ import { Toaster } from './components/ui/sonner';
+ import TrialBanner from './components/TrialBanner';
+ import CompleteAccountBanner from './components/CompleteAccountBanner';
+@@ -83,8 +84,6 @@
+ const WorkDiaryPage = React.lazy(() => import('./pages/WorkDiaryPage'));
+ const SpareTilesPage = React.lazy(() => import('./pages/SpareTilesPage'));
+ 
+-const INTENDED_PATH_KEY = 'intendedPath';
+-
+ // Wave 2b: BrikSplash now owns its own lifecycle and is mounted once at
+ // the App shell (see <AppShell/> below). The placeholder here is a tiny
+ // non-splash gradient used ONLY for the rare network-error case inside
+@@ -98,7 +97,7 @@
+ // to browser automatically.
+ //
+ // Auth-bounce for logged-out users: protected routes already redirect
+-// to /login while storing INTENDED_PATH_KEY + deepLinkSource='external'.
++// to /login while keeping the address + deepLinkSource='external' (utils/intendedPath.js).
+ // After login, the existing LoginPage/WaLoginPage/OnboardingPage logic
+ // navigates back to the intended path. No new code needed for that flow.
+ const DeepLinkHandler = () => {
+@@ -116,6 +115,7 @@
+         if (u.hostname !== 'app.brikops.com') return;
+         const path = u.pathname + (u.search || '') + (u.hash || '');
+         if (!path || path === '/') return;
++        someoneArrived();   // #667: a link was opened — its address is kept, also after a logout on purpose
+         try { sessionStorage.setItem('deepLinkSource', 'external'); } catch {}
+         navigate(path);
+       } catch (err) {
+@@ -173,8 +173,7 @@
+   if (!user) {
+     const currentPath = location.pathname + location.search + location.hash;
+     if (currentPath && currentPath !== '/' && currentPath !== '/login' && currentPath !== '/projects') {
+-      sessionStorage.setItem(INTENDED_PATH_KEY, currentPath);
+-      sessionStorage.setItem('deepLinkSource', 'external');
++      keepIntended(currentPath);   // #667: not the page someone logged out from on purpose (utils/intendedPath.js)
+     }
+     return <Navigate to="/login" replace />;
+   }
+
+V2 — Lines added/removed
+intendedPath.js new (31 lines)
+intendedPath.test.js new (67 lines)
+AuthContext.js +5/-0 (319 -> 324 lines)
+App.js +4/-5 (737 -> 736 lines)
+
+V3 — Checks
+T1 — md5sum (8/8 match)
+a6e39ccf97e72ae3442ee491ae64f14c  frontend/src/utils/intendedPath.js
+9a919d1cd04755f2d8b4c5fa08781fb3  frontend/src/utils/__tests__/intendedPath.test.js
+65924391fc0f3f83826ba8e494e122c3  frontend/src/contexts/AuthContext.js
+e6bed1b16756a128a903a5e839654adb  frontend/src/App.js
+4bd661b40dab45559e2d44921871ff37  frontend/src/pages/LoginPage.js
+d83975e7403b8f6b020aa1f50bb84cc4  frontend/src/pages/WaLoginPage.js
+71f294231ebfaf9d8a8428a496859245  frontend/src/pages/OnboardingPage.js
+cb47f03e47f2f3db79ae650b65c9ed12  frontend/src/pages/TaskDetailPage.js
+T2 — wc -l
+   31 frontend/src/utils/intendedPath.js
+   67 frontend/src/utils/__tests__/intendedPath.test.js
+  324 frontend/src/contexts/AuthContext.js
+  736 frontend/src/App.js
+ 1158 total
+T3 — Six commands from the workspace root and exact output
+$ grep -c 'INTENDED_PATH_KEY' frontend/src/App.js
+0
+$ grep -c 'keepIntended\|someoneArrived' frontend/src/App.js
+3
+$ grep -c "sessionStorage.setItem('deepLinkSource', 'external')" frontend/src/App.js
+1
+$ grep -c 'leaveOnPurpose\|someoneArrived' frontend/src/contexts/AuthContext.js
+3
+$ grep -c '^export const ' frontend/src/utils/intendedPath.js
+3
+$ grep -rl "sessionStorage.getItem('intendedPath')" frontend/src --include='*.js' | LC_ALL=C sort
+frontend/src/pages/LoginPage.js
+frontend/src/pages/OnboardingPage.js
+frontend/src/pages/WaLoginPage.js
+T4 — Jest
+$ cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/intendedPath.test.js
+Test Suites: 1 passed, 1 total
+Tests:       8 passed, 8 total
+T5 — CI build
+$ cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch667/verified-build npm run build
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Compiled successfully.
+$ find /tmp/batch667/verified-build -type f | wc -l
+350
+$ ls /tmp/batch667/verified-build/static/js/ | grep '^main.*js$'
+main.53b91596.js
+$ ls /tmp/batch667/verified-build/static/css/
+main.efca9630.css
+Browser: not run — local harness. No phone run. No update or install.
+
+T6 — Files created or edited
+NEW  frontend/src/utils/intendedPath.js
+NEW  frontend/src/utils/__tests__/intendedPath.test.js
+REPLACE  frontend/src/contexts/AuthContext.js
+REPLACE  frontend/src/App.js
+NEW  attached_assets/batch667-review-section.txt
+Persistent backups and workspace listing:
+attached_assets/batch667-before/frontend/src/contexts/AuthContext.js
+attached_assets/batch667-before/frontend/src/App.js
+attached_assets/batch667-before/root-before.txt
+Scratch and CI build under /tmp/batch667 only.
+$ find frontend/src -type f | wc -l
+361
+$ ls -A1 | diff attached_assets/batch667-before/root-before.txt -
+(no output; exit 0 — identical root listing)
+Before/after checksum comparison: only the four specified files changed in backend, frontend/src, public, iOS, Android, package and lock files and Tailwind config (excluding caches and environment files). review.txt SHA-256 unchanged. No server start, Git, deployment, workflow, environment or secret changes.
+T7 — Reserved for owner verification after staging deployment.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
