@@ -46,6 +46,7 @@ import GroupedSelectField from '../components/GroupedSelectField';
 import { FEATURES } from '../config/features';
 import { getBucketForTrade, getBucketLabel } from '../utils/categoryBuckets';
 import { loadDefectDraft, buildReturnToDefectUrl } from '../utils/defectDraft';
+import { awayFromControl } from '../utils/controlAccess';
 
 const normalizeList = (data) => {
   if (Array.isArray(data)) return data;
@@ -3602,8 +3603,9 @@ const ProjectControlPage = () => {
         setMyRole(role);
         const managementRoles = ['owner', 'admin', 'project_manager', 'management_team'];
         if (!managementRoles.includes(role)) {
-          toast.error('אין הרשאה למרכז ניהול — הפנייה לליקויים');
-          navigate(`/projects/${projectId}/tasks`);
+          const away = awayFromControl(role, projectId);   // #671: a contractor goes to his own first page, not to the old list (utils/controlAccess.js)
+          toast.error(away.message);
+          navigate(away.to, { replace: away.replace });
           return;
         }
         setAccessChecked(true);
