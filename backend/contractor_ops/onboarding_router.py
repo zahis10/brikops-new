@@ -582,7 +582,8 @@ def create_onboarding_router(get_current_user_fn, require_roles_fn):
         await check_lockout(db, identifier, client_ip)
 
         user = await db.users.find_one({'phone_e164': req.phone_e164}, {'_id': 0})
-        if not user:
+        from contractor_ops import demo_accounts
+        if not user or demo_accounts.blocked(user):   # #672: a test account of development is answered as a wrong password is (demo_accounts.py)
             await record_auth_failure_and_raise(db, identifier, client_ip)
 
         pw_hash = user.get('password_hash')

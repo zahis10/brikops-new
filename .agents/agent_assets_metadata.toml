@@ -2153,3 +2153,17 @@ mtime_ms = 1797855755145
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/5307b223-d6c0-494c-afa0-6f72d9079585/51cc80ae-1731-4114-8b34-64e0e72b3232"
 storage_version_token = "1797855764756366"
 content_type = "text/plain"
+
+[[outputs]]
+id = "LgEUoPPU6h3SzpZLgEhy_"
+uri = "file://attached_assets/batch672-review-section.txt"
+type = "text"
+title = "Batch #672 — Review section"
+description = "STEP 0 and V1–V5 with both router diffs, new-file measurements and offline verification results."
+logical_id = "320b7985-ee7d-4e95-936a-cdf386d39dbf"
+content_hash = "sha256:58ed5fd42a9103c6936bc0893eca3759fc1924481d169feb68cb861d085c6008"
+size = 7754
+mtime_ms = 1797864365294
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/320b7985-ee7d-4e95-936a-cdf386d39dbf/92cef8ff-cdf4-4667-984d-b545960d7702"
+storage_version_token = "1797864373467435"
+content_type = "text/plain"

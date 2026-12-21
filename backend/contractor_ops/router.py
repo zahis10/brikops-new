@@ -26,6 +26,7 @@ from contractor_ops.stepup_service import (
     ensure_indexes as stepup_ensure_indexes,
 )
 from contractor_ops.activity_hours import record_presence, should_stamp
+from contractor_ops import demo_accounts
 
 _router_otp_service = None
 
@@ -200,7 +201,7 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
         if payload.get('secret_version') != JWT_SECRET_VERSION:
             raise HTTPException(status_code=401, detail='Token secret version mismatch')
         user = await db.users.find_one({'id': payload['user_id']}, {'_id': 0})
-        if not user:
+        if not user or demo_accounts.blocked(user):   # #672: a test account of development is nobody on a real server (demo_accounts.py)
             raise HTTPException(status_code=401, detail='User not found')
         if user.get('user_status') == 'pending_pm_approval':
             raise HTTPException(status_code=403, detail='Account pending approval')
@@ -250,7 +251,7 @@ async def get_current_user_allow_pending_deletion(credentials: HTTPAuthorization
         if payload.get('secret_version') != JWT_SECRET_VERSION:
             raise HTTPException(status_code=401, detail='Token secret version mismatch')
         user = await db.users.find_one({'id': payload['user_id']}, {'_id': 0})
-        if not user:
+        if not user or demo_accounts.blocked(user):   # #672: a test account of development is nobody on a real server (demo_accounts.py)
             raise HTTPException(status_code=401, detail='User not found')
         if user.get('user_status') == 'pending_pm_approval':
             raise HTTPException(status_code=403, detail='Account pending approval')
