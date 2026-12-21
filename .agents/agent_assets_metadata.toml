@@ -2181,3 +2181,17 @@ mtime_ms = 1797873417612
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/dd6352c3-867a-4de5-a3a5-81e0b112359d/19fbc594-a1ad-4ba5-90b8-65185915eaeb"
 storage_version_token = "1797873426113164"
 content_type = "text/plain"
+
+[[outputs]]
+id = "crVvAcTFAbrUgAFj5xOD8"
+uri = "file://attached_assets/batch660c-review-section.txt"
+type = "text"
+title = "Batch #660c — Review section"
+description = "STEP 0 and V1–V5, including the exact one-digit diff and Android configuration checks."
+logical_id = "3e022bfb-1a5e-49c0-bd44-9dc91b7b0c63"
+content_hash = "sha256:b11c238543687d028b8f81130470d4deadc67df6a4c81b29b347c7a930a2d8f8"
+size = 3004
+mtime_ms = 1797884420569
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/3e022bfb-1a5e-49c0-bd44-9dc91b7b0c63/488f6e01-0b8c-4232-b524-f01b75c5adfe"
+storage_version_token = "1797884430356703"
+content_type = "text/plain"
