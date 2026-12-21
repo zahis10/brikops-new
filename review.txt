@@ -38413,3 +38413,85 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#660c (21.12)
+
+STEP 0 — Before edit
+2328084 review.txt
+9823 attached_assets/Pasted--660c-The-Android-app-asks-for-Android-7-or-newer-Googl_1797884145278.txt
+f1bae647c012a006d0a1a00b107560bb  attached_assets/Pasted--660c-The-Android-app-asks-for-Android-7-or-newer-Googl_1797884145278.txt
+LF, zero CRLF, one final LF. No normalization required. END OF SPEC #660c and both dashed lines present.
+6da7811d8253c42ea478a6a4541b9beb  frontend/android/variables.gradle
+73bed8c0ba126bea36000f3331df7510  frontend/android/app/build.gradle
+15 frontend/android/variables.gradle
+497 frontend/android/variables.gradle
+grep -c 'minSdkVersion = 23' frontend/android/variables.gradle
+1
+grep -c 'minSdkVersion = 24' frontend/android/variables.gradle
+0
+find frontend/android -type f | wc -l
+286
+find frontend/src -type f | wc -l
+365
+6da7811d8253c42ea478a6a4541b9beb  attached_assets/batch660c-before/variables.gradle
+238 attached_assets/batch660c-before/root-before.txt
+
+V1 — Code
+diff -u attached_assets/batch660c-before/variables.gradle frontend/android/variables.gradle
+--- attached_assets/batch660c-before/variables.gradle	2026-05-19 06:29:35.101610912 +0000
++++ frontend/android/variables.gradle	2026-12-21 20:20:09.995435902 +0000
+@@ -1,5 +1,5 @@
+ ext {
+-    minSdkVersion = 23
++    minSdkVersion = 24
+     compileSdkVersion = 36
+     targetSdkVersion = 36
+     androidxActivityVersion = '1.9.2'
+
+V2 — Lines added/removed
+variables.gradle +1/-1 (15 -> 15 lines, 497 -> 497 bytes). Only one byte changed on line 2. LF preserved, no final newline.
+
+V3 — Checks
+T1 — md5sum
+a82285ec1aa392aab99ca00c2831ee83  frontend/android/variables.gradle
+73bed8c0ba126bea36000f3331df7510  frontend/android/app/build.gradle
+
+T2 — wc -l and wc -c
+15 frontend/android/variables.gradle
+497 frontend/android/variables.gradle
+
+T3
+grep -c 'minSdkVersion = 24' frontend/android/variables.gradle
+1
+grep -c 'minSdkVersion = 23' frontend/android/variables.gradle
+0
+grep -n 'versionCode\|versionName' frontend/android/app/build.gradle
+11:        versionCode 26
+12:        versionName "1.0.26"
+tail -c 1 frontend/android/variables.gradle | od -An -c
+   }
+
+The second grep printed 0 and returned status 1 as expected.
+T4: nothing was built
+T5: nothing was called
+
+T6 — Files edited or created
+frontend/android/variables.gradle
+attached_assets/batch660c-review-section.txt
+attached_assets/batch660c-before/variables.gradle
+attached_assets/batch660c-before/root-before.txt
+/tmp/batch660c/ (scratch: counts, diff, review.sha, step0, t1, t2, t3)
+find frontend/android -type f | wc -l
+286
+find frontend/src -type f | wc -l
+365
+
+ls -A1 | diff attached_assets/batch660c-before/root-before.txt -
+(no output; exit 0)
+review.txt untouched: 2328084 bytes, SHA-256 unchanged. No Git, deploy, install, Gradle, Capacitor sync, frontend build, tests, server startup or login attempts.
+T7 — Mac build and Play Console verification deferred until after production deployment.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
