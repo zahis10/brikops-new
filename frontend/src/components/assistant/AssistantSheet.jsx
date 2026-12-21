@@ -16,6 +16,7 @@ import { byReading, namesOf, rejectReading, wasRejected, AGAIN } from '../../uti
 import { understand } from '../../services/assistantUnderstandService';
 import { readFixes, keepFix, fixOf, askPage, wrongQuestion, byFix, NONE, TEXT as FIX } from '../../utils/assistantFix';
 import { companiesOf } from '../../utils/taskCompany';
+import { contractorsOf } from '../../utils/assistantPeople';
 import AssistantReply from './AssistantReply';
 import AssistantThinking from './AssistantThinking';
 import AssistantVoiceField, { FIELD_ROOM } from './AssistantVoiceField';
@@ -78,10 +79,14 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
     let alive = true;
     const hierarchy = projectService.getHierarchy(projectId).then((data) => data || null, () => null);
     const companies = projectCompanyService.list(projectId).then(companiesOf, () => []);
-    const withCompanies = (list) => hierarchy.then((data) => (data ? { ...data, companies: list } : null));
-    loading.current = () => within(companies, COMPANIES_WAIT_MS, null).then(withCompanies);
-    withCompanies(null).then((data) => { if (alive) setStructure((now) => (now === undefined ? data : now)); });
-    companies.then(withCompanies).then((data) => { if (alive) setStructure(data); });
+    // #673: and its registered contractors, each with his company (the request of the new-defect form) — for a new defect: who it will be assigned to.
+    // Of every contractor only an id, a name and the id of his company are kept (assistantPeople.contractorsOf); they are not sent anywhere and not kept on
+    // the device. null = they did not come: she then says nothing about people.
+    const people = projectService.getMemberships(projectId).then(contractorsOf, () => null);
+    const withCompanies = ([list, contractors]) => hierarchy.then((data) => (data ? { ...data, companies: list, contractors } : null));
+    loading.current = () => Promise.all([within(companies, COMPANIES_WAIT_MS, null), within(people, COMPANIES_WAIT_MS, null)]).then(withCompanies);
+    withCompanies([null, null]).then((data) => { if (alive) setStructure((now) => (now === undefined ? data : now)); });
+    Promise.all([companies, people]).then(withCompanies).then((data) => { if (alive) setStructure(data); });
     return () => { alive = false; };
   }, [projectId]);
 

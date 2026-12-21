@@ -8,6 +8,8 @@ import { DRAFT_TEXT, MAX_TITLE, choicesOf } from '../../utils/assistantDraft';
 // The rows are text only: words the person typed and names of his own project. Nothing is kept or sent while this is on the screen; "הכן את הליקוי" opens
 // the regular new-defect form of that apartment with these fields in it, and "ביטול" goes back to the sentence.
 // One main button here: while her draft is shown, the window's own "המשך" is not (AssistantSheet).
+// #673: the row "קבלן" — the contractor the defect will be assigned to. It is pressed only when the company has several registered contractors to choose
+// from; otherwise it is a line of text: the only contractor of the company, or her note that nobody is registered and no message will be sent.
 const MAKE = 'min-h-[48px] w-full rounded-xl bg-amber-500 px-5 text-base font-semibold text-white hover:bg-amber-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2';
 const CANCEL = 'min-h-[44px] w-full rounded-xl px-3.5 text-sm font-medium text-slate-700 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400';
 const CHIP = 'min-h-[44px] rounded-xl border px-3.5 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400';
@@ -38,15 +40,15 @@ const AssistantDraft = ({ reply, structure, onMake, onCancel, onFix }) => {
       <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
         {reply.rows.map((row) => (
           <div key={row.key}>
-            {row.key === 'safety' ? (
-              <div className="flex min-h-[44px] items-center gap-3 px-3 py-2">
+            {row.key === 'safety' || row.fixed ? (
+              <div className="flex min-h-[44px] items-center gap-3 px-3 py-2" data-assistant-row={row.key}>
                 <span className="w-14 shrink-0 text-xs text-slate-500">{row.label}</span>
-                <span className="min-w-0 flex-1 break-words text-sm font-semibold text-slate-900">{row.value}</span>
+                <span className={`min-w-0 flex-1 break-words text-sm ${row.quiet ? 'text-slate-700' : 'font-semibold text-slate-900'}`}>{row.value}</span>
               </div>
             ) : (
               <button type="button" onClick={() => press(row)} aria-expanded={open === row.key} data-assistant-row={row.key} className="flex min-h-[44px] w-full items-center gap-3 px-3 py-2 text-right hover:bg-slate-50 ring-inset focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
                 <span className="w-14 shrink-0 text-xs text-slate-500">{row.label}</span>
-                <span className={`min-w-0 flex-1 break-words text-sm ${row.value ? 'font-semibold text-slate-900' : 'text-slate-500'}`}>{row.value || DRAFT_TEXT.empty}</span>
+                <span className={`min-w-0 flex-1 break-words text-sm ${!row.value ? 'text-slate-500' : row.quiet ? 'text-slate-700' : 'font-semibold text-slate-900'}`}>{row.value || DRAFT_TEXT.empty}</span>
                 <Pencil className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
               </button>
             )}
@@ -55,6 +57,7 @@ const AssistantDraft = ({ reply, structure, onMake, onCancel, onFix }) => {
                 {row.key === 'category' && chips(choices.category, fields.category, (id) => fix({ category: id }))}
                 {row.key === 'priority' && chips(choices.priority, fields.priority, (id) => fix({ priority: id }))}
                 {row.key === 'company' && chips(choices.company, fields.companyId, (id) => fix({ companyId: id }))}
+                {row.key === 'person' && chips(choices.person, fields.assigneeId || null, (id) => fix({ assigneeId: id }))}
                 {row.key === 'title' && (
                   <div className="flex gap-2">
                     <input type="text" value={typed} maxLength={MAX_TITLE} onChange={(e) => setTyped(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); fix({ title: typed }); } }} aria-label={row.label} className={FIELD} />
