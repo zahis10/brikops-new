@@ -6,7 +6,7 @@ import { cacheClearAll } from '../services/offlineCache';
 import { setLanguage } from '../i18n';
 import { FEATURES } from '../config/features';
 import { flushOutbox } from '../services/offlineSync';
-import { leaveOnPurpose, someoneArrived } from '../utils/intendedPath';
+import { leaveOnPurpose, someoneArrived, loggedIn } from '../utils/intendedPath';
 
 const AuthContext = createContext(null);
 
@@ -226,6 +226,7 @@ export const AuthProvider = ({ children }) => {
         return { success: false, error: 'תגובה לא תקינה מהשרת' };
       }
       const { token: newToken, user: userData, platform_role } = data;
+      loggedIn({ ...userData, platform_role });   // #670: a contractor goes to his own first page, whatever was kept (utils/intendedPath.js)
       if (userData?.role === 'contractor' && userData?.preferred_language) {
         setLanguage(userData.preferred_language);
       }
@@ -245,6 +246,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const loginWithOtp = (newToken, userData, platformRole) => {
+    loggedIn({ ...userData, platform_role: platformRole || userData?.platform_role });   // #670 (utils/intendedPath.js)
     if (userData?.role === 'contractor' && userData?.preferred_language) {
       setLanguage(userData.preferred_language);
     }
