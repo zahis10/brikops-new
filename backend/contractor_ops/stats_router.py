@@ -10,6 +10,7 @@ from contractor_ops.router import (
     PHONE_VISIBLE_ROLES, logger,
 )
 from contractor_ops.tasks_router import _build_bucket_maps
+from contractor_ops.dashboard_access import refuse_contractor
 from contractor_ops.bucket_utils import compute_task_bucket, BUCKET_LABELS, CATEGORY_TO_BUCKET
 
 router = APIRouter(prefix="/api")
@@ -81,6 +82,7 @@ async def get_project_dashboard(project_id: str, user: dict = Depends(get_curren
     db = get_db()
     await _check_project_read_access(user, project_id)
     role = await _get_project_role(user, project_id)
+    refuse_contractor(user, role)   # #668: the managers' dashboard is not handed to a contractor (dashboard_access.py)
     _t_auth = _t.perf_counter()
     is_pm_or_owner = role in ('project_manager', 'owner')
     now = datetime.utcnow()

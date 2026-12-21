@@ -2097,3 +2097,17 @@ mtime_ms = 1797795587205
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/2b599cee-d5ec-4387-95cc-6739c0e7e3d5/3352ba1b-699b-4a78-b4cc-a1414bbe4e19"
 storage_version_token = "1797795601419089"
 content_type = "text/plain"
+
+[[outputs]]
+id = "NshvS0IFCdl825kVRm-Hh"
+uri = "file://attached_assets/batch668-review-section.txt"
+type = "text"
+title = "Batch #668 — Review section"
+description = "STEP 0 and V1–V5, full router diff, new-file measurements, exact T3 outputs, compile and test results, and root comparison."
+logical_id = "da056226-bba3-4ef6-aef8-3026599b55f9"
+content_hash = "sha256:bea37d1f26c3569ea0e710b171e813466a00436fde259a93105416ece22c16db"
+size = 7199
+mtime_ms = 1797835881003
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/da056226-bba3-4ef6-aef8-3026599b55f9/5c9c2ae5-745d-4dbc-b1b7-c06c59fd3ff8"
+storage_version_token = "1797835890521792"
+content_type = "text/plain"
