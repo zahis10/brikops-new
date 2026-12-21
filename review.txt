@@ -38043,3 +38043,373 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#673 (21.12)
+
+STEP 0 — Before edits
+2302976 review.txt
+112496 attached_assets/Pasted--673-Viola-puts-the-contractor-in-a-new-defect-by-his-n_1797872838162.txt
+d4a177a124492ffc63dea7f8d63b4573  attached_assets/Pasted--673-Viola-puts-the-contractor-in-a-new-defect-by-his-n_1797872838162.txt
+LF, zero CRLF, zero CR, one final LF. No normalization needed. END OF SPEC #673 and both dashed lines present.
+44e7a5df1b9e282920fd7de9cd30920d  frontend/src/utils/assistantDraft.js
+512a2dfe801a4124baad372b16c290c3  frontend/src/components/assistant/AssistantDraft.jsx
+1998bf5f71a0c34e7281edfc42f4acf0  frontend/src/components/assistant/AssistantSheet.jsx
+d916cdca64d54aa586df283a1c85536c  frontend/src/utils/assistantParser.js
+cca59bd10a64353f375e4421d9ca0809  frontend/src/utils/assistantGo.js
+2b441fedc59b48286e618bbd204a0133  frontend/src/components/NewDefectModal.js
+201837127407fa6958f88bb93636b0a1  frontend/src/utils/defectDraft.js
+d1b20dfb13af965132678415ea1f776e  frontend/src/utils/taskCompany.js
+d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+1cd8591a7fb5c382ca3f42309e3f14f1  frontend/src/utils/assistantReading.js
+d4cbc5a1f4aad7d8073d66324c0a33d1  frontend/src/services/assistantUnderstandService.js
+   169 frontend/src/utils/assistantDraft.js
+    89 frontend/src/components/assistant/AssistantDraft.jsx
+   273 frontend/src/components/assistant/AssistantSheet.jsx
+   413 frontend/src/utils/assistantParser.js
+   129 frontend/src/utils/assistantGo.js
+  1508 frontend/src/components/NewDefectModal.js
+    46 frontend/src/utils/defectDraft.js
+    41 frontend/src/utils/taskCompany.js
+  2647 frontend/src/services/api.js
+   134 frontend/src/utils/assistantReading.js
+    31 frontend/src/services/assistantUnderstandService.js
+  5480 total
+ls: cannot access 'frontend/src/utils/assistantPeople.js': No such file or directory
+ls: cannot access 'frontend/src/utils/__tests__/assistantPeople.test.js': No such file or directory
+find frontend/src -type f | wc -l
+363
+grep -rlw 'assistantPeople' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+(no output)
+grep -c 'getMemberships' frontend/src/components/assistant/AssistantSheet.jsx
+0
+grep -c "row.key === 'person'" frontend/src/components/assistant/AssistantDraft.jsx
+0
+44e7a5df1b9e282920fd7de9cd30920d  attached_assets/batch673-before/assistantDraft.js
+512a2dfe801a4124baad372b16c290c3  attached_assets/batch673-before/AssistantDraft.jsx
+1998bf5f71a0c34e7281edfc42f4acf0  attached_assets/batch673-before/AssistantSheet.jsx
+238 attached_assets/batch673-before/root-before.txt
+
+Three originals verified byte for byte against their persistent copies. All five blocks extracted to /tmp/batch673/new and verified before copying: UTF-8, LF, zero CR, one final LF, no tabs or trailing spaces.
+  179 15967 /tmp/batch673/new/assistantPeople.js
+  301 27146 /tmp/batch673/new/assistantPeople.test.js
+  193 16642 /tmp/batch673/new/assistantDraft.js
+   92  7279 /tmp/batch673/new/AssistantDraft.jsx
+  278 23251 /tmp/batch673/new/AssistantSheet.jsx
+ 1043 90285 total
+
+6789254d19b464df788fd17828a0d7b7  /tmp/batch673/new/assistantPeople.js
+cb00188e17e0894382ce47c143bad69d  /tmp/batch673/new/assistantPeople.test.js
+fdb333809f10b0735dc5925696c0b3bf  /tmp/batch673/new/assistantDraft.js
+0a5610f02240f52eeae89abfb137a17f  /tmp/batch673/new/AssistantDraft.jsx
+ae67c6cb3d4a226e13269b056213b114  /tmp/batch673/new/AssistantSheet.jsx
+
+V1 — Code
+diff -u attached_assets/batch673-before/assistantDraft.js frontend/src/utils/assistantDraft.js
+--- attached_assets/batch673-before/assistantDraft.js	2026-12-15 07:06:54.576782799 +0000
++++ frontend/src/utils/assistantDraft.js	2026-12-21 17:15:32.132764911 +0000
+@@ -12,8 +12,13 @@
+ // An empty field is better than a wrong one: a field is filled only with what the sentence said, or with what the person chose. The company is filled only
+ // when her rules are sure of it (it was named, or it is the only company of that trade in the project); when several fit, it is left for the person.
+ // Everything she shows is text the person typed or a name of his own project, shown as text; the address she goes to is built of ids of the project only.
++// #673: the person. When her window knows the registered contractors of the project (assistantPeople.js), a company that is chosen gets one more row —
++// "קבלן": the contractor who was named, or the only registered contractor of the company (the form itself would put him in); when several are registered and
++// none was named the row is empty and the person chooses; when nobody of the company is registered she says that no message will be sent. A name that
++// was said for somebody of the company is taken out of the text of the defect. When the contractors are not known, nothing of this is shown or kept.
+ // Pure functions — no React, no network, no storage.
+ import { TEXT as GO, newOf } from './assistantGo';
++import { personSaid, registeredOf, whoFor, PEOPLE_TEXT } from './assistantPeople';
+ import { getBucketForTrade } from './categoryBuckets';
+ import { tCategory } from '../i18n';
+ 
+@@ -46,11 +51,13 @@
+ const floorOf = (b, u) => (b.floors || []).find((f) => (f.units || []).some((x) => x.id === u.id)) || null;
+ const buildingsOf = (structure) => (structure && Array.isArray(structure.buildings) ? structure.buildings : []);
+ const companiesOf = (structure) => (structure && Array.isArray(structure.companies) ? structure.companies : []);
++const peopleOf = (structure) => (structure && Array.isArray(structure.contractors) ? structure.contractors : null);   // null = her window does not know the contractors
+ const sameTrade = (company, category) => !!category && !!company.trade && getBucketForTrade(company.trade) === getBucketForTrade(category);
+ const isCategory = (key) => CATEGORIES.includes(key);
+ 
+ // Her answer for these fields: what she shows, what the form will get, and where the form is. null when the apartment is not of this project.
+-//   fields = { buildingId, unitId, category, priority, title, companyId, is_safety } — ids and keys only; every name is looked up in `structure`
++//   fields = { buildingId, unitId, category, priority, title, companyId, is_safety, assigneeId?, contactSaid? } — ids and keys only (and the name of a contact that
++//   was said); every other name is looked up in `structure`
+ function build(fields, structure, projectId, keep) {
+   const b = buildingsOf(structure).find((x) => x.id === fields.buildingId), u = b ? unitsOf(b).find((x) => x.id === fields.unitId) : null;
+   if (!b || !u) return null;
+@@ -62,6 +69,8 @@
+   const title = tidy(fields.title).slice(0, MAX_TITLE);
+   const safety = fields.is_safety === true;
+   const floor = floorOf(b, u);
++  const people = company ? peopleOf(structure) : null;
++  const who = people ? whoFor(company, people, fields.assigneeId, fields.contactSaid) : null;   // the person: only for a company, and only when the contractors are known
+   const rows = [
+     { key: 'place', label: ROWS.place, value: [buildingSaid(b), floor && floorSaid(floor), `דירה ${u.unit_no}`].filter(Boolean).join(' · ') },
+     { key: 'category', label: ROWS.category, value: category ? tCategory(category) : null },
+@@ -69,6 +78,7 @@
+     { key: 'title', label: ROWS.title, value: title || null },
+     { key: 'company', label: ROWS.company, value: company ? tidy(company.label || company.name) : null },
+   ];
++  if (who) rows.push({ key: 'person', label: PEOPLE_TEXT.label, value: who.assignee ? who.assignee.name : who.note, fixed: who.registered.length < 2, quiet: !who.assignee && !!who.note });
+   if (safety) rows.push({ key: 'safety', label: ROWS.safety, value: SAFETY_SAID });
+   // the fields as utils/defectDraft.js keeps them and the form reads them back; projectId + unitId make the form take them for this apartment only
+   const draft = { projectId, unitId: u.id, viola: true };
+@@ -76,19 +86,27 @@
+   if (title) draft.title = title;
+   if (priority) draft.priority = priority;
+   if (company) draft.companyId = company.id;
++  if (who && who.assignee) draft.assigneeId = who.assignee.user_id;
+   if (safety) draft.is_safety = true;
+   const filled = Object.keys(draft).length > 3;
+   const out = {
+     kind: 'draft', head: DRAFT_TEXT.head, text: DRAFT_TEXT.text, rows, draft, said: keep.said, sure: keep.sure,
+-    fields: { buildingId: b.id, unitId: u.id, category, priority, title, companyId: company ? company.id : null, is_safety: safety },
++    fields: { buildingId: b.id, unitId: u.id, category, priority, title, companyId: company ? company.id : null, is_safety: safety, ...personFields(who, fields) },
+     url: `/projects/${projectId}/units/${u.id}/defects?reopenDefect=1`,
+     where: `טופס הליקוי החדש של דירה ${u.unit_no}, ${buildingSaid(b)}`, note: filled ? DRAFT_TEXT.left : null,
+   };
+   if (keep.used && keep.used.length) out.used = keep.used;   // words of her notebook that the reading leaned on: she says so when she goes, with "לא נכון" (AssistantSheet.go)
+   return out;
+ }
+-const fromReading = (r, b, u, structure, projectId, keep) => build({ buildingId: b.id, unitId: u.id, category: r.category, priority: r.priority, title: r.title,
+-  companyId: r.company ? r.company.id : null, is_safety: r.is_safety === true }, structure, projectId, keep);
++// what is kept of the person between one fix of a row and the next: the contractor, or the name of the contact that was said
++const personFields = (who, fields) => (!who ? {} : who.assignee ? { assigneeId: who.assignee.user_id } : tidy(fields.contactSaid) ? { contactSaid: tidy(fields.contactSaid) } : {});
++const fromReading = (r, b, u, structure, projectId, keep) => {
++  const said = personSaid(r, peopleOf(structure), companiesOf(structure), tCategory);   // somebody who was named: he is not part of the text of the defect, and his company comes with him
++  return build({ buildingId: b.id, unitId: u.id, category: r.category, priority: r.priority, title: said ? said.title : r.title,
++    companyId: r.company ? r.company.id : said ? said.companyId : null, is_safety: r.is_safety === true,
++    assigneeId: said && said.who.kind === 'member' ? said.who.user_id : null,
++    contactSaid: said && said.who.kind === 'contact' ? said.who.name : null }, structure, projectId, keep);
++};
+ 
+ // What she does with her own answer `a` to the sentence `said`:  -> her answer about the new defect, or null when `a` is not about a new defect.
+ // `structure` = the project as her window knows it (its buildings, floors and apartments, and its companies). `sure` on every answer: the sentence itself
+@@ -123,9 +141,10 @@
+ 
+ // What a row of her draft `d` can be changed to — the lists the person chooses from. Every one of them is a closed list of the app or of his own project.
+ export function choicesOf(d, structure) {
+-  const f = (d && d.fields) || {}, companies = companiesOf(structure);
++  const f = (d && d.fields) || {}, companies = companiesOf(structure), people = peopleOf(structure);
+   const fit = f.category ? companies.filter((c) => sameTrade(c, f.category)) : [];
+   return {
++    person: f.companyId && people ? registeredOf(f.companyId, people).map((m) => ({ id: m.user_id, label: m.name })).concat([{ id: null, label: PEOPLE_TEXT.none }]) : [],   // the registered contractors of the company
+     building: buildingsOf(structure).map((b) => ({ id: b.id, label: buildingSaid(b) })),
+     category: CATEGORIES.map((key) => ({ id: key, label: tCategory(key) })),
+     priority: Object.keys(PRIORITY_SAID).map((key) => ({ id: key, label: PRIORITY_SAID[key] })),
+@@ -134,12 +153,12 @@
+ }
+ 
+ // The person fixed one row of her draft `d`: the same draft with that one thing changed.   -> the new draft | { error: text } | null (not a draft, or not a change she knows)
+-//   change = { category: key } | { priority: key } | { title: text } | { companyId: id | null } | { buildingId, unitNo }
++//   change = { category: key } | { priority: key } | { title: text } | { companyId: id | null } | { buildingId, unitNo } | { assigneeId: id | null }
+ // Nothing else moves — but a company is always one of the trade that is chosen: a company of another trade is taken off when the trade is changed, the only
+ // company of the new trade is put in (as her rules do for a sentence), and a company that is chosen where no trade was said brings its trade with it.
+ export function amend(d, change, structure, projectId) {
+   if (!d || d.kind !== 'draft' || !d.fields || !change || typeof change !== 'object') return null;
+-  const f = { ...d.fields }, companies = companiesOf(structure);
++  const f = { ...d.fields }, companies = companiesOf(structure), was = f.companyId;
+   if ('category' in change) {
+     if (!isCategory(change.category)) return null;
+     f.category = change.category;
+@@ -164,6 +183,11 @@
+     const u = unitsOf(b).find((x) => String(x.unit_no) === no);
+     if (!u) return { error: no ? `לא מצאתי דירה ${no.slice(0, 12)} ב${buildingSaid(b)}.` : 'כתוב את מספר הדירה.' };
+     f.buildingId = b.id; f.unitId = u.id;
++  } else if ('assigneeId' in change) {   // one of the registered contractors of the company that is chosen, or nobody
++    const next = change.assigneeId == null ? null : registeredOf(f.companyId, peopleOf(structure)).find((m) => m.user_id === change.assigneeId);
++    if (next === undefined) return null;
++    f.assigneeId = next ? next.user_id : null; f.contactSaid = null;
+   } else return null;
++  if (f.companyId !== was) { f.assigneeId = null; f.contactSaid = null; }   // another company: the person belonged to the one before
+   return build(f, structure, projectId, { said: d.said, sure: d.sure, used: d.used });
+ }
+
+diff -u attached_assets/batch673-before/AssistantDraft.jsx frontend/src/components/assistant/AssistantDraft.jsx
+--- attached_assets/batch673-before/AssistantDraft.jsx	2026-12-15 07:06:54.576782799 +0000
++++ frontend/src/components/assistant/AssistantDraft.jsx	2026-12-21 17:15:32.136917275 +0000
+@@ -8,6 +8,8 @@
+ // The rows are text only: words the person typed and names of his own project. Nothing is kept or sent while this is on the screen; "הכן את הליקוי" opens
+ // the regular new-defect form of that apartment with these fields in it, and "ביטול" goes back to the sentence.
+ // One main button here: while her draft is shown, the window's own "המשך" is not (AssistantSheet).
++// #673: the row "קבלן" — the contractor the defect will be assigned to. It is pressed only when the company has several registered contractors to choose
++// from; otherwise it is a line of text: the only contractor of the company, or her note that nobody is registered and no message will be sent.
+ const MAKE = 'min-h-[48px] w-full rounded-xl bg-amber-500 px-5 text-base font-semibold text-white hover:bg-amber-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2';
+ const CANCEL = 'min-h-[44px] w-full rounded-xl px-3.5 text-sm font-medium text-slate-700 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400';
+ const CHIP = 'min-h-[44px] rounded-xl border px-3.5 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400';
+@@ -38,15 +40,15 @@
+       <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+         {reply.rows.map((row) => (
+           <div key={row.key}>
+-            {row.key === 'safety' ? (
+-              <div className="flex min-h-[44px] items-center gap-3 px-3 py-2">
++            {row.key === 'safety' || row.fixed ? (
++              <div className="flex min-h-[44px] items-center gap-3 px-3 py-2" data-assistant-row={row.key}>
+                 <span className="w-14 shrink-0 text-xs text-slate-500">{row.label}</span>
+-                <span className="min-w-0 flex-1 break-words text-sm font-semibold text-slate-900">{row.value}</span>
++                <span className={`min-w-0 flex-1 break-words text-sm ${row.quiet ? 'text-slate-700' : 'font-semibold text-slate-900'}`}>{row.value}</span>
+               </div>
+             ) : (
+               <button type="button" onClick={() => press(row)} aria-expanded={open === row.key} data-assistant-row={row.key} className="flex min-h-[44px] w-full items-center gap-3 px-3 py-2 text-right hover:bg-slate-50 ring-inset focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
+                 <span className="w-14 shrink-0 text-xs text-slate-500">{row.label}</span>
+-                <span className={`min-w-0 flex-1 break-words text-sm ${row.value ? 'font-semibold text-slate-900' : 'text-slate-500'}`}>{row.value || DRAFT_TEXT.empty}</span>
++                <span className={`min-w-0 flex-1 break-words text-sm ${!row.value ? 'text-slate-500' : row.quiet ? 'text-slate-700' : 'font-semibold text-slate-900'}`}>{row.value || DRAFT_TEXT.empty}</span>
+                 <Pencil className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+               </button>
+             )}
+@@ -55,6 +57,7 @@
+                 {row.key === 'category' && chips(choices.category, fields.category, (id) => fix({ category: id }))}
+                 {row.key === 'priority' && chips(choices.priority, fields.priority, (id) => fix({ priority: id }))}
+                 {row.key === 'company' && chips(choices.company, fields.companyId, (id) => fix({ companyId: id }))}
++                {row.key === 'person' && chips(choices.person, fields.assigneeId || null, (id) => fix({ assigneeId: id }))}
+                 {row.key === 'title' && (
+                   <div className="flex gap-2">
+                     <input type="text" value={typed} maxLength={MAX_TITLE} onChange={(e) => setTyped(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); fix({ title: typed }); } }} aria-label={row.label} className={FIELD} />
+
+diff -u attached_assets/batch673-before/AssistantSheet.jsx frontend/src/components/assistant/AssistantSheet.jsx
+--- attached_assets/batch673-before/AssistantSheet.jsx	2026-12-20 18:11:31.055678718 +0000
++++ frontend/src/components/assistant/AssistantSheet.jsx	2026-12-21 17:15:32.138245860 +0000
+@@ -16,6 +16,7 @@
+ import { understand } from '../../services/assistantUnderstandService';
+ import { readFixes, keepFix, fixOf, askPage, wrongQuestion, byFix, NONE, TEXT as FIX } from '../../utils/assistantFix';
+ import { companiesOf } from '../../utils/taskCompany';
++import { contractorsOf } from '../../utils/assistantPeople';
+ import AssistantReply from './AssistantReply';
+ import AssistantThinking from './AssistantThinking';
+ import AssistantVoiceField, { FIELD_ROOM } from './AssistantVoiceField';
+@@ -78,10 +79,14 @@
+     let alive = true;
+     const hierarchy = projectService.getHierarchy(projectId).then((data) => data || null, () => null);
+     const companies = projectCompanyService.list(projectId).then(companiesOf, () => []);
+-    const withCompanies = (list) => hierarchy.then((data) => (data ? { ...data, companies: list } : null));
+-    loading.current = () => within(companies, COMPANIES_WAIT_MS, null).then(withCompanies);
+-    withCompanies(null).then((data) => { if (alive) setStructure((now) => (now === undefined ? data : now)); });
+-    companies.then(withCompanies).then((data) => { if (alive) setStructure(data); });
++    // #673: and its registered contractors, each with his company (the request of the new-defect form) — for a new defect: who it will be assigned to.
++    // Of every contractor only an id, a name and the id of his company are kept (assistantPeople.contractorsOf); they are not sent anywhere and not kept on
++    // the device. null = they did not come: she then says nothing about people.
++    const people = projectService.getMemberships(projectId).then(contractorsOf, () => null);
++    const withCompanies = ([list, contractors]) => hierarchy.then((data) => (data ? { ...data, companies: list, contractors } : null));
++    loading.current = () => Promise.all([within(companies, COMPANIES_WAIT_MS, null), within(people, COMPANIES_WAIT_MS, null)]).then(withCompanies);
++    withCompanies([null, null]).then((data) => { if (alive) setStructure((now) => (now === undefined ? data : now)); });
++    Promise.all([companies, people]).then(withCompanies).then((data) => { if (alive) setStructure(data); });
+     return () => { alive = false; };
+   }, [projectId]);
+ 
+
+179 frontend/src/utils/assistantPeople.js
+15967 frontend/src/utils/assistantPeople.js
+6789254d19b464df788fd17828a0d7b7  frontend/src/utils/assistantPeople.js
+
+301 frontend/src/utils/__tests__/assistantPeople.test.js
+27146 frontend/src/utils/__tests__/assistantPeople.test.js
+cb00188e17e0894382ce47c143bad69d  frontend/src/utils/__tests__/assistantPeople.test.js
+
+V2 — Lines added/removed
+assistantPeople.js new (179 lines)
+assistantPeople.test.js new (301 lines)
+assistantDraft.js +31/-7 (169 -> 193 lines)
+AssistantDraft.jsx +7/-4 (89 -> 92 lines)
+AssistantSheet.jsx +9/-4 (273 -> 278 lines)
+
+V3 — Checks
+T1 — md5sum
+6789254d19b464df788fd17828a0d7b7  frontend/src/utils/assistantPeople.js
+cb00188e17e0894382ce47c143bad69d  frontend/src/utils/__tests__/assistantPeople.test.js
+fdb333809f10b0735dc5925696c0b3bf  frontend/src/utils/assistantDraft.js
+0a5610f02240f52eeae89abfb137a17f  frontend/src/components/assistant/AssistantDraft.jsx
+ae67c6cb3d4a226e13269b056213b114  frontend/src/components/assistant/AssistantSheet.jsx
+d916cdca64d54aa586df283a1c85536c  frontend/src/utils/assistantParser.js
+cca59bd10a64353f375e4421d9ca0809  frontend/src/utils/assistantGo.js
+2b441fedc59b48286e618bbd204a0133  frontend/src/components/NewDefectModal.js
+201837127407fa6958f88bb93636b0a1  frontend/src/utils/defectDraft.js
+d1b20dfb13af965132678415ea1f776e  frontend/src/utils/taskCompany.js
+d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+1cd8591a7fb5c382ca3f42309e3f14f1  frontend/src/utils/assistantReading.js
+d4cbc5a1f4aad7d8073d66324c0a33d1  frontend/src/services/assistantUnderstandService.js
+
+T2 — wc -l
+  179 frontend/src/utils/assistantPeople.js
+  301 frontend/src/utils/__tests__/assistantPeople.test.js
+  193 frontend/src/utils/assistantDraft.js
+   92 frontend/src/components/assistant/AssistantDraft.jsx
+  278 frontend/src/components/assistant/AssistantSheet.jsx
+ 1043 total
+
+T3
+grep -rlw 'assistantPeople' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+frontend/src/components/assistant/AssistantSheet.jsx
+frontend/src/utils/__tests__/assistantPeople.test.js
+frontend/src/utils/assistantDraft.js
+
+grep -c 'getMemberships' frontend/src/components/assistant/AssistantSheet.jsx
+1
+
+grep -c "row.key === 'person'" frontend/src/components/assistant/AssistantDraft.jsx
+1
+
+grep -c '^export ' frontend/src/utils/assistantPeople.js
+6
+
+grep -c 'assigneeId' frontend/src/utils/assistantDraft.js
+10
+
+grep -c 'assistantPeople\|contractors' frontend/src/utils/assistantReading.js frontend/src/services/assistantUnderstandService.js
+frontend/src/utils/assistantReading.js:0
+frontend/src/services/assistantUnderstandService.js:0
+
+
+T4
+cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistant
+Test Suites: 15 passed, 15 total
+Tests:       799 passed, 799 total
+
+T5
+cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch673/verified-build npm run build
+
+> frontend@0.1.0 build
+> craco build
+
+Creating an optimized production build...
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Compiled successfully.
+
+
+find /tmp/batch673/verified-build -type f | wc -l
+350
+ls /tmp/batch673/verified-build/static/js/ | grep '^main.*js$'
+main.a873fc8f.js
+ls /tmp/batch673/verified-build/static/css/
+main.efca9630.css
+Browser: not run — local harness
+
+T6: nothing was called
+
+T7 — Files created or edited
+frontend/src/utils/assistantPeople.js
+frontend/src/utils/__tests__/assistantPeople.test.js
+frontend/src/utils/assistantDraft.js
+frontend/src/components/assistant/AssistantDraft.jsx
+frontend/src/components/assistant/AssistantSheet.jsx
+attached_assets/batch673-review-section.txt
+attached_assets/batch673-before/AssistantDraft.jsx
+attached_assets/batch673-before/AssistantSheet.jsx
+attached_assets/batch673-before/assistantDraft.js
+attached_assets/batch673-before/root-before.txt
+/tmp/batch673/ (scratch: staged blocks, diffs, check outputs and verified build)
+No installs or updates. No changes under frontend/ios, frontend/android or backend. No Git, deploy, server startup or login attempts.
+find frontend/src -type f | wc -l
+365
+ls -A1 | diff attached_assets/batch673-before/root-before.txt -
+(no output; exit 0)
+review.txt untouched: 2302976 bytes, SHA-256 unchanged.
+T8 — Staging verification reserved for Zahi; not run.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
