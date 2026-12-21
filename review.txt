@@ -37401,3 +37401,294 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#670 (21.12)
+STEP 0 — Before edits
+2273199 review.txt
+  38849 attached_assets/Pasted--670-A-contractor-who-logs-in-lands-on-his-own-first-pa_1797849362483.txt
+2312048 total
+efe0d1626454bb4f2d2d6708e89db2c2  attached_assets/Pasted--670-A-contractor-who-logs-in-lands-on-his-own-first-pa_1797849362483.txt
+LF, zero CRLF, zero CR, one final LF. END OF SPEC #670 and both dashed lines present. No normalization required.
+a6e39ccf97e72ae3442ee491ae64f14c  frontend/src/utils/intendedPath.js
+9a919d1cd04755f2d8b4c5fa08781fb3  frontend/src/utils/__tests__/intendedPath.test.js
+65924391fc0f3f83826ba8e494e122c3  frontend/src/contexts/AuthContext.js
+e6bed1b16756a128a903a5e839654adb  frontend/src/App.js
+4bd661b40dab45559e2d44921871ff37  frontend/src/pages/LoginPage.js
+d83975e7403b8f6b020aa1f50bb84cc4  frontend/src/pages/WaLoginPage.js
+71f294231ebfaf9d8a8428a496859245  frontend/src/pages/OnboardingPage.js
+cb47f03e47f2f3db79ae650b65c9ed12  frontend/src/pages/TaskDetailPage.js
+    31 frontend/src/utils/intendedPath.js
+    67 frontend/src/utils/__tests__/intendedPath.test.js
+   324 frontend/src/contexts/AuthContext.js
+   736 frontend/src/App.js
+  1105 frontend/src/pages/LoginPage.js
+    59 frontend/src/pages/WaLoginPage.js
+  1815 frontend/src/pages/OnboardingPage.js
+  2099 frontend/src/pages/TaskDetailPage.js
+  6236 total
+find frontend/src -type f | wc -l
+361
+grep -rlw 'loggedIn' frontend/src --include='*.js' --include='*.jsx'
+(no output)
+grep -c '^export const ' frontend/src/utils/intendedPath.js
+3
+238 attached_assets/batch670-before/root-before.txt
+
+Persistent originals verified byte for byte:
+attached_assets/batch670-before/intendedPath.js
+attached_assets/batch670-before/intendedPath.test.js
+attached_assets/batch670-before/AuthContext.js
+Staged F1–F3
+  326 12762 /tmp/batch670/new/AuthContext.js
+   48  3252 /tmp/batch670/new/intendedPath.js
+  120  6454 /tmp/batch670/new/intendedPath.test.js
+  494 22468 total
+d6ad702a26c1838d3f35e7514dc8417f  /tmp/batch670/new/AuthContext.js
+3364c29eb7f6bf066b97cb9dd675d926  /tmp/batch670/new/intendedPath.js
+9a9853b8d2a3bdb3032bc202a2c5d2f0  /tmp/batch670/new/intendedPath.test.js
+All three staged blocks verified before copying: UTF-8, LF, zero CR, one final LF, no tabs or trailing spaces.
+
+V1 — Code (diff -u against persistent originals)
+--- attached_assets/batch670-before/intendedPath.js	2026-12-21 06:16:43.841976990 +0000
++++ frontend/src/utils/intendedPath.js	2026-12-21 10:53:07.322504365 +0000
+@@ -4,9 +4,13 @@
+ // #667: a person who logs out on purpose asked for nothing. The page he left was kept all the same — for a moment the wall sees "no user" on that page,
+ // before the login page comes — and the next person to log in on that device, a contractor after a manager, landed on it instead of on his own first page.
+ // From the moment someone logs out on purpose nothing is kept, until someone is logged in again or a link to the app is opened.
++// #670: a contractor's first page is his own home, and after a login he is taken there whatever was kept: the page a manager's session ended on, on the same
++// device, used to send the contractor who logged in next on to the old list of the project's defects. One thing that was kept is still his — a link to one
++// defect, the link a WhatsApp message carries.
+ // No React here. sessionStorage may be missing or closed (a private window): then nothing is kept, and nothing breaks.
+ const PATH = 'intendedPath';
+ const SOURCE = 'deepLinkSource';   // TaskDetailPage reads it: the page was reached from outside
++const OWN_LINK = /^\/tasks\/[^/?#]+/;   // the page of one defect
+ let leftOnPurpose = false;
+ 
+ const store = () => { try { return typeof sessionStorage !== 'undefined' ? sessionStorage : null; } catch (_) { return null; } };
+@@ -29,3 +33,16 @@
+ 
+ // someone is logged in again, or a link to the app was opened: from now on the wall keeps addresses as before
+ export const someoneArrived = () => { leftOnPurpose = false; };
++
++// the home of a contractor is the contractor's page (App.js, ProjectsHome: a super admin gets the managers' page whatever he registered as)
++const isContractor = (user) => !!user && user.role === 'contractor' && user.platform_role !== 'super_admin';
++
++// `user` has just logged in (AuthContext.login, loginWithOtp) — called before the login page reads what was kept. For a contractor, whatever was kept is
++// forgotten, unless it is a link to one defect: he goes to his own first page.
++export const loggedIn = (user) => {
++  leftOnPurpose = false;
++  if (!isContractor(user)) return;
++  const s = store();
++  if (!s) return;
++  try { const path = s.getItem(PATH); if (path && !OWN_LINK.test(path)) { s.removeItem(PATH); s.removeItem(SOURCE); } } catch (_) { /* nothing was kept */ }
++};
+
+--- attached_assets/batch670-before/intendedPath.test.js	2026-12-21 06:16:43.841976990 +0000
++++ frontend/src/utils/__tests__/intendedPath.test.js	2026-12-21 10:53:07.323608484 +0000
+@@ -1,7 +1,8 @@
+ // Tests of #667: the address a person is taken to after login is not the page someone logged out from on purpose.
++// And of #670: a contractor who logs in goes to his own first page — whatever was kept is forgotten, unless it is a link to one defect.
+ // Run in the plain Node environment:
+ //   cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/intendedPath.test.js
+-import { keepIntended, leaveOnPurpose, someoneArrived } from '../intendedPath';
++import { keepIntended, leaveOnPurpose, someoneArrived, loggedIn } from '../intendedPath';
+ 
+ const makeStore = () => { const kept = {}; return { kept, getItem: (k) => (k in kept ? kept[k] : null), setItem: (k, v) => { kept[k] = String(v); }, removeItem: (k) => { delete kept[k]; } }; };
+ let store;
+@@ -51,17 +52,69 @@
+   });
+ });
+ 
++describe('someone has just logged in (#670)', () => {
++  const CONTRACTOR = { id: 'u1', role: 'contractor', platform_role: 'none' };
++  const KEPT = { intendedPath: '/projects/p1/control?workMode=defects', deepLinkSource: 'external' };
++  test('a contractor: the page that was kept — a page of a manager, the old list, any page of a project — is forgotten', () => {
++    for (const path of ['/projects/p1/control?workMode=defects', '/projects/p1/tasks?assignee=me&bucket=electrical&statusChip=active', '/projects/p1/dashboard', '/projects', '/settings/account', '/tasksx/t1', '/tasks/', '/tasks']) {
++      keepIntended(path);
++      loggedIn(CONTRACTOR);
++      expect(store.kept).toEqual({});
++    }
++  });
++  test('a contractor: a link to one defect is still his, with its mark', () => {
++    for (const path of ['/tasks/t1', '/tasks/t1?src=wa', '/tasks/2f0c9a1e-77aa-4c1b-9a51-0b9d3c2e1f00?action=proof', '/tasks/t1#photos']) {
++      keepIntended(path);
++      loggedIn(CONTRACTOR);
++      expect(store.kept).toEqual({ intendedPath: path, deepLinkSource: 'external' });
++    }
++  });
++  test('a contractor whose platform role is missing or empty is a contractor all the same', () => {
++    for (const user of [{ role: 'contractor' }, { role: 'contractor', platform_role: undefined }, { role: 'contractor', platform_role: 'none' }]) {
++      keepIntended('/projects/p1/control');
++      loggedIn(user);
++      expect(store.kept).toEqual({});
++    }
++  });
++  test('a manager, a member of the management team, a viewer, a super admin: what was kept stays', () => {
++    for (const user of [{ role: 'project_manager' }, { role: 'owner' }, { role: 'management_team' }, { role: 'viewer' }, { role: 'user' }, { role: 'contractor', platform_role: 'super_admin' }]) {
++      keepIntended(KEPT.intendedPath);
++      loggedIn(user);
++      expect(store.kept).toEqual(KEPT);
++    }
++  });
++  test('nobody (a login that gave no user): nothing is forgotten, nothing is thrown', () => {
++    keepIntended(KEPT.intendedPath);
++    for (const user of [null, undefined, {}, 'contractor']) expect(() => loggedIn(user)).not.toThrow();
++    expect(store.kept).toEqual(KEPT);
++  });
++  test('nothing was kept: nothing happens', () => {
++    loggedIn(CONTRACTOR);
++    expect(store.kept).toEqual({});
++  });
++  test('after a logout on purpose, a login opens the wall again — for a contractor too', () => {
++    leaveOnPurpose();
++    loggedIn(CONTRACTOR);
++    expect(keepIntended('/tasks/t7')).toBe(true);   // his own session ends later on a defect: kept as before
++    leaveOnPurpose();
++    loggedIn({ role: 'project_manager' });
++    expect(keepIntended('/projects/p1/dashboard')).toBe(true);
++  });
++});
++
+ describe('a browser that gives no storage', () => {
+   test('missing: nothing is kept, nothing is thrown', () => {
+     delete global.sessionStorage;
+     expect(keepIntended('/tasks/t1')).toBe(false);
+     expect(() => leaveOnPurpose()).not.toThrow();
+     expect(() => someoneArrived()).not.toThrow();
++    expect(() => loggedIn({ role: 'contractor' })).not.toThrow();
+   });
+   test('closed (every call throws): nothing is kept, nothing is thrown', () => {
+     const boom = () => { throw new Error('closed'); };
+     global.sessionStorage = { getItem: boom, setItem: boom, removeItem: boom };
+     expect(keepIntended('/tasks/t1')).toBe(false);
+     expect(() => leaveOnPurpose()).not.toThrow();
++    expect(() => loggedIn({ role: 'contractor' })).not.toThrow();
+   });
+ });
+
+--- attached_assets/batch670-before/AuthContext.js	2026-12-21 06:16:43.841976990 +0000
++++ frontend/src/contexts/AuthContext.js	2026-12-21 10:53:07.324677360 +0000
+@@ -6,7 +6,7 @@
+ import { setLanguage } from '../i18n';
+ import { FEATURES } from '../config/features';
+ import { flushOutbox } from '../services/offlineSync';
+-import { leaveOnPurpose, someoneArrived } from '../utils/intendedPath';
++import { leaveOnPurpose, someoneArrived, loggedIn } from '../utils/intendedPath';
+ 
+ const AuthContext = createContext(null);
+ 
+@@ -226,6 +226,7 @@
+         return { success: false, error: 'תגובה לא תקינה מהשרת' };
+       }
+       const { token: newToken, user: userData, platform_role } = data;
++      loggedIn({ ...userData, platform_role });   // #670: a contractor goes to his own first page, whatever was kept (utils/intendedPath.js)
+       if (userData?.role === 'contractor' && userData?.preferred_language) {
+         setLanguage(userData.preferred_language);
+       }
+@@ -245,6 +246,7 @@
+   };
+ 
+   const loginWithOtp = (newToken, userData, platformRole) => {
++    loggedIn({ ...userData, platform_role: platformRole || userData?.platform_role });   // #670 (utils/intendedPath.js)
+     if (userData?.role === 'contractor' && userData?.preferred_language) {
+       setLanguage(userData.preferred_language);
+     }
+
+V2 — Lines added/removed
+intendedPath.js +17/-0 (31 -> 48 lines)
+intendedPath.test.js +54/-1 (67 -> 120 lines)
+AuthContext.js +3/-1 (324 -> 326 lines)
+
+V3 — Checks
+T1 — md5sum
+3364c29eb7f6bf066b97cb9dd675d926  frontend/src/utils/intendedPath.js
+9a9853b8d2a3bdb3032bc202a2c5d2f0  frontend/src/utils/__tests__/intendedPath.test.js
+d6ad702a26c1838d3f35e7514dc8417f  frontend/src/contexts/AuthContext.js
+e6bed1b16756a128a903a5e839654adb  frontend/src/App.js
+4bd661b40dab45559e2d44921871ff37  frontend/src/pages/LoginPage.js
+d83975e7403b8f6b020aa1f50bb84cc4  frontend/src/pages/WaLoginPage.js
+71f294231ebfaf9d8a8428a496859245  frontend/src/pages/OnboardingPage.js
+cb47f03e47f2f3db79ae650b65c9ed12  frontend/src/pages/TaskDetailPage.js
+
+T2 — wc -l
+   48 frontend/src/utils/intendedPath.js
+  120 frontend/src/utils/__tests__/intendedPath.test.js
+  326 frontend/src/contexts/AuthContext.js
+  494 total
+
+T3
+grep -rlw 'loggedIn' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+frontend/src/contexts/AuthContext.js
+frontend/src/utils/__tests__/intendedPath.test.js
+frontend/src/utils/intendedPath.js
+
+grep -c 'loggedIn' frontend/src/contexts/AuthContext.js
+3
+
+grep -c '^export const ' frontend/src/utils/intendedPath.js
+4
+
+grep -c "user.role === 'contractor' && user.platform_role !== 'super_admin'" frontend/src/utils/intendedPath.js
+1
+
+grep -rl "sessionStorage.getItem('intendedPath')" frontend/src --include='*.js' | LC_ALL=C sort
+frontend/src/pages/LoginPage.js
+frontend/src/pages/OnboardingPage.js
+frontend/src/pages/WaLoginPage.js
+
+
+T4
+cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/intendedPath.test.js
+Test Suites: 1 passed, 1 total
+Tests:       15 passed, 15 total
+
+T5
+cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch670/verified-build npm run build
+
+> frontend@0.1.0 build
+> craco build
+
+Creating an optimized production build...
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Compiled successfully.
+
+
+find /tmp/batch670/verified-build -type f | wc -l
+350
+
+ls /tmp/batch670/verified-build/static/js/ | grep '^main.*js$'
+main.e1e4d49e.js
+
+ls /tmp/batch670/verified-build/static/css/
+main.efca9630.css
+
+Browser: not run — local harness
+T6: nothing was called
+
+T7 — Files edited or created
+frontend/src/utils/intendedPath.js
+frontend/src/utils/__tests__/intendedPath.test.js
+frontend/src/contexts/AuthContext.js
+attached_assets/batch670-review-section.txt
+attached_assets/batch670-before/AuthContext.js
+attached_assets/batch670-before/intendedPath.js
+attached_assets/batch670-before/intendedPath.test.js
+attached_assets/batch670-before/root-before.txt
+/tmp/batch670/ (scratch, including staged copies, check outputs and verified build)
+No installs or updates. No changes under frontend/ios or frontend/android. No Git or deploy. No server or login attempts.
+find frontend/src -type f | wc -l
+361
+ls -A1 | diff attached_assets/batch670-before/root-before.txt -
+(no output; exit 0)
+review.txt untouched: 2273199 bytes, SHA-256 unchanged.
+T8 — Deferred until after staging deployment; not run.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
