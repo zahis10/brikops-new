@@ -37089,3 +37089,139 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#668 (21.12) — Restrict contractor access to the project management dashboard
+
+STEP 0 — Read-only baseline
+$ wc -c review.txt
+2257056 review.txt
+29624b5ddd853c4cdac0b9d5f464216a13dadf72997788e6f767c2c5030f8818  review.txt
+$ wc -c attached_assets/Pasted--668-The-management-dashboard-of-a-project-is-not-hande_1797835360719.txt
+57006 attached_assets/Pasted--668-The-management-dashboard-of-a-project-is-not-hande_1797835360719.txt
+$ md5sum attached_assets/Pasted--668-The-management-dashboard-of-a-project-is-not-hande_1797835360719.txt
+bd7d1c67fc15fe38b47bc272ec50e93d  attached_assets/Pasted--668-The-management-dashboard-of-a-project-is-not-hande_1797835360719.txt
+As received = as written: LF, 0 CR, 0 CRLF, one final newline. Last three lines:
+--------------------------------------------------------------------------------
+END OF SPEC #668
+--------------------------------------------------------------------------------
+Before: md5sum and wc -l (5/5 match CONTEXT)
+9c6aa7964029d51fbfb8390a6bb49b12  backend/contractor_ops/stats_router.py
+9f66aa459ee8de14e750cfb8173e90c4  backend/contractor_ops/task_visibility.py
+80615471ddc830fd3cf180bd8d964d61  backend/tests/test_task_visibility.py
+0dc019153058f2f2f8c5a5aa9c82ade8  backend/contractor_ops/router.py
+f21edc8053238c68c389e8efb18cdfb9  frontend/src/pages/ProjectDashboardPage.js
+   904 backend/contractor_ops/stats_router.py
+    36 backend/contractor_ops/task_visibility.py
+   181 backend/tests/test_task_visibility.py
+   787 backend/contractor_ops/router.py
+  1070 frontend/src/pages/ProjectDashboardPage.js
+  2978 total
+$ ls backend/contractor_ops/dashboard_access.py backend/tests/test_dashboard_access.py
+ls: cannot access 'backend/contractor_ops/dashboard_access.py': No such file or directory
+ls: cannot access 'backend/tests/test_dashboard_access.py': No such file or directory
+$ grep -rl 'dashboard_access\|refuse_contractor' backend frontend/src
+(no output; exit 1)
+$ grep -cE '^(async def|def) ' backend/contractor_ops/stats_router.py
+11
+$ ls -A1 > attached_assets/batch668-before/root-before.txt
+$ wc -l attached_assets/batch668-before/root-before.txt
+238 attached_assets/batch668-before/root-before.txt
+Persistent copy saved with cp -p and verified against CONTEXT:
+9c6aa7964029d51fbfb8390a6bb49b12  attached_assets/batch668-before/backend/contractor_ops/stats_router.py
+Script extraction to /tmp/batch668/new before copying whole files. UTF-8, LF, one final newline, no tabs or trailing spaces.
+F1 backend/contractor_ops/dashboard_access.py 26 lines 1614 bytes c7b79e6820439fa0c7fac2700094c00a CR 0 OK
+F2 backend/tests/test_dashboard_access.py 80 lines 4212 bytes 9bf5235733f542b04606387556869e39 CR 0 OK
+F3 backend/contractor_ops/stats_router.py 906 lines 37201 bytes a21cccbb60d09fac59ba9f1ac614c6b9 CR 0 OK
+
+V1 — The code
+$ diff -u attached_assets/batch668-before/backend/contractor_ops/stats_router.py backend/contractor_ops/stats_router.py
+--- attached_assets/batch668-before/backend/contractor_ops/stats_router.py	2026-09-01 15:56:03.739953771 +0000
++++ backend/contractor_ops/stats_router.py	2026-12-21 06:50:33.363620387 +0000
+@@ -10,6 +10,7 @@
+     PHONE_VISIBLE_ROLES, logger,
+ )
+ from contractor_ops.tasks_router import _build_bucket_maps
++from contractor_ops.dashboard_access import refuse_contractor
+ from contractor_ops.bucket_utils import compute_task_bucket, BUCKET_LABELS, CATEGORY_TO_BUCKET
+ 
+ router = APIRouter(prefix="/api")
+@@ -81,6 +82,7 @@
+     db = get_db()
+     await _check_project_read_access(user, project_id)
+     role = await _get_project_role(user, project_id)
++    refuse_contractor(user, role)   # #668: the managers' dashboard is not handed to a contractor (dashboard_access.py)
+     _t_auth = _t.perf_counter()
+     is_pm_or_owner = role in ('project_manager', 'owner')
+     now = datetime.utcnow()
+
+$ wc -l backend/contractor_ops/dashboard_access.py
+26 backend/contractor_ops/dashboard_access.py
+$ wc -c backend/contractor_ops/dashboard_access.py
+1614 backend/contractor_ops/dashboard_access.py
+$ md5sum backend/contractor_ops/dashboard_access.py
+c7b79e6820439fa0c7fac2700094c00a  backend/contractor_ops/dashboard_access.py
+
+$ wc -l backend/tests/test_dashboard_access.py
+80 backend/tests/test_dashboard_access.py
+$ wc -c backend/tests/test_dashboard_access.py
+4212 backend/tests/test_dashboard_access.py
+$ md5sum backend/tests/test_dashboard_access.py
+9bf5235733f542b04606387556869e39  backend/tests/test_dashboard_access.py
+
+V2 — Lines added/removed
+dashboard_access.py new (26 lines)
+test_dashboard_access.py new (80 lines)
+stats_router.py +2/-0 (904 -> 906 lines)
+
+V3 — Checks
+T1 — md5sum (7/7 match)
+c7b79e6820439fa0c7fac2700094c00a  backend/contractor_ops/dashboard_access.py
+9bf5235733f542b04606387556869e39  backend/tests/test_dashboard_access.py
+a21cccbb60d09fac59ba9f1ac614c6b9  backend/contractor_ops/stats_router.py
+9f66aa459ee8de14e750cfb8173e90c4  backend/contractor_ops/task_visibility.py
+80615471ddc830fd3cf180bd8d964d61  backend/tests/test_task_visibility.py
+0dc019153058f2f2f8c5a5aa9c82ade8  backend/contractor_ops/router.py
+f21edc8053238c68c389e8efb18cdfb9  frontend/src/pages/ProjectDashboardPage.js
+T2 — wc -l
+   26 backend/contractor_ops/dashboard_access.py
+   80 backend/tests/test_dashboard_access.py
+  906 backend/contractor_ops/stats_router.py
+ 1012 total
+T3 — Five commands and exact output
+$ grep -rl 'dashboard_access\|refuse_contractor' backend frontend/src --include='*.py' --include='*.js' --include='*.jsx' | LC_ALL=C sort
+backend/contractor_ops/dashboard_access.py
+backend/contractor_ops/stats_router.py
+backend/tests/test_dashboard_access.py
+$ grep -c 'refuse_contractor' backend/contractor_ops/stats_router.py
+2
+$ grep -cE '^(async def|def) ' backend/contractor_ops/stats_router.py
+11
+$ grep -c 'status_code=403' backend/contractor_ops/dashboard_access.py
+1
+$ grep -cE '^(import|from) (os|sys|config)|environ|getenv|get_db|_db' backend/contractor_ops/dashboard_access.py
+0
+Last grep: exit 1 as expected (zero matches).
+T4 — Compilation
+$ python3 -m compileall backend/ -q ; echo "compileall exit: $?"
+compileall exit: 0
+T5 — Backend tests
+$ cd backend && python3 -m pytest tests/test_dashboard_access.py -q
+..........                                                               [100%]
+10 passed in 4.23s
+T6: nothing was called
+T7 — Files created or edited
+NEW backend/contractor_ops/dashboard_access.py
+NEW backend/tests/test_dashboard_access.py
+REPLACE backend/contractor_ops/stats_router.py
+NEW attached_assets/batch668-review-section.txt
+Backup: attached_assets/batch668-before/backend/contractor_ops/stats_router.py
+Root listing: attached_assets/batch668-before/root-before.txt
+Scratch and Python caches: /tmp/batch668 only. Before/after checksum comparison found only the three specified backend files changed and no frontend changes. No server started, dashboard requests, frontend build, installation, Git, deployment, database, secret or configuration changes. review.txt SHA-256 verified unchanged.
+$ ls -A1 | diff attached_assets/batch668-before/root-before.txt -
+(no output; exit 0)
+T8 — Reserved for owner verification after staging deployment.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
