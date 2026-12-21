@@ -2,10 +2,11 @@
 from datetime import datetime, timezone, timedelta
 from fastapi import HTTPException, Request
 
+from contractor_ops.auth_messages import refused, paused   # #669: what the person is told (auth_messages.py)
+
 LOCKOUT_THRESHOLD = 5
 LOCKOUT_WINDOW_MIN = 15
 LOCKOUT_DURATION_MIN = 15
-GENERIC_AUTH_FAIL = "Authentication failed"
 
 
 def _resolve_client_ip(request: Request) -> str:
@@ -33,7 +34,7 @@ async def check_lockout(db, identifier: str, client_ip: str) -> None:
     retry_after_seconds = max(1, int((lockout_until - now).total_seconds()))
     raise HTTPException(
         status_code=401,
-        detail=GENERIC_AUTH_FAIL,
+        detail=paused(retry_after_seconds),
         headers={"Retry-After": str(retry_after_seconds)},
     )
 
@@ -58,7 +59,7 @@ async def record_auth_failure_and_raise(db, identifier: str, client_ip: str) -> 
                 "$unset": {"lockout_until": ""},
             },
         )
-        raise HTTPException(status_code=401, detail=GENERIC_AUTH_FAIL)
+        raise HTTPException(status_code=401, detail=refused(LOCKOUT_THRESHOLD - 1, LOCKOUT_DURATION_MIN))
 
     await db.auth_failed_attempts.update_one(
         {"identifier": identifier, "ip": client_ip},
@@ -73,7 +74,8 @@ async def record_auth_failure_and_raise(db, identifier: str, client_ip: str) -> 
         {"identifier": identifier, "ip": client_ip},
         {"_id": 0, "count": 1, "first_failure": 1},
     )
-    if record and record.get("count", 0) >= LOCKOUT_THRESHOLD:
+    count = record.get("count", 0) if record else 0
+    if count >= LOCKOUT_THRESHOLD:
         first_failure = record.get("first_failure", now)
         if first_failure and first_failure.tzinfo is None:
             first_failure = first_failure.replace(tzinfo=timezone.utc)
@@ -82,7 +84,8 @@ async def record_auth_failure_and_raise(db, identifier: str, client_ip: str) -> 
                 {"identifier": identifier, "ip": client_ip},
                 {"$set": {"lockout_until": now + timedelta(minutes=LOCKOUT_DURATION_MIN)}},
             )
-    raise HTTPException(status_code=401, detail=GENERIC_AUTH_FAIL)
+            raise HTTPException(status_code=401, detail=paused(LOCKOUT_DURATION_MIN * 60))
+    raise HTTPException(status_code=401, detail=refused(LOCKOUT_THRESHOLD - count, LOCKOUT_DURATION_MIN))
 
 
 async def clear_auth_failures(db, identifier: str, client_ip: str) -> None:
