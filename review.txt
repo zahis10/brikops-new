@@ -37692,3 +37692,182 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#671 (21.12)
+
+STEP 0 — Before edits
+2287344 review.txt
+20618 attached_assets/Pasted--671-A-contractor-who-reaches-the-managers-page-goes-to_1797855176294.txt
+5306f2c9a645ce013449fe20759e7030  attached_assets/Pasted--671-A-contractor-who-reaches-the-managers-page-goes-to_1797855176294.txt
+LF, zero CRLF, zero CR, one final LF. No normalization needed. END OF SPEC #671 and both dashed lines present.
+9107b898ccbd8422dbd310716842e6d8  frontend/src/pages/ProjectControlPage.js
+e6bed1b16756a128a903a5e839654adb  frontend/src/App.js
+f21edc8053238c68c389e8efb18cdfb9  frontend/src/pages/ProjectDashboardPage.js
+55071e7d75846648a40f3ebed27bbc60  frontend/src/pages/ProjectTasksPage.js
+f650e5217e783d13e248af37e2209219  frontend/src/utils/navigation.js
+3364c29eb7f6bf066b97cb9dd675d926  frontend/src/utils/intendedPath.js
+d6ad702a26c1838d3f35e7514dc8417f  frontend/src/contexts/AuthContext.js
+  4328 frontend/src/pages/ProjectControlPage.js
+   736 frontend/src/App.js
+  1070 frontend/src/pages/ProjectDashboardPage.js
+   618 frontend/src/pages/ProjectTasksPage.js
+    26 frontend/src/utils/navigation.js
+    48 frontend/src/utils/intendedPath.js
+   326 frontend/src/contexts/AuthContext.js
+  7152 total
+ls: cannot access 'frontend/src/utils/controlAccess.js': No such file or directory
+ls: cannot access 'frontend/src/utils/__tests__/controlAccess.test.js': No such file or directory
+find frontend/src -type f | wc -l
+361
+grep -rlw 'awayFromControl' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+(no output)
+grep -c '^import ' frontend/src/pages/ProjectControlPage.js
+37
+grep -cF 'navigate(`/projects/${projectId}/tasks`)' frontend/src/pages/ProjectControlPage.js
+1
+9107b898ccbd8422dbd310716842e6d8  attached_assets/batch671-before/ProjectControlPage.js
+238 attached_assets/batch671-before/root-before.txt
+
+Original verified byte for byte against the persistent copy. F1 and F2 were extracted to /tmp/batch671/new and checked before copying: UTF-8, LF, zero CR, one final LF, no tabs or trailing spaces. Staged sizes and MD5 values match V1.
+
+V1 — Code
+diff -u attached_assets/batch671-before/ProjectControlPage.js frontend/src/pages/ProjectControlPage.js
+--- attached_assets/batch671-before/ProjectControlPage.js	2026-12-11 21:20:29.547658259 +0000
++++ frontend/src/pages/ProjectControlPage.js	2026-12-21 12:21:16.992675017 +0000
+@@ -46,6 +46,7 @@
+ import { FEATURES } from '../config/features';
+ import { getBucketForTrade, getBucketLabel } from '../utils/categoryBuckets';
+ import { loadDefectDraft, buildReturnToDefectUrl } from '../utils/defectDraft';
++import { awayFromControl } from '../utils/controlAccess';
+ 
+ const normalizeList = (data) => {
+   if (Array.isArray(data)) return data;
+@@ -3602,8 +3603,9 @@
+         setMyRole(role);
+         const managementRoles = ['owner', 'admin', 'project_manager', 'management_team'];
+         if (!managementRoles.includes(role)) {
+-          toast.error('אין הרשאה למרכז ניהול — הפנייה לליקויים');
+-          navigate(`/projects/${projectId}/tasks`);
++          const away = awayFromControl(role, projectId);   // #671: a contractor goes to his own first page, not to the old list (utils/controlAccess.js)
++          toast.error(away.message);
++          navigate(away.to, { replace: away.replace });
+           return;
+         }
+         setAccessChecked(true);
+
+9 frontend/src/utils/controlAccess.js
+794 frontend/src/utils/controlAccess.js
+5bd70ad9f3f914c77ed85265790cb4fb  frontend/src/utils/controlAccess.js
+
+33 frontend/src/utils/__tests__/controlAccess.test.js
+1596 frontend/src/utils/__tests__/controlAccess.test.js
+882a7f2682b26ff28e54309800761780  frontend/src/utils/__tests__/controlAccess.test.js
+
+V2 — Lines added/removed
+controlAccess.js new (9 lines)
+controlAccess.test.js new (33 lines)
+ProjectControlPage.js +4/-2 (4328 -> 4330 lines, 212874 bytes, two hunks)
+
+V3 — Checks
+T1 — md5sum
+5bd70ad9f3f914c77ed85265790cb4fb  frontend/src/utils/controlAccess.js
+882a7f2682b26ff28e54309800761780  frontend/src/utils/__tests__/controlAccess.test.js
+391e02a11537bcfd55e1624d0be07699  frontend/src/pages/ProjectControlPage.js
+e6bed1b16756a128a903a5e839654adb  frontend/src/App.js
+f21edc8053238c68c389e8efb18cdfb9  frontend/src/pages/ProjectDashboardPage.js
+55071e7d75846648a40f3ebed27bbc60  frontend/src/pages/ProjectTasksPage.js
+f650e5217e783d13e248af37e2209219  frontend/src/utils/navigation.js
+3364c29eb7f6bf066b97cb9dd675d926  frontend/src/utils/intendedPath.js
+d6ad702a26c1838d3f35e7514dc8417f  frontend/src/contexts/AuthContext.js
+
+T2 — wc -l
+     9 frontend/src/utils/controlAccess.js
+    33 frontend/src/utils/__tests__/controlAccess.test.js
+  4330 frontend/src/pages/ProjectControlPage.js
+  4372 total
+
+T3
+grep -rlw 'awayFromControl' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+frontend/src/pages/ProjectControlPage.js
+frontend/src/utils/__tests__/controlAccess.test.js
+frontend/src/utils/controlAccess.js
+
+grep -c 'awayFromControl' frontend/src/pages/ProjectControlPage.js
+2
+
+grep -c '^import ' frontend/src/pages/ProjectControlPage.js
+38
+
+grep -cF 'navigate(`/projects/${projectId}/tasks`)' frontend/src/pages/ProjectControlPage.js
+0
+
+grep -cF 'navigate(away.to, { replace: away.replace })' frontend/src/pages/ProjectControlPage.js
+1
+
+grep -c "'contractor'" frontend/src/utils/controlAccess.js
+1
+
+
+T4
+cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/controlAccess.test.js
+PASS src/utils/__tests__/controlAccess.test.js
+  awayFromControl
+    ✓ a contractor goes to his own first page (1 ms)
+    ✓ for a contractor the page of the managers does not stay behind in the history
+    ✓ a contractor is told the same words as from the dashboard of the managers
+    ✓ the first page of a contractor does not depend on the project (1 ms)
+    ✓ a viewer goes to the defects list of that project, as before
+    ✓ a role that is missing or unknown is treated as before, not as a contractor (1 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       6 passed, 6 total
+Snapshots:   0 total
+Time:        1.757 s
+Ran all test suites matching /src\/utils\/__tests__\/controlAccess.test.js/i.
+
+T5
+cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch671/verified-build npm run build
+
+> frontend@0.1.0 build
+> craco build
+
+Creating an optimized production build...
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Compiled successfully.
+
+
+find /tmp/batch671/verified-build -type f | wc -l
+350
+ls /tmp/batch671/verified-build/static/js/ | grep '^main.*js$'
+main.f509105d.js
+ls /tmp/batch671/verified-build/static/css/
+main.efca9630.css
+Browser: not run — local harness
+
+T6: nothing was called
+
+T7 — Files created or edited
+frontend/src/utils/controlAccess.js
+frontend/src/utils/__tests__/controlAccess.test.js
+frontend/src/pages/ProjectControlPage.js
+attached_assets/batch671-review-section.txt
+attached_assets/batch671-before/ProjectControlPage.js
+attached_assets/batch671-before/root-before.txt
+/tmp/batch671/ (scratch: staged blocks, check outputs and verified build)
+No installs or updates. No changes under frontend/ios or frontend/android. No Git, deploy, server startup or login attempts.
+find frontend/src -type f | wc -l
+363
+ls -A1 | diff attached_assets/batch671-before/root-before.txt -
+(no output; exit 0)
+review.txt untouched: 2287344 bytes, SHA-256 unchanged.
+T8 — Staging verification reserved for Zahi; not run.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
