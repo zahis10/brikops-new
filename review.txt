@@ -37225,3 +37225,179 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#669 (21.12) — A refused login tells the person what happened
+
+STEP 0 — Read-only baseline
+$ wc -c review.txt
+2264256 review.txt
+69b943b7e53b6f4c0e5a64ea07cc62788f838ba33f063945638842d4e4377d39  review.txt
+$ wc -c attached_assets/Pasted--669-A-refused-login-tells-the-person-what-happened-21-_1797841356423.txt
+28892 attached_assets/Pasted--669-A-refused-login-tells-the-person-what-happened-21-_1797841356423.txt
+$ md5sum attached_assets/Pasted--669-A-refused-login-tells-the-person-what-happened-21-_1797841356423.txt
+e23602fa1c0a52e54c124b5be8c3e379  attached_assets/Pasted--669-A-refused-login-tells-the-person-what-happened-21-_1797841356423.txt
+As received = as written: LF, 0 CR, 0 CRLF, one final newline. Last three lines:
+--------------------------------------------------------------------------------
+END OF SPEC #669
+--------------------------------------------------------------------------------
+Before: md5sum and wc -l (6/6 match CONTEXT)
+439b08c40c49360ab354837dde5b90fb  backend/contractor_ops/auth_lockout.py
+240b33c7e91c3182ebe04299e96b7b05  backend/contractor_ops/auth_router.py
+2873b0d837823bb5ba7280378c8e6965  backend/contractor_ops/onboarding_router.py
+65924391fc0f3f83826ba8e494e122c3  frontend/src/contexts/AuthContext.js
+4bd661b40dab45559e2d44921871ff37  frontend/src/pages/LoginPage.js
+71f294231ebfaf9d8a8428a496859245  frontend/src/pages/OnboardingPage.js
+    91 backend/contractor_ops/auth_lockout.py
+   606 backend/contractor_ops/auth_router.py
+  2256 backend/contractor_ops/onboarding_router.py
+   324 frontend/src/contexts/AuthContext.js
+  1105 frontend/src/pages/LoginPage.js
+  1815 frontend/src/pages/OnboardingPage.js
+  6197 total
+$ ls backend/contractor_ops/auth_messages.py backend/tests/test_auth_messages.py
+ls: cannot access 'backend/contractor_ops/auth_messages.py': No such file or directory
+ls: cannot access 'backend/tests/test_auth_messages.py': No such file or directory
+$ grep -rl 'auth_messages' backend frontend/src --include='*.py' --include='*.js' --include='*.jsx'
+(no output; exit 1)
+$ grep -rl 'Authentication failed' backend frontend/src --include='*.py' --include='*.js' --include='*.jsx'
+backend/contractor_ops/auth_lockout.py
+$ grep -cE '^(async def|def) ' backend/contractor_ops/auth_lockout.py
+4
+$ ls -A1 > attached_assets/batch669-before/root-before.txt
+$ wc -l attached_assets/batch669-before/root-before.txt
+238 attached_assets/batch669-before/root-before.txt
+Persistent copy saved with cp -p and verified against CONTEXT:
+439b08c40c49360ab354837dde5b90fb  attached_assets/batch669-before/backend/contractor_ops/auth_lockout.py
+Script extraction to /tmp/batch669/new before copying whole files. UTF-8, LF, one final newline, no tabs or trailing spaces.
+F1 backend/contractor_ops/auth_messages.py 25 lines 1476 bytes 5635fc4b0c13c779b28e2d98867efe39 CR 0 OK
+F2 backend/tests/test_auth_messages.py 200 lines 7838 bytes b3aae504e6e361eba664c1cb1d3ae8b3 CR 0 OK
+F3 backend/contractor_ops/auth_lockout.py 94 lines 3694 bytes d1319d62095287984e722c77dd311d5c CR 0 OK
+
+V1 — The code
+$ diff -u attached_assets/batch669-before/backend/contractor_ops/auth_lockout.py backend/contractor_ops/auth_lockout.py
+--- attached_assets/batch669-before/backend/contractor_ops/auth_lockout.py	2026-04-27 10:29:39.325290589 +0000
++++ backend/contractor_ops/auth_lockout.py	2026-12-21 09:32:38.497974535 +0000
+@@ -2,10 +2,11 @@
+ from datetime import datetime, timezone, timedelta
+ from fastapi import HTTPException, Request
+ 
++from contractor_ops.auth_messages import refused, paused   # #669: what the person is told (auth_messages.py)
++
+ LOCKOUT_THRESHOLD = 5
+ LOCKOUT_WINDOW_MIN = 15
+ LOCKOUT_DURATION_MIN = 15
+-GENERIC_AUTH_FAIL = "Authentication failed"
+ 
+ 
+ def _resolve_client_ip(request: Request) -> str:
+@@ -33,7 +34,7 @@
+     retry_after_seconds = max(1, int((lockout_until - now).total_seconds()))
+     raise HTTPException(
+         status_code=401,
+-        detail=GENERIC_AUTH_FAIL,
++        detail=paused(retry_after_seconds),
+         headers={"Retry-After": str(retry_after_seconds)},
+     )
+ 
+@@ -58,7 +59,7 @@
+                 "$unset": {"lockout_until": ""},
+             },
+         )
+-        raise HTTPException(status_code=401, detail=GENERIC_AUTH_FAIL)
++        raise HTTPException(status_code=401, detail=refused(LOCKOUT_THRESHOLD - 1, LOCKOUT_DURATION_MIN))
+ 
+     await db.auth_failed_attempts.update_one(
+         {"identifier": identifier, "ip": client_ip},
+@@ -73,7 +74,8 @@
+         {"identifier": identifier, "ip": client_ip},
+         {"_id": 0, "count": 1, "first_failure": 1},
+     )
+-    if record and record.get("count", 0) >= LOCKOUT_THRESHOLD:
++    count = record.get("count", 0) if record else 0
++    if count >= LOCKOUT_THRESHOLD:
+         first_failure = record.get("first_failure", now)
+         if first_failure and first_failure.tzinfo is None:
+             first_failure = first_failure.replace(tzinfo=timezone.utc)
+@@ -82,7 +84,8 @@
+                 {"identifier": identifier, "ip": client_ip},
+                 {"$set": {"lockout_until": now + timedelta(minutes=LOCKOUT_DURATION_MIN)}},
+             )
+-    raise HTTPException(status_code=401, detail=GENERIC_AUTH_FAIL)
++            raise HTTPException(status_code=401, detail=paused(LOCKOUT_DURATION_MIN * 60))
++    raise HTTPException(status_code=401, detail=refused(LOCKOUT_THRESHOLD - count, LOCKOUT_DURATION_MIN))
+ 
+ 
+ async def clear_auth_failures(db, identifier: str, client_ip: str) -> None:
+
+$ wc -l backend/contractor_ops/auth_messages.py
+25 backend/contractor_ops/auth_messages.py
+$ wc -c backend/contractor_ops/auth_messages.py
+1476 backend/contractor_ops/auth_messages.py
+$ md5sum backend/contractor_ops/auth_messages.py
+5635fc4b0c13c779b28e2d98867efe39  backend/contractor_ops/auth_messages.py
+
+$ wc -l backend/tests/test_auth_messages.py
+200 backend/tests/test_auth_messages.py
+$ wc -c backend/tests/test_auth_messages.py
+7838 backend/tests/test_auth_messages.py
+$ md5sum backend/tests/test_auth_messages.py
+b3aae504e6e361eba664c1cb1d3ae8b3  backend/tests/test_auth_messages.py
+
+V2 — Lines added/removed
+auth_messages.py new (25 lines)
+test_auth_messages.py new (200 lines)
+auth_lockout.py +8/-5 (91 -> 94 lines)
+
+V3 — Checks
+T1 — md5sum (8/8 match)
+5635fc4b0c13c779b28e2d98867efe39  backend/contractor_ops/auth_messages.py
+b3aae504e6e361eba664c1cb1d3ae8b3  backend/tests/test_auth_messages.py
+d1319d62095287984e722c77dd311d5c  backend/contractor_ops/auth_lockout.py
+240b33c7e91c3182ebe04299e96b7b05  backend/contractor_ops/auth_router.py
+2873b0d837823bb5ba7280378c8e6965  backend/contractor_ops/onboarding_router.py
+65924391fc0f3f83826ba8e494e122c3  frontend/src/contexts/AuthContext.js
+4bd661b40dab45559e2d44921871ff37  frontend/src/pages/LoginPage.js
+71f294231ebfaf9d8a8428a496859245  frontend/src/pages/OnboardingPage.js
+T2 — wc -l
+   25 backend/contractor_ops/auth_messages.py
+  200 backend/tests/test_auth_messages.py
+   94 backend/contractor_ops/auth_lockout.py
+  319 total
+T3 — Six commands and exact output
+$ grep -rl 'auth_messages' backend frontend/src --include='*.py' --include='*.js' --include='*.jsx' | LC_ALL=C sort
+backend/contractor_ops/auth_lockout.py
+backend/tests/test_auth_messages.py
+$ grep -rl 'Authentication failed' backend frontend/src --include='*.py' --include='*.js' --include='*.jsx' | LC_ALL=C sort
+backend/tests/test_auth_messages.py
+$ grep -c 'status_code=401' backend/contractor_ops/auth_lockout.py
+4
+$ grep -cE '^(async def|def) ' backend/contractor_ops/auth_lockout.py
+4
+$ grep -cE '^LOCKOUT_(THRESHOLD = 5|WINDOW_MIN = 15|DURATION_MIN = 15)$' backend/contractor_ops/auth_lockout.py
+3
+$ grep -cE '^(import|from) |environ|getenv|get_db|_db' backend/contractor_ops/auth_messages.py
+0
+Last grep: exit 1 as expected (zero matches).
+T4 — Compilation
+$ python3 -m compileall backend/ -q ; echo "compileall exit: $?"
+compileall exit: 0
+T5 — Backend tests
+$ cd backend && python3 -m pytest tests/test_auth_messages.py -q
+............                                                             [100%]
+12 passed in 2.96s
+T6: nothing was called
+T7 — Files created or edited
+NEW backend/contractor_ops/auth_messages.py
+NEW backend/tests/test_auth_messages.py
+REPLACE backend/contractor_ops/auth_lockout.py
+NEW attached_assets/batch669-review-section.txt
+Backup: attached_assets/batch669-before/backend/contractor_ops/auth_lockout.py
+Root listing: attached_assets/batch669-before/root-before.txt
+Scratch and Python caches: /tmp/batch669 only. Before/after checksum comparison found only the three specified backend files changed and no frontend changes. No server started, login attempts, frontend build, installation, Git, deployment, database, secret or configuration changes. review.txt SHA-256 verified unchanged.
+$ ls -A1 | diff attached_assets/batch669-before/root-before.txt -
+(no output; exit 0)
+T8 — Reserved for owner verification after staging deployment.
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
