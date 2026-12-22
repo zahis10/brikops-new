@@ -18,7 +18,9 @@ const MODES = [
 const NAMES = {
   'claude-haiku-5-5': 'Haiku 5.5 — הכי מהיר וזול',
   'claude-sonnet-5-5': 'Sonnet 5.5 — מאוזן',
+  'claude-sonnet-5-6': 'Sonnet 5.6 — מאוזן, חדש יותר',
   'claude-opus-5-5': 'Opus 5.5 — חזק יותר, יקר יותר',
+  'claude-opus-5-6': 'Opus 5.6 — חזק ויקר יותר, חדש יותר',
   'claude-fable-5-2': 'Fable 5.2 — הכי חזק, הכי יקר',
 };
 

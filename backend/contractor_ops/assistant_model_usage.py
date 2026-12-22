@@ -16,11 +16,13 @@ CAP_KEY = 'assistant_model_cap_usd'
 CAPS_USD = (1, 2, 5, 10, 20)
 DEFAULT_CAP_USD = 5
 MICROCENTS_PER_USD = 100_000_000
-# cents per million tokens: (input, output) — the provider's price list as read on 6.12.2026
+# cents per million tokens: (input, output) — the provider's price list as read on 6.12.2026 (the two 5.6 models: on 22.12.2026)
 PRICES = {
     'claude-haiku-5-5': (10, 50),
     'claude-sonnet-5-5': (200, 1000),
+    'claude-sonnet-5-6': (200, 1000),
     'claude-opus-5-5': (400, 2000),
+    'claude-opus-5-6': (400, 2000),
     'claude-fable-5-2': (800, 4000),
 }
 

@@ -18,6 +18,8 @@ import re
 import unicodedata
 from datetime import datetime, timezone
 
+from contractor_ops.assistant_model_room import answer_limit
+
 PROMPT_VERSION = 3   # raise it when SYSTEM or one of the lists changes: what was remembered under the old number is not used again
 MAX_TEXT = 300       # characters of a sentence — the limit her window has
 MAX_TOKENS = 300     # of an answer: the few tokens of the JSON, and room for the thinking a model does before it
@@ -283,10 +285,11 @@ async def understand(db, *, actor_id: str, model: str, text: str, ask, run_guard
     if reading is not None:
         await db.assistant_model_cache.update_one({'_id': key}, {'$inc': {'hits': 1}})
         return {'page': page_of(reading), 'reading': shown(reading, text), 'source': 'cache'}
+    limit = answer_limit(model, MAX_TOKENS)   # a model that always thinks first gets room for that thinking
     answer = await run_guarded(
         db, kind='understand', actor_id=actor_id, model=model,
-        max_input_tokens=max_input_tokens(text, buildings), max_tokens=MAX_TOKENS,
-        call=lambda: ask(model, SYSTEM, user_message(text, buildings), MAX_TOKENS),
+        max_input_tokens=max_input_tokens(text, buildings), max_tokens=limit,
+        call=lambda: ask(model, SYSTEM, user_message(text, buildings), limit),
     )
     if answer is None:
         return {'page': None, 'reading': None, 'source': 'cap'}

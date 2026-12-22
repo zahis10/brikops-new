@@ -37,7 +37,7 @@ def run(coro):
 
 def test_the_lists_are_what_the_admin_page_offers():
     assert am.MODEL_MODES == ('off', 'admin', 'chosen')
-    assert am.MODELS == ('claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-fable-5-2')
+    assert am.MODELS == ('claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-sonnet-5-6', 'claude-opus-5-5', 'claude-opus-5-6', 'claude-fable-5-2')
     assert am.DEFAULT_MODEL == 'claude-sonnet-5-5' and am.DEFAULT_MODEL in am.MODELS
     assert am.KEY_ENV == 'ANTHROPIC_API_KEY'
     # its own two keys — not the assistant's switch, not the defect form's

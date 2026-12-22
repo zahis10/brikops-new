@@ -82,7 +82,7 @@ def guarded(db, call, model=SONNET, max_input_tokens=200, max_tokens=64):
 
 def test_every_model_of_the_list_has_a_price_and_no_other():
     assert set(usage.PRICES) == set(MODELS)
-    assert [usage.PRICES[m] for m in MODELS] == [(10, 50), (200, 1000), (400, 2000), (800, 4000)]
+    assert [usage.PRICES[m] for m in MODELS] == [(10, 50), (200, 1000), (200, 1000), (400, 2000), (400, 2000), (800, 4000)]
     assert usage.CAPS_USD == (1, 2, 5, 10, 20) and usage.DEFAULT_CAP_USD == 5
 
 

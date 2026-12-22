@@ -13,7 +13,7 @@ MODEL_ID_KEY = 'assistant_model_id'
 # only after he agreed (assistant_access.py, assistant_router.py). "all" is not here: the server refuses it.
 MODEL_MODES = ('off', 'admin', 'chosen')
 # The models that may be chosen, cheapest first. The id is what is sent to the provider.
-MODELS = ('claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-fable-5-2')
+MODELS = ('claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-sonnet-5-6', 'claude-opus-5-5', 'claude-opus-5-6', 'claude-fable-5-2')
 DEFAULT_MODEL = 'claude-sonnet-5-5'
 KEY_ENV = 'ANTHROPIC_API_KEY'
 

@@ -2195,3 +2195,17 @@ mtime_ms = 1797884420569
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/3e022bfb-1a5e-49c0-bd44-9dc91b7b0c63/488f6e01-0b8c-4232-b524-f01b75c5adfe"
 storage_version_token = "1797884430356703"
 content_type = "text/plain"
+
+[[outputs]]
+id = "NPat7aEfBhQY0AfIeFj6N"
+uri = "file://attached_assets/batch675-review-section.txt"
+type = "text"
+title = "Batch #675 — Review section"
+description = "STEP 0 and V1–V5 with all six unified diffs, the new-file measurements and offline verification results."
+logical_id = "e5c4ebed-9a53-4294-a72c-c8ef47aeda1f"
+content_hash = "sha256:d5ccef9ed56a48a33ca008c18824791281863f34de4bf663ca77ad5b640a41b7"
+size = 15974
+mtime_ms = 1797927688828
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/e5c4ebed-9a53-4294-a72c-c8ef47aeda1f/d4377910-3af7-44e5-b8f5-1583f962017e"
+storage_version_token = "1797927698887769"
+content_type = "text/plain"
