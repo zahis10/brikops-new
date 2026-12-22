@@ -38495,3 +38495,307 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#675 (22.12)
+
+STEP 0 — Before edits
+2331089 review.txt
+54230 attached_assets/Pasted--675-The-two-new-models-Sonnet-5-6-and-Opus-5-6-join-th_1797919632673.txt
+ea85c24d7a2ff7511772853fd5a78d5c  attached_assets/Pasted--675-The-two-new-models-Sonnet-5-6-and-Opus-5-6-join-th_1797919632673.txt
+LF, zero CRLF, zero CR, one final LF. No normalization needed. END OF SPEC #675 and both dashed lines present.
+b1f87cd912c0168cc0c7f83e53f92d5c  backend/contractor_ops/assistant_model.py
+bd4bf340ee235dc1e51a2dc85a697984  backend/contractor_ops/assistant_model_usage.py
+66be677459587dae054fca6336b9d7b4  backend/contractor_ops/assistant_understand.py
+7344960c1b9c8b476d2d4c62b2ba7074  backend/tests/test_assistant_model.py
+cbaebe61add51f6948b98b5fbb6578cd  backend/tests/test_assistant_model_usage.py
+ed8a533790452f38c25d08a0e607ac77  frontend/src/components/admin/AssistantModelRow.jsx
+9b0d7715688b855d5d9db71ede9ca505  backend/contractor_ops/assistant_model_client.py
+1491fddbbbea30057352aee2fb664877  backend/contractor_ops/config_router.py
+ad8e6779d3d96093b5b6b0d0ac64a441  backend/contractor_ops/assistant_router.py
+83ea97e963e2b9dd8e8dc277965d889a  backend/tests/test_assistant_understand.py
+b517cc0078b845935b9b6983dd54967f  backend/tests/test_assistant_model_client.py
+5a0f4397f78e70a1e55fe949ab4c11f3  frontend/src/components/admin/AssistantModelCheck.jsx
+d4cbc5a1f4aad7d8073d66324c0a33d1  frontend/src/services/assistantUnderstandService.js
+    63 backend/contractor_ops/assistant_model.py
+   137 backend/contractor_ops/assistant_model_usage.py
+   302 backend/contractor_ops/assistant_understand.py
+   125 backend/tests/test_assistant_model.py
+   315 backend/tests/test_assistant_model_usage.py
+   113 frontend/src/components/admin/AssistantModelRow.jsx
+   139 backend/contractor_ops/assistant_model_client.py
+   193 backend/contractor_ops/config_router.py
+   204 backend/contractor_ops/assistant_router.py
+   508 backend/tests/test_assistant_understand.py
+   176 backend/tests/test_assistant_model_client.py
+    83 frontend/src/components/admin/AssistantModelCheck.jsx
+    31 frontend/src/services/assistantUnderstandService.js
+  2389 total
+ls: cannot access 'backend/contractor_ops/assistant_model_room.py': No such file or directory
+ls: cannot access 'backend/tests/test_assistant_model_room.py': No such file or directory
+find backend -name '*.py' | wc -l
+270
+find frontend/src -type f | wc -l
+365
+grep -rlw 'assistant_model_room' backend --include='*.py' | LC_ALL=C sort
+(no output)
+grep -rlE 'claude-(sonnet|opus)-5-6' backend frontend/src --include='*.py' --include='*.js' --include='*.jsx' | LC_ALL=C sort
+(no output)
+grep -c 'MAX_TOKENS' backend/contractor_ops/assistant_understand.py
+3
+b1f87cd912c0168cc0c7f83e53f92d5c  attached_assets/batch675-before/assistant_model.py
+bd4bf340ee235dc1e51a2dc85a697984  attached_assets/batch675-before/assistant_model_usage.py
+66be677459587dae054fca6336b9d7b4  attached_assets/batch675-before/assistant_understand.py
+7344960c1b9c8b476d2d4c62b2ba7074  attached_assets/batch675-before/test_assistant_model.py
+cbaebe61add51f6948b98b5fbb6578cd  attached_assets/batch675-before/test_assistant_model_usage.py
+ed8a533790452f38c25d08a0e607ac77  attached_assets/batch675-before/AssistantModelRow.jsx
+238 attached_assets/batch675-before/root-before.txt
+
+Six originals verified byte for byte against their persistent copies.
+F1, F2, F3, F4, F6 and F8 verified before copying: UTF-8, LF, zero CR, one final LF, no tabs or trailing spaces.
+  115  6585 /tmp/batch675/new/AssistantModelRow.jsx
+   63  3403 /tmp/batch675/new/assistant_model.py
+   16   961 /tmp/batch675/new/assistant_model_room.py
+  139  6974 /tmp/batch675/new/assistant_model_usage.py
+  125  5983 /tmp/batch675/new/test_assistant_model.py
+  101  4659 /tmp/batch675/new/test_assistant_model_room.py
+  559 28565 total
+
+3e90fdef3a370a955582b027cc94ff9b  /tmp/batch675/new/AssistantModelRow.jsx
+2e9ff5318f69a98eb9661fa308f464ff  /tmp/batch675/new/assistant_model.py
+5bc0993663f332c1502aecc5ae1712dd  /tmp/batch675/new/assistant_model_room.py
+ad4318ce57c05a0e9b358838951db146  /tmp/batch675/new/assistant_model_usage.py
+393b53a2e93c5e0edee64e487a536231  /tmp/batch675/new/test_assistant_model.py
+40160411a93285bb9078e5d640711bcc  /tmp/batch675/new/test_assistant_model_room.py
+
+V1 — Code
+diff -u attached_assets/batch675-before/assistant_model.py backend/contractor_ops/assistant_model.py
+--- attached_assets/batch675-before/assistant_model.py	2026-12-20 12:29:17.487038792 +0000
++++ backend/contractor_ops/assistant_model.py	2026-12-22 08:20:36.126535402 +0000
+@@ -13,7 +13,7 @@
+ # only after he agreed (assistant_access.py, assistant_router.py). "all" is not here: the server refuses it.
+ MODEL_MODES = ('off', 'admin', 'chosen')
+ # The models that may be chosen, cheapest first. The id is what is sent to the provider.
+-MODELS = ('claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-fable-5-2')
++MODELS = ('claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-sonnet-5-6', 'claude-opus-5-5', 'claude-opus-5-6', 'claude-fable-5-2')
+ DEFAULT_MODEL = 'claude-sonnet-5-5'
+ KEY_ENV = 'ANTHROPIC_API_KEY'
+ 
+
+diff -u attached_assets/batch675-before/assistant_model_usage.py backend/contractor_ops/assistant_model_usage.py
+--- attached_assets/batch675-before/assistant_model_usage.py	2026-12-06 17:11:00.635600146 +0000
++++ backend/contractor_ops/assistant_model_usage.py	2026-12-22 08:20:36.126812026 +0000
+@@ -16,11 +16,13 @@
+ CAPS_USD = (1, 2, 5, 10, 20)
+ DEFAULT_CAP_USD = 5
+ MICROCENTS_PER_USD = 100_000_000
+-# cents per million tokens: (input, output) — the provider's price list as read on 6.12.2026
++# cents per million tokens: (input, output) — the provider's price list as read on 6.12.2026 (the two 5.6 models: on 22.12.2026)
+ PRICES = {
+     'claude-haiku-5-5': (10, 50),
+     'claude-sonnet-5-5': (200, 1000),
++    'claude-sonnet-5-6': (200, 1000),
+     'claude-opus-5-5': (400, 2000),
++    'claude-opus-5-6': (400, 2000),
+     'claude-fable-5-2': (800, 4000),
+ }
+ 
+
+diff -u attached_assets/batch675-before/assistant_understand.py backend/contractor_ops/assistant_understand.py
+--- attached_assets/batch675-before/assistant_understand.py	2026-12-14 13:58:36.845556589 +0000
++++ backend/contractor_ops/assistant_understand.py	2026-12-22 08:20:43.021196810 +0000
+@@ -18,6 +18,8 @@
+ import unicodedata
+ from datetime import datetime, timezone
+ 
++from contractor_ops.assistant_model_room import answer_limit
++
+ PROMPT_VERSION = 3   # raise it when SYSTEM or one of the lists changes: what was remembered under the old number is not used again
+ MAX_TEXT = 300       # characters of a sentence — the limit her window has
+ MAX_TOKENS = 300     # of an answer: the few tokens of the JSON, and room for the thinking a model does before it
+@@ -283,10 +285,11 @@
+     if reading is not None:
+         await db.assistant_model_cache.update_one({'_id': key}, {'$inc': {'hits': 1}})
+         return {'page': page_of(reading), 'reading': shown(reading, text), 'source': 'cache'}
++    limit = answer_limit(model, MAX_TOKENS)   # a model that always thinks first gets room for that thinking
+     answer = await run_guarded(
+         db, kind='understand', actor_id=actor_id, model=model,
+-        max_input_tokens=max_input_tokens(text, buildings), max_tokens=MAX_TOKENS,
+-        call=lambda: ask(model, SYSTEM, user_message(text, buildings), MAX_TOKENS),
++        max_input_tokens=max_input_tokens(text, buildings), max_tokens=limit,
++        call=lambda: ask(model, SYSTEM, user_message(text, buildings), limit),
+     )
+     if answer is None:
+         return {'page': None, 'reading': None, 'source': 'cap'}
+
+diff -u attached_assets/batch675-before/test_assistant_model.py backend/tests/test_assistant_model.py
+--- attached_assets/batch675-before/test_assistant_model.py	2026-12-20 12:29:17.492653337 +0000
++++ backend/tests/test_assistant_model.py	2026-12-22 08:20:36.127074366 +0000
+@@ -37,7 +37,7 @@
+ 
+ def test_the_lists_are_what_the_admin_page_offers():
+     assert am.MODEL_MODES == ('off', 'admin', 'chosen')
+-    assert am.MODELS == ('claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-fable-5-2')
++    assert am.MODELS == ('claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-sonnet-5-6', 'claude-opus-5-5', 'claude-opus-5-6', 'claude-fable-5-2')
+     assert am.DEFAULT_MODEL == 'claude-sonnet-5-5' and am.DEFAULT_MODEL in am.MODELS
+     assert am.KEY_ENV == 'ANTHROPIC_API_KEY'
+     # its own two keys — not the assistant's switch, not the defect form's
+
+diff -u attached_assets/batch675-before/test_assistant_model_usage.py backend/tests/test_assistant_model_usage.py
+--- attached_assets/batch675-before/test_assistant_model_usage.py	2026-12-06 17:11:00.639600146 +0000
++++ backend/tests/test_assistant_model_usage.py	2026-12-22 08:20:44.773196810 +0000
+@@ -82,7 +82,7 @@
+ 
+ def test_every_model_of_the_list_has_a_price_and_no_other():
+     assert set(usage.PRICES) == set(MODELS)
+-    assert [usage.PRICES[m] for m in MODELS] == [(10, 50), (200, 1000), (400, 2000), (800, 4000)]
++    assert [usage.PRICES[m] for m in MODELS] == [(10, 50), (200, 1000), (200, 1000), (400, 2000), (400, 2000), (800, 4000)]
+     assert usage.CAPS_USD == (1, 2, 5, 10, 20) and usage.DEFAULT_CAP_USD == 5
+ 
+ 
+
+diff -u attached_assets/batch675-before/AssistantModelRow.jsx frontend/src/components/admin/AssistantModelRow.jsx
+--- attached_assets/batch675-before/AssistantModelRow.jsx	2026-12-20 12:29:17.492653337 +0000
++++ frontend/src/components/admin/AssistantModelRow.jsx	2026-12-22 08:20:36.127298658 +0000
+@@ -18,7 +18,9 @@
+ const NAMES = {
+   'claude-haiku-5-5': 'Haiku 5.5 — הכי מהיר וזול',
+   'claude-sonnet-5-5': 'Sonnet 5.5 — מאוזן',
++  'claude-sonnet-5-6': 'Sonnet 5.6 — מאוזן, חדש יותר',
+   'claude-opus-5-5': 'Opus 5.5 — חזק יותר, יקר יותר',
++  'claude-opus-5-6': 'Opus 5.6 — חזק ויקר יותר, חדש יותר',
+   'claude-fable-5-2': 'Fable 5.2 — הכי חזק, הכי יקר',
+ };
+ 
+
+16 backend/contractor_ops/assistant_model_room.py
+961 backend/contractor_ops/assistant_model_room.py
+5bc0993663f332c1502aecc5ae1712dd  backend/contractor_ops/assistant_model_room.py
+
+101 backend/tests/test_assistant_model_room.py
+4659 backend/tests/test_assistant_model_room.py
+40160411a93285bb9078e5d640711bcc  backend/tests/test_assistant_model_room.py
+
+V2 — Lines added/removed
+assistant_model_room.py new (16 lines)
+test_assistant_model_room.py new (101 lines)
+assistant_model.py +1/-1 (63 -> 63 lines)
+assistant_model_usage.py +3/-1 (137 -> 139 lines)
+assistant_understand.py +5/-2 (302 -> 305 lines)
+test_assistant_model.py +1/-1 (125 -> 125 lines)
+test_assistant_model_usage.py +1/-1 (315 -> 315 lines)
+AssistantModelRow.jsx +2/-0 (113 -> 115 lines)
+
+V3 — Checks
+T1 — md5sum
+5bc0993663f332c1502aecc5ae1712dd  backend/contractor_ops/assistant_model_room.py
+40160411a93285bb9078e5d640711bcc  backend/tests/test_assistant_model_room.py
+2e9ff5318f69a98eb9661fa308f464ff  backend/contractor_ops/assistant_model.py
+ad4318ce57c05a0e9b358838951db146  backend/contractor_ops/assistant_model_usage.py
+d717993cd9e06b5322397ccfa91c4543  backend/contractor_ops/assistant_understand.py
+393b53a2e93c5e0edee64e487a536231  backend/tests/test_assistant_model.py
+6a0c09a3d5aa0602a02209fa4e27fa54  backend/tests/test_assistant_model_usage.py
+3e90fdef3a370a955582b027cc94ff9b  frontend/src/components/admin/AssistantModelRow.jsx
+9b0d7715688b855d5d9db71ede9ca505  backend/contractor_ops/assistant_model_client.py
+1491fddbbbea30057352aee2fb664877  backend/contractor_ops/config_router.py
+ad8e6779d3d96093b5b6b0d0ac64a441  backend/contractor_ops/assistant_router.py
+83ea97e963e2b9dd8e8dc277965d889a  backend/tests/test_assistant_understand.py
+b517cc0078b845935b9b6983dd54967f  backend/tests/test_assistant_model_client.py
+5a0f4397f78e70a1e55fe949ab4c11f3  frontend/src/components/admin/AssistantModelCheck.jsx
+d4cbc5a1f4aad7d8073d66324c0a33d1  frontend/src/services/assistantUnderstandService.js
+
+T2 — wc -l
+   16 backend/contractor_ops/assistant_model_room.py
+  101 backend/tests/test_assistant_model_room.py
+   63 backend/contractor_ops/assistant_model.py
+  139 backend/contractor_ops/assistant_model_usage.py
+  305 backend/contractor_ops/assistant_understand.py
+  125 backend/tests/test_assistant_model.py
+  315 backend/tests/test_assistant_model_usage.py
+  115 frontend/src/components/admin/AssistantModelRow.jsx
+ 1179 total
+
+T3
+grep -rlw 'assistant_model_room' backend --include='*.py' | LC_ALL=C sort
+backend/contractor_ops/assistant_understand.py
+backend/tests/test_assistant_model_room.py
+
+grep -rlE 'claude-(sonnet|opus)-5-6' backend frontend/src --include='*.py' --include='*.js' --include='*.jsx' | LC_ALL=C sort
+backend/contractor_ops/assistant_model.py
+backend/contractor_ops/assistant_model_usage.py
+backend/tests/test_assistant_model.py
+backend/tests/test_assistant_model_room.py
+frontend/src/components/admin/AssistantModelRow.jsx
+
+grep -c "^DEFAULT_MODEL = 'claude-sonnet-5-5'$" backend/contractor_ops/assistant_model.py
+1
+
+grep -c 'MAX_TOKENS' backend/contractor_ops/assistant_understand.py
+2
+
+grep -c 'answer_limit' backend/contractor_ops/assistant_understand.py
+2
+
+grep -c '^_TEST_MAX_TOKENS = 64$' backend/contractor_ops/config_router.py
+1
+
+grep -cE '^(import|from) ' backend/contractor_ops/assistant_model_room.py
+0
+
+grep -cE "^  'claude-(sonnet|opus)-5-6': '" frontend/src/components/admin/AssistantModelRow.jsx
+2
+
+
+T4
+python3 -m compileall backend/ -q ; echo "compileall exit: $?"
+compileall exit: 0
+
+T5
+cd backend && python3 -m pytest tests/test_assistant_*.py -q
+........................................................................ [  9%]
+........................................................................ [ 18%]
+........................................................................ [ 27%]
+........................................................................ [ 36%]
+........................................................................ [ 45%]
+........................................................................ [ 54%]
+........................................................................ [ 63%]
+........................................................................ [ 72%]
+........................................................................ [ 81%]
+........................................................................ [ 90%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+793 passed in 3.16s
+
+T6: nothing was called
+
+T7 — Files created or edited
+backend/contractor_ops/assistant_model_room.py
+backend/tests/test_assistant_model_room.py
+backend/contractor_ops/assistant_model.py
+backend/contractor_ops/assistant_model_usage.py
+backend/contractor_ops/assistant_understand.py
+backend/tests/test_assistant_model.py
+backend/tests/test_assistant_model_usage.py
+frontend/src/components/admin/AssistantModelRow.jsx
+attached_assets/batch675-review-section.txt
+attached_assets/batch675-before/AssistantModelRow.jsx
+attached_assets/batch675-before/assistant_model.py
+attached_assets/batch675-before/assistant_model_usage.py
+attached_assets/batch675-before/assistant_understand.py
+attached_assets/batch675-before/root-before.txt
+attached_assets/batch675-before/test_assistant_model.py
+attached_assets/batch675-before/test_assistant_model_usage.py
+/tmp/batch675/ (scratch: staged blocks, diffs and verification outputs)
+No installation, frontend build, Jest, Git, deployment, server startup, login attempts, provider calls, key access or saved settings access.
+find backend -name '*.py' | wc -l
+272
+find frontend/src -type f | wc -l
+365
+ls -A1 | diff attached_assets/batch675-before/root-before.txt -
+(no output; exit 0)
+review.txt untouched: 2331089 bytes, SHA-256 unchanged.
+T8 — Live connection check and one sentence per model deferred to Zahi after staging deployment.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
