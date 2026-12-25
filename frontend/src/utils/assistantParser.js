@@ -259,7 +259,11 @@ export function parseCommand(text, project) {
     if (used[i]) continue;
     const l = L.priority.map((x) => [x, seqAt(t, i, x.name)]).find((x) => x[1] && !used.slice(i, i + x[1]).some(Boolean));
     if (l) { if (!out.priority) { out.priority = l[0].value; usedLesson(l[0].said); } take(i, l[1], 'pri'); }
-    else if (PRI_STRONG.has(t[i])) { if (!out.priority) out.priority = PRI[t[i]]; take(i, 1, 'pri'); }
+    else if (PRI_STRONG.has(t[i])) {   // #674b: with "לא" right before it — "לא דחוף", "לא קריטי" — it is not urgent, and the two words go together
+      const not = i > 0 && !used[i - 1] && t[i - 1] === 'לא';
+      if (!out.priority) out.priority = not ? 'low' : PRI[t[i]];
+      take(not ? i - 1 : i, not ? 2 : 1, 'pri');
+    }
   }
 
   // ---- 3. what kind of command is it
