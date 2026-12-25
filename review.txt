@@ -39464,3 +39464,785 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#676a (25.12)
+
+STEP 0 — Before edits
+2386000 review.txt
+105480 attached_assets/Pasted--676a-Viola-s-AI-model-may-be-open-to-everybody-with-a-_1798209042894.txt
+686dc4ac3b8ec9708223f94cc36908bb  attached_assets/Pasted--676a-Viola-s-AI-model-may-be-open-to-everybody-with-a-_1798209042894.txt
+LF, zero CRLF, zero CR, one final LF. No normalization needed. END OF SPEC #676a and both dashed lines present.
+6a4b475b72ed963ed3b5140e0a4cdac8  backend/contractor_ops/assistant_access.py
+ad8e6779d3d96093b5b6b0d0ac64a441  backend/contractor_ops/assistant_router.py
+2e9ff5318f69a98eb9661fa308f464ff  backend/contractor_ops/assistant_model.py
+ad4318ce57c05a0e9b358838951db146  backend/contractor_ops/assistant_model_usage.py
+1491fddbbbea30057352aee2fb664877  backend/contractor_ops/config_router.py
+37d56343b8cb2a62caf2da26deb00bc4  backend/tests/test_assistant_access.py
+393b53a2e93c5e0edee64e487a536231  backend/tests/test_assistant_model.py
+6a0c09a3d5aa0602a02209fa4e27fa54  backend/tests/test_assistant_model_usage.py
+75b375d36cdf597f00a339121c663b45  backend/contractor_ops/assistant_candidates.py
+2092bb365ef1d4f6c64081350e09bc65  backend/contractor_ops/platform_flags.py
+0a4d28752af022000efc7d3469e2f828  backend/contractor_ops/assistant_understand.py
+a7ca94a1149af680210db9b640c8b1e0  backend/contractor_ops/assistant_understand_defect.py
+9b0d7715688b855d5d9db71ede9ca505  backend/contractor_ops/assistant_model_client.py
+5bc0993663f332c1502aecc5ae1712dd  backend/contractor_ops/assistant_model_room.py
+c3e2525cc5a28121c25fa7abd31de16c  backend/tests/test_assistant_candidates.py
+b58e0071b9c64b9915d86f5ae086897e  backend/tests/test_assistant_mode.py
+1a2f83f4018a56cad7701b9b9ba61b66  frontend/src/utils/assistantAccess.js
+3e90fdef3a370a955582b027cc94ff9b  frontend/src/components/admin/AssistantModelRow.jsx
+4acbe636d85044c1658e31ba79449b45  frontend/src/components/admin/AssistantChosenRow.jsx
+d4cbc5a1f4aad7d8073d66324c0a33d1  frontend/src/services/assistantUnderstandService.js
+    87 backend/contractor_ops/assistant_access.py
+   204 backend/contractor_ops/assistant_router.py
+    63 backend/contractor_ops/assistant_model.py
+   139 backend/contractor_ops/assistant_model_usage.py
+   193 backend/contractor_ops/config_router.py
+   178 backend/tests/test_assistant_access.py
+   125 backend/tests/test_assistant_model.py
+   315 backend/tests/test_assistant_model_usage.py
+    73 backend/contractor_ops/assistant_candidates.py
+    56 backend/contractor_ops/platform_flags.py
+   330 backend/contractor_ops/assistant_understand.py
+    79 backend/contractor_ops/assistant_understand_defect.py
+   139 backend/contractor_ops/assistant_model_client.py
+    16 backend/contractor_ops/assistant_model_room.py
+   211 backend/tests/test_assistant_candidates.py
+    99 backend/tests/test_assistant_mode.py
+    22 frontend/src/utils/assistantAccess.js
+   115 frontend/src/components/admin/AssistantModelRow.jsx
+   127 frontend/src/components/admin/AssistantChosenRow.jsx
+    31 frontend/src/services/assistantUnderstandService.js
+  2602 total
+ls: cannot access 'backend/contractor_ops/assistant_everyone.py': No such file or directory
+ls: cannot access 'backend/tests/test_assistant_everyone.py': No such file or directory
+find backend -name '*.py' | wc -l
+274
+find frontend/src -type f | wc -l
+367
+grep -rlw 'assistant_everyone' backend --include='*.py' | LC_ALL=C sort
+(no output)
+grep -c "^MODEL_MODES = ('off', 'admin', 'chosen')$" backend/contractor_ops/assistant_model.py
+1
+grep -c '@router\.' backend/contractor_ops/assistant_router.py
+8
+6a4b475b72ed963ed3b5140e0a4cdac8  attached_assets/batch676a-before/assistant_access.py
+ad8e6779d3d96093b5b6b0d0ac64a441  attached_assets/batch676a-before/assistant_router.py
+2e9ff5318f69a98eb9661fa308f464ff  attached_assets/batch676a-before/assistant_model.py
+ad4318ce57c05a0e9b358838951db146  attached_assets/batch676a-before/assistant_model_usage.py
+1491fddbbbea30057352aee2fb664877  attached_assets/batch676a-before/config_router.py
+37d56343b8cb2a62caf2da26deb00bc4  attached_assets/batch676a-before/test_assistant_access.py
+393b53a2e93c5e0edee64e487a536231  attached_assets/batch676a-before/test_assistant_model.py
+6a0c09a3d5aa0602a02209fa4e27fa54  attached_assets/batch676a-before/test_assistant_model_usage.py
+238 attached_assets/batch676a-before/root-before.txt
+
+Eight originals verified byte for byte against their persistent copies.
+F1–F9 verified before copying: UTF-8, LF, zero CR, one final LF, no tabs or trailing spaces.
+  116  6229 /tmp/batch676a/new/assistant_access.py
+  103  4681 /tmp/batch676a/new/assistant_everyone.py
+   65  3646 /tmp/batch676a/new/assistant_model.py
+  139  7042 /tmp/batch676a/new/assistant_model_usage.py
+  282 15695 /tmp/batch676a/new/assistant_router.py
+  193 10810 /tmp/batch676a/new/config_router.py
+  225 11637 /tmp/batch676a/new/test_assistant_access.py
+  199  9687 /tmp/batch676a/new/test_assistant_everyone.py
+  125  6068 /tmp/batch676a/new/test_assistant_model.py
+ 1447 75495 total
+
+1a9b2e148ce27a82896afe8053d7a293  /tmp/batch676a/new/assistant_access.py
+70351acf84108adef8c0f2b78667e25f  /tmp/batch676a/new/assistant_everyone.py
+42368287a9db42fb53c25f91a7f4fb0a  /tmp/batch676a/new/assistant_model.py
+c80ccfb9b60cedb176288a2f2e85b9c3  /tmp/batch676a/new/assistant_model_usage.py
+4334521f608d5265a7fb61da07af052a  /tmp/batch676a/new/assistant_router.py
+33dde3378e8ab0041b6a54271930a97d  /tmp/batch676a/new/config_router.py
+454f1f512813ad61744226aa6dfec791  /tmp/batch676a/new/test_assistant_access.py
+027fb3521d7e7d90b1dd287f3681137e  /tmp/batch676a/new/test_assistant_everyone.py
+052a48ce814cbc826c9ac77e80a6d7fa  /tmp/batch676a/new/test_assistant_model.py
+
+V1 — Code
+diff -u attached_assets/batch676a-before/assistant_access.py backend/contractor_ops/assistant_access.py
+--- attached_assets/batch676a-before/assistant_access.py	2026-12-20 12:29:17.487038792 +0000
++++ backend/contractor_ops/assistant_access.py	2026-12-25 14:35:08.227089162 +0000
+@@ -1,5 +1,8 @@
+ """Who may use the assistant (Viola) while her switch, or the switch of her AI model, stands on "chosen":
+ the people the super admin chose by hand — and, for the model, each of them only after he agreed.
++#676a: the model's switch may also stand on "all": then the model is for everybody her own switch shows her to —
++but the users the super admin blocked — and still for each of them only after he agreed (assistant_everyone.py
++keeps the blocked, and the consent of a user who is not on the list of the chosen).
+ 
+ One small collection, assistant_chosen: a document per chosen user (_id = the user's id) with who added him and when,
+ and the consent he gave: which version of the consent text, and when. Taking a user off the list takes his consent
+@@ -7,6 +10,7 @@
+ from datetime import datetime, timezone
+ 
+ CHOSEN = 'chosen'       # the value of both switches (platform_flags.ASSISTANT_MODES, assistant_model.MODEL_MODES)
++ALL = 'all'             # … and the one that opens to everybody
+ MAX_CHOSEN = 10         # a field trial with people the super admin knows by name, not a way to open her to everybody
+ CONSENT_VERSION = 1     # raise it when the consent text changes what is sent to the model: everybody is asked again
+ 
+@@ -16,16 +20,41 @@
+     return isinstance(doc, dict) and type(doc.get('consent_version')) is int and doc['consent_version'] == CONSENT_VERSION
+ 
+ 
+-def model_open(assistant_mode, model_mode, has_key, doc) -> bool:
+-    """Whether the model is open to the chosen user of `doc` (he still has to agree before a sentence of his is sent):
+-    he is on the list, the model's switch is on "chosen", the server has a key — and the assistant's own switch
+-    shows her to him. Either switch on "off" closes the model for every chosen user at once."""
+-    return isinstance(doc, dict) and model_mode == CHOSEN and bool(has_key) and assistant_mode in (CHOSEN, 'all')
+-
+-
+-def may_ask(assistant_mode, model_mode, has_key, doc) -> bool:
+-    """The gate of the model's address for a regular user: on the list, the model open to him, and he agreed."""
+-    return model_open(assistant_mode, model_mode, has_key, doc) and agreed(doc)
++def model_open(assistant_mode, model_mode, has_key, doc, blocked=False) -> bool:
++    """Whether the model is open to a regular user (he still has to agree before a sentence of his is sent).
++    `doc` = his document in the list of the chosen, or None; `blocked` = the super admin closed the model for him.
++    The server has a key, and:
++      the model's switch on "chosen" — he is on the list, and the assistant's own switch shows her to him;
++      the model's switch on "all"    — the assistant's own switch shows her to him (to everybody, or to him as one
++                                       of the chosen), and he is not blocked. The blocked are of "all" only.
++    Either switch on "off" or on "admin" closes the model for every regular user at once."""
++    if not has_key:
++        return False
++    chosen = isinstance(doc, dict)
++    if model_mode == CHOSEN:
++        return chosen and assistant_mode in (CHOSEN, ALL)
++    if model_mode == ALL:
++        return not blocked and (assistant_mode == ALL or (assistant_mode == CHOSEN and chosen))
++    return False
++
++
++def refusal(assistant_mode, model_mode, has_key, doc, blocked=False, consent=None):
++    """Why the model's address refuses a regular user, in the order it is said — or None: he may ask.
++      'user'    — the model is not for him: not one of the chosen; on "all" — blocked, or not one her own switch shows her to;
++      'consent' — he did not agree (`consent` = his own consent document, for a user who is not on the list);
++      'off'     — a switch, or no key on the server."""
++    chosen = isinstance(doc, dict)
++    mine = (not blocked and (chosen or assistant_mode != CHOSEN)) if model_mode == ALL else chosen
++    if not mine:
++        return 'user'
++    if not (agreed(doc) or agreed(consent)):
++        return 'consent'
++    return None if model_open(assistant_mode, model_mode, has_key, doc, blocked) else 'off'
++
++
++def may_ask(assistant_mode, model_mode, has_key, doc, blocked=False, consent=None) -> bool:
++    """The gate of the model's address for a regular user: the model is open to him, and he agreed."""
++    return refusal(assistant_mode, model_mode, has_key, doc, blocked, consent) is None
+ 
+ 
+ def _now() -> str:
+
+diff -u attached_assets/batch676a-before/assistant_router.py backend/contractor_ops/assistant_router.py
+--- attached_assets/batch676a-before/assistant_router.py	2026-12-20 14:14:22.843357031 +0000
++++ backend/contractor_ops/assistant_router.py	2026-12-25 14:35:08.227552195 +0000
+@@ -6,7 +6,10 @@
+ model: this file only adds. The guards of the model's address, in this order: the sentence (one line, 1 to 300
+ characters); the user — on the list, and agreed; the two switches and the key; the pace of this user (10 a minute,
+ 200 a day, counted together with the super admins' address); what is remembered of the same sentence; and only
+-then the model, inside the cap of the month. Nothing of a sentence is kept or logged here."""
++then the model, inside the cap of the month. Nothing of a sentence is kept or logged here.
++#676a: the model's switch may stand on "all". Then the model's address is for everybody the assistant's own switch
++shows her to, but the users the super admin blocked — each of them, too, only after he agreed; his consent is kept
++by itself (assistant_everyone.py), and the super admin has the list of the blocked next to the list of the chosen."""
+ import uuid
+ from datetime import datetime, timezone
+ 
+@@ -19,6 +22,8 @@
+ NOT_FOUND = 'לא נמצא משתמש עם מספר הטלפון הזה.'
+ NO_USER = 'המשתמש לא נמצא. סגור את הרשימה, פתח אותה שוב ונסה שוב.'
+ FULL = 'ברשימה כבר {n} מנהלים. כדי להוסיף צריך קודם להסיר מישהו.'
++BLOCKED_FULL = 'ברשימה כבר {n} חסומים. כדי להוסיף צריך קודם לשחרר מישהו.'
++SUPER = 'מנהל מערכת שואל את המודל בכתובת משלו, ואי אפשר לחסום אותו.'
+ 
+ 
+ async def _body(request: Request):
+@@ -44,52 +49,71 @@
+     })
+ 
+ 
++async def _about(db, user_id):
++    """(his document in the list of the chosen | None, whether he is blocked, his own consent document | None)"""
++    from contractor_ops.assistant_access import get_chosen
++    from contractor_ops.assistant_everyone import get_consent, is_blocked
++    return await get_chosen(db, user_id), await is_blocked(db, user_id), await get_consent(db, user_id)
++
++
+ # What the app asks once it knows the switch may show her to people who are not super admins: is THIS user on the
+-# list, is the model open to him, and did he agree. Nothing about anybody else.
++# list, is the model open to him, and did he agree. Nothing about anybody else — and a blocked user is not told
++# that he is blocked: the model is simply not open to him.
+ @router.get("/assistant/access")
+ async def assistant_access(user: dict = Depends(get_current_user)):
+     from contractor_ops.router import get_db
+-    from contractor_ops.assistant_access import CONSENT_VERSION, agreed, get_chosen, model_open
++    from contractor_ops.assistant_access import CONSENT_VERSION, agreed, model_open
+     db = get_db()
+-    doc = await get_chosen(db, user['id'])
++    doc, blocked, consent = await _about(db, user['id'])
+     assistant_mode, model_mode, has_key, _ = await _switches(db)
+-    return {'chosen': doc is not None, 'model': model_open(assistant_mode, model_mode, has_key, doc),
+-            'consent': agreed(doc), 'consent_version': CONSENT_VERSION}
++    return {'chosen': doc is not None, 'model': model_open(assistant_mode, model_mode, has_key, doc, blocked),
++            'consent': agreed(doc) or agreed(consent), 'consent_version': CONSENT_VERSION}
+ 
+ 
+-# "מסכים, אפשר להתחיל": the consent of a chosen user to the text he was shown. Only for a user of the list.
++# "מסכים, אפשר להתחיל": the consent of a user to the text he was shown. For a user of the list — and, on "all",
++# for anybody the model is open to. It is kept by itself; for a chosen user also in the list, which shows who agreed.
+ @router.post("/assistant/consent")
+ async def assistant_agree(request: Request, user: dict = Depends(get_current_user)):
+     from contractor_ops.router import get_db
+-    from contractor_ops.assistant_access import CONSENT_VERSION, agree
++    from contractor_ops.assistant_access import CONSENT_VERSION, agree, model_open
++    from contractor_ops.assistant_everyone import keep_consent
+     version = (await _body(request)).get('version')
+     if type(version) is not int or version != CONSENT_VERSION:
+         raise HTTPException(status_code=400, detail='version must be the consent version of today')
+     db = get_db()
+-    if not await agree(db, user['id'], version):
++    doc, blocked, _ = await _about(db, user['id'])
++    assistant_mode, model_mode, has_key, _ = await _switches(db)
++    if doc is None and not model_open(assistant_mode, model_mode, has_key, doc, blocked):
+         raise HTTPException(status_code=403, detail='not on the list')
++    await keep_consent(db, user['id'], version)
++    if doc is not None:
++        await agree(db, user['id'], version)
+     await _audit(db, 'assistant_consent', user['id'], {'agreed': True, 'version': CONSENT_VERSION})
+     return {'ok': True, 'consent': True, 'consent_version': CONSENT_VERSION}
+ 
+ 
+-# "ביטול ההסכמה": from this moment no sentence of his goes to the model. He stays on the list.
++# "ביטול ההסכמה": from this moment no sentence of his goes to the model. A chosen user stays on the list.
+ @router.delete("/assistant/consent")
+ async def assistant_withdraw(user: dict = Depends(get_current_user)):
+     from contractor_ops.router import get_db
+     from contractor_ops.assistant_access import CONSENT_VERSION, withdraw
++    from contractor_ops.assistant_everyone import drop_consent
+     db = get_db()
+-    if not await withdraw(db, user['id']):
++    listed = await withdraw(db, user['id'])
++    own = await drop_consent(db, user['id'])
++    if not (listed or own):
+         raise HTTPException(status_code=403, detail='not on the list')
+     await _audit(db, 'assistant_consent', user['id'], {'agreed': False, 'version': CONSENT_VERSION})
+     return {'ok': True, 'consent': False, 'consent_version': CONSENT_VERSION}
+ 
+ 
+-# The model's address for a chosen manager. The same question and the same answer as the super admins' address
+-# (config_router.admin_assistant_understand); only who may ask is decided differently.
++# The model's address for a regular user: a chosen manager, or — on "all" — anybody the model is open to. The same
++# question and the same answer as the super admins' address (config_router.admin_assistant_understand); only who may
++# ask is decided differently (assistant_access.refusal).
+ @router.post("/assistant/understand")
+ async def assistant_understand(request: Request, user: dict = Depends(get_current_user)):
+     from contractor_ops.router import get_db
+-    from contractor_ops.assistant_access import agreed, get_chosen, may_ask
++    from contractor_ops.assistant_access import refusal
+     from contractor_ops.assistant_model_client import ask
+     from contractor_ops.assistant_model_usage import run_guarded
+     from contractor_ops.assistant_understand import PER_DAY, PER_MINUTE, clean_buildings, clean_text, understand
+@@ -99,13 +123,14 @@
+     if text is None:
+         raise HTTPException(status_code=400, detail='text must be one sentence of 1 to 300 characters')
+     db = get_db()
+-    doc = await get_chosen(db, user['id'])
+-    if doc is None:
++    doc, blocked, consent = await _about(db, user['id'])
++    assistant_mode, model_mode, has_key, model = await _switches(db)
++    why = refusal(assistant_mode, model_mode, has_key, doc, blocked, consent)
++    if why == 'user':
+         raise HTTPException(status_code=403, detail='not on the list')
+-    if not agreed(doc):
++    if why == 'consent':
+         raise HTTPException(status_code=403, detail='no consent')
+-    assistant_mode, model_mode, has_key, model = await _switches(db)
+-    if not may_ask(assistant_mode, model_mode, has_key, doc):
++    if why is not None:
+         raise HTTPException(status_code=409, detail='the model is off')
+     if not (await check_reminder_rate_limit('assistant_understand_minute', user['id'], PER_MINUTE, 60)
+             and await check_reminder_rate_limit('assistant_understand_day', user['id'], PER_DAY, 86400)):
+@@ -116,14 +141,17 @@
+ 
+ # ---- the list, for the super admin (the row "המנהלים שבחרתי" of the admin page)
+ 
+-async def _people(db) -> list:
+-    """The list as the admin page shows it: a name, a phone, a role and a project to know the person by, and whether he agreed."""
+-    from contractor_ops.assistant_access import agreed, list_chosen
++async def _people(db, docs, consents=True) -> list:
++    """A list as the admin page shows it: a name, a phone, a role and a project to know each person by — and, for
++    the chosen (`consents`), whether he agreed: in the list, or by himself before he was chosen.
++    `docs` = the documents of the list, in its order."""
++    from contractor_ops.assistant_access import agreed
+     from contractor_ops.assistant_candidates import describe
+-    docs = await list_chosen(db)
++    from contractor_ops.assistant_everyone import consents_of
+     ids = [d['_id'] for d in docs]
+     if not ids:
+         return []
++    own = await consents_of(db, ids) if consents else {}
+     users = await db.users.find({'id': {'$in': ids}}, {'_id': 0, 'id': 1, 'name': 1, 'phone_e164': 1, 'role': 1}).to_list(len(ids))
+     by_id = {u['id']: u for u in users}
+     members = await db.project_memberships.find(
+@@ -135,18 +163,25 @@
+     people = []
+     for d in docs:
+         u = by_id.get(d['_id'])
++        said = d if agreed(d) else own.get(d['_id'])
+         people.append({
+             'user_id': d['_id'], 'exists': u is not None,
+             'name': (u or {}).get('name') or '', 'phone': (u or {}).get('phone_e164') or '',
+             **describe(u, [m for m in members if m.get('user_id') == d['_id']], name_of),   # 664: the same words as in the list he chooses from
+-            'added_at': d.get('added_at'), 'consent': agreed(d), 'consent_at': d.get('consent_at') if agreed(d) else None,
++            'added_at': d.get('added_at'),
++            **({'consent': agreed(said), 'consent_at': said.get('consent_at') if agreed(said) else None} if consents else {}),
+         })
+     return people
+ 
+ 
+ async def _answer(db, **more) -> dict:
+-    from contractor_ops.assistant_access import MAX_CHOSEN
+-    return {'ok': True, **more, 'people': await _people(db), 'max': MAX_CHOSEN}
++    from contractor_ops.assistant_access import MAX_CHOSEN, list_chosen
++    return {'ok': True, **more, 'people': await _people(db, await list_chosen(db)), 'max': MAX_CHOSEN}
++
++
++async def _blocked_answer(db, **more) -> dict:
++    from contractor_ops.assistant_everyone import MAX_BLOCKED, list_blocked
++    return {'ok': True, **more, 'people': await _people(db, await list_blocked(db), consents=False), 'max': MAX_BLOCKED}
+ 
+ 
+ @router.get("/admin/assistant/chosen")
+@@ -196,9 +231,52 @@
+ @router.delete("/admin/assistant/chosen/{user_id}")
+ async def admin_remove_chosen(user_id: str, user: dict = Depends(require_super_admin)):
+     from contractor_ops.router import get_db
+-    from contractor_ops.assistant_access import remove_chosen
++    from contractor_ops.assistant_access import get_chosen, remove_chosen
++    from contractor_ops.assistant_everyone import carry_consent
+     db = get_db()
++    await carry_consent(db, await get_chosen(db, user_id))    # 676a: the consent he gave is his own — it is asked for once
+     removed = await remove_chosen(db, user_id)
+     if removed:
+         await _audit(db, 'assistant_chosen', user['id'], {'action': 'remove', 'user_id': user_id})
+     return await _answer(db, removed=removed)
++
++
++# ---- the blocked, for the super admin (the row "מי שחסמתי" of the admin page): the users the model stays closed
++# for while its switch stands on "all". They are chosen from the same list of the app's users (admin_list_candidates).
++
++@router.get("/admin/assistant/blocked")
++async def admin_list_blocked(user: dict = Depends(require_super_admin)):
++    from contractor_ops.router import get_db
++    return await _blocked_answer(get_db())
++
++
++@router.post("/admin/assistant/blocked")
++async def admin_add_blocked(request: Request, user: dict = Depends(require_super_admin)):
++    from contractor_ops.router import get_db
++    from contractor_ops.assistant_everyone import MAX_BLOCKED, add_blocked
++    wanted = (await _body(request)).get('user_id')
++    if not isinstance(wanted, str) or not 1 <= len(wanted) <= 64:
++        raise HTTPException(status_code=400, detail=NO_USER)
++    db = get_db()
++    target = await db.users.find_one({'id': wanted}, {'_id': 0, 'id': 1, 'platform_role': 1})
++    if not target or not target.get('id'):
++        raise HTTPException(status_code=404, detail=NO_USER)
++    if target.get('platform_role') == 'super_admin':
++        raise HTTPException(status_code=400, detail=SUPER)
++    result = await add_blocked(db, target['id'], user['id'])
++    if result == 'full':
++        raise HTTPException(status_code=409, detail=BLOCKED_FULL.format(n=MAX_BLOCKED))
++    if result == 'added':
++        await _audit(db, 'assistant_blocked', user['id'], {'action': 'add', 'user_id': target['id']})
++    return await _blocked_answer(db, added=result == 'added')
++
++
++@router.delete("/admin/assistant/blocked/{user_id}")
++async def admin_remove_blocked(user_id: str, user: dict = Depends(require_super_admin)):
++    from contractor_ops.router import get_db
++    from contractor_ops.assistant_everyone import remove_blocked
++    db = get_db()
++    removed = await remove_blocked(db, user_id)
++    if removed:
++        await _audit(db, 'assistant_blocked', user['id'], {'action': 'remove', 'user_id': user_id})
++    return await _blocked_answer(db, removed=removed)
+
+diff -u attached_assets/batch676a-before/assistant_model.py backend/contractor_ops/assistant_model.py
+--- attached_assets/batch676a-before/assistant_model.py	2026-12-23 11:06:07.194441555 +0000
++++ backend/contractor_ops/assistant_model.py	2026-12-25 14:35:08.227830900 +0000
+@@ -10,8 +10,10 @@
+ MODEL_MODE_KEY = 'assistant_model_mode'
+ MODEL_ID_KEY = 'assistant_model_id'
+ # off = nobody; admin = super admins only; chosen = the super admins, and the managers they chose — each of them
+-# only after he agreed (assistant_access.py, assistant_router.py). "all" is not here: the server refuses it.
+-MODEL_MODES = ('off', 'admin', 'chosen')
++# only after he agreed (assistant_access.py, assistant_router.py); all (#676a) = the super admins, and everybody the
++# assistant's own switch shows her to, but the users the super admin blocked (assistant_everyone.py) — each of them,
++# too, only after he agreed. What bounds the cost on "all": the cap of the month, and the pace of each user.
++MODEL_MODES = ('off', 'admin', 'chosen', 'all')
+ # The models that may be chosen, cheapest first. The id is what is sent to the provider.
+ MODELS = ('claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-sonnet-5-6', 'claude-opus-5-5', 'claude-opus-5-6', 'claude-fable-5-2')
+ DEFAULT_MODEL = 'claude-sonnet-5-5'
+
+diff -u attached_assets/batch676a-before/assistant_model_usage.py backend/contractor_ops/assistant_model_usage.py
+--- attached_assets/batch676a-before/assistant_model_usage.py	2026-12-23 11:06:07.222441555 +0000
++++ backend/contractor_ops/assistant_model_usage.py	2026-12-25 14:35:08.228052852 +0000
+@@ -13,7 +13,7 @@
+ logger = logging.getLogger(__name__)
+ 
+ CAP_KEY = 'assistant_model_cap_usd'
+-CAPS_USD = (1, 2, 5, 10, 20)
++CAPS_USD = (1, 2, 5, 10, 20, 50, 100)   # 50 and 100 (#676a): the model may be open to everybody
+ DEFAULT_CAP_USD = 5
+ MICROCENTS_PER_USD = 100_000_000
+ # cents per million tokens: (input, output) — the provider's price list as read on 6.12.2026 (the two 5.6 models: on 22.12.2026)
+
+diff -u attached_assets/batch676a-before/config_router.py backend/contractor_ops/config_router.py
+--- attached_assets/batch676a-before/config_router.py	2026-12-20 12:29:17.488653337 +0000
++++ backend/contractor_ops/config_router.py	2026-12-25 14:35:08.228267636 +0000
+@@ -102,11 +102,11 @@
+     if mode is None and model is None and cap is None:
+         raise HTTPException(status_code=400, detail='mode, model or cap_usd is required')
+     if mode is not None and (not isinstance(mode, str) or mode not in MODEL_MODES):
+-        raise HTTPException(status_code=400, detail='mode must be one of: off, admin, chosen')
++        raise HTTPException(status_code=400, detail='mode must be one of: ' + ', '.join(MODEL_MODES))
+     if model is not None and (not isinstance(model, str) or model not in MODELS):
+         raise HTTPException(status_code=400, detail='unknown model')
+     if cap is not None and (type(cap) is not int or cap not in CAPS_USD):
+-        raise HTTPException(status_code=400, detail='cap_usd must be one of: 1, 2, 5, 10, 20')
++        raise HTTPException(status_code=400, detail='cap_usd must be one of: ' + ', '.join(str(c) for c in CAPS_USD))
+     if mode is not None and mode != 'off' and not key_configured():
+         raise HTTPException(status_code=409, detail='אי אפשר להפעיל את המודל: בשרת לא מוגדר מפתח.')
+     db = get_db()
+
+diff -u attached_assets/batch676a-before/test_assistant_access.py backend/tests/test_assistant_access.py
+--- attached_assets/batch676a-before/test_assistant_access.py	2026-12-20 12:29:17.488653337 +0000
++++ backend/tests/test_assistant_access.py	2026-12-25 14:35:08.228496687 +0000
+@@ -1,4 +1,5 @@
+-"""#661 — the managers the super admin chose for the assistant, and their consent (contractor_ops/assistant_access.py)."""
++"""#661 — the managers the super admin chose for the assistant, and their consent (contractor_ops/assistant_access.py).
++#676a — the model's switch may stand on "all": who the model is open to then, and why its address refuses."""
+ import asyncio
+ 
+ import pytest
+@@ -74,7 +75,7 @@
+ 
+ def test_the_names_the_two_switches_and_this_file_share():
+     assert acc.CHOSEN == 'chosen' and acc.CHOSEN in ASSISTANT_MODES and acc.CHOSEN in MODEL_MODES
+-    assert 'all' in ASSISTANT_MODES and 'all' not in MODEL_MODES      # the model is never open to everybody
++    assert acc.ALL == 'all' and acc.ALL in ASSISTANT_MODES and acc.ALL in MODEL_MODES      # 676a: the model may be open to everybody
+     assert acc.MAX_CHOSEN == 10 and type(acc.CONSENT_VERSION) is int and acc.CONSENT_VERSION >= 1
+ 
+ 
+@@ -92,10 +93,56 @@
+ @pytest.mark.parametrize('model_mode', ['off', 'admin', 'chosen', 'all', None])
+ @pytest.mark.parametrize('has_key', [True, False])
+ @pytest.mark.parametrize('doc', [AGREED, ON_THE_LIST, None])
+-def test_the_gate_of_the_model(assistant_mode, model_mode, has_key, doc):
+-    open_to_him = doc is not None and model_mode == 'chosen' and has_key and assistant_mode in ('chosen', 'all')
+-    assert acc.model_open(assistant_mode, model_mode, has_key, doc) is open_to_him
+-    assert acc.may_ask(assistant_mode, model_mode, has_key, doc) is (open_to_him and doc is AGREED)
++@pytest.mark.parametrize('blocked', [False, True])
++def test_the_gate_of_the_model(assistant_mode, model_mode, has_key, doc, blocked):
++    chosen = doc is not None
++    if model_mode == 'chosen':       # the blocked are of "all" only
++        open_to_him = chosen and has_key and assistant_mode in ('chosen', 'all')
++    elif model_mode == 'all':        # everybody her own switch shows her to, but the blocked
++        open_to_him = has_key and not blocked and (assistant_mode == 'all' or (assistant_mode == 'chosen' and chosen))
++    else:
++        open_to_him = False
++    assert acc.model_open(assistant_mode, model_mode, has_key, doc, blocked) is open_to_him
++    assert acc.may_ask(assistant_mode, model_mode, has_key, doc, blocked) is (open_to_him and doc is AGREED)
++    assert (acc.refusal(assistant_mode, model_mode, has_key, doc, blocked) is None) is (open_to_him and doc is AGREED)
++    if not blocked:                  # as it was called before there were blocked users
++        assert acc.model_open(assistant_mode, model_mode, has_key, doc) is open_to_him
++        assert acc.may_ask(assistant_mode, model_mode, has_key, doc) is (open_to_him and doc is AGREED)
++
++
++OWN = {'_id': 'u9', 'consent_version': acc.CONSENT_VERSION, 'consent_at': '2026-12-25T08:00:00+00:00'}   # the consent of a user who is not on the list
++TAKEN_BACK = {'_id': 'u9', 'consent_version': None, 'consent_at': None, 'withdrawn_at': '2026-12-25T09:00:00+00:00'}
++
++
++def test_on_all_everybody_her_switch_shows_her_to_asks_after_he_agreed():
++    assert acc.may_ask('all', 'all', True, None, False, OWN) is True
++    assert acc.may_ask('all', 'all', True, None, False, None) is False and acc.may_ask('all', 'all', True, None, False, TAKEN_BACK) is False
++    assert acc.may_ask('all', 'all', True, None, True, OWN) is False                 # blocked
++    assert acc.may_ask('all', 'all', False, None, False, OWN) is False               # no key on the server
++    assert acc.may_ask('chosen', 'all', True, None, False, OWN) is False             # her own switch does not show her to him
++    assert acc.may_ask('chosen', 'all', True, ON_THE_LIST, False, OWN) is True       # one of the chosen, with a consent of his own
++    assert acc.may_ask('chosen', 'all', True, AGREED) is True and acc.may_ask('chosen', 'all', True, AGREED, True) is False
++    for assistant_mode in ('off', 'admin', 'nonsense', None):
++        assert acc.may_ask(assistant_mode, 'all', True, AGREED, False, OWN) is False
++    # on "chosen" nothing changed: a consent alone is not enough, and the blocked are not asked about
++    assert acc.may_ask('all', 'chosen', True, None, False, OWN) is False
++    assert acc.may_ask('all', 'chosen', True, AGREED, True) is True
++    assert acc.may_ask('all', 'chosen', True, ON_THE_LIST, False, OWN) is True
++
++
++def test_why_the_address_refuses_in_the_order_it_is_said():
++    why = acc.refusal
++    # on "chosen" (and with the model off): the user, then his consent, then the switches and the key — as before
++    assert why('all', 'chosen', True, None) == 'user' and why('off', 'off', False, None) == 'user' and why('all', 'admin', True, None, False, OWN) == 'user'
++    assert why('all', 'chosen', True, ON_THE_LIST) == 'consent' and why('off', 'off', False, ON_THE_LIST) == 'consent'
++    assert why('admin', 'chosen', True, AGREED) == 'off' and why('all', 'chosen', False, AGREED) == 'off' and why('all', 'admin', True, AGREED) == 'off'
++    assert why('all', 'chosen', True, AGREED) is None
++    # on "all"
++    assert why('all', 'all', True, None, True, OWN) == 'user' and why('all', 'all', True, AGREED, True) == 'user'      # blocked — a chosen one too
++    assert why('chosen', 'all', True, None, False, OWN) == 'user'                                                       # not one her own switch shows her to
++    assert why('all', 'all', True, None) == 'consent' and why('all', 'all', True, None, False, TAKEN_BACK) == 'consent'
++    assert why('off', 'all', True, None, False, OWN) == 'off' and why('admin', 'all', True, None, False, OWN) == 'off' and why('all', 'all', False, None, False, OWN) == 'off'
++    assert why('all', 'all', True, None, False, OWN) is None and why('chosen', 'all', True, AGREED) is None
+ 
+ 
+ def test_nobody_asks_without_all_five():
+
+diff -u attached_assets/batch676a-before/test_assistant_model.py backend/tests/test_assistant_model.py
+--- attached_assets/batch676a-before/test_assistant_model.py	2026-12-23 11:06:07.226441555 +0000
++++ backend/tests/test_assistant_model.py	2026-12-25 14:35:08.228714960 +0000
+@@ -36,7 +36,7 @@
+ 
+ 
+ def test_the_lists_are_what_the_admin_page_offers():
+-    assert am.MODEL_MODES == ('off', 'admin', 'chosen')
++    assert am.MODEL_MODES == ('off', 'admin', 'chosen', 'all')
+     assert am.MODELS == ('claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-sonnet-5-6', 'claude-opus-5-5', 'claude-opus-5-6', 'claude-fable-5-2')
+     assert am.DEFAULT_MODEL == 'claude-sonnet-5-5' and am.DEFAULT_MODEL in am.MODELS
+     assert am.KEY_ENV == 'ANTHROPIC_API_KEY'
+@@ -47,7 +47,7 @@
+ @pytest.mark.parametrize('doc,expected', [
+     (None, 'off'), ({}, 'off'), ('admin', 'off'),
+     ({'value': 'off'}, 'off'), ({'value': 'admin'}, 'admin'), ({'value': 'chosen'}, 'chosen'), ({'value': 'Chosen'}, 'off'),
+-    ({'value': 'all'}, 'off'), ({'value': 'ADMIN'}, 'off'), ({'value': ' admin'}, 'off'),
++    ({'value': 'all'}, 'all'), ({'value': 'All'}, 'off'), ({'value': 'everybody'}, 'off'), ({'value': 'ADMIN'}, 'off'), ({'value': ' admin'}, 'off'),
+     ({'value': True}, 'off'), ({'value': 1}, 'off'), ({'value': None}, 'off'), ({'value': ['admin']}, 'off'),
+ ])
+ def test_coerce_model_mode(doc, expected):
+@@ -96,9 +96,9 @@
+ 
+ 
+ @pytest.mark.parametrize('kwargs', [
+-    {}, {'mode': 'all'}, {'mode': 'on'}, {'mode': True}, {'mode': ['admin']}, {'mode': 'ADMIN'},
++    {}, {'mode': 'everybody'}, {'mode': 'on'}, {'mode': True}, {'mode': ['admin']}, {'mode': 'ADMIN'},
+     {'model': 'some-other-model'}, {'model': ''}, {'model': 5}, {'model': ['claude-opus-5-5']},
+-    {'mode': 'admin', 'model': 'some-other-model'}, {'mode': 'all', 'model': 'claude-opus-5-5'},
++    {'mode': 'admin', 'model': 'some-other-model'}, {'mode': 'everybody', 'model': 'claude-opus-5-5'},
+ ])
+ def test_an_unknown_value_is_refused_and_nothing_is_written(kwargs):
+     db = FakeDb()
+@@ -111,7 +111,7 @@
+ 
+ def test_a_broken_stored_value_reads_as_off_and_the_default():
+     db = FakeDb()
+-    db.app_config.docs[am.MODEL_MODE_KEY] = {'key': am.MODEL_MODE_KEY, 'value': 'all', 'updated_at': '2026-12-01T10:00:00+00:00', 'updated_by': 'x'}
++    db.app_config.docs[am.MODEL_MODE_KEY] = {'key': am.MODEL_MODE_KEY, 'value': 'everybody', 'updated_at': '2026-12-01T10:00:00+00:00', 'updated_by': 'x'}
+     db.app_config.docs[am.MODEL_ID_KEY] = {'key': am.MODEL_ID_KEY, 'value': 'some-other-model'}
+     s = run(am.get_model_settings(db))
+     assert (s['mode'], s['model']) == ('off', am.DEFAULT_MODEL)
+
+diff -u attached_assets/batch676a-before/test_assistant_model_usage.py backend/tests/test_assistant_model_usage.py
+--- attached_assets/batch676a-before/test_assistant_model_usage.py	2026-12-23 11:06:07.226441555 +0000
++++ backend/tests/test_assistant_model_usage.py	2026-12-25 14:35:18.632365412 +0000
+@@ -83,7 +83,7 @@
+ def test_every_model_of_the_list_has_a_price_and_no_other():
+     assert set(usage.PRICES) == set(MODELS)
+     assert [usage.PRICES[m] for m in MODELS] == [(10, 50), (200, 1000), (200, 1000), (400, 2000), (400, 2000), (800, 4000)]
+-    assert usage.CAPS_USD == (1, 2, 5, 10, 20) and usage.DEFAULT_CAP_USD == 5
++    assert usage.CAPS_USD == (1, 2, 5, 10, 20, 50, 100) and usage.DEFAULT_CAP_USD == 5
+ 
+ 
+ @pytest.mark.parametrize('model,tokens_in,tokens_out,expected', [
+@@ -111,7 +111,7 @@
+ 
+ @pytest.mark.parametrize('doc,expected', [
+     (None, 5), ({}, 5), (5, 5), ({'value': 1}, 1), ({'value': 2}, 2), ({'value': 5}, 5), ({'value': 10}, 10),
+-    ({'value': 20}, 20), ({'value': 3}, 5), ({'value': 50}, 5), ({'value': 0}, 5), ({'value': -1}, 5),
++    ({'value': 20}, 20), ({'value': 3}, 5), ({'value': 50}, 50), ({'value': 100}, 100), ({'value': 200}, 5), ({'value': 0}, 5), ({'value': -1}, 5),
+     ({'value': True}, 5), ({'value': '10'}, 5), ({'value': 10.0}, 5), ({'value': [10]}, 5), ({'value': None}, 5),
+ ])
+ def test_a_stored_cap_is_read_strictly(doc, expected):
+@@ -127,7 +127,7 @@
+     assert run(usage.get_cap_usd(db)) == 10
+ 
+ 
+-@pytest.mark.parametrize('cap', [0, 3, 50, -1, '5', 5.0, True, None, [5], {'usd': 5}])
++@pytest.mark.parametrize('cap', [0, 3, 30, 200, -1, '5', 5.0, True, None, [5], {'usd': 5}])
+ def test_an_unknown_cap_is_refused_and_nothing_is_written(cap):
+     db = FakeDb()
+     with pytest.raises(ValueError):
+@@ -276,7 +276,7 @@
+ 
+ def test_what_the_admin_page_is_told_about_the_month():
+     db = FakeDb()
+-    assert run(usage.month_summary(db)) == {'month': usage.month_of(), 'calls': 0, 'cost_usd': 0.0, 'cap_usd': 5, 'caps': [1, 2, 5, 10, 20]}
++    assert run(usage.month_summary(db)) == {'month': usage.month_of(), 'calls': 0, 'cost_usd': 0.0, 'cap_usd': 5, 'caps': [1, 2, 5, 10, 20, 50, 100]}
+ 
+     async def call():
+         return answer()
+@@ -284,7 +284,7 @@
+     guarded(db, call)
+     guarded(db, call)
+     run(usage.set_cap_usd(db, 20, 'user-1'))
+-    assert run(usage.month_summary(db)) == {'month': usage.month_of(), 'calls': 2, 'cost_usd': 0.000168, 'cap_usd': 20, 'caps': [1, 2, 5, 10, 20]}
++    assert run(usage.month_summary(db)) == {'month': usage.month_of(), 'calls': 2, 'cost_usd': 0.000168, 'cap_usd': 20, 'caps': [1, 2, 5, 10, 20, 50, 100]}
+     assert run(usage.month_summary(db, '2020-01'))['calls'] == 0
+     db.assistant_model_months.docs[usage.month_of()] = {'_id': usage.month_of(), 'microcents': 'a lot', 'calls': -3}
+     assert run(usage.month_summary(db))['cost_usd'] == 0.0 and run(usage.month_summary(db))['calls'] == 0
+
+103 backend/contractor_ops/assistant_everyone.py
+4681 backend/contractor_ops/assistant_everyone.py
+70351acf84108adef8c0f2b78667e25f  backend/contractor_ops/assistant_everyone.py
+
+199 backend/tests/test_assistant_everyone.py
+9687 backend/tests/test_assistant_everyone.py
+027fb3521d7e7d90b1dd287f3681137e  backend/tests/test_assistant_everyone.py
+
+V2 — Lines added/removed
+assistant_everyone.py new (103 lines)
+test_assistant_everyone.py new (199 lines)
+assistant_access.py +39/-10 (87 -> 116 lines)
+assistant_router.py +105/-27 (204 -> 282 lines)
+assistant_model.py +4/-2 (63 -> 65 lines)
+assistant_model_usage.py +1/-1 (139 -> 139 lines)
+config_router.py +2/-2 (193 -> 193 lines)
+test_assistant_access.py +53/-6 (178 -> 225 lines)
+test_assistant_model.py +5/-5 (125 -> 125 lines)
+test_assistant_model_usage.py +5/-5 (315 -> 315 lines)
+F10: only lines 86, 114, 130, 279 and 287 changed.
+
+V3 — Checks
+T1 — md5sum
+70351acf84108adef8c0f2b78667e25f  backend/contractor_ops/assistant_everyone.py
+027fb3521d7e7d90b1dd287f3681137e  backend/tests/test_assistant_everyone.py
+1a9b2e148ce27a82896afe8053d7a293  backend/contractor_ops/assistant_access.py
+4334521f608d5265a7fb61da07af052a  backend/contractor_ops/assistant_router.py
+42368287a9db42fb53c25f91a7f4fb0a  backend/contractor_ops/assistant_model.py
+c80ccfb9b60cedb176288a2f2e85b9c3  backend/contractor_ops/assistant_model_usage.py
+33dde3378e8ab0041b6a54271930a97d  backend/contractor_ops/config_router.py
+454f1f512813ad61744226aa6dfec791  backend/tests/test_assistant_access.py
+052a48ce814cbc826c9ac77e80a6d7fa  backend/tests/test_assistant_model.py
+03c8ad6bc1549f084966aa25eead306a  backend/tests/test_assistant_model_usage.py
+75b375d36cdf597f00a339121c663b45  backend/contractor_ops/assistant_candidates.py
+2092bb365ef1d4f6c64081350e09bc65  backend/contractor_ops/platform_flags.py
+0a4d28752af022000efc7d3469e2f828  backend/contractor_ops/assistant_understand.py
+a7ca94a1149af680210db9b640c8b1e0  backend/contractor_ops/assistant_understand_defect.py
+9b0d7715688b855d5d9db71ede9ca505  backend/contractor_ops/assistant_model_client.py
+5bc0993663f332c1502aecc5ae1712dd  backend/contractor_ops/assistant_model_room.py
+c3e2525cc5a28121c25fa7abd31de16c  backend/tests/test_assistant_candidates.py
+b58e0071b9c64b9915d86f5ae086897e  backend/tests/test_assistant_mode.py
+1a2f83f4018a56cad7701b9b9ba61b66  frontend/src/utils/assistantAccess.js
+3e90fdef3a370a955582b027cc94ff9b  frontend/src/components/admin/AssistantModelRow.jsx
+4acbe636d85044c1658e31ba79449b45  frontend/src/components/admin/AssistantChosenRow.jsx
+d4cbc5a1f4aad7d8073d66324c0a33d1  frontend/src/services/assistantUnderstandService.js
+
+T2 — wc -l and wc -c
+  103 backend/contractor_ops/assistant_everyone.py
+  199 backend/tests/test_assistant_everyone.py
+  116 backend/contractor_ops/assistant_access.py
+  282 backend/contractor_ops/assistant_router.py
+   65 backend/contractor_ops/assistant_model.py
+  139 backend/contractor_ops/assistant_model_usage.py
+  193 backend/contractor_ops/config_router.py
+  225 backend/tests/test_assistant_access.py
+  125 backend/tests/test_assistant_model.py
+  315 backend/tests/test_assistant_model_usage.py
+ 1762 total
+ 4681 backend/contractor_ops/assistant_everyone.py
+ 9687 backend/tests/test_assistant_everyone.py
+ 6229 backend/contractor_ops/assistant_access.py
+15695 backend/contractor_ops/assistant_router.py
+ 3646 backend/contractor_ops/assistant_model.py
+ 7042 backend/contractor_ops/assistant_model_usage.py
+10810 backend/contractor_ops/config_router.py
+11637 backend/tests/test_assistant_access.py
+ 6068 backend/tests/test_assistant_model.py
+13787 backend/tests/test_assistant_model_usage.py
+89282 total
+
+T3
+grep -rlw 'assistant_everyone' backend --include='*.py' | LC_ALL=C sort
+backend/contractor_ops/assistant_access.py
+backend/contractor_ops/assistant_model.py
+backend/contractor_ops/assistant_router.py
+backend/tests/test_assistant_everyone.py
+
+grep -c "^MODEL_MODES = ('off', 'admin', 'chosen', 'all')$" backend/contractor_ops/assistant_model.py
+1
+
+grep -c '^CAPS_USD = (1, 2, 5, 10, 20, 50, 100)' backend/contractor_ops/assistant_model_usage.py
+1
+
+grep -c '@router\.' backend/contractor_ops/assistant_router.py
+11
+
+grep -c 'Depends(require_super_admin)' backend/contractor_ops/assistant_router.py
+7
+
+grep -cE 'ANTHROPIC|environ|httpx|requests' backend/contractor_ops/assistant_everyone.py
+0
+
+grep -c "must be one of: ' + ', '.join(" backend/contractor_ops/config_router.py
+2
+
+
+T4
+python3 -m compileall backend/ -q ; echo "compileall exit: $?"
+compileall exit: 0
+
+T5
+cd backend && python3 -m pytest tests/test_assistant_*.py -q
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 19%]
+........................................................................ [ 25%]
+........................................................................ [ 32%]
+........................................................................ [ 38%]
+........................................................................ [ 45%]
+........................................................................ [ 51%]
+........................................................................ [ 57%]
+........................................................................ [ 64%]
+........................................................................ [ 70%]
+........................................................................ [ 77%]
+........................................................................ [ 83%]
+........................................................................ [ 90%]
+........................................................................ [ 96%]
+......................................                                   [100%]
+1118 passed in 3.50s
+
+T6: nothing was called
+
+T7 — Files created or edited
+backend/contractor_ops/assistant_everyone.py
+backend/tests/test_assistant_everyone.py
+backend/contractor_ops/assistant_access.py
+backend/contractor_ops/assistant_router.py
+backend/contractor_ops/assistant_model.py
+backend/contractor_ops/assistant_model_usage.py
+backend/contractor_ops/config_router.py
+backend/tests/test_assistant_access.py
+backend/tests/test_assistant_model.py
+backend/tests/test_assistant_model_usage.py
+attached_assets/batch676a-review-section.txt
+attached_assets/batch676a-before/assistant_access.py
+attached_assets/batch676a-before/assistant_model.py
+attached_assets/batch676a-before/assistant_model_usage.py
+attached_assets/batch676a-before/assistant_router.py
+attached_assets/batch676a-before/config_router.py
+attached_assets/batch676a-before/root-before.txt
+attached_assets/batch676a-before/test_assistant_access.py
+attached_assets/batch676a-before/test_assistant_model.py
+attached_assets/batch676a-before/test_assistant_model_usage.py
+/tmp/batch676a/ (scratch: staged files, diffs and verification outputs)
+No frontend changes, installation, frontend build, Jest, Git, deployment, server startup, login attempts, provider calls, key access, database access, index creation or saved settings access.
+find backend -name '*.py' | wc -l
+276
+find frontend/src -type f | wc -l
+367
+ls -A1 | diff attached_assets/batch676a-before/root-before.txt -
+(no output; exit 0)
+review.txt untouched: 2386000 bytes, SHA-256 unchanged.
+T8 — Staging verification deferred until after deployment.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
