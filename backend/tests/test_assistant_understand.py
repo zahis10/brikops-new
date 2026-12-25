@@ -126,27 +126,27 @@ def test_the_statuses_and_the_trades_are_the_ones_of_the_list_page():
     # every example of an answer that the instruction gives is an answer this module accepts for its own sentence
     # (an example with buildings says which list came with its sentence: "… (the buildings: [...]) -> {...}")
     examples = [line.split(' -> ') for line in und.SYSTEM.split('\n') if ' -> {' in line]
-    assert len(examples) == 6
+    assert len(examples) == 9
     for sentence, answer in examples:
         sentence, _, names = sentence.partition(' (the buildings: ')
         names = json.loads(names[:-1]) if names else None
-        assert und.read_reading(answer, sentence, names) is not None and json.loads(answer)['do'] in ('list', 'page')
+        assert und.read_reading(answer, sentence, names) is not None and json.loads(answer)['do'] in ('list', 'page', 'defect')
         assert ('buildings' in json.loads(answer)) == (names is not None)
-    assert sum('(the buildings: ' in sentence for sentence, _ in examples) == 2
+    assert sum('(the buildings: ' in sentence for sentence, _ in examples) == 3
 
 
 def test_the_bound_of_what_a_question_costs_on_the_way_in():
     for text in ('x', SENTENCE, 'ש' * 300, chr(0x1f600) * 300):
         assert und.max_input_tokens(text) == len((und.SYSTEM + und.user_message(text)).encode('utf-8')) + 64
     assert und.max_input_tokens('ש' * 300) - und.max_input_tokens('ש') == 598
-    assert 6000 < und.max_input_tokens('x') < und.max_input_tokens(chr(0x1f600) * 300) < 8000
+    assert 8000 < und.max_input_tokens('x') < und.max_input_tokens(chr(0x1f600) * 300) < 11000
     # the names of the buildings are part of what is sent, and so of the bound; the longest list there can be stays a small question
     longest = [chr(0x1f600) * 39 + chr(0x41 + n) for n in range(60)]
     assert und.clean_buildings(longest) == longest
     for names in (['9'], ['9', '10', '11'], longest):
         assert und.max_input_tokens(SENTENCE, names) == len((und.SYSTEM + und.user_message(SENTENCE, names)).encode('utf-8')) + 64
     assert und.max_input_tokens(SENTENCE) == und.max_input_tokens(SENTENCE, None) == und.max_input_tokens(SENTENCE, []) < und.max_input_tokens(SENTENCE, ['9'])
-    assert und.max_input_tokens(chr(0x1f600) * 300, longest) < 18000
+    assert und.max_input_tokens(chr(0x1f600) * 300, longest) < 21000
 
 
 T = 'מה נשאר פתוח אצל Electra בבניין 10 בקומה 3 בדירה 7 עם רטיבות השבוע'
@@ -229,7 +229,7 @@ def test_the_model_names_a_page():
     assert (line['kind'], line['actor_id'], line['model'], line['ok'], line['input_tokens'], line['output_tokens']) == ('understand', 'user-1', SONNET, True, 400, 30)
     assert line['microcents'] == 400 * 200 + 30 * 1000
     kept = db.assistant_model_cache.docs[und.cache_key(SONNET, SENTENCE)]
-    assert set(kept) == {'_id', 'reading', 'model', 'version', 'at', 'hits'} and (kept['reading'], kept['model'], kept['version'], kept['hits']) == ({'do': 'page', 'page': 'safety'}, SONNET, 3, 0)
+    assert set(kept) == {'_id', 'reading', 'model', 'version', 'at', 'hits'} and (kept['reading'], kept['model'], kept['version'], kept['hits']) == ({'do': 'page', 'page': 'safety'}, SONNET, 4, 0)
     assert SENTENCE not in everything_kept(db) and 'הדרכה' not in everything_kept(db)
 
 
@@ -469,7 +469,7 @@ def test_the_names_go_with_the_sentence_and_only_their_places_are_remembered():
     assert seen == [(SONNET, und.SYSTEM, und.user_message(sentence, names), 300)]
     assert seen[0][2].endswith('\nThe buildings of the project:\n<buildings>\n["9", "מגדל הים", "11"]\n</buildings>')
     kept = db.assistant_model_cache.docs[und.cache_key(SONNET, sentence, names)]
-    assert kept['reading'] == {'do': 'list', 'more': True, 'buildings': [0, 2]} and kept['version'] == 3
+    assert kept['reading'] == {'do': 'list', 'more': True, 'buildings': [0, 2]} and kept['version'] == 4
     for word in ('מגדל', 'הים', sentence, 'בבניין'):
         assert word not in everything_kept(db)
     line = db.assistant_model_usage.inserted[0]
@@ -505,4 +505,4 @@ def test_a_window_that_sends_no_names_gets_what_it_got_before():
 def test_the_instructions_say_that_only_buildings_can_be_named_several_at_once():
     # two apartments / statuses / kinds of work / companies / words: a reading holds one of each, and half a request must not be shown as if it were the whole
     assert 'Only buildings can be named several at once.' in und.SYSTEM and 'never choose one of them: {"do":"none"}' in und.SYSTEM
-    assert und.PROMPT_VERSION == 3 and und.MAX_BUILDINGS == 60 and und.MAX_NAME == 40 and und.MAX_NAMED == 10
+    assert und.PROMPT_VERSION == 4 and und.MAX_BUILDINGS == 60 and und.MAX_NAME == 40 and und.MAX_NAMED == 10
