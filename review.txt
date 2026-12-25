@@ -39236,3 +39236,231 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#674b (25.12)
+
+STEP 0 — Before edits
+2373977 review.txt
+81174 attached_assets/Pasted--674b-Viola-prepares-a-new-defect-from-the-AI-model-s-r_1798197063927.txt
+3982d95935ca98e7caf40edbf3222a07  attached_assets/Pasted--674b-Viola-prepares-a-new-defect-from-the-AI-model-s-r_1798197063927.txt
+LF, zero CRLF, zero CR, one final LF. No normalization needed. END OF SPEC #674b and both dashed lines present.
+ae67c6cb3d4a226e13269b056213b114  frontend/src/components/assistant/AssistantSheet.jsx
+d916cdca64d54aa586df283a1c85536c  frontend/src/utils/assistantParser.js
+1cd8591a7fb5c382ca3f42309e3f14f1  frontend/src/utils/assistantReading.js
+fdb333809f10b0735dc5925696c0b3bf  frontend/src/utils/assistantDraft.js
+cca59bd10a64353f375e4421d9ca0809  frontend/src/utils/assistantGo.js
+babfd36e01e3c2f3a977a6e1c202719f  frontend/src/utils/assistantModel.js
+6789254d19b464df788fd17828a0d7b7  frontend/src/utils/assistantPeople.js
+2c8f921c2aad3b746736520ca0641b3d  frontend/src/utils/categoryBuckets.js
+d4cbc5a1f4aad7d8073d66324c0a33d1  frontend/src/services/assistantUnderstandService.js
+50efc3fb01b5156fbeb9dd7fff89b4cd  frontend/src/components/assistant/AssistantReply.jsx
+0a5610f02240f52eeae89abfb137a17f  frontend/src/components/assistant/AssistantDraft.jsx
+201837127407fa6958f88bb93636b0a1  frontend/src/utils/defectDraft.js
+2b441fedc59b48286e618bbd204a0133  frontend/src/components/NewDefectModal.js
+0a4d28752af022000efc7d3469e2f828  backend/contractor_ops/assistant_understand.py
+a7ca94a1149af680210db9b640c8b1e0  backend/contractor_ops/assistant_understand_defect.py
+   278 frontend/src/components/assistant/AssistantSheet.jsx
+   413 frontend/src/utils/assistantParser.js
+   134 frontend/src/utils/assistantReading.js
+   193 frontend/src/utils/assistantDraft.js
+   129 frontend/src/utils/assistantGo.js
+    50 frontend/src/utils/assistantModel.js
+   179 frontend/src/utils/assistantPeople.js
+    54 frontend/src/utils/categoryBuckets.js
+    31 frontend/src/services/assistantUnderstandService.js
+    88 frontend/src/components/assistant/AssistantReply.jsx
+    92 frontend/src/components/assistant/AssistantDraft.jsx
+    46 frontend/src/utils/defectDraft.js
+  1508 frontend/src/components/NewDefectModal.js
+   330 backend/contractor_ops/assistant_understand.py
+    79 backend/contractor_ops/assistant_understand_defect.py
+  3604 total
+ls: cannot access 'frontend/src/utils/assistantDefectReading.js': No such file or directory
+ls: cannot access 'frontend/src/utils/__tests__/assistantDefectReading.test.js': No such file or directory
+find frontend/src -type f | wc -l
+365
+find backend -name '*.py' | wc -l
+274
+grep -rlw 'assistantDefectReading' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+(no output)
+grep -c 'draftByReading' frontend/src/components/assistant/AssistantSheet.jsx
+0
+grep -c 'PRI_STRONG.has(t\[i\])' frontend/src/utils/assistantParser.js
+2
+ae67c6cb3d4a226e13269b056213b114  attached_assets/batch674b-before/AssistantSheet.jsx
+d916cdca64d54aa586df283a1c85536c  attached_assets/batch674b-before/assistantParser.js
+238 attached_assets/batch674b-before/root-before.txt
+
+Both originals verified byte for byte against their persistent copies. F1–F3 verified before copying: UTF-8, LF, zero CR, one final LF, no tabs or trailing spaces.
+  282 23671 /tmp/batch674b/new/AssistantSheet.jsx
+  120 10477 /tmp/batch674b/new/assistantDefectReading.js
+  227 22436 /tmp/batch674b/new/assistantDefectReading.test.js
+  629 56584 total
+
+277e69b97a62d7828c78f1c3321cb412  /tmp/batch674b/new/AssistantSheet.jsx
+d9b191f2f8115a52199c62f634afa4e8  /tmp/batch674b/new/assistantDefectReading.js
+582d951e1efb2a0607d4aa8d9115d134  /tmp/batch674b/new/assistantDefectReading.test.js
+
+V1 — Code
+diff -u attached_assets/batch674b-before/AssistantSheet.jsx frontend/src/components/assistant/AssistantSheet.jsx
+--- attached_assets/batch674b-before/AssistantSheet.jsx	2026-12-21 19:46:01.623163269 +0000
++++ frontend/src/components/assistant/AssistantSheet.jsx	2026-12-25 13:03:15.500239949 +0000
+@@ -13,6 +13,7 @@
+ import { readNotebook, keepLesson, dropLessons } from '../../utils/assistantNotebook';
+ import { mayAsk, worthAsking, worthReading, byModel } from '../../utils/assistantModel';
+ import { byReading, namesOf, rejectReading, wasRejected, AGAIN } from '../../utils/assistantReading';
++import { draftByReading } from '../../utils/assistantDefectReading';
+ import { understand } from '../../services/assistantUnderstandService';
+ import { readFixes, keepFix, fixOf, askPage, wrongQuestion, byFix, NONE, TEXT as FIX } from '../../utils/assistantFix';
+ import { companiesOf } from '../../utils/taskCompany';
+@@ -158,6 +159,9 @@
+       if (!field.current) return;                                            // her window was closed meanwhile: nothing happens
+       setThinking(false);
+       if (field.current.value.trim() !== said) { setBusy(false); return; }   // the sentence was changed meanwhile: the answer to the old one is dropped
++      // #674b: the model read a new defect -> her own rules make the draft of it (assistantDefectReading.js); nothing for any other reading
++      const drafted = draftByReading(a, made, got && got.reading, said, (hers) => answer(hers, known, projectId, learned, here), known, projectId);
++      if (drafted) { setBusy(false); show(drafted); return; }
+       // #648: the model read the whole sentence -> the same sentence in her own words, and her own rules read that one (assistantReading.js)
+       const read = byReading(a, got && got.reading, said, (hers) => answer(hers, known, projectId, learned, here), known);
+       if (read && read.show) { setBusy(false); setText(read.said); show(read.show); return; }
+
+diff -u attached_assets/batch674b-before/assistantParser.js frontend/src/utils/assistantParser.js
+--- attached_assets/batch674b-before/assistantParser.js	2026-12-11 16:57:22.819914819 +0000
++++ frontend/src/utils/assistantParser.js	2026-12-25 13:03:22.531915577 +0000
+@@ -259,7 +259,11 @@
+     if (used[i]) continue;
+     const l = L.priority.map((x) => [x, seqAt(t, i, x.name)]).find((x) => x[1] && !used.slice(i, i + x[1]).some(Boolean));
+     if (l) { if (!out.priority) { out.priority = l[0].value; usedLesson(l[0].said); } take(i, l[1], 'pri'); }
+-    else if (PRI_STRONG.has(t[i])) { if (!out.priority) out.priority = PRI[t[i]]; take(i, 1, 'pri'); }
++    else if (PRI_STRONG.has(t[i])) {   // #674b: with "לא" right before it — "לא דחוף", "לא קריטי" — it is not urgent, and the two words go together
++      const not = i > 0 && !used[i - 1] && t[i - 1] === 'לא';
++      if (!out.priority) out.priority = not ? 'low' : PRI[t[i]];
++      take(not ? i - 1 : i, not ? 2 : 1, 'pri');
++    }
+   }
+ 
+   // ---- 3. what kind of command is it
+
+120 frontend/src/utils/assistantDefectReading.js
+10477 frontend/src/utils/assistantDefectReading.js
+d9b191f2f8115a52199c62f634afa4e8  frontend/src/utils/assistantDefectReading.js
+
+227 frontend/src/utils/__tests__/assistantDefectReading.test.js
+22436 frontend/src/utils/__tests__/assistantDefectReading.test.js
+582d951e1efb2a0607d4aa8d9115d134  frontend/src/utils/__tests__/assistantDefectReading.test.js
+
+V2 — Lines added/removed
+assistantDefectReading.js new (120 lines)
+assistantDefectReading.test.js new (227 lines)
+AssistantSheet.jsx +4/-0 (278 -> 282 lines)
+assistantParser.js +5/-1 (413 -> 417 lines; only original line 262 replaced, original line 334 unchanged)
+
+V3 — Checks
+T1 — md5sum
+d9b191f2f8115a52199c62f634afa4e8  frontend/src/utils/assistantDefectReading.js
+582d951e1efb2a0607d4aa8d9115d134  frontend/src/utils/__tests__/assistantDefectReading.test.js
+277e69b97a62d7828c78f1c3321cb412  frontend/src/components/assistant/AssistantSheet.jsx
+c119b600ea78e5c58d0da0ae473e9708  frontend/src/utils/assistantParser.js
+1cd8591a7fb5c382ca3f42309e3f14f1  frontend/src/utils/assistantReading.js
+fdb333809f10b0735dc5925696c0b3bf  frontend/src/utils/assistantDraft.js
+cca59bd10a64353f375e4421d9ca0809  frontend/src/utils/assistantGo.js
+babfd36e01e3c2f3a977a6e1c202719f  frontend/src/utils/assistantModel.js
+6789254d19b464df788fd17828a0d7b7  frontend/src/utils/assistantPeople.js
+2c8f921c2aad3b746736520ca0641b3d  frontend/src/utils/categoryBuckets.js
+d4cbc5a1f4aad7d8073d66324c0a33d1  frontend/src/services/assistantUnderstandService.js
+50efc3fb01b5156fbeb9dd7fff89b4cd  frontend/src/components/assistant/AssistantReply.jsx
+0a5610f02240f52eeae89abfb137a17f  frontend/src/components/assistant/AssistantDraft.jsx
+201837127407fa6958f88bb93636b0a1  frontend/src/utils/defectDraft.js
+2b441fedc59b48286e618bbd204a0133  frontend/src/components/NewDefectModal.js
+0a4d28752af022000efc7d3469e2f828  backend/contractor_ops/assistant_understand.py
+a7ca94a1149af680210db9b640c8b1e0  backend/contractor_ops/assistant_understand_defect.py
+
+T2 — wc -l and wc -c
+  120 frontend/src/utils/assistantDefectReading.js
+  227 frontend/src/utils/__tests__/assistantDefectReading.test.js
+  282 frontend/src/components/assistant/AssistantSheet.jsx
+  417 frontend/src/utils/assistantParser.js
+ 1046 total
+10477 frontend/src/utils/assistantDefectReading.js
+22436 frontend/src/utils/__tests__/assistantDefectReading.test.js
+23671 frontend/src/components/assistant/AssistantSheet.jsx
+43169 frontend/src/utils/assistantParser.js
+99753 total
+
+T3
+grep -rlw 'assistantDefectReading' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+frontend/src/components/assistant/AssistantSheet.jsx
+frontend/src/utils/__tests__/assistantDefectReading.test.js
+frontend/src/utils/assistantDefectReading.js
+
+grep -c 'draftByReading' frontend/src/components/assistant/AssistantSheet.jsx
+2
+
+grep -c '^export ' frontend/src/utils/assistantDefectReading.js
+5
+
+grep -cE 'axios|fetch\(|XMLHttpRequest|localStorage|sessionStorage' frontend/src/utils/assistantDefectReading.js
+0
+
+grep -c "not ? 'low' : PRI\[t\[i\]\]" frontend/src/utils/assistantParser.js
+1
+
+grep -c 'PRI_STRONG.has(t\[i\])' frontend/src/utils/assistantParser.js
+2
+
+
+T4
+cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistant
+Test Suites: 16 passed, 16 total
+Tests:       868 passed, 868 total
+
+T5
+cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch674b/verified-build npm run build
+
+> frontend@0.1.0 build
+> craco build
+
+Creating an optimized production build...
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Compiled successfully.
+
+
+find /tmp/batch674b/verified-build -type f | wc -l
+350
+ls /tmp/batch674b/verified-build/static/js/ | grep '^main.*js$'
+main.ca285bc5.js
+ls /tmp/batch674b/verified-build/static/css/
+main.efca9630.css
+Browser: not run — local harness
+
+T6: nothing was called
+
+T7 — Files created or edited
+frontend/src/utils/assistantDefectReading.js
+frontend/src/utils/__tests__/assistantDefectReading.test.js
+frontend/src/components/assistant/AssistantSheet.jsx
+frontend/src/utils/assistantParser.js
+attached_assets/batch674b-review-section.txt
+attached_assets/batch674b-before/AssistantSheet.jsx
+attached_assets/batch674b-before/assistantParser.js
+attached_assets/batch674b-before/root-before.txt
+/tmp/batch674b/ (scratch: staged blocks, diffs, check outputs and verified build)
+No installs or updates. No changes under frontend/ios, frontend/android or backend. No Git, deploy, server startup, login attempts, provider calls or key access.
+find frontend/src -type f | wc -l
+367
+find backend -name '*.py' | wc -l
+274
+ls -A1 | diff attached_assets/batch674b-before/root-before.txt -
+(no output; exit 0)
+review.txt untouched: 2373977 bytes, SHA-256 unchanged.
+T8 — Staging verification reserved for Zahi after deployment.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
