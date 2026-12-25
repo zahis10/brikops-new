@@ -10,8 +10,10 @@ from datetime import datetime, timezone
 MODEL_MODE_KEY = 'assistant_model_mode'
 MODEL_ID_KEY = 'assistant_model_id'
 # off = nobody; admin = super admins only; chosen = the super admins, and the managers they chose — each of them
-# only after he agreed (assistant_access.py, assistant_router.py). "all" is not here: the server refuses it.
-MODEL_MODES = ('off', 'admin', 'chosen')
+# only after he agreed (assistant_access.py, assistant_router.py); all (#676a) = the super admins, and everybody the
+# assistant's own switch shows her to, but the users the super admin blocked (assistant_everyone.py) — each of them,
+# too, only after he agreed. What bounds the cost on "all": the cap of the month, and the pace of each user.
+MODEL_MODES = ('off', 'admin', 'chosen', 'all')
 # The models that may be chosen, cheapest first. The id is what is sent to the provider.
 MODELS = ('claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-sonnet-5-6', 'claude-opus-5-5', 'claude-opus-5-6', 'claude-fable-5-2')
 DEFAULT_MODEL = 'claude-sonnet-5-5'

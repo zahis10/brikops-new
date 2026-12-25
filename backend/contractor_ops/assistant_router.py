@@ -6,7 +6,10 @@ The switches themselves stay where they were (config_router.py), and so does the
 model: this file only adds. The guards of the model's address, in this order: the sentence (one line, 1 to 300
 characters); the user — on the list, and agreed; the two switches and the key; the pace of this user (10 a minute,
 200 a day, counted together with the super admins' address); what is remembered of the same sentence; and only
-then the model, inside the cap of the month. Nothing of a sentence is kept or logged here."""
+then the model, inside the cap of the month. Nothing of a sentence is kept or logged here.
+#676a: the model's switch may stand on "all". Then the model's address is for everybody the assistant's own switch
+shows her to, but the users the super admin blocked — each of them, too, only after he agreed; his consent is kept
+by itself (assistant_everyone.py), and the super admin has the list of the blocked next to the list of the chosen."""
 import uuid
 from datetime import datetime, timezone
 
@@ -19,6 +22,8 @@ router = APIRouter(prefix="/api")
 NOT_FOUND = 'לא נמצא משתמש עם מספר הטלפון הזה.'
 NO_USER = 'המשתמש לא נמצא. סגור את הרשימה, פתח אותה שוב ונסה שוב.'
 FULL = 'ברשימה כבר {n} מנהלים. כדי להוסיף צריך קודם להסיר מישהו.'
+BLOCKED_FULL = 'ברשימה כבר {n} חסומים. כדי להוסיף צריך קודם לשחרר מישהו.'
+SUPER = 'מנהל מערכת שואל את המודל בכתובת משלו, ואי אפשר לחסום אותו.'
 
 
 async def _body(request: Request):
@@ -44,52 +49,71 @@ async def _audit(db, event_type: str, actor_id: str, payload: dict):
     })
 
 
+async def _about(db, user_id):
+    """(his document in the list of the chosen | None, whether he is blocked, his own consent document | None)"""
+    from contractor_ops.assistant_access import get_chosen
+    from contractor_ops.assistant_everyone import get_consent, is_blocked
+    return await get_chosen(db, user_id), await is_blocked(db, user_id), await get_consent(db, user_id)
+
+
 # What the app asks once it knows the switch may show her to people who are not super admins: is THIS user on the
-# list, is the model open to him, and did he agree. Nothing about anybody else.
+# list, is the model open to him, and did he agree. Nothing about anybody else — and a blocked user is not told
+# that he is blocked: the model is simply not open to him.
 @router.get("/assistant/access")
 async def assistant_access(user: dict = Depends(get_current_user)):
     from contractor_ops.router import get_db
-    from contractor_ops.assistant_access import CONSENT_VERSION, agreed, get_chosen, model_open
+    from contractor_ops.assistant_access import CONSENT_VERSION, agreed, model_open
     db = get_db()
-    doc = await get_chosen(db, user['id'])
+    doc, blocked, consent = await _about(db, user['id'])
     assistant_mode, model_mode, has_key, _ = await _switches(db)
-    return {'chosen': doc is not None, 'model': model_open(assistant_mode, model_mode, has_key, doc),
-            'consent': agreed(doc), 'consent_version': CONSENT_VERSION}
+    return {'chosen': doc is not None, 'model': model_open(assistant_mode, model_mode, has_key, doc, blocked),
+            'consent': agreed(doc) or agreed(consent), 'consent_version': CONSENT_VERSION}
 
 
-# "מסכים, אפשר להתחיל": the consent of a chosen user to the text he was shown. Only for a user of the list.
+# "מסכים, אפשר להתחיל": the consent of a user to the text he was shown. For a user of the list — and, on "all",
+# for anybody the model is open to. It is kept by itself; for a chosen user also in the list, which shows who agreed.
 @router.post("/assistant/consent")
 async def assistant_agree(request: Request, user: dict = Depends(get_current_user)):
     from contractor_ops.router import get_db
-    from contractor_ops.assistant_access import CONSENT_VERSION, agree
+    from contractor_ops.assistant_access import CONSENT_VERSION, agree, model_open
+    from contractor_ops.assistant_everyone import keep_consent
     version = (await _body(request)).get('version')
     if type(version) is not int or version != CONSENT_VERSION:
         raise HTTPException(status_code=400, detail='version must be the consent version of today')
     db = get_db()
-    if not await agree(db, user['id'], version):
+    doc, blocked, _ = await _about(db, user['id'])
+    assistant_mode, model_mode, has_key, _ = await _switches(db)
+    if doc is None and not model_open(assistant_mode, model_mode, has_key, doc, blocked):
         raise HTTPException(status_code=403, detail='not on the list')
+    await keep_consent(db, user['id'], version)
+    if doc is not None:
+        await agree(db, user['id'], version)
     await _audit(db, 'assistant_consent', user['id'], {'agreed': True, 'version': CONSENT_VERSION})
     return {'ok': True, 'consent': True, 'consent_version': CONSENT_VERSION}
 
 
-# "ביטול ההסכמה": from this moment no sentence of his goes to the model. He stays on the list.
+# "ביטול ההסכמה": from this moment no sentence of his goes to the model. A chosen user stays on the list.
 @router.delete("/assistant/consent")
 async def assistant_withdraw(user: dict = Depends(get_current_user)):
     from contractor_ops.router import get_db
     from contractor_ops.assistant_access import CONSENT_VERSION, withdraw
+    from contractor_ops.assistant_everyone import drop_consent
     db = get_db()
-    if not await withdraw(db, user['id']):
+    listed = await withdraw(db, user['id'])
+    own = await drop_consent(db, user['id'])
+    if not (listed or own):
         raise HTTPException(status_code=403, detail='not on the list')
     await _audit(db, 'assistant_consent', user['id'], {'agreed': False, 'version': CONSENT_VERSION})
     return {'ok': True, 'consent': False, 'consent_version': CONSENT_VERSION}
 
 
-# The model's address for a chosen manager. The same question and the same answer as the super admins' address
-# (config_router.admin_assistant_understand); only who may ask is decided differently.
+# The model's address for a regular user: a chosen manager, or — on "all" — anybody the model is open to. The same
+# question and the same answer as the super admins' address (config_router.admin_assistant_understand); only who may
+# ask is decided differently (assistant_access.refusal).
 @router.post("/assistant/understand")
 async def assistant_understand(request: Request, user: dict = Depends(get_current_user)):
     from contractor_ops.router import get_db
-    from contractor_ops.assistant_access import agreed, get_chosen, may_ask
+    from contractor_ops.assistant_access import refusal
     from contractor_ops.assistant_model_client import ask
     from contractor_ops.assistant_model_usage import run_guarded
     from contractor_ops.assistant_understand import PER_DAY, PER_MINUTE, clean_buildings, clean_text, understand
@@ -99,13 +123,14 @@ async def assistant_understand(request: Request, user: dict = Depends(get_curren
     if text is None:
         raise HTTPException(status_code=400, detail='text must be one sentence of 1 to 300 characters')
     db = get_db()
-    doc = await get_chosen(db, user['id'])
-    if doc is None:
-        raise HTTPException(status_code=403, detail='not on the list')
-    if not agreed(doc):
-        raise HTTPException(status_code=403, detail='no consent')
+    doc, blocked, consent = await _about(db, user['id'])
     assistant_mode, model_mode, has_key, model = await _switches(db)
-    if not may_ask(assistant_mode, model_mode, has_key, doc):
+    why = refusal(assistant_mode, model_mode, has_key, doc, blocked, consent)
+    if why == 'user':
+        raise HTTPException(status_code=403, detail='not on the list')
+    if why == 'consent':
+        raise HTTPException(status_code=403, detail='no consent')
+    if why is not None:
         raise HTTPException(status_code=409, detail='the model is off')
     if not (await check_reminder_rate_limit('assistant_understand_minute', user['id'], PER_MINUTE, 60)
             and await check_reminder_rate_limit('assistant_understand_day', user['id'], PER_DAY, 86400)):
@@ -116,14 +141,17 @@ async def assistant_understand(request: Request, user: dict = Depends(get_curren
 
 # ---- the list, for the super admin (the row "המנהלים שבחרתי" of the admin page)
 
-async def _people(db) -> list:
-    """The list as the admin page shows it: a name, a phone, a role and a project to know the person by, and whether he agreed."""
-    from contractor_ops.assistant_access import agreed, list_chosen
+async def _people(db, docs, consents=True) -> list:
+    """A list as the admin page shows it: a name, a phone, a role and a project to know each person by — and, for
+    the chosen (`consents`), whether he agreed: in the list, or by himself before he was chosen.
+    `docs` = the documents of the list, in its order."""
+    from contractor_ops.assistant_access import agreed
     from contractor_ops.assistant_candidates import describe
-    docs = await list_chosen(db)
+    from contractor_ops.assistant_everyone import consents_of
     ids = [d['_id'] for d in docs]
     if not ids:
         return []
+    own = await consents_of(db, ids) if consents else {}
     users = await db.users.find({'id': {'$in': ids}}, {'_id': 0, 'id': 1, 'name': 1, 'phone_e164': 1, 'role': 1}).to_list(len(ids))
     by_id = {u['id']: u for u in users}
     members = await db.project_memberships.find(
@@ -135,18 +163,25 @@ async def _people(db) -> list:
     people = []
     for d in docs:
         u = by_id.get(d['_id'])
+        said = d if agreed(d) else own.get(d['_id'])
         people.append({
             'user_id': d['_id'], 'exists': u is not None,
             'name': (u or {}).get('name') or '', 'phone': (u or {}).get('phone_e164') or '',
             **describe(u, [m for m in members if m.get('user_id') == d['_id']], name_of),   # 664: the same words as in the list he chooses from
-            'added_at': d.get('added_at'), 'consent': agreed(d), 'consent_at': d.get('consent_at') if agreed(d) else None,
+            'added_at': d.get('added_at'),
+            **({'consent': agreed(said), 'consent_at': said.get('consent_at') if agreed(said) else None} if consents else {}),
         })
     return people
 
 
 async def _answer(db, **more) -> dict:
-    from contractor_ops.assistant_access import MAX_CHOSEN
-    return {'ok': True, **more, 'people': await _people(db), 'max': MAX_CHOSEN}
+    from contractor_ops.assistant_access import MAX_CHOSEN, list_chosen
+    return {'ok': True, **more, 'people': await _people(db, await list_chosen(db)), 'max': MAX_CHOSEN}
+
+
+async def _blocked_answer(db, **more) -> dict:
+    from contractor_ops.assistant_everyone import MAX_BLOCKED, list_blocked
+    return {'ok': True, **more, 'people': await _people(db, await list_blocked(db), consents=False), 'max': MAX_BLOCKED}
 
 
 @router.get("/admin/assistant/chosen")
@@ -196,9 +231,52 @@ async def admin_add_chosen(request: Request, user: dict = Depends(require_super_
 @router.delete("/admin/assistant/chosen/{user_id}")
 async def admin_remove_chosen(user_id: str, user: dict = Depends(require_super_admin)):
     from contractor_ops.router import get_db
-    from contractor_ops.assistant_access import remove_chosen
+    from contractor_ops.assistant_access import get_chosen, remove_chosen
+    from contractor_ops.assistant_everyone import carry_consent
     db = get_db()
+    await carry_consent(db, await get_chosen(db, user_id))    # 676a: the consent he gave is his own — it is asked for once
     removed = await remove_chosen(db, user_id)
     if removed:
         await _audit(db, 'assistant_chosen', user['id'], {'action': 'remove', 'user_id': user_id})
     return await _answer(db, removed=removed)
+
+
+# ---- the blocked, for the super admin (the row "מי שחסמתי" of the admin page): the users the model stays closed
+# for while its switch stands on "all". They are chosen from the same list of the app's users (admin_list_candidates).
+
+@router.get("/admin/assistant/blocked")
+async def admin_list_blocked(user: dict = Depends(require_super_admin)):
+    from contractor_ops.router import get_db
+    return await _blocked_answer(get_db())
+
+
+@router.post("/admin/assistant/blocked")
+async def admin_add_blocked(request: Request, user: dict = Depends(require_super_admin)):
+    from contractor_ops.router import get_db
+    from contractor_ops.assistant_everyone import MAX_BLOCKED, add_blocked
+    wanted = (await _body(request)).get('user_id')
+    if not isinstance(wanted, str) or not 1 <= len(wanted) <= 64:
+        raise HTTPException(status_code=400, detail=NO_USER)
+    db = get_db()
+    target = await db.users.find_one({'id': wanted}, {'_id': 0, 'id': 1, 'platform_role': 1})
+    if not target or not target.get('id'):
+        raise HTTPException(status_code=404, detail=NO_USER)
+    if target.get('platform_role') == 'super_admin':
+        raise HTTPException(status_code=400, detail=SUPER)
+    result = await add_blocked(db, target['id'], user['id'])
+    if result == 'full':
+        raise HTTPException(status_code=409, detail=BLOCKED_FULL.format(n=MAX_BLOCKED))
+    if result == 'added':
+        await _audit(db, 'assistant_blocked', user['id'], {'action': 'add', 'user_id': target['id']})
+    return await _blocked_answer(db, added=result == 'added')
+
+
+@router.delete("/admin/assistant/blocked/{user_id}")
+async def admin_remove_blocked(user_id: str, user: dict = Depends(require_super_admin)):
+    from contractor_ops.router import get_db
+    from contractor_ops.assistant_everyone import remove_blocked
+    db = get_db()
+    removed = await remove_blocked(db, user_id)
+    if removed:
+        await _audit(db, 'assistant_blocked', user['id'], {'action': 'remove', 'user_id': user_id})
+    return await _blocked_answer(db, removed=removed)

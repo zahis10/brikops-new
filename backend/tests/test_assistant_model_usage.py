@@ -83,7 +83,7 @@ def guarded(db, call, model=SONNET, max_input_tokens=200, max_tokens=64):
 def test_every_model_of_the_list_has_a_price_and_no_other():
     assert set(usage.PRICES) == set(MODELS)
     assert [usage.PRICES[m] for m in MODELS] == [(10, 50), (200, 1000), (200, 1000), (400, 2000), (400, 2000), (800, 4000)]
-    assert usage.CAPS_USD == (1, 2, 5, 10, 20) and usage.DEFAULT_CAP_USD == 5
+    assert usage.CAPS_USD == (1, 2, 5, 10, 20, 50, 100) and usage.DEFAULT_CAP_USD == 5
 
 
 @pytest.mark.parametrize('model,tokens_in,tokens_out,expected', [
@@ -111,7 +111,7 @@ def test_dollars_and_months():
 
 @pytest.mark.parametrize('doc,expected', [
     (None, 5), ({}, 5), (5, 5), ({'value': 1}, 1), ({'value': 2}, 2), ({'value': 5}, 5), ({'value': 10}, 10),
-    ({'value': 20}, 20), ({'value': 3}, 5), ({'value': 50}, 5), ({'value': 0}, 5), ({'value': -1}, 5),
+    ({'value': 20}, 20), ({'value': 3}, 5), ({'value': 50}, 50), ({'value': 100}, 100), ({'value': 200}, 5), ({'value': 0}, 5), ({'value': -1}, 5),
     ({'value': True}, 5), ({'value': '10'}, 5), ({'value': 10.0}, 5), ({'value': [10]}, 5), ({'value': None}, 5),
 ])
 def test_a_stored_cap_is_read_strictly(doc, expected):
@@ -127,7 +127,7 @@ def test_the_cap_is_saved_and_read():
     assert run(usage.get_cap_usd(db)) == 10
 
 
-@pytest.mark.parametrize('cap', [0, 3, 50, -1, '5', 5.0, True, None, [5], {'usd': 5}])
+@pytest.mark.parametrize('cap', [0, 3, 30, 200, -1, '5', 5.0, True, None, [5], {'usd': 5}])
 def test_an_unknown_cap_is_refused_and_nothing_is_written(cap):
     db = FakeDb()
     with pytest.raises(ValueError):
@@ -276,7 +276,7 @@ def test_the_reservation_follows_the_model_and_the_limits():
 
 def test_what_the_admin_page_is_told_about_the_month():
     db = FakeDb()
-    assert run(usage.month_summary(db)) == {'month': usage.month_of(), 'calls': 0, 'cost_usd': 0.0, 'cap_usd': 5, 'caps': [1, 2, 5, 10, 20]}
+    assert run(usage.month_summary(db)) == {'month': usage.month_of(), 'calls': 0, 'cost_usd': 0.0, 'cap_usd': 5, 'caps': [1, 2, 5, 10, 20, 50, 100]}
 
     async def call():
         return answer()
@@ -284,7 +284,7 @@ def test_what_the_admin_page_is_told_about_the_month():
     guarded(db, call)
     guarded(db, call)
     run(usage.set_cap_usd(db, 20, 'user-1'))
-    assert run(usage.month_summary(db)) == {'month': usage.month_of(), 'calls': 2, 'cost_usd': 0.000168, 'cap_usd': 20, 'caps': [1, 2, 5, 10, 20]}
+    assert run(usage.month_summary(db)) == {'month': usage.month_of(), 'calls': 2, 'cost_usd': 0.000168, 'cap_usd': 20, 'caps': [1, 2, 5, 10, 20, 50, 100]}
     assert run(usage.month_summary(db, '2020-01'))['calls'] == 0
     db.assistant_model_months.docs[usage.month_of()] = {'_id': usage.month_of(), 'microcents': 'a lot', 'calls': -3}
     assert run(usage.month_summary(db))['cost_usd'] == 0.0 and run(usage.month_summary(db))['calls'] == 0

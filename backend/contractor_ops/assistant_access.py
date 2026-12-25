@@ -1,5 +1,8 @@
 """Who may use the assistant (Viola) while her switch, or the switch of her AI model, stands on "chosen":
 the people the super admin chose by hand — and, for the model, each of them only after he agreed.
+#676a: the model's switch may also stand on "all": then the model is for everybody her own switch shows her to —
+but the users the super admin blocked — and still for each of them only after he agreed (assistant_everyone.py
+keeps the blocked, and the consent of a user who is not on the list of the chosen).
 
 One small collection, assistant_chosen: a document per chosen user (_id = the user's id) with who added him and when,
 and the consent he gave: which version of the consent text, and when. Taking a user off the list takes his consent
@@ -7,6 +10,7 @@ with it. Nothing here calls the model and nothing here reads a project: yes / no
 from datetime import datetime, timezone
 
 CHOSEN = 'chosen'       # the value of both switches (platform_flags.ASSISTANT_MODES, assistant_model.MODEL_MODES)
+ALL = 'all'             # … and the one that opens to everybody
 MAX_CHOSEN = 10         # a field trial with people the super admin knows by name, not a way to open her to everybody
 CONSENT_VERSION = 1     # raise it when the consent text changes what is sent to the model: everybody is asked again
 
@@ -16,16 +20,41 @@ def agreed(doc) -> bool:
     return isinstance(doc, dict) and type(doc.get('consent_version')) is int and doc['consent_version'] == CONSENT_VERSION
 
 
-def model_open(assistant_mode, model_mode, has_key, doc) -> bool:
-    """Whether the model is open to the chosen user of `doc` (he still has to agree before a sentence of his is sent):
-    he is on the list, the model's switch is on "chosen", the server has a key — and the assistant's own switch
-    shows her to him. Either switch on "off" closes the model for every chosen user at once."""
-    return isinstance(doc, dict) and model_mode == CHOSEN and bool(has_key) and assistant_mode in (CHOSEN, 'all')
+def model_open(assistant_mode, model_mode, has_key, doc, blocked=False) -> bool:
+    """Whether the model is open to a regular user (he still has to agree before a sentence of his is sent).
+    `doc` = his document in the list of the chosen, or None; `blocked` = the super admin closed the model for him.
+    The server has a key, and:
+      the model's switch on "chosen" — he is on the list, and the assistant's own switch shows her to him;
+      the model's switch on "all"    — the assistant's own switch shows her to him (to everybody, or to him as one
+                                       of the chosen), and he is not blocked. The blocked are of "all" only.
+    Either switch on "off" or on "admin" closes the model for every regular user at once."""
+    if not has_key:
+        return False
+    chosen = isinstance(doc, dict)
+    if model_mode == CHOSEN:
+        return chosen and assistant_mode in (CHOSEN, ALL)
+    if model_mode == ALL:
+        return not blocked and (assistant_mode == ALL or (assistant_mode == CHOSEN and chosen))
+    return False
 
 
-def may_ask(assistant_mode, model_mode, has_key, doc) -> bool:
-    """The gate of the model's address for a regular user: on the list, the model open to him, and he agreed."""
-    return model_open(assistant_mode, model_mode, has_key, doc) and agreed(doc)
+def refusal(assistant_mode, model_mode, has_key, doc, blocked=False, consent=None):
+    """Why the model's address refuses a regular user, in the order it is said — or None: he may ask.
+      'user'    — the model is not for him: not one of the chosen; on "all" — blocked, or not one her own switch shows her to;
+      'consent' — he did not agree (`consent` = his own consent document, for a user who is not on the list);
+      'off'     — a switch, or no key on the server."""
+    chosen = isinstance(doc, dict)
+    mine = (not blocked and (chosen or assistant_mode != CHOSEN)) if model_mode == ALL else chosen
+    if not mine:
+        return 'user'
+    if not (agreed(doc) or agreed(consent)):
+        return 'consent'
+    return None if model_open(assistant_mode, model_mode, has_key, doc, blocked) else 'off'
+
+
+def may_ask(assistant_mode, model_mode, has_key, doc, blocked=False, consent=None) -> bool:
+    """The gate of the model's address for a regular user: the model is open to him, and he agreed."""
+    return refusal(assistant_mode, model_mode, has_key, doc, blocked, consent) is None
 
 
 def _now() -> str:

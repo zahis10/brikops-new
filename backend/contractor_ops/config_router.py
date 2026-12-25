@@ -102,11 +102,11 @@ async def admin_set_assistant_model(request: Request, user: dict = Depends(requi
     if mode is None and model is None and cap is None:
         raise HTTPException(status_code=400, detail='mode, model or cap_usd is required')
     if mode is not None and (not isinstance(mode, str) or mode not in MODEL_MODES):
-        raise HTTPException(status_code=400, detail='mode must be one of: off, admin, chosen')
+        raise HTTPException(status_code=400, detail='mode must be one of: ' + ', '.join(MODEL_MODES))
     if model is not None and (not isinstance(model, str) or model not in MODELS):
         raise HTTPException(status_code=400, detail='unknown model')
     if cap is not None and (type(cap) is not int or cap not in CAPS_USD):
-        raise HTTPException(status_code=400, detail='cap_usd must be one of: 1, 2, 5, 10, 20')
+        raise HTTPException(status_code=400, detail='cap_usd must be one of: ' + ', '.join(str(c) for c in CAPS_USD))
     if mode is not None and mode != 'off' and not key_configured():
         raise HTTPException(status_code=409, detail='אי אפשר להפעיל את המודל: בשרת לא מוגדר מפתח.')
     db = get_db()

@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 logger = logging.getLogger(__name__)
 
 CAP_KEY = 'assistant_model_cap_usd'
-CAPS_USD = (1, 2, 5, 10, 20)
+CAPS_USD = (1, 2, 5, 10, 20, 50, 100)   # 50 and 100 (#676a): the model may be open to everybody
 DEFAULT_CAP_USD = 5
 MICROCENTS_PER_USD = 100_000_000
 # cents per million tokens: (input, output) — the provider's price list as read on 6.12.2026 (the two 5.6 models: on 22.12.2026)

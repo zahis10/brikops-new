@@ -36,7 +36,7 @@ def run(coro):
 
 
 def test_the_lists_are_what_the_admin_page_offers():
-    assert am.MODEL_MODES == ('off', 'admin', 'chosen')
+    assert am.MODEL_MODES == ('off', 'admin', 'chosen', 'all')
     assert am.MODELS == ('claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-sonnet-5-6', 'claude-opus-5-5', 'claude-opus-5-6', 'claude-fable-5-2')
     assert am.DEFAULT_MODEL == 'claude-sonnet-5-5' and am.DEFAULT_MODEL in am.MODELS
     assert am.KEY_ENV == 'ANTHROPIC_API_KEY'
@@ -47,7 +47,7 @@ def test_the_lists_are_what_the_admin_page_offers():
 @pytest.mark.parametrize('doc,expected', [
     (None, 'off'), ({}, 'off'), ('admin', 'off'),
     ({'value': 'off'}, 'off'), ({'value': 'admin'}, 'admin'), ({'value': 'chosen'}, 'chosen'), ({'value': 'Chosen'}, 'off'),
-    ({'value': 'all'}, 'off'), ({'value': 'ADMIN'}, 'off'), ({'value': ' admin'}, 'off'),
+    ({'value': 'all'}, 'all'), ({'value': 'All'}, 'off'), ({'value': 'everybody'}, 'off'), ({'value': 'ADMIN'}, 'off'), ({'value': ' admin'}, 'off'),
     ({'value': True}, 'off'), ({'value': 1}, 'off'), ({'value': None}, 'off'), ({'value': ['admin']}, 'off'),
 ])
 def test_coerce_model_mode(doc, expected):
@@ -96,9 +96,9 @@ def test_a_mode_a_model_or_both_are_saved():
 
 
 @pytest.mark.parametrize('kwargs', [
-    {}, {'mode': 'all'}, {'mode': 'on'}, {'mode': True}, {'mode': ['admin']}, {'mode': 'ADMIN'},
+    {}, {'mode': 'everybody'}, {'mode': 'on'}, {'mode': True}, {'mode': ['admin']}, {'mode': 'ADMIN'},
     {'model': 'some-other-model'}, {'model': ''}, {'model': 5}, {'model': ['claude-opus-5-5']},
-    {'mode': 'admin', 'model': 'some-other-model'}, {'mode': 'all', 'model': 'claude-opus-5-5'},
+    {'mode': 'admin', 'model': 'some-other-model'}, {'mode': 'everybody', 'model': 'claude-opus-5-5'},
 ])
 def test_an_unknown_value_is_refused_and_nothing_is_written(kwargs):
     db = FakeDb()
@@ -111,7 +111,7 @@ def test_an_unknown_value_is_refused_and_nothing_is_written(kwargs):
 
 def test_a_broken_stored_value_reads_as_off_and_the_default():
     db = FakeDb()
-    db.app_config.docs[am.MODEL_MODE_KEY] = {'key': am.MODEL_MODE_KEY, 'value': 'all', 'updated_at': '2026-12-01T10:00:00+00:00', 'updated_by': 'x'}
+    db.app_config.docs[am.MODEL_MODE_KEY] = {'key': am.MODEL_MODE_KEY, 'value': 'everybody', 'updated_at': '2026-12-01T10:00:00+00:00', 'updated_by': 'x'}
     db.app_config.docs[am.MODEL_ID_KEY] = {'key': am.MODEL_ID_KEY, 'value': 'some-other-model'}
     s = run(am.get_model_settings(db))
     assert (s['mode'], s['model']) == ('off', am.DEFAULT_MODEL)

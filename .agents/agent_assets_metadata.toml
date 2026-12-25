@@ -2237,3 +2237,17 @@ mtime_ms = 1798203871502
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/3766b011-569a-413f-a6c4-67b7918caa56/6ac08428-ff9b-4fce-acfc-6d2f970bada3"
 storage_version_token = "1798203879937400"
 content_type = "text/plain"
+
+[[outputs]]
+id = "yayY27_b8uDyBSm3Yp8q6"
+uri = "file://attached_assets/batch676a-review-section.txt"
+type = "text"
+title = "Batch #676a — Review section"
+description = "STEP 0 and V1–V5 with eight exact diffs, both new-file measurements and offline verification results."
+logical_id = "726c3b07-caf4-47cc-9a62-cb43e26c8e94"
+content_hash = "sha256:c183396a986ae6de7107cda52e2c4c720a3a7885de9b6024dedec665cdb022c1"
+size = 46762
+mtime_ms = 1798209369774
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/726c3b07-caf4-47cc-9a62-cb43e26c8e94/3afdf9b4-1e04-471f-bb4c-f9fb42f8da66"
+storage_version_token = "1798209379913700"
+content_type = "text/plain"
