@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import {
   LogOut, Clock, CheckCircle2, AlertTriangle,
   Camera, Eye, Settings, ChevronLeft, Flame,
-  User, Users, LayoutGrid
+  User, Users, LayoutGrid, RotateCcw
 } from 'lucide-react';
 import { Card } from '../components/ui/card';
 import {
@@ -18,6 +18,7 @@ import NotificationBell from '../components/NotificationBell';
 import CategoryPill from '../components/CategoryPill';
 import DefectNumber from '../components/DefectNumber';
 import { fixAddress } from '../utils/fixReport';
+import { OPEN_STATUSES, isReturned, returnedFirst } from '../utils/contractorHome';
 
 const PAGE_SIZE = 50;
 
@@ -28,6 +29,7 @@ const STATUS_COLORS = {
   waiting_verify: 'bg-orange-100 text-orange-700',
   pending_contractor_proof: 'bg-orange-100 text-orange-700',
   pending_manager_approval: 'bg-indigo-100 text-indigo-700',
+  returned_to_contractor: 'bg-rose-100 text-rose-700',
   closed: 'bg-green-100 text-green-700',
   reopened: 'bg-red-100 text-red-700',
 };
@@ -41,7 +43,6 @@ const PRIORITY_BADGE_CLS = {
   low: 'bg-slate-100 text-slate-500',
 };
 
-const OPEN_STATUSES = ['open', 'assigned', 'in_progress', 'pending_contractor_proof', 'reopened', 'waiting_verify'];
 const WAITING_FOR_ME_STATUSES = ['assigned', 'in_progress', 'pending_contractor_proof'];
 const HANDLED_STATUSES = ['closed', 'pending_manager_approval'];
 
@@ -288,6 +289,8 @@ const ContractorDashboard = ({ initialProjectId } = {}) => {
 
   const sortedOpenTasks = useMemo(() =>
     [...openTasks].sort((a, b) => {
+      const back = returnedFirst(a, b);
+      if (back) return back;
       const pa = PRIORITY_ORDER[a.priority] ?? 2;
       const pb = PRIORITY_ORDER[b.priority] ?? 2;
       if (pa !== pb) return pa - pb;
@@ -512,6 +515,13 @@ const ContractorDashboard = ({ initialProjectId } = {}) => {
                           {tStatus(task.status)}
                         </span>
                       </div>
+
+                      {isReturned(task) && (
+                        <p className="mb-1.5 flex items-center gap-1 text-xs font-medium text-red-700">
+                          <RotateCcw className="w-3.5 h-3.5 flex-shrink-0" />
+                          {t('dashboard', 'returned_note')}
+                        </p>
+                      )}
 
                       {location && (
                         <p className="text-xs text-slate-400 mb-1.5">{location}</p>

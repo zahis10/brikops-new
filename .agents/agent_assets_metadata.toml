@@ -2363,3 +2363,17 @@ mtime_ms = 1798313663826
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/f36bc1d2-e460-4f19-acc9-5192bc2b9f6c/37c9739a-c664-4fb9-a124-161c3856082b"
 storage_version_token = "1798313675222481"
 content_type = "text/plain"
+
+[[outputs]]
+id = "_4Y7h_SgqxlTNE04sdQrk"
+uri = "file://attached_assets/batch681-review-section.txt"
+type = "text"
+title = "Batch #681 — Returned defects on contractor home"
+description = "Complete STEP 0 and V1–V5, including five exact diffs, two new-file measurements, Jest and CI build results."
+logical_id = "6c783fef-abe6-4154-95d9-c7bb32d27fff"
+content_hash = "sha256:a2b04287cc1debd3b26dc3cd5481e81e058d0b3535628141eed9227f8bf64eb4"
+size = 14011
+mtime_ms = 1798320412893
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/6c783fef-abe6-4154-95d9-c7bb32d27fff/540aa42e-7c1f-40ff-827f-2c0cace37b9a"
+storage_version_token = "1798320424306104"
+content_type = "text/plain"

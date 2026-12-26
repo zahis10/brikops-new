@@ -191,6 +191,7 @@
     "time_day": "day",
     "time_days": "days",
     "photo_fix": "Photo & Fix",
+    "returned_note": "The manager returned the fix. Fix it and report again.",
     "details": "Details",
     "recently_handled": "Recently handled",
     "loading_more": "Loading more...",

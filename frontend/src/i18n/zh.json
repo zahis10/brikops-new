@@ -192,6 +192,7 @@
     "time_day": "天",
     "time_days": "天",
     "photo_fix": "拍照修复",
+    "returned_note": "经理已退回维修，请修复后重新报告。",
     "details": "详情",
     "recently_handled": "最近处理",
     "loading_more": "加载更多...",
