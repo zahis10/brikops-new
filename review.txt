@@ -40246,3 +40246,556 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#676b (25.12)
+
+STEP 0 — Before edits
+2432763 review.txt
+68962 attached_assets/Pasted--676b-the-admin-page-learns-and-and-the-app-lets-anybod_1798262124163.txt
+244c418eb02284dd928420a5b06ef45f  attached_assets/Pasted--676b-the-admin-page-learns-and-and-the-app-lets-anybod_1798262124163.txt
+LF, zero CRLF, zero CR, one final LF. No normalization needed. END OF SPEC #676b and both dashed lines present.
+3e90fdef3a370a955582b027cc94ff9b  frontend/src/components/admin/AssistantModelRow.jsx
+aaad38d0873be4f68a64eba535fe9385  frontend/src/components/admin/AssistantChosenPicker.jsx
+4acbe636d85044c1658e31ba79449b45  frontend/src/components/admin/AssistantChosenRow.jsx
+1a2f83f4018a56cad7701b9b9ba61b66  frontend/src/utils/assistantAccess.js
+fb713896041890f7dc63789c4b713a7c  frontend/src/utils/__tests__/assistantAccess.test.js
+ddf8319506392e9f400f9eaf22a3af57  frontend/src/utils/assistantSwitch.js
+fcbbe22206e5cfb4a9155eb75617af9f  frontend/src/components/assistant/useAssistantAccess.js
+c5db9250b51b3fe832746ed90e3456ac  frontend/src/components/assistant/AssistantConsent.jsx
+277e69b97a62d7828c78f1c3321cb412  frontend/src/components/assistant/AssistantSheet.jsx
+b4c694204fd3c4a27fef213ef5615bb9  frontend/src/components/assistant/AssistantHost.jsx
+d4cbc5a1f4aad7d8073d66324c0a33d1  frontend/src/services/assistantUnderstandService.js
+a7cd773a7365b9e4e88f3bd42d8996a8  frontend/src/services/assistantAccessService.js
+385513f13e73bbd18d3e4e7c42ab7e62  frontend/src/services/assistantChosenService.js
+f863c2c04f525712ee3784a01a1496f0  frontend/src/services/assistantModelService.js
+5a0f4397f78e70a1e55fe949ab4c11f3  frontend/src/components/admin/AssistantModelCheck.jsx
+856a7c86740a4affbaede863c0376fe7  frontend/src/components/admin/AssistantModeRow.jsx
+be528c5ed25a21a73f9beb9697726b54  frontend/src/components/admin/PlatformFeatureToggles.js
+55a45548dd7058810f0afcb588c767c9  frontend/src/components/ui/alert-dialog.jsx
+feb98e36c7176001de81993ea4ec1650  frontend/src/utils/roleLabels.js
+4334521f608d5265a7fb61da07af052a  backend/contractor_ops/assistant_router.py
+1a9b2e148ce27a82896afe8053d7a293  backend/contractor_ops/assistant_access.py
+70351acf84108adef8c0f2b78667e25f  backend/contractor_ops/assistant_everyone.py
+   115 frontend/src/components/admin/AssistantModelRow.jsx
+    94 frontend/src/components/admin/AssistantChosenPicker.jsx
+   127 frontend/src/components/admin/AssistantChosenRow.jsx
+    22 frontend/src/utils/assistantAccess.js
+    71 frontend/src/utils/__tests__/assistantAccess.test.js
+    29 frontend/src/utils/assistantSwitch.js
+    91 frontend/src/components/assistant/useAssistantAccess.js
+    52 frontend/src/components/assistant/AssistantConsent.jsx
+   282 frontend/src/components/assistant/AssistantSheet.jsx
+    43 frontend/src/components/assistant/AssistantHost.jsx
+    31 frontend/src/services/assistantUnderstandService.js
+    23 frontend/src/services/assistantAccessService.js
+    25 frontend/src/services/assistantChosenService.js
+    22 frontend/src/services/assistantModelService.js
+    83 frontend/src/components/admin/AssistantModelCheck.jsx
+   106 frontend/src/components/admin/AssistantModeRow.jsx
+    58 frontend/src/components/admin/PlatformFeatureToggles.js
+    97 frontend/src/components/ui/alert-dialog.jsx
+    26 frontend/src/utils/roleLabels.js
+   282 backend/contractor_ops/assistant_router.py
+   116 backend/contractor_ops/assistant_access.py
+   103 backend/contractor_ops/assistant_everyone.py
+  1898 total
+ls: cannot access 'frontend/src/components/admin/AssistantBlockedRow.jsx': No such file or directory
+ls: cannot access 'frontend/src/services/assistantBlockedService.js': No such file or directory
+ls: cannot access 'frontend/src/utils/assistantBlocked.js': No such file or directory
+ls: cannot access 'frontend/src/utils/__tests__/assistantBlocked.test.js': No such file or directory
+find frontend/src -type f | wc -l
+367
+find backend -name '*.py' | wc -l
+276
+grep -rlw 'AssistantBlockedRow' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+(no output)
+grep -c 'grid-cols-4' frontend/src/components/admin/AssistantModelRow.jsx
+0
+grep -c 'data.chosen === true &&' frontend/src/utils/assistantAccess.js
+1
+grep -c 'וההסכמה שלו נמחקת' frontend/src/components/admin/AssistantChosenRow.jsx
+1
+3e90fdef3a370a955582b027cc94ff9b  attached_assets/batch676b-before/AssistantModelRow.jsx
+aaad38d0873be4f68a64eba535fe9385  attached_assets/batch676b-before/AssistantChosenPicker.jsx
+4acbe636d85044c1658e31ba79449b45  attached_assets/batch676b-before/AssistantChosenRow.jsx
+1a2f83f4018a56cad7701b9b9ba61b66  attached_assets/batch676b-before/assistantAccess.js
+fb713896041890f7dc63789c4b713a7c  attached_assets/batch676b-before/assistantAccess.test.js
+238 attached_assets/batch676b-before/root-before.txt
+
+Five originals verified byte for byte against their persistent copies. F1–F9 verified before copying: UTF-8, LF, zero CR, one final LF, no tabs or trailing spaces.
+  105  5679 /tmp/batch676b/new/AssistantBlockedRow.jsx
+   97  6608 /tmp/batch676b/new/AssistantChosenPicker.jsx
+  128  7389 /tmp/batch676b/new/AssistantChosenRow.jsx
+  146  8822 /tmp/batch676b/new/AssistantModelRow.jsx
+   25  2555 /tmp/batch676b/new/assistantAccess.js
+   83  6574 /tmp/batch676b/new/assistantAccess.test.js
+   16  1066 /tmp/batch676b/new/assistantBlocked.js
+   26  1497 /tmp/batch676b/new/assistantBlocked.test.js
+   21  1169 /tmp/batch676b/new/assistantBlockedService.js
+  647 41359 total
+
+388416cdbf80f17a93eb0e28806470c7  /tmp/batch676b/new/AssistantBlockedRow.jsx
+df0b3b87abf694813b69fee5a1a18901  /tmp/batch676b/new/AssistantChosenPicker.jsx
+08a9a38895ae47da7a8201641ef94c4a  /tmp/batch676b/new/AssistantChosenRow.jsx
+8ed01986a4b1b4665b0a3be0db016197  /tmp/batch676b/new/AssistantModelRow.jsx
+60720321178895f33c95d13afe7b32b1  /tmp/batch676b/new/assistantAccess.js
+1926201dc1c85886ea8184ab7f81f872  /tmp/batch676b/new/assistantAccess.test.js
+d4549497a8efb7622f53b5b03fe3c734  /tmp/batch676b/new/assistantBlocked.js
+49064f3b75ee044b4e1cd17bf5925c33  /tmp/batch676b/new/assistantBlocked.test.js
+4a2b44f48116b751da8b85f5eba92a07  /tmp/batch676b/new/assistantBlockedService.js
+
+V1 — Code
+diff -u attached_assets/batch676b-before/AssistantModelRow.jsx frontend/src/components/admin/AssistantModelRow.jsx
+--- attached_assets/batch676b-before/AssistantModelRow.jsx	2026-12-23 11:06:07.226441555 +0000
++++ frontend/src/components/admin/AssistantModelRow.jsx	2026-12-26 05:20:32.297529812 +0000
+@@ -1,19 +1,26 @@
+ // The AI model behind the assistant, inside the admin card "הגדרות פלטפורמה": its own switch (off / only the super admins / the super admins and the
+-// managers they chose — each of them after he agreed, AssistantConsent.jsx), which model is used,
++// managers they chose / everybody who sees Viola — each of them after he agreed, AssistantConsent.jsx), which model is used,
+ // and whether the server has a key for it. Viola's own switch is the row above this one; with the model off she works with her fixed rules alone.
+-// "כולם" is not offered: the server refuses it. Without a key on the server the model cannot be turned on.
++// "כולם" (#676b) is turned on after one question, because it opens a model that costs money to many people at once; while it is on, the row
++// "מי שחסמתי" comes under this one (AssistantBlockedRow.jsx). What bounds the cost: the cap of the month, below. Without a key on the server the model cannot be turned on.
+ // Under the line about the key: the connection test, the calls of the month and the cap (AssistantModelCheck.jsx).
+ // The row loads and saves by itself (services/assistantModelService.js).
+ import React, { useEffect, useState } from 'react';
+ import { AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react';
+ import { toast } from 'sonner';
+ import { assistantModelService } from '../../services/assistantModelService';
++import AssistantBlockedRow from './AssistantBlockedRow';
+ import AssistantModelCheck from './AssistantModelCheck';
++import {
++  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
++  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
++} from '../ui/alert-dialog';
+ 
+ const MODES = [
+   { mode: 'off', label: 'כבוי', status: 'כבוי — ויולה עובדת רק עם הכללים הקבועים שלה', saved: 'המודל כבוי' },
+   { mode: 'admin', label: 'רק אני', status: 'רק אני — המודל פועל רק אצל מנהלי המערכת', saved: 'המודל פועל רק אצל מנהלי המערכת' },
+   { mode: 'chosen', label: 'נבחרים', status: 'נבחרים — המודל עונה לך ולמנהלים שבחרת, אחרי שהסכימו', saved: 'המודל עונה לך ולמנהלים שבחרת, אחרי שהסכימו' },
++  { mode: 'all', label: 'כולם', status: 'כולם — המודל עונה לכל מי שרואה את ויולה, אחרי שהסכים. חוץ ממי שחסמת', saved: 'המודל עונה לכל מי שרואה את ויולה, אחרי שהסכים' },
+ ];
+ const NAMES = {
+   'claude-haiku-5-5': 'Haiku 5.5 — הכי מהיר וזול',
+@@ -29,6 +36,7 @@
+   const [loading, setLoading] = useState(true);
+   const [error, setError] = useState('');
+   const [saving, setSaving] = useState(false);
++  const [confirmAll, setConfirmAll] = useState(false);
+ 
+   useEffect(() => {
+     let alive = true;
+@@ -42,6 +50,7 @@
+   const current = MODES.find((o) => o.mode === config?.mode) || MODES[0];
+   const hasKey = !!config?.key_configured;
+   const models = Array.isArray(config?.models) ? config.models : [];
++  const cap = Number.isInteger(config?.usage?.cap_usd) ? config.usage.cap_usd : null;
+ 
+   const save = async (change, saved) => {
+     setSaving(true);
+@@ -56,6 +65,12 @@
+     } finally { setSaving(false); }
+   };
+ 
++  const choose = (option) => {
++    if (saving || option.mode === current.mode) return;
++    if (option.mode === 'all') { setConfirmAll(true); return; }
++    save({ mode: option.mode }, option.saved);
++  };
++
+   return (
+     <div className="mt-4 pt-4 border-t border-slate-100">
+       <div className="text-sm font-medium text-slate-800">המודל של ויולה (AI)</div>
+@@ -64,7 +79,7 @@
+       ) : (
+         <>
+           <div className="text-xs text-slate-500 mt-0.5">{current.status}</div>
+-          <div role="radiogroup" aria-label="מי משתמש במודל" className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
++          <div role="radiogroup" aria-label="מי משתמש במודל" className="mt-3 grid grid-cols-4 gap-1 rounded-xl bg-slate-100 p-1">
+             {MODES.map((option) => {
+               const on = option.mode === current.mode;
+               return (
+@@ -74,7 +89,7 @@
+                   role="radio"
+                   aria-checked={on}
+                   disabled={saving || (option.mode !== 'off' && !hasKey)}
+-                  onClick={() => { if (!on) save({ mode: option.mode }, option.saved); }}
++                  onClick={() => choose(option)}
+                   className={`min-h-[44px] rounded-lg text-sm transition-colors touch-manipulation disabled:opacity-60 ${
+                     on ? 'bg-white text-slate-900 font-bold shadow-sm' : 'text-slate-600 font-medium hover:text-slate-900'
+                   }`}
+@@ -106,10 +121,26 @@
+             onSave={save}
+             onUsage={(usage) => setConfig((c) => ({ ...c, usage }))}
+           />
+-          <div className="text-xs text-slate-400 mt-2">"כולם" ייפתח בצעד נפרד, עם תקרת עלות לכל ארגון.</div>
+-          {config?.updated_at && <div className="text-xs text-slate-400 mt-1">עודכן {new Date(config.updated_at).toLocaleString('he-IL')}</div>}
++          {config?.updated_at && <div className="text-xs text-slate-400 mt-2">עודכן {new Date(config.updated_at).toLocaleString('he-IL')}</div>}
++          {current.mode === 'all' && <AssistantBlockedRow />}
+         </>
+       )}
++      <AlertDialog open={confirmAll} onOpenChange={setConfirmAll}>
++        <AlertDialogContent dir="rtl" className="w-[calc(100%-2rem)] rounded-xl">
++          <AlertDialogHeader className="text-right sm:text-right">
++            <AlertDialogTitle>לפתוח את ה-AI לכל מי שרואה את ויולה?</AlertDialogTitle>
++            <AlertDialogDescription>
++              המודל יענה לכל משתמש שרואה את ויולה, אחרי שיאשר פעם אחת. {cap ? `התקרה החודשית נשארת בתוקף: $${cap} לחודש. ` : ''}אפשר לחסום משתמשים ברשימה שתופיע מתחת, ולחזור ל"נבחרים" בכל רגע.
++            </AlertDialogDescription>
++          </AlertDialogHeader>
++          <AlertDialogFooter className="gap-2 sm:gap-2 sm:space-x-0">
++            <AlertDialogCancel className="min-h-[44px] mt-0">ביטול</AlertDialogCancel>
++            <AlertDialogAction className="min-h-[44px] bg-amber-500 text-white hover:bg-amber-600" onClick={() => { const all = MODES.find((o) => o.mode === 'all'); save({ mode: all.mode }, all.saved); }}>
++              כן, לכולם
++            </AlertDialogAction>
++          </AlertDialogFooter>
++        </AlertDialogContent>
++      </AlertDialog>
+     </div>
+   );
+ }
+
+diff -u attached_assets/batch676b-before/AssistantChosenPicker.jsx frontend/src/components/admin/AssistantChosenPicker.jsx
+--- attached_assets/batch676b-before/AssistantChosenPicker.jsx	2026-12-20 14:14:22.843357031 +0000
++++ frontend/src/components/admin/AssistantChosenPicker.jsx	2026-12-26 05:20:32.297768293 +0000
+@@ -2,6 +2,7 @@
+ // name or phone. A tap on a user adds him to the chosen — the row does the saving — and a user who is already there is marked "ברשימה".
+ // Choosing sends nothing to the user. The list is asked from the server each time the window opens and as the search is typed.
+ // The window opens without a focus of its own: on a phone the keyboard stays down until the search field is touched.
++// #676b: the same list serves the row "מי שחסמתי" (AssistantBlockedRow.jsx), which gives its own `words`; without them the words are the ones of the chosen.
+ import React, { useEffect, useState } from 'react';
+ import * as DialogPrimitive from '@radix-ui/react-dialog';
+ import { Check, Loader2, Search, X } from 'lucide-react';
+@@ -10,7 +11,9 @@
+ 
+ const about = (p) => [p.role ? getRoleLabel(p.role) : '', p.project ? (p.more_projects > 0 ? `${p.project} ועוד ${p.more_projects}` : p.project) : ''].filter(Boolean).join(' · ');
+ 
+-export default function AssistantChosenPicker({ open, onClose, chosenIds, full, saving, onPick }) {
++const WORDS = { title: 'בחירת מנהל', hint: 'לוחצים על שם כדי להוסיף אותו לרשימה. שום הודעה לא נשלחת אליו.', pick: 'הוספה', picked: 'ברשימה', full: 'הרשימה מלאה. כדי להוסיף צריך קודם להסיר מישהו.' };
++
++export default function AssistantChosenPicker({ open, onClose, chosenIds, full, saving, onPick, words = WORDS }) {
+   const [q, setQ] = useState('');
+   const [data, setData] = useState(null);
+   const [error, setError] = useState('');
+@@ -35,8 +38,8 @@
+         <DialogPrimitive.Content dir="rtl" onOpenAutoFocus={(e) => e.preventDefault()} className="fixed inset-x-4 top-[8vh] z-50 mx-auto flex max-h-[84vh] max-w-md flex-col overflow-hidden rounded-xl bg-white shadow-xl focus:outline-none">
+           <div className="flex items-start gap-2 border-b border-slate-200 py-2 pl-1 pr-4">
+             <div className="min-w-0 flex-1 py-1.5">
+-              <DialogPrimitive.Title className="text-base font-bold text-slate-900">בחירת מנהל</DialogPrimitive.Title>
+-              <DialogPrimitive.Description className="mt-0.5 text-xs text-slate-500">לוחצים על שם כדי להוסיף אותו לרשימה. שום הודעה לא נשלחת אליו.</DialogPrimitive.Description>
++              <DialogPrimitive.Title className="text-base font-bold text-slate-900">{words.title}</DialogPrimitive.Title>
++              <DialogPrimitive.Description className="mt-0.5 text-xs text-slate-500">{words.hint}</DialogPrimitive.Description>
+             </div>
+             <DialogPrimitive.Close aria-label="סגירה" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100">
+               <X className="h-5 w-5" aria-hidden="true" />
+@@ -74,9 +77,9 @@
+                             {about(p) && <span className="mt-px block text-xs text-slate-500">{about(p)}</span>}
+                           </span>
+                           {inList ? (
+-                            <span className="flex items-center gap-1 whitespace-nowrap text-xs text-emerald-700"><Check className="h-3.5 w-3.5" aria-hidden="true" />ברשימה</span>
++                            <span className="flex items-center gap-1 whitespace-nowrap text-xs text-emerald-700"><Check className="h-3.5 w-3.5" aria-hidden="true" />{words.picked}</span>
+                           ) : (
+-                            <span className={`whitespace-nowrap rounded-full border border-slate-300 px-3 py-1 text-xs font-medium text-slate-800 ${full ? 'opacity-50' : ''}`}>הוספה</span>
++                            <span className={`whitespace-nowrap rounded-full border border-slate-300 px-3 py-1 text-xs font-medium text-slate-800 ${full ? 'opacity-50' : ''}`}>{words.pick}</span>
+                           )}
+                         </button>
+                       </li>
+@@ -85,7 +88,7 @@
+                 </ul>
+               )}
+             {data?.more === true && <div className="mt-2 text-xs text-slate-400">מוצגים {people.length} הראשונים. כדי למצוא משתמש אחר, חפש לפי שם.</div>}
+-            {full && <div className="mt-2 text-xs text-slate-400">הרשימה מלאה. כדי להוסיף צריך קודם להסיר מישהו.</div>}
++            {full && <div className="mt-2 text-xs text-slate-400">{words.full}</div>}
+           </div>
+         </DialogPrimitive.Content>
+       </DialogPrimitive.Portal>
+
+diff -u attached_assets/batch676b-before/AssistantChosenRow.jsx frontend/src/components/admin/AssistantChosenRow.jsx
+--- attached_assets/batch676b-before/AssistantChosenRow.jsx	2026-12-20 14:14:22.843357031 +0000
++++ frontend/src/components/admin/AssistantChosenRow.jsx	2026-12-26 05:20:32.297908398 +0000
+@@ -1,5 +1,6 @@
+ // The managers the super admin chose for the assistant, inside the admin card "הגדרות פלטפורמה", between her two switches: they are the "נבחרים" of both.
+-// A manager is chosen from the list of the app's users (AssistantChosenPicker.jsx, #664) and taken off with the X, after one question, because his consent goes with him.
++// A manager is chosen from the list of the app's users (AssistantChosenPicker.jsx, #664) and taken off with the X, after one question. The consent he gave
++// stays his own (#676a): when he is chosen again, or the model is opened to everybody, he is not asked a second time.
+ // Next to each: whether he already agreed to what is sent to the AI model. The row loads and saves by itself (services/assistantChosenService.js).
+ import React, { useEffect, useState } from 'react';
+ import { Loader2, UserPlus, X } from 'lucide-react';
+@@ -111,7 +112,7 @@
+           <AlertDialogHeader className="text-right sm:text-right">
+             <AlertDialogTitle>להסיר את {leaving ? nameOf(leaving) : ''} מהרשימה?</AlertDialogTitle>
+             <AlertDialogDescription>
+-              הוא לא יהיה עוד אחד מה"נבחרים", וההסכמה שלו נמחקת. אפשר להוסיף אותו שוב בכל רגע.
++              הוא לא יהיה עוד אחד מה"נבחרים". ההסכמה שנתן נשמרת, ואפשר להוסיף אותו שוב בכל רגע.
+             </AlertDialogDescription>
+           </AlertDialogHeader>
+           <AlertDialogFooter className="gap-2 sm:gap-2 sm:space-x-0">
+
+diff -u attached_assets/batch676b-before/assistantAccess.js frontend/src/utils/assistantAccess.js
+--- attached_assets/batch676b-before/assistantAccess.js	2026-12-20 12:29:17.496653337 +0000
++++ frontend/src/utils/assistantAccess.js	2026-12-26 05:20:32.298139372 +0000
+@@ -2,10 +2,13 @@
+ // The answer is { chosen, model, consent }: is he one of the managers the super admin chose for her (the row "המנהלים שבחרתי" of the admin page); is the
+ // AI model open to him; did he agree to what is sent to it (components/assistant/AssistantConsent.jsx). Anything that is not exactly `true` is "no": a broken
+ // answer never opens anything. The server decides by itself every time — these functions only choose what the app shows and which address it asks.
++// #676b: the model and the consent are the user's own, chosen or not. Since the model's switch may stand on "כולם" (#676a) the server opens the model to
++// people who are not on the list — and closes it for the ones the super admin blocked: for them `model` is simply not true. `chosen` still decides who
++// SEES her while her own switch stands on "נבחרים" (utils/assistantSwitch.js).
+ export const CONSENT_VERSION = 1;   // the text of AssistantConsent.jsx; the server holds the same number, and refuses a consent to any other
+ 
+ export const cleanAccess = (data) => (data && typeof data === 'object' && !Array.isArray(data)
+-  ? { chosen: data.chosen === true, model: data.chosen === true && data.model === true, consent: data.chosen === true && data.consent === true }
++  ? { chosen: data.chosen === true, model: data.model === true, consent: data.consent === true }
+   : null);
+ 
+ // Whose access is asked about at all: a signed-in user who is not a super admin — they see her by the switch alone, and ask the model through their own
+@@ -15,8 +18,8 @@
+ // The consent text comes before her window: the model is open to him, he did not agree yet, and he did not say "לא עכשיו" since the app was opened.
+ export const needsConsent = (access, later) => !!access && access.model === true && access.consent !== true && !later;
+ 
+-// A sentence of a chosen manager goes to the model only when the model is open to him and he agreed.
++// A sentence of a regular user — a chosen manager, or on "כולם" anybody — goes to the model only when the model is open to him and he agreed.
+ export const mayAskAsChosen = (access) => !!access && access.model === true && access.consent === true;
+ 
+-// The model's address: the super admins' own, as it always was — or the one of the chosen managers.
++// The model's address: the super admins' own, as it always was — or the one of the regular users (`chosen` = this user may ask there: mayAskAsChosen).
+ export const understandPath = (chosen) => (chosen === true ? '/assistant/understand' : '/admin/assistant/understand');
+
+diff -u attached_assets/batch676b-before/assistantAccess.test.js frontend/src/utils/__tests__/assistantAccess.test.js
+--- attached_assets/batch676b-before/assistantAccess.test.js	2026-12-20 12:29:17.496653337 +0000
++++ frontend/src/utils/__tests__/assistantAccess.test.js	2026-12-26 05:20:32.298258737 +0000
+@@ -1,5 +1,5 @@
+ // The managers the super admin chose for the assistant: what the app does with the server's answer about its own user (utils/assistantAccess.js),
+-// and who sees her on each value of her switch (utils/assistantSwitch.js).
++// and who sees her on each value of her switch (utils/assistantSwitch.js). #676b: the model may be open to somebody who is not chosen.
+ import { CONSENT_VERSION, cleanAccess, asksAccess, needsConsent, mayAskAsChosen, understandPath } from '../assistantAccess';
+ import { cleanMode, canSee } from '../assistantSwitch';
+ 
+@@ -9,6 +9,9 @@
+ const CHOSEN = { chosen: true, model: false, consent: false };
+ const OFFERED = { chosen: true, model: true, consent: false };
+ const AGREED = { chosen: true, model: true, consent: true };
++const OPEN = { chosen: false, model: true, consent: false };          // the model's switch on "כולם": open to him, and he did not agree yet
++const OPEN_AGREED = { chosen: false, model: true, consent: true };
++const BLOCKED = { chosen: false, model: false, consent: true };       // he agreed, and then the super admin blocked him
+ 
+ describe('the answer of the server about this user', () => {
+   test('only exactly true opens something', () => {
+@@ -17,11 +20,15 @@
+     expect(cleanAccess({ chosen: true })).toEqual(CHOSEN);
+     expect(cleanAccess({})).toEqual(NO);
+     expect(cleanAccess({ chosen: 'true', model: 1, consent: 'yes' })).toEqual(NO);
+-    expect(cleanAccess({ chosen: 1, model: true, consent: true })).toEqual(NO);
++    expect(cleanAccess({ chosen: 1, model: 'true', consent: 1 })).toEqual(NO);
+   });
+-  test('the model and the consent mean nothing for somebody who is not chosen', () => {
+-    expect(cleanAccess({ chosen: false, model: true, consent: true })).toEqual(NO);
+-    expect(cleanAccess({ model: true, consent: true })).toEqual(NO);
++  test('the model and the consent are his own, chosen or not', () => {
++    expect(cleanAccess({ chosen: false, model: true, consent: true })).toEqual(OPEN_AGREED);
++    expect(cleanAccess({ model: true, consent: true })).toEqual(OPEN_AGREED);
++    expect(cleanAccess({ chosen: 1, model: true, consent: true })).toEqual(OPEN_AGREED);
++    expect(cleanAccess({ chosen: false, model: true })).toEqual(OPEN);
++    expect(cleanAccess({ chosen: false, model: false, consent: true, consent_version: 1 })).toEqual(BLOCKED);
++    expect(cleanAccess({ chosen: true, model: false, consent: true })).toEqual({ chosen: true, model: false, consent: true });
+   });
+   test('an answer that is not an object is no answer', () => {
+     [undefined, null, '', 'chosen', 0, 1, true, [], [{ chosen: true }]].forEach((bad) => expect(cleanAccess(bad)).toBeNull());
+@@ -43,10 +50,12 @@
+     expect([canSee('chosen', manager, AGREED), canSee('chosen', manager, OFFERED), canSee('chosen', manager, CHOSEN)]).toEqual([true, true, true]);
+     expect([canSee('chosen', manager), canSee('chosen', manager, null), canSee('chosen', manager, NO), canSee('chosen', manager, {}), canSee('chosen', manager, { chosen: 'true' })]).toEqual(Array(5).fill(false));
+     expect([canSee('chosen', null, AGREED), canSee('chosen', undefined, AGREED)]).toEqual([false, false]);
++    expect([canSee('chosen', manager, OPEN), canSee('chosen', manager, OPEN_AGREED), canSee('chosen', manager, BLOCKED)]).toEqual([false, false, false]);   // an open model does not show her: her own switch does
+   });
+   test('being chosen changes nothing on the other values', () => {
+     expect([canSee('off', manager, AGREED), canSee('admin', manager, AGREED), canSee('weird', manager, AGREED)]).toEqual([false, false, false]);
+     expect([canSee('all', manager, NO), canSee('all', manager), canSee('admin', admin, NO), canSee('off', admin, AGREED)]).toEqual([true, true, true, false]);
++    expect([canSee('all', manager, OPEN), canSee('all', manager, BLOCKED)]).toEqual([true, true]);   // a blocked user keeps her, without the model
+   });
+ });
+ 
+@@ -59,9 +68,12 @@
+   test('the consent text comes first only when the model is open to him and he did not agree', () => {
+     expect([needsConsent(OFFERED, false), needsConsent(OFFERED), needsConsent(OFFERED, true)]).toEqual([true, true, false]);
+     expect([needsConsent(AGREED, false), needsConsent(CHOSEN, false), needsConsent(NO, false), needsConsent(null, false), needsConsent(undefined)]).toEqual(Array(5).fill(false));
++    expect([needsConsent(OPEN, false), needsConsent(OPEN), needsConsent(OPEN, true)]).toEqual([true, true, false]);     // on "כולם": the same text, for somebody who is not chosen
++    expect([needsConsent(OPEN_AGREED, false), needsConsent(BLOCKED, false)]).toEqual([false, false]);
+   });
+   test('a sentence goes to the model only for somebody the model is open to, who agreed', () => {
+     expect(mayAskAsChosen(AGREED)).toBe(true);
++    expect([mayAskAsChosen(OPEN_AGREED), mayAskAsChosen(OPEN), mayAskAsChosen(BLOCKED)]).toEqual([true, false, false]);
+     expect([OFFERED, CHOSEN, NO, null, undefined, {}, { model: true, consent: 'true' }, { model: 1, consent: true }].map(mayAskAsChosen)).toEqual(Array(8).fill(false));
+   });
+   test('the two addresses of the model', () => {
+
+105 frontend/src/components/admin/AssistantBlockedRow.jsx
+5679 frontend/src/components/admin/AssistantBlockedRow.jsx
+388416cdbf80f17a93eb0e28806470c7  frontend/src/components/admin/AssistantBlockedRow.jsx
+
+21 frontend/src/services/assistantBlockedService.js
+1169 frontend/src/services/assistantBlockedService.js
+4a2b44f48116b751da8b85f5eba92a07  frontend/src/services/assistantBlockedService.js
+
+16 frontend/src/utils/assistantBlocked.js
+1066 frontend/src/utils/assistantBlocked.js
+d4549497a8efb7622f53b5b03fe3c734  frontend/src/utils/assistantBlocked.js
+
+26 frontend/src/utils/__tests__/assistantBlocked.test.js
+1497 frontend/src/utils/__tests__/assistantBlocked.test.js
+49064f3b75ee044b4e1cd17bf5925c33  frontend/src/utils/__tests__/assistantBlocked.test.js
+
+V2 — Lines added/removed
+AssistantBlockedRow.jsx new (105 lines)
+assistantBlockedService.js new (21 lines)
+assistantBlocked.js new (16 lines)
+assistantBlocked.test.js new (26 lines)
+AssistantModelRow.jsx +37/-6 (115 -> 146 lines)
+AssistantChosenPicker.jsx +9/-6 (94 -> 97 lines)
+AssistantChosenRow.jsx +3/-2 (127 -> 128 lines)
+assistantAccess.js +6/-3 (22 -> 25 lines)
+assistantAccess.test.js +17/-5 (71 -> 83 lines)
+
+V3 — Checks
+T1 — md5sum
+388416cdbf80f17a93eb0e28806470c7  frontend/src/components/admin/AssistantBlockedRow.jsx
+4a2b44f48116b751da8b85f5eba92a07  frontend/src/services/assistantBlockedService.js
+d4549497a8efb7622f53b5b03fe3c734  frontend/src/utils/assistantBlocked.js
+49064f3b75ee044b4e1cd17bf5925c33  frontend/src/utils/__tests__/assistantBlocked.test.js
+8ed01986a4b1b4665b0a3be0db016197  frontend/src/components/admin/AssistantModelRow.jsx
+df0b3b87abf694813b69fee5a1a18901  frontend/src/components/admin/AssistantChosenPicker.jsx
+08a9a38895ae47da7a8201641ef94c4a  frontend/src/components/admin/AssistantChosenRow.jsx
+60720321178895f33c95d13afe7b32b1  frontend/src/utils/assistantAccess.js
+1926201dc1c85886ea8184ab7f81f872  frontend/src/utils/__tests__/assistantAccess.test.js
+ddf8319506392e9f400f9eaf22a3af57  frontend/src/utils/assistantSwitch.js
+fcbbe22206e5cfb4a9155eb75617af9f  frontend/src/components/assistant/useAssistantAccess.js
+c5db9250b51b3fe832746ed90e3456ac  frontend/src/components/assistant/AssistantConsent.jsx
+277e69b97a62d7828c78f1c3321cb412  frontend/src/components/assistant/AssistantSheet.jsx
+b4c694204fd3c4a27fef213ef5615bb9  frontend/src/components/assistant/AssistantHost.jsx
+d4cbc5a1f4aad7d8073d66324c0a33d1  frontend/src/services/assistantUnderstandService.js
+a7cd773a7365b9e4e88f3bd42d8996a8  frontend/src/services/assistantAccessService.js
+385513f13e73bbd18d3e4e7c42ab7e62  frontend/src/services/assistantChosenService.js
+f863c2c04f525712ee3784a01a1496f0  frontend/src/services/assistantModelService.js
+5a0f4397f78e70a1e55fe949ab4c11f3  frontend/src/components/admin/AssistantModelCheck.jsx
+856a7c86740a4affbaede863c0376fe7  frontend/src/components/admin/AssistantModeRow.jsx
+be528c5ed25a21a73f9beb9697726b54  frontend/src/components/admin/PlatformFeatureToggles.js
+55a45548dd7058810f0afcb588c767c9  frontend/src/components/ui/alert-dialog.jsx
+feb98e36c7176001de81993ea4ec1650  frontend/src/utils/roleLabels.js
+4334521f608d5265a7fb61da07af052a  backend/contractor_ops/assistant_router.py
+1a9b2e148ce27a82896afe8053d7a293  backend/contractor_ops/assistant_access.py
+70351acf84108adef8c0f2b78667e25f  backend/contractor_ops/assistant_everyone.py
+
+T2 — wc -l and wc -c
+  105 frontend/src/components/admin/AssistantBlockedRow.jsx
+   21 frontend/src/services/assistantBlockedService.js
+   16 frontend/src/utils/assistantBlocked.js
+   26 frontend/src/utils/__tests__/assistantBlocked.test.js
+  146 frontend/src/components/admin/AssistantModelRow.jsx
+   97 frontend/src/components/admin/AssistantChosenPicker.jsx
+  128 frontend/src/components/admin/AssistantChosenRow.jsx
+   25 frontend/src/utils/assistantAccess.js
+   83 frontend/src/utils/__tests__/assistantAccess.test.js
+  647 total
+ 5679 frontend/src/components/admin/AssistantBlockedRow.jsx
+ 1169 frontend/src/services/assistantBlockedService.js
+ 1066 frontend/src/utils/assistantBlocked.js
+ 1497 frontend/src/utils/__tests__/assistantBlocked.test.js
+ 8822 frontend/src/components/admin/AssistantModelRow.jsx
+ 6608 frontend/src/components/admin/AssistantChosenPicker.jsx
+ 7389 frontend/src/components/admin/AssistantChosenRow.jsx
+ 2555 frontend/src/utils/assistantAccess.js
+ 6574 frontend/src/utils/__tests__/assistantAccess.test.js
+41359 total
+
+T3
+grep -rlw 'AssistantBlockedRow' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+frontend/src/components/admin/AssistantBlockedRow.jsx
+frontend/src/components/admin/AssistantChosenPicker.jsx
+frontend/src/components/admin/AssistantModelRow.jsx
+frontend/src/utils/assistantBlocked.js
+
+grep -c 'grid-cols-4' frontend/src/components/admin/AssistantModelRow.jsx
+1
+
+grep -c 'ייפתח בצעד נפרד' frontend/src/components/admin/AssistantModelRow.jsx
+0
+
+grep -c 'data.chosen === true &&' frontend/src/utils/assistantAccess.js
+0
+
+grep -c 'ההסכמה שנתן נשמרת' frontend/src/components/admin/AssistantChosenRow.jsx
+1
+
+grep -c 'words\.' frontend/src/components/admin/AssistantChosenPicker.jsx
+5
+
+grep -c 'admin/assistant/blocked' frontend/src/services/assistantBlockedService.js
+4
+
+grep -cE 'localStorage|sessionStorage|console\.' frontend/src/components/admin/AssistantBlockedRow.jsx frontend/src/utils/assistantBlocked.js frontend/src/services/assistantBlockedService.js | LC_ALL=C sort
+frontend/src/components/admin/AssistantBlockedRow.jsx:0
+frontend/src/services/assistantBlockedService.js:0
+frontend/src/utils/assistantBlocked.js:0
+
+
+T4
+cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistant
+Test Suites: 17 passed, 17 total
+Tests:       872 passed, 872 total
+
+T5
+cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch676b/verified-build npm run build
+
+> frontend@0.1.0 build
+> craco build
+
+Creating an optimized production build...
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Compiled successfully.
+
+
+find /tmp/batch676b/verified-build -type f | wc -l
+350
+ls /tmp/batch676b/verified-build/static/js/ | grep '^main.*js$'
+main.aaf1bb2c.js
+ls /tmp/batch676b/verified-build/static/css/
+main.efca9630.css
+Browser: not run — local harness
+
+T6: nothing was called
+
+T7 — Files created or edited
+frontend/src/components/admin/AssistantBlockedRow.jsx
+frontend/src/services/assistantBlockedService.js
+frontend/src/utils/assistantBlocked.js
+frontend/src/utils/__tests__/assistantBlocked.test.js
+frontend/src/components/admin/AssistantModelRow.jsx
+frontend/src/components/admin/AssistantChosenPicker.jsx
+frontend/src/components/admin/AssistantChosenRow.jsx
+frontend/src/utils/assistantAccess.js
+frontend/src/utils/__tests__/assistantAccess.test.js
+attached_assets/batch676b-review-section.txt
+attached_assets/batch676b-before/AssistantChosenPicker.jsx
+attached_assets/batch676b-before/AssistantChosenRow.jsx
+attached_assets/batch676b-before/AssistantModelRow.jsx
+attached_assets/batch676b-before/assistantAccess.js
+attached_assets/batch676b-before/assistantAccess.test.js
+attached_assets/batch676b-before/root-before.txt
+/tmp/batch676b/ (scratch: staged blocks, diffs, check outputs and verified build)
+No installs or updates. No changes under frontend/ios, frontend/android or backend. No Git, deploy, server startup, login attempts, provider calls, key or stored settings access.
+find frontend/src -type f | wc -l
+371
+find backend -name '*.py' | wc -l
+276
+ls -A1 | diff attached_assets/batch676b-before/root-before.txt -
+(no output; exit 0)
+review.txt untouched: 2432763 bytes, SHA-256 unchanged.
+T8 — Admin and regular-user checks reserved for Zahi after staging deployment.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
