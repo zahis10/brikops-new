@@ -40799,3 +40799,241 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#677 (26.12)
+
+STEP 0 — Before edits
+35767 attached_assets/Pasted--677-one-safety-list-a-regular-defect-that-is-marked-sh_1798273676821.txt
+f704b85f8fd67cc91dd798456a46f3b8  attached_assets/Pasted--677-one-safety-list-a-regular-defect-that-is-marked-sh_1798273676821.txt
+2469283 review.txt
+34d86d25a967edbb915ea42a8e723c67  frontend/src/pages/SafetyHomePage.js
+d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+add6fc3077d3060eb469627d610ad699  frontend/src/components/DefectNumber.jsx
+2d54b45bc749b92e4a2d84a7112f17c7  frontend/src/utils/defectNumber.js
+afe71078256d1422c4c32828f741d371  frontend/src/components/ui/badge.jsx
+6ece33a5563828e3998ea9cac9e8b0ec  frontend/src/i18n/index.js
+cb47f03e47f2f3db79ae650b65c9ed12  frontend/src/pages/TaskDetailPage.js
+55071e7d75846648a40f3ebed27bbc60  frontend/src/pages/ProjectTasksPage.js
+adf30211c2c20bd874c0b7ca03c57035  frontend/src/components/safety/SafetyFilterSheet.js
+dc504a1438f08d4e4eb1ce5064efd21e  backend/contractor_ops/tasks_router.py
+2693e4276e3823b8142ab7a32bc5f846  backend/contractor_ops/safety/score_exports.py
+  2814 frontend/src/pages/SafetyHomePage.js
+  2647 frontend/src/services/api.js
+    15 frontend/src/components/DefectNumber.jsx
+    16 frontend/src/utils/defectNumber.js
+    34 frontend/src/components/ui/badge.jsx
+    68 frontend/src/i18n/index.js
+  2099 frontend/src/pages/TaskDetailPage.js
+   618 frontend/src/pages/ProjectTasksPage.js
+   388 frontend/src/components/safety/SafetyFilterSheet.js
+  1572 backend/contractor_ops/tasks_router.py
+   739 backend/contractor_ops/safety/score_exports.py
+ 11010 total
+LF, zero CR, final LF present. Both dashed lines and END OF SPEC #677 verified. No normalization.
+ls: cannot access 'frontend/src/components/safety/SafetyFlaggedDefects.jsx': No such file or directory
+ls: cannot access 'frontend/src/utils/safetyFlagged.js': No such file or directory
+ls: cannot access 'frontend/src/utils/__tests__/safetyFlagged.test.js': No such file or directory
+find frontend/src -type f | wc -l
+371
+find backend -name '*.py' | wc -l
+276
+grep -rlw 'SafetyFlaggedDefects' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+(no output)
+grep -c 'ליקויים ({docs.total})' frontend/src/pages/SafetyHomePage.js
+1
+grep -c '<DocumentsList' frontend/src/pages/SafetyHomePage.js
+1
+grep -c 'hasActiveFilter' frontend/src/pages/SafetyHomePage.js
+10
+34d86d25a967edbb915ea42a8e723c67  attached_assets/batch677-before/SafetyHomePage.js
+238 attached_assets/batch677-before/root-before.txt
+Verified before copying:
+    76   4393 /tmp/batch677/new/SafetyFlaggedDefects.jsx
+    44   3654 /tmp/batch677/new/safetyFlagged.js
+    77   4856 /tmp/batch677/new/safetyFlagged.test.js
+  2817 120954 /tmp/batch677/new/SafetyHomePage.js
+  3014 133857 total
+31c237fb02552ddbf1358fe17e91f9bc  /tmp/batch677/new/SafetyFlaggedDefects.jsx
+75987579e4df553e3abf9a587b67b84b  /tmp/batch677/new/safetyFlagged.js
+55f406963882f5a0a8b77c4d71db1ae4  /tmp/batch677/new/safetyFlagged.test.js
+4a5b861891184bde3d2c66df4da8db9f  /tmp/batch677/new/SafetyHomePage.js
+
+V1 — Code
+diff -u attached_assets/batch677-before/SafetyHomePage.js frontend/src/pages/SafetyHomePage.js
+--- attached_assets/batch677-before/SafetyHomePage.js	2026-07-19 10:30:44.368835560 +0000
++++ frontend/src/pages/SafetyHomePage.js	2026-12-26 08:46:59.253798080 +0000
+@@ -19,6 +19,7 @@
+ import { Button } from '../components/ui/button';
+ import { Switch } from '../components/ui/switch';
+ import { safetyService, projectService, projectCompanyService, userService } from '../services/api';
++import SafetyFlaggedDefects, { useSafetyFlagged } from '../components/safety/SafetyFlaggedDefects';
+ import { downloadBlob, shareText } from '../utils/fileDownload';
+ import SafetyScoreGauge from '../components/safety/SafetyScoreGauge';
+ import SafetyKpiCard from '../components/safety/SafetyKpiCard';
+@@ -152,6 +153,7 @@
+   // Batch safety-p3b — equipment (ציוד). Page owns ONLY the summary (tab
+   // counter + category counters); item lists are fetched inside the tab.
+   const [equipSummary, setEquipSummary] = useState({ items: [], total: 0 });
++  const flagged = useSafetyFlagged(projectId);   // #677: the regular defects that are marked "בטיחות" — shown in the tab "ליקויים", above the safety area's own
+ 
+   // Skip the filter useEffect's initial run — main useEffect's Promise.all
+   // already fetched documents. The ref flips to false after the first real run.
+@@ -706,7 +708,7 @@
+                 value="documents"
+                 className="rounded-none data-[state=active]:bg-white data-[state=active]:shadow-none border-b-2 border-transparent data-[state=active]:border-blue-500 px-5 py-3"
+               >
+-                ליקויים ({docs.total})
++                ליקויים ({docs.total + (hasActiveFilter ? 0 : flagged.total)})
+               </TabsTrigger>
+               <TabsTrigger
+                 value="observations"
+@@ -759,7 +761,8 @@
+             </div>
+ 
+             <TabsContent value="documents" className="p-0 m-0">
+-              <DocumentsList
++              {!hasActiveFilter && <SafetyFlaggedDefects projectId={projectId} flagged={flagged} />}
++              {(docItems.length > 0 || hasActiveFilter || flagged.total === 0) && <DocumentsList
+                 items={docItems}
+                 selectedIds={selectedIds}
+                 onToggle={toggleOne}
+@@ -770,7 +773,7 @@
+                 isWriter={isWriter}
+                 onEdit={(d) => setDocForm({ open: true, record: d, kind: 'defect' })}
+                 onOpenDetail={(d) => setDetailDoc(d)}
+-              />
++              />}
+             </TabsContent>
+             <TabsContent value="observations" className="p-0 m-0">
+               <ObservationsList
+
+76 frontend/src/components/safety/SafetyFlaggedDefects.jsx
+4393 frontend/src/components/safety/SafetyFlaggedDefects.jsx
+31c237fb02552ddbf1358fe17e91f9bc  frontend/src/components/safety/SafetyFlaggedDefects.jsx
+
+44 frontend/src/utils/safetyFlagged.js
+3654 frontend/src/utils/safetyFlagged.js
+75987579e4df553e3abf9a587b67b84b  frontend/src/utils/safetyFlagged.js
+
+77 frontend/src/utils/__tests__/safetyFlagged.test.js
+4856 frontend/src/utils/__tests__/safetyFlagged.test.js
+55f406963882f5a0a8b77c4d71db1ae4  frontend/src/utils/__tests__/safetyFlagged.test.js
+
+V2 — Lines added/removed
+SafetyFlaggedDefects.jsx new (76 lines)
+safetyFlagged.js new (44 lines)
+safetyFlagged.test.js new (77 lines)
+SafetyHomePage.js +6/-3 (2814 -> 2817 lines)
+
+V3 — Checks
+T1 — md5sum
+31c237fb02552ddbf1358fe17e91f9bc  frontend/src/components/safety/SafetyFlaggedDefects.jsx
+75987579e4df553e3abf9a587b67b84b  frontend/src/utils/safetyFlagged.js
+55f406963882f5a0a8b77c4d71db1ae4  frontend/src/utils/__tests__/safetyFlagged.test.js
+4a5b861891184bde3d2c66df4da8db9f  frontend/src/pages/SafetyHomePage.js
+d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+add6fc3077d3060eb469627d610ad699  frontend/src/components/DefectNumber.jsx
+2d54b45bc749b92e4a2d84a7112f17c7  frontend/src/utils/defectNumber.js
+afe71078256d1422c4c32828f741d371  frontend/src/components/ui/badge.jsx
+6ece33a5563828e3998ea9cac9e8b0ec  frontend/src/i18n/index.js
+cb47f03e47f2f3db79ae650b65c9ed12  frontend/src/pages/TaskDetailPage.js
+55071e7d75846648a40f3ebed27bbc60  frontend/src/pages/ProjectTasksPage.js
+adf30211c2c20bd874c0b7ca03c57035  frontend/src/components/safety/SafetyFilterSheet.js
+dc504a1438f08d4e4eb1ce5064efd21e  backend/contractor_ops/tasks_router.py
+2693e4276e3823b8142ab7a32bc5f846  backend/contractor_ops/safety/score_exports.py
+
+T2 — wc -l and wc -c
+    76 frontend/src/components/safety/SafetyFlaggedDefects.jsx
+    44 frontend/src/utils/safetyFlagged.js
+    77 frontend/src/utils/__tests__/safetyFlagged.test.js
+  2817 frontend/src/pages/SafetyHomePage.js
+  3014 total
+  4393 frontend/src/components/safety/SafetyFlaggedDefects.jsx
+  3654 frontend/src/utils/safetyFlagged.js
+  4856 frontend/src/utils/__tests__/safetyFlagged.test.js
+120954 frontend/src/pages/SafetyHomePage.js
+133857 total
+
+T3
+grep -rlw 'SafetyFlaggedDefects' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+frontend/src/components/safety/SafetyFlaggedDefects.jsx
+frontend/src/pages/SafetyHomePage.js
+frontend/src/utils/safetyFlagged.js
+
+grep -c 'useSafetyFlagged' frontend/src/pages/SafetyHomePage.js
+2
+
+grep -c 'flagged' frontend/src/pages/SafetyHomePage.js
+4
+
+grep -c 'ליקויים ({docs.total})' frontend/src/pages/SafetyHomePage.js
+0
+
+grep -c '<DocumentsList' frontend/src/pages/SafetyHomePage.js
+1
+
+grep -c 'is_safety: true' frontend/src/utils/safetyFlagged.js
+1
+
+grep -c 'role="button"' frontend/src/components/safety/SafetyFlaggedDefects.jsx
+0
+
+grep -cE 'localStorage|sessionStorage|console\.' frontend/src/components/safety/SafetyFlaggedDefects.jsx frontend/src/utils/safetyFlagged.js | LC_ALL=C sort
+frontend/src/components/safety/SafetyFlaggedDefects.jsx:0
+frontend/src/utils/safetyFlagged.js:0
+
+
+T4
+cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/safetyFlagged src/utils/__tests__/assistant
+Test Suites: 18 passed, 18 total
+Tests:       883 passed, 883 total
+
+T5
+cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch677/verified-build npm run build
+
+> frontend@0.1.0 build
+> craco build
+
+Creating an optimized production build...
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Compiled successfully.
+
+
+find /tmp/batch677/verified-build -type f | wc -l
+350
+ls /tmp/batch677/verified-build/static/js/ | grep '^main.*js$'
+main.3c36e4d8.js
+ls /tmp/batch677/verified-build/static/css/
+main.efca9630.css
+Browser: not run — local harness
+
+T6: nothing was called
+
+T7 — Files created or edited
+frontend/src/components/safety/SafetyFlaggedDefects.jsx
+frontend/src/utils/safetyFlagged.js
+frontend/src/utils/__tests__/safetyFlagged.test.js
+frontend/src/pages/SafetyHomePage.js
+attached_assets/batch677-review-section.txt
+attached_assets/batch677-before/SafetyHomePage.js
+attached_assets/batch677-before/root-before.txt
+/tmp/batch677/ (scratch: staged files, checks, diff, test and build outputs, verified build)
+No install or update. No change to backend, frontend/ios or frontend/android. No Git, deployment, server startup, login or stored settings access.
+find frontend/src -type f | wc -l
+374
+find backend -name '*.py' | wc -l
+276
+ls -A1 | diff attached_assets/batch677-before/root-before.txt -
+(no output; exit 0)
+review.txt untouched: 2469283 bytes, SHA-256 unchanged.
+T8 — Zahi verifies the marked defect, navigation and return on staging after deployment.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
