@@ -1,5 +1,6 @@
 // The managers the super admin chose for the assistant, inside the admin card "הגדרות פלטפורמה", between her two switches: they are the "נבחרים" of both.
-// A manager is chosen from the list of the app's users (AssistantChosenPicker.jsx, #664) and taken off with the X, after one question, because his consent goes with him.
+// A manager is chosen from the list of the app's users (AssistantChosenPicker.jsx, #664) and taken off with the X, after one question. The consent he gave
+// stays his own (#676a): when he is chosen again, or the model is opened to everybody, he is not asked a second time.
 // Next to each: whether he already agreed to what is sent to the AI model. The row loads and saves by itself (services/assistantChosenService.js).
 import React, { useEffect, useState } from 'react';
 import { Loader2, UserPlus, X } from 'lucide-react';
@@ -111,7 +112,7 @@ export default function AssistantChosenRow() {
           <AlertDialogHeader className="text-right sm:text-right">
             <AlertDialogTitle>להסיר את {leaving ? nameOf(leaving) : ''} מהרשימה?</AlertDialogTitle>
             <AlertDialogDescription>
-              הוא לא יהיה עוד אחד מה"נבחרים", וההסכמה שלו נמחקת. אפשר להוסיף אותו שוב בכל רגע.
+              הוא לא יהיה עוד אחד מה"נבחרים". ההסכמה שנתן נשמרת, ואפשר להוסיף אותו שוב בכל רגע.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="gap-2 sm:gap-2 sm:space-x-0">

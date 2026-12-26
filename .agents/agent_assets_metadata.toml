@@ -2251,3 +2251,17 @@ mtime_ms = 1798209369774
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/726c3b07-caf4-47cc-9a62-cb43e26c8e94/3afdf9b4-1e04-471f-bb4c-f9fb42f8da66"
 storage_version_token = "1798209379913700"
 content_type = "text/plain"
+
+[[outputs]]
+id = "tNXKdW3mhQy-tEpFJ0Xq3"
+uri = "file://attached_assets/batch676b-review-section.txt"
+type = "text"
+title = "Batch #676b — Review section"
+description = "STEP 0 and V1–V5, including all five raw diffs, four new-file measurements and Jest and CI results."
+logical_id = "6a7732a3-9f40-4caf-9085-8bf32fb8d0d0"
+content_hash = "sha256:a391b097b24941727beba970c67b0b6474a2c3c8af3b22e171876f74dfa36cc2"
+size = 36519
+mtime_ms = 1798262506166
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/6a7732a3-9f40-4caf-9085-8bf32fb8d0d0/4072eea3-84cf-42ff-8fbb-78d8db132550"
+storage_version_token = "1798262517341723"
+content_type = "text/plain"

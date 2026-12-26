@@ -2,6 +2,7 @@
 // name or phone. A tap on a user adds him to the chosen — the row does the saving — and a user who is already there is marked "ברשימה".
 // Choosing sends nothing to the user. The list is asked from the server each time the window opens and as the search is typed.
 // The window opens without a focus of its own: on a phone the keyboard stays down until the search field is touched.
+// #676b: the same list serves the row "מי שחסמתי" (AssistantBlockedRow.jsx), which gives its own `words`; without them the words are the ones of the chosen.
 import React, { useEffect, useState } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { Check, Loader2, Search, X } from 'lucide-react';
@@ -10,7 +11,9 @@ import { getRoleLabel } from '../../utils/roleLabels';
 
 const about = (p) => [p.role ? getRoleLabel(p.role) : '', p.project ? (p.more_projects > 0 ? `${p.project} ועוד ${p.more_projects}` : p.project) : ''].filter(Boolean).join(' · ');
 
-export default function AssistantChosenPicker({ open, onClose, chosenIds, full, saving, onPick }) {
+const WORDS = { title: 'בחירת מנהל', hint: 'לוחצים על שם כדי להוסיף אותו לרשימה. שום הודעה לא נשלחת אליו.', pick: 'הוספה', picked: 'ברשימה', full: 'הרשימה מלאה. כדי להוסיף צריך קודם להסיר מישהו.' };
+
+export default function AssistantChosenPicker({ open, onClose, chosenIds, full, saving, onPick, words = WORDS }) {
   const [q, setQ] = useState('');
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
@@ -35,8 +38,8 @@ export default function AssistantChosenPicker({ open, onClose, chosenIds, full, 
         <DialogPrimitive.Content dir="rtl" onOpenAutoFocus={(e) => e.preventDefault()} className="fixed inset-x-4 top-[8vh] z-50 mx-auto flex max-h-[84vh] max-w-md flex-col overflow-hidden rounded-xl bg-white shadow-xl focus:outline-none">
           <div className="flex items-start gap-2 border-b border-slate-200 py-2 pl-1 pr-4">
             <div className="min-w-0 flex-1 py-1.5">
-              <DialogPrimitive.Title className="text-base font-bold text-slate-900">בחירת מנהל</DialogPrimitive.Title>
-              <DialogPrimitive.Description className="mt-0.5 text-xs text-slate-500">לוחצים על שם כדי להוסיף אותו לרשימה. שום הודעה לא נשלחת אליו.</DialogPrimitive.Description>
+              <DialogPrimitive.Title className="text-base font-bold text-slate-900">{words.title}</DialogPrimitive.Title>
+              <DialogPrimitive.Description className="mt-0.5 text-xs text-slate-500">{words.hint}</DialogPrimitive.Description>
             </div>
             <DialogPrimitive.Close aria-label="סגירה" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100">
               <X className="h-5 w-5" aria-hidden="true" />
@@ -74,9 +77,9 @@ export default function AssistantChosenPicker({ open, onClose, chosenIds, full, 
                             {about(p) && <span className="mt-px block text-xs text-slate-500">{about(p)}</span>}
                           </span>
                           {inList ? (
-                            <span className="flex items-center gap-1 whitespace-nowrap text-xs text-emerald-700"><Check className="h-3.5 w-3.5" aria-hidden="true" />ברשימה</span>
+                            <span className="flex items-center gap-1 whitespace-nowrap text-xs text-emerald-700"><Check className="h-3.5 w-3.5" aria-hidden="true" />{words.picked}</span>
                           ) : (
-                            <span className={`whitespace-nowrap rounded-full border border-slate-300 px-3 py-1 text-xs font-medium text-slate-800 ${full ? 'opacity-50' : ''}`}>הוספה</span>
+                            <span className={`whitespace-nowrap rounded-full border border-slate-300 px-3 py-1 text-xs font-medium text-slate-800 ${full ? 'opacity-50' : ''}`}>{words.pick}</span>
                           )}
                         </button>
                       </li>
@@ -85,7 +88,7 @@ export default function AssistantChosenPicker({ open, onClose, chosenIds, full, 
                 </ul>
               )}
             {data?.more === true && <div className="mt-2 text-xs text-slate-400">מוצגים {people.length} הראשונים. כדי למצוא משתמש אחר, חפש לפי שם.</div>}
-            {full && <div className="mt-2 text-xs text-slate-400">הרשימה מלאה. כדי להוסיף צריך קודם להסיר מישהו.</div>}
+            {full && <div className="mt-2 text-xs text-slate-400">{words.full}</div>}
           </div>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
