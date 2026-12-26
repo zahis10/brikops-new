@@ -41631,3 +41631,412 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#679 (26.12)
+
+STEP 0 — Before edits
+63337 attached_assets/Pasted--679-Viola-s-opening-brief-she-says-what-is-relevant-no_1798298812254.txt
+4b00284a8112c15c287ea9db58429564  attached_assets/Pasted--679-Viola-s-opening-brief-she-says-what-is-relevant-no_1798298812254.txt
+2507593 review.txt
+4334521f608d5265a7fb61da07af052a  backend/contractor_ops/assistant_router.py
+0339a62d3d88e5db81675db619823465  frontend/src/components/assistant/AssistantButton.jsx
+277e69b97a62d7828c78f1c3321cb412  frontend/src/components/assistant/AssistantSheet.jsx
+6f74cb0de1d061ecf4cd19ad4dc28173  backend/contractor_ops/safety_flagged.py
+f18779a59cbf9ebcbc942426ff3f6321  backend/contractor_ops/router.py
+dc504a1438f08d4e4eb1ce5064efd21e  backend/contractor_ops/tasks_router.py
+d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+ddf8319506392e9f400f9eaf22a3af57  frontend/src/utils/assistantSwitch.js
+b4c694204fd3c4a27fef213ef5615bb9  frontend/src/components/assistant/AssistantHost.jsx
+f7b5298072ef0374111b656ce43f18f7  frontend/src/components/assistant/useArrival.js
+   282 backend/contractor_ops/assistant_router.py
+   133 frontend/src/components/assistant/AssistantButton.jsx
+   282 frontend/src/components/assistant/AssistantSheet.jsx
+    45 backend/contractor_ops/safety_flagged.py
+   788 backend/contractor_ops/router.py
+  1572 backend/contractor_ops/tasks_router.py
+  2647 frontend/src/services/api.js
+    29 frontend/src/utils/assistantSwitch.js
+    43 frontend/src/components/assistant/AssistantHost.jsx
+    35 frontend/src/components/assistant/useArrival.js
+  5856 total
+LF, zero CR, final LF present. Both dashed lines and END OF SPEC #679 verified. No normalization.
+ls: cannot access 'backend/contractor_ops/assistant_brief.py': No such file or directory
+ls: cannot access 'backend/tests/test_assistant_brief.py': No such file or directory
+ls: cannot access 'frontend/src/services/assistantBriefService.js': No such file or directory
+ls: cannot access 'frontend/src/utils/assistantBrief.js': No such file or directory
+ls: cannot access 'frontend/src/utils/__tests__/assistantBrief.test.js': No such file or directory
+ls: cannot access 'frontend/src/components/assistant/useBrief.js': No such file or directory
+ls: cannot access 'frontend/src/components/assistant/AssistantBrief.jsx': No such file or directory
+find frontend/src -type f | wc -l
+377
+find backend -name '*.py' | wc -l
+278
+grep -rlE 'assistantBrief|useBrief|AssistantBrief' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+(no output)
+grep -rl 'assistant_brief' backend --include='*.py' | LC_ALL=C sort
+(no output)
+grep -c '^@router\.' backend/contractor_ops/assistant_router.py
+11
+grep -c "MANAGEMENT_ROLES = ('project_manager', 'management_team')" backend/contractor_ops/router.py
+1
+4334521f608d5265a7fb61da07af052a  attached_assets/batch679-before/assistant_router.py
+0339a62d3d88e5db81675db619823465  attached_assets/batch679-before/AssistantButton.jsx
+277e69b97a62d7828c78f1c3321cb412  attached_assets/batch679-before/AssistantSheet.jsx
+238 attached_assets/batch679-before/root-before.txt
+Verified before copying:
+   86  4692 /tmp/batch679/new/assistant_brief.py
+  108  5975 /tmp/batch679/new/test_assistant_brief.py
+   17   876 /tmp/batch679/new/assistantBriefService.js
+   46  4046 /tmp/batch679/new/assistantBrief.js
+   81  6872 /tmp/batch679/new/assistantBrief.test.js
+   31  1679 /tmp/batch679/new/useBrief.js
+   40  2574 /tmp/batch679/new/AssistantBrief.jsx
+  294 16528 /tmp/batch679/new/assistant_router.py
+  138  7578 /tmp/batch679/new/AssistantButton.jsx
+  289 24273 /tmp/batch679/new/AssistantSheet.jsx
+ 1130 75093 total
+1ae5aa3adb2eb7098e41aee76f8d8213  /tmp/batch679/new/assistant_brief.py
+4757712be671f0717a17de8b10285bbb  /tmp/batch679/new/test_assistant_brief.py
+e5c3737e072f29bbaf462bf98c56adbd  /tmp/batch679/new/assistantBriefService.js
+517a0c5b2903d7e802e29b30205f8639  /tmp/batch679/new/assistantBrief.js
+d25a5e5f624eb034ca4eae72a81ac0d6  /tmp/batch679/new/assistantBrief.test.js
+44a67fd77608d3a24896ac70469067d1  /tmp/batch679/new/useBrief.js
+9d343543d622796caa2fadba5dae171e  /tmp/batch679/new/AssistantBrief.jsx
+de58b65f2e3563251f5055f0805b5330  /tmp/batch679/new/assistant_router.py
+57a2a46be4b05137798255b4b68424c6  /tmp/batch679/new/AssistantButton.jsx
+64f96c52e6e3e7810d34fd930ab1fc75  /tmp/batch679/new/AssistantSheet.jsx
+
+V1 — Code
+diff -u attached_assets/batch679-before/assistant_router.py backend/contractor_ops/assistant_router.py
+--- attached_assets/batch679-before/assistant_router.py	2026-12-26 06:09:27.098626397 +0000
++++ backend/contractor_ops/assistant_router.py	2026-12-26 15:52:02.500218502 +0000
+@@ -280,3 +280,15 @@
+     if removed:
+         await _audit(db, 'assistant_blocked', user['id'], {'action': 'remove', 'user_id': user_id})
+     return await _blocked_answer(db, removed=removed)
++
++
++# #679: her opening brief - what is relevant, right now, for this user in this project (assistant_brief.py: the
++# list of what she looks for is open, and it lives there). The lines are for the roles that can act on them; a
++# user of another role - and a user who is not in the project at all - gets no lines, not an error: her window
++# then stays as it was, and nothing is told about a project that is not his. Nothing is written, and no model is asked.
++@router.get("/assistant/brief/{project_id}")
++async def assistant_brief(project_id: str, user: dict = Depends(get_current_user)):
++    from contractor_ops.router import get_db, _get_project_role
++    from contractor_ops.assistant_brief import lines, today
++    role = await _get_project_role(user, project_id)
++    return {'lines': await lines(get_db(), project_id, role, today())}
+
+diff -u attached_assets/batch679-before/AssistantButton.jsx frontend/src/components/assistant/AssistantButton.jsx
+--- attached_assets/batch679-before/AssistantButton.jsx	2026-12-20 16:22:55.887431461 +0000
++++ frontend/src/components/assistant/AssistantButton.jsx	2026-12-26 15:52:02.501816828 +0000
+@@ -2,12 +2,15 @@
+ import { useLocation } from 'react-router-dom';
+ import AssistantSheet from './AssistantSheet';
+ import useArrival from './useArrival';
++import useBrief from './useBrief';
+ import VIOLA from './violaPicture';
+ import { greeting } from '../../utils/assistantSwitch';
++import { helloOf } from '../../utils/assistantBrief';
+ 
+ // Viola's button: a round floating button with her face, in the same place on every screen of a project — the bottom-left corner.
+ // It is meant to be seen and never to be in the way:
+-//   - nothing blinks and nothing pops up; a short greeting stands next to it for a few seconds on every entry into a project;
++//   - nothing blinks and nothing pops up; a short greeting stands next to it for a few seconds on every entry into a project —
++//     and when something that is relevant to the user waits there, its last line says how many things (#679: useBrief.js);
+ //   - where the page has its own bar or floating button in that corner, it sits right above it;
+ //   - while a window covers the screen, or while the user is typing, it is not there;
+ //   - at the very end of a long page it steps aside if it would hide the last line (there is nowhere further to scroll).
+@@ -52,6 +55,7 @@
+   const [open, setOpen] = useState(false);
+   const [again, setAgain] = useState(null);   // the sentence of a page the AI model named, when the person said "לא נכון": her window opens on it again
+   const go = useArrival();   // she goes to a page, and says so when it is on the screen (#641) — also after her window has closed
++  const brief = useBrief(projectId, open);   // #679: what is relevant now for this user here — for her greeting, and for the top of her window
+   const out = place.hidden || typing || open;
+ 
+   useEffect(() => {
+@@ -80,9 +84,10 @@
+   useEffect(() => {
+     if (out) { setHello(false); return undefined; }
+     if (greeting.project === projectId) return undefined;
++    if (!brief.settled) return undefined;   // #679: the greeting says how many things wait, so it waits until they were read (useBrief gives up after a moment)
+     const show = window.setTimeout(() => { greeting.project = projectId; setHello(true); }, HELLO_AFTER_MS);
+     return () => window.clearTimeout(show);
+-  }, [out, projectId]);
++  }, [out, projectId, brief.settled]);
+   useEffect(() => {
+     if (!hello) return undefined;
+     const hide = window.setTimeout(() => setHello(false), HELLO_FOR_MS);
+@@ -120,12 +125,12 @@
+           >
+             <span className="block">היי, אני ויולה,</span>
+             <span className="block">העוזרת האישית שלך.</span>
+-            <span className="block font-bold">במה אפשר לעזור?</span>
++            <span className="block font-bold">{helloOf(brief.rows) || 'במה אפשר לעזור?'}</span>
+             <span className="absolute top-1/2 -mt-1.5 w-3 h-3 rotate-45 bg-white border-l border-b border-slate-200" style={{ left: -6 }} />
+           </button>
+         )}
+       </div>
+-      {open && <AssistantSheet key={again || ''} projectId={projectId} wrong={again} onWrong={openAgain} onClose={() => { setOpen(false); setAgain(null); }} onGo={go} />}
++      {open && <AssistantSheet key={again || ''} projectId={projectId} brief={brief} wrong={again} onWrong={openAgain} onClose={() => { setOpen(false); setAgain(null); }} onGo={go} />}
+     </>
+   );
+ };
+
+diff -u attached_assets/batch679-before/AssistantSheet.jsx frontend/src/components/assistant/AssistantSheet.jsx
+--- attached_assets/batch679-before/AssistantSheet.jsx	2026-12-25 13:44:02.947723200 +0000
++++ frontend/src/components/assistant/AssistantSheet.jsx	2026-12-26 15:52:02.502109858 +0000
+@@ -24,6 +24,7 @@
+ import { useDictation } from './useDictation';
+ import { useAssistantConsent } from './useAssistantAccess';
+ import AssistantConsent from './AssistantConsent';
++import AssistantBrief from './AssistantBrief';
+ import VIOLA from './violaPicture';
+ 
+ // Viola's window: one field. The manager writes where he wants to go, and she takes him there.
+@@ -49,9 +50,10 @@
+ // It is the message's own style for that one button (sonner's actionButtonStyle): no CSS is added, and no other message of the app changes.
+ const PRESS = { height: 44, minWidth: 64, padding: '0 14px', fontSize: 14, borderRadius: 10 };
+ const COMPANIES_WAIT_MS = 4000;   // a sentence that was sent does not wait longer than this for the companies: without them she works as she did before
++const isTouch = () => typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+ const within = (promise, ms, otherwise) => Promise.race([promise, new Promise((done) => { setTimeout(() => done(otherwise), ms); })]);
+ 
+-const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
++const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => {
+   const { pathname, search } = useLocation();
+   const here = { pathname, search };
+   const { user } = useAuth();
+@@ -64,6 +66,7 @@
+   const [reply, setReply] = useState(null);
+   const [busy, setBusy] = useState(!!wrong);         // … and after "לא נכון": until her question is on the screen
+   const [thinking, setThinking] = useState(false);   // the model is being asked
++  const [typing, setTyping] = useState(false);       // #679: on a phone, while her field is touched (the keyboard is open): her brief steps aside
+   const [learned, setLearned] = useState(() => readNotebook(userId, projectId));   // what she was taught before
+   const taught = useRef([]);                                                        // what she was taught just now, while this sentence was open
+   const fixed = useRef(null);                                                       // the sentence she was told a page for just now, in her question about a correction
+@@ -189,7 +192,7 @@
+   const backToField = (sentence) => { setText(sentence); setReply(null); fixed.current = null; if (field.current) field.current.focus(); };
+   // on a phone the keyboard should open only when the field is touched; with a mouse the field is ready at once
+   const firstFocus = (e) => {
+-    const touch = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
++    const touch = isTouch();
+     if (!touch && field.current) { e.preventDefault(); field.current.focus(); }
+     else if (frame.current) { e.preventDefault(); frame.current.focus(); }
+   };
+@@ -226,6 +229,8 @@
+ 
+             {consent.open && <AssistantConsent consent={consent} />}
+             <div className="space-y-3 px-4 pb-4 pt-4" hidden={consent.open}>
++              {/* #679: her opening brief — what is relevant now for the user — until he writes, speaks, or she answers */}
++              {!text && !reply && !busy && !thinking && !typing && !voice.listening && <AssistantBrief brief={brief} onGo={go} />}
+               <div>
+                 <AssistantVoiceField voice={voice} busy={busy}>
+                   <textarea
+@@ -235,6 +240,8 @@
+                     value={text}
+                     onChange={(e) => { setText(e.target.value); setReply(null); fixed.current = null; }}
+                     onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
++                    onFocus={() => setTyping(isTouch())}
++                    onBlur={() => setTyping(false)}
+                     enterKeyHint="go"
+                     aria-label="במה אפשר לעזור?"
+                     placeholder={`למשל: ${tries[1]}`}
+
+86 backend/contractor_ops/assistant_brief.py
+4692 backend/contractor_ops/assistant_brief.py
+1ae5aa3adb2eb7098e41aee76f8d8213  backend/contractor_ops/assistant_brief.py
+
+108 backend/tests/test_assistant_brief.py
+5975 backend/tests/test_assistant_brief.py
+4757712be671f0717a17de8b10285bbb  backend/tests/test_assistant_brief.py
+
+17 frontend/src/services/assistantBriefService.js
+876 frontend/src/services/assistantBriefService.js
+e5c3737e072f29bbaf462bf98c56adbd  frontend/src/services/assistantBriefService.js
+
+46 frontend/src/utils/assistantBrief.js
+4046 frontend/src/utils/assistantBrief.js
+517a0c5b2903d7e802e29b30205f8639  frontend/src/utils/assistantBrief.js
+
+81 frontend/src/utils/__tests__/assistantBrief.test.js
+6872 frontend/src/utils/__tests__/assistantBrief.test.js
+d25a5e5f624eb034ca4eae72a81ac0d6  frontend/src/utils/__tests__/assistantBrief.test.js
+
+31 frontend/src/components/assistant/useBrief.js
+1679 frontend/src/components/assistant/useBrief.js
+44a67fd77608d3a24896ac70469067d1  frontend/src/components/assistant/useBrief.js
+
+40 frontend/src/components/assistant/AssistantBrief.jsx
+2574 frontend/src/components/assistant/AssistantBrief.jsx
+9d343543d622796caa2fadba5dae171e  frontend/src/components/assistant/AssistantBrief.jsx
+
+V2 — Lines added/removed
+assistant_brief.py new (86 lines)
+test_assistant_brief.py new (108 lines)
+assistantBriefService.js new (17 lines)
+assistantBrief.js new (46 lines)
+assistantBrief.test.js new (81 lines)
+useBrief.js new (31 lines)
+AssistantBrief.jsx new (40 lines)
+assistant_router.py +12/-0 (282 -> 294 lines)
+AssistantButton.jsx +9/-4 (133 -> 138 lines)
+AssistantSheet.jsx +9/-2 (282 -> 289 lines)
+
+V3 — Checks
+T1 — md5sum
+1ae5aa3adb2eb7098e41aee76f8d8213  backend/contractor_ops/assistant_brief.py
+4757712be671f0717a17de8b10285bbb  backend/tests/test_assistant_brief.py
+e5c3737e072f29bbaf462bf98c56adbd  frontend/src/services/assistantBriefService.js
+517a0c5b2903d7e802e29b30205f8639  frontend/src/utils/assistantBrief.js
+d25a5e5f624eb034ca4eae72a81ac0d6  frontend/src/utils/__tests__/assistantBrief.test.js
+44a67fd77608d3a24896ac70469067d1  frontend/src/components/assistant/useBrief.js
+9d343543d622796caa2fadba5dae171e  frontend/src/components/assistant/AssistantBrief.jsx
+de58b65f2e3563251f5055f0805b5330  backend/contractor_ops/assistant_router.py
+57a2a46be4b05137798255b4b68424c6  frontend/src/components/assistant/AssistantButton.jsx
+64f96c52e6e3e7810d34fd930ab1fc75  frontend/src/components/assistant/AssistantSheet.jsx
+6f74cb0de1d061ecf4cd19ad4dc28173  backend/contractor_ops/safety_flagged.py
+f18779a59cbf9ebcbc942426ff3f6321  backend/contractor_ops/router.py
+dc504a1438f08d4e4eb1ce5064efd21e  backend/contractor_ops/tasks_router.py
+d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+ddf8319506392e9f400f9eaf22a3af57  frontend/src/utils/assistantSwitch.js
+b4c694204fd3c4a27fef213ef5615bb9  frontend/src/components/assistant/AssistantHost.jsx
+f7b5298072ef0374111b656ce43f18f7  frontend/src/components/assistant/useArrival.js
+
+T2 — wc -l and wc -c
+   86 backend/contractor_ops/assistant_brief.py
+  108 backend/tests/test_assistant_brief.py
+   17 frontend/src/services/assistantBriefService.js
+   46 frontend/src/utils/assistantBrief.js
+   81 frontend/src/utils/__tests__/assistantBrief.test.js
+   31 frontend/src/components/assistant/useBrief.js
+   40 frontend/src/components/assistant/AssistantBrief.jsx
+  294 backend/contractor_ops/assistant_router.py
+  138 frontend/src/components/assistant/AssistantButton.jsx
+  289 frontend/src/components/assistant/AssistantSheet.jsx
+ 1130 total
+ 4692 backend/contractor_ops/assistant_brief.py
+ 5975 backend/tests/test_assistant_brief.py
+  876 frontend/src/services/assistantBriefService.js
+ 4046 frontend/src/utils/assistantBrief.js
+ 6872 frontend/src/utils/__tests__/assistantBrief.test.js
+ 1679 frontend/src/components/assistant/useBrief.js
+ 2574 frontend/src/components/assistant/AssistantBrief.jsx
+16528 backend/contractor_ops/assistant_router.py
+ 7578 frontend/src/components/assistant/AssistantButton.jsx
+24273 frontend/src/components/assistant/AssistantSheet.jsx
+75093 total
+
+T3
+grep -rlE 'assistantBrief|useBrief|AssistantBrief' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+frontend/src/components/assistant/AssistantBrief.jsx
+frontend/src/components/assistant/AssistantButton.jsx
+frontend/src/components/assistant/AssistantSheet.jsx
+frontend/src/components/assistant/useBrief.js
+frontend/src/services/assistantBriefService.js
+frontend/src/utils/__tests__/assistantBrief.test.js
+
+grep -rl 'assistant_brief' backend --include='*.py' | LC_ALL=C sort
+backend/contractor_ops/assistant_router.py
+backend/tests/test_assistant_brief.py
+
+grep -c '@router.get("/assistant/brief/{project_id}")' backend/contractor_ops/assistant_router.py
+1
+
+grep -c '^@router\.' backend/contractor_ops/assistant_router.py
+12
+
+grep -c "MANAGEMENT_ROLES = ('project_manager', 'management_team')" backend/contractor_ops/router.py
+1
+
+grep -cE 'insert_one|insert_many|update_one|update_many|delete_one|delete_many|replace_one' backend/contractor_ops/assistant_brief.py
+0
+
+grep -c '^def test_' backend/tests/test_assistant_brief.py
+8
+
+grep -c '^  test(' frontend/src/utils/__tests__/assistantBrief.test.js
+9
+
+grep -c 'const brief = useBrief(projectId, open);' frontend/src/components/assistant/AssistantButton.jsx
+1
+
+grep -c '<AssistantBrief brief={brief} onGo={go} />' frontend/src/components/assistant/AssistantSheet.jsx
+1
+
+grep -cE 'localStorage|sessionStorage|console\.' frontend/src/services/assistantBriefService.js frontend/src/utils/assistantBrief.js frontend/src/components/assistant/useBrief.js frontend/src/components/assistant/AssistantBrief.jsx | LC_ALL=C sort
+frontend/src/components/assistant/AssistantBrief.jsx:0
+frontend/src/components/assistant/useBrief.js:0
+frontend/src/services/assistantBriefService.js:0
+frontend/src/utils/assistantBrief.js:0
+
+
+T4
+python3 -m compileall -q backend/contractor_ops/assistant_brief.py backend/contractor_ops/assistant_router.py backend/tests/test_assistant_brief.py
+(no output; exit 0)
+
+T5
+cd backend && python3 -m pytest tests/test_safety_flagged.py tests/test_assistant_*.py -q
+1133 passed, 2 warnings in 3.76s
+
+T6
+cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/safetyScoreReasons src/utils/__tests__/safetyFlagged src/utils/__tests__/assistant
+Test Suites: 20 passed, 20 total
+Tests:       905 passed, 905 total
+
+T7
+cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch679/verified-build npm run build
+
+> frontend@0.1.0 build
+> craco build
+
+Creating an optimized production build...
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Compiled successfully.
+
+
+find /tmp/batch679/verified-build -type f | wc -l
+350
+ls /tmp/batch679/verified-build/static/js/ | grep '^main.*js$'
+main.d7e59504.js
+ls /tmp/batch679/verified-build/static/css/
+main.efca9630.css
+Browser: not run — local harness
+
+T8: nothing was called
+
+T9 — Files created or edited
+backend/contractor_ops/assistant_brief.py
+backend/tests/test_assistant_brief.py
+frontend/src/services/assistantBriefService.js
+frontend/src/utils/assistantBrief.js
+frontend/src/utils/__tests__/assistantBrief.test.js
+frontend/src/components/assistant/useBrief.js
+frontend/src/components/assistant/AssistantBrief.jsx
+backend/contractor_ops/assistant_router.py
+frontend/src/components/assistant/AssistantButton.jsx
+frontend/src/components/assistant/AssistantSheet.jsx
+attached_assets/batch679-review-section.txt
+attached_assets/batch679-before/AssistantButton.jsx
+attached_assets/batch679-before/AssistantSheet.jsx
+attached_assets/batch679-before/assistant_router.py
+attached_assets/batch679-before/root-before.txt
+/tmp/batch679/ (scratch: staged files, checks, diffs, test and build outputs, verified build)
+No install or update. No changes to frontend/ios or frontend/android. No Git, deployment, server startup, database connection, login or stored settings access.
+find frontend/src -type f | wc -l
+382
+find backend -name '*.py' | wc -l
+280
+ls -A1 | diff attached_assets/batch679-before/root-before.txt -
+(no output; exit 0)
+review.txt untouched: 2507593 bytes, SHA-256 unchanged.
+T10 — Staging verification reserved for Zahi: greeting, opening brief and navigation.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
