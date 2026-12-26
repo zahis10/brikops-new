@@ -41037,3 +41037,187 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#678a (26.12)
+
+STEP 0 — Before edits
+27432 attached_assets/Pasted--678a-the-regular-defects-that-are-marked-count-in-the-_1798280880185.txt
+5424d3df2e511d3431ff48fb74f5daaf  attached_assets/Pasted--678a-the-regular-defects-that-are-marked-count-in-the-_1798280880185.txt
+2480284 review.txt
+2693e4276e3823b8142ab7a32bc5f846  backend/contractor_ops/safety/score_exports.py
+dc504a1438f08d4e4eb1ce5064efd21e  backend/contractor_ops/tasks_router.py
+bdef78c117181a2c37494df8b4f685ff  backend/contractor_ops/schemas.py
+bb48c401137bd4be8ad833909b9f0ff0  backend/contractor_ops/safety/__init__.py
+230b84eb1cd45d9e07b8b5652921babd  backend/contractor_ops/safety/_shared.py
+4a5b861891184bde3d2c66df4da8db9f  frontend/src/pages/SafetyHomePage.js
+75987579e4df553e3abf9a587b67b84b  frontend/src/utils/safetyFlagged.js
+31c237fb02552ddbf1358fe17e91f9bc  frontend/src/components/safety/SafetyFlaggedDefects.jsx
+   739 backend/contractor_ops/safety/score_exports.py
+  1572 backend/contractor_ops/tasks_router.py
+  1253 backend/contractor_ops/schemas.py
+    21 backend/contractor_ops/safety/__init__.py
+   160 backend/contractor_ops/safety/_shared.py
+  2817 frontend/src/pages/SafetyHomePage.js
+    44 frontend/src/utils/safetyFlagged.js
+    76 frontend/src/components/safety/SafetyFlaggedDefects.jsx
+  6682 total
+LF, zero CR, final LF present. Both dashed lines and END OF SPEC #678a verified. No normalization.
+ls: cannot access 'backend/contractor_ops/safety_flagged.py': No such file or directory
+ls: cannot access 'backend/tests/test_safety_flagged.py': No such file or directory
+find backend -name '*.py' | wc -l
+276
+find frontend/src -type f | wc -l
+374
+grep -rlw 'safety_flagged' backend --include='*.py' | LC_ALL=C sort
+(no output)
+grep -c 'flagged' backend/contractor_ops/safety/score_exports.py
+0
+grep -c 'from contractor_ops.safety' backend/contractor_ops/safety/__init__.py
+16
+2693e4276e3823b8142ab7a32bc5f846  attached_assets/batch678a-before/score_exports.py
+238 attached_assets/batch678a-before/root-before.txt
+Verified before copying:
+   45  2547 /tmp/batch678a/new/safety_flagged.py
+  101  4760 /tmp/batch678a/new/test_safety_flagged.py
+  745 28315 /tmp/batch678a/new/score_exports.py
+  891 35622 total
+6f74cb0de1d061ecf4cd19ad4dc28173  /tmp/batch678a/new/safety_flagged.py
+490ca54cca51784a0e886983e9ccfb20  /tmp/batch678a/new/test_safety_flagged.py
+3358efaf277abd2271ad0a99e0c1d7ca  /tmp/batch678a/new/score_exports.py
+
+V1 — Code
+diff -u attached_assets/batch678a-before/score_exports.py backend/contractor_ops/safety/score_exports.py
+--- attached_assets/batch678a-before/score_exports.py	2026-09-07 12:35:31.254603397 +0000
++++ backend/contractor_ops/safety/score_exports.py	2026-12-26 10:35:35.941554053 +0000
+@@ -22,6 +22,7 @@
+     timezone,
+ )
+ from contractor_ops.xlsx_safe import set_cell
++from contractor_ops.safety_flagged import flagged_counts
+ 
+ # =====================================================================
+ # Score & Exports — Phase 1 Part 3 (Backend Advanced)
+@@ -44,7 +45,8 @@
+     Compute 0-100 safety score from live state via four capped penalty buckets:
+ 
+       - documents bucket  (≤ _SCORE_DOCS_MAX = 40)
+-            sev3*10 + sev2*5 + sev1*2 over open/in_progress documents
++            sev3*10 + sev2*5 + sev1*2 over open/in_progress documents, and over
++            the open regular defects that are marked safety (#678, safety_flagged.py)
+       - tasks bucket      (≤ _SCORE_TASKS_MAX = 25)
+             overdue (due_at past, status not completed/cancelled): 5 each
+       - training bucket   (≤ _SCORE_TRAINING_MAX = 20)
+@@ -80,6 +82,9 @@
+     sev3 = docs_agg[0].get("sev3", 0) if docs_agg else 0
+     sev2 = docs_agg[0].get("sev2", 0) if docs_agg else 0
+     sev1 = docs_agg[0].get("sev1", 0) if docs_agg else 0
++    # #678: the open regular defects that are marked "בטיחות" count in this bucket too, each by its priority
++    flagged = await flagged_counts(db, project_id)
++    sev3, sev2, sev1 = sev3 + flagged["sev3"], sev2 + flagged["sev2"], sev1 + flagged["sev1"]
+     docs_raw = sev3 * 10 + sev2 * 5 + sev1 * 2
+     docs_penalty = min(docs_raw, _SCORE_DOCS_MAX)
+ 
+@@ -185,6 +190,7 @@
+             "training_penalty": round(training_penalty, 2),
+             "incident_penalty": round(incidents_penalty, 2),
+             "doc_counts": {"sev3": sev3, "sev2": sev2, "sev1": sev1},
++            "flagged_task_counts": flagged,
+             "overdue_task_counts": {
+                 "sev3": t_sev3, "sev2": t_sev2, "sev1": t_sev1,
+                 "total": overdue_tasks_total,
+
+45 backend/contractor_ops/safety_flagged.py
+2547 backend/contractor_ops/safety_flagged.py
+6f74cb0de1d061ecf4cd19ad4dc28173  backend/contractor_ops/safety_flagged.py
+
+101 backend/tests/test_safety_flagged.py
+4760 backend/tests/test_safety_flagged.py
+490ca54cca51784a0e886983e9ccfb20  backend/tests/test_safety_flagged.py
+
+V2 — Lines added/removed
+safety_flagged.py new (45 lines)
+test_safety_flagged.py new (101 lines)
+score_exports.py +7/-1 (739 -> 745 lines; four hunks)
+
+V3 — Checks
+T1 — md5sum
+6f74cb0de1d061ecf4cd19ad4dc28173  backend/contractor_ops/safety_flagged.py
+490ca54cca51784a0e886983e9ccfb20  backend/tests/test_safety_flagged.py
+3358efaf277abd2271ad0a99e0c1d7ca  backend/contractor_ops/safety/score_exports.py
+dc504a1438f08d4e4eb1ce5064efd21e  backend/contractor_ops/tasks_router.py
+bdef78c117181a2c37494df8b4f685ff  backend/contractor_ops/schemas.py
+bb48c401137bd4be8ad833909b9f0ff0  backend/contractor_ops/safety/__init__.py
+230b84eb1cd45d9e07b8b5652921babd  backend/contractor_ops/safety/_shared.py
+4a5b861891184bde3d2c66df4da8db9f  frontend/src/pages/SafetyHomePage.js
+75987579e4df553e3abf9a587b67b84b  frontend/src/utils/safetyFlagged.js
+31c237fb02552ddbf1358fe17e91f9bc  frontend/src/components/safety/SafetyFlaggedDefects.jsx
+
+T2 — wc -l and wc -c
+   45 backend/contractor_ops/safety_flagged.py
+  101 backend/tests/test_safety_flagged.py
+  745 backend/contractor_ops/safety/score_exports.py
+  891 total
+ 2547 backend/contractor_ops/safety_flagged.py
+ 4760 backend/tests/test_safety_flagged.py
+28315 backend/contractor_ops/safety/score_exports.py
+35622 total
+
+T3
+grep -rlw 'safety_flagged' backend --include='*.py' | LC_ALL=C sort
+backend/contractor_ops/safety/score_exports.py
+backend/tests/test_safety_flagged.py
+
+grep -c 'flagged' backend/contractor_ops/safety/score_exports.py
+5
+
+grep -c 'await flagged_counts(db, project_id)' backend/contractor_ops/safety/score_exports.py
+1
+
+grep -c '"flagged_task_counts": flagged,' backend/contractor_ops/safety/score_exports.py
+1
+
+grep -c 'is_safety' backend/contractor_ops/safety_flagged.py
+2
+
+grep -cE 'insert_|update_|delete_|replace_|find_one_and' backend/contractor_ops/safety_flagged.py
+0
+
+grep -c 'contractor_ops.safety\.' backend/tests/test_safety_flagged.py
+0
+
+grep -c '^def test_' backend/tests/test_safety_flagged.py
+7
+
+
+T4
+python3 -m compileall -q backend/contractor_ops/safety_flagged.py backend/contractor_ops/safety/score_exports.py backend/tests/test_safety_flagged.py
+(no output; exit 0)
+
+T5
+cd backend && python3 -m pytest tests/test_safety_flagged.py tests/test_assistant_*.py -q
+1125 passed, 2 warnings in 6.24s
+
+T6: nothing was called
+
+T7 — Files created or edited
+backend/contractor_ops/safety_flagged.py
+backend/tests/test_safety_flagged.py
+backend/contractor_ops/safety/score_exports.py
+attached_assets/batch678a-review-section.txt
+attached_assets/batch678a-before/root-before.txt
+attached_assets/batch678a-before/score_exports.py
+/tmp/batch678a/ (scratch: staged files, checks, diff and test output)
+No install, frontend edits, server startup, database connection, login, stored settings access, Git or deployment. No environment variables set for pytest.
+find backend -name '*.py' | wc -l
+278
+find frontend/src -type f | wc -l
+374
+ls -A1 | diff attached_assets/batch678a-before/root-before.txt -
+(no output; exit 0)
+review.txt untouched: 2480284 bytes, SHA-256 unchanged.
+T8 — Staging verification reserved for Zahi. Production waits for #678b.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
