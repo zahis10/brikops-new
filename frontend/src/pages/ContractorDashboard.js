@@ -17,6 +17,7 @@ import {
 import NotificationBell from '../components/NotificationBell';
 import CategoryPill from '../components/CategoryPill';
 import DefectNumber from '../components/DefectNumber';
+import { fixAddress } from '../utils/fixReport';
 
 const PAGE_SIZE = 50;
 
@@ -529,7 +530,7 @@ const ContractorDashboard = ({ initialProjectId } = {}) => {
 
                       <div className="flex items-center gap-2 mt-3">
                         <button
-                          onClick={(e) => { e.stopPropagation(); navigate(`/tasks/${task.id}?action=proof`, { state: { returnTo: '/' } }); }}
+                          onClick={(e) => { e.stopPropagation(); navigate(fixAddress(task.id), { state: { returnTo: '/' } }); }}
                           className="flex-1 py-2.5 rounded-lg bg-green-500 hover:bg-green-600 text-white text-sm font-medium flex items-center justify-center gap-1.5 touch-manipulation active:scale-[0.97] transition-all"
                         >
                           <Camera className="w-4 h-4" />

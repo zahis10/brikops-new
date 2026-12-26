@@ -2335,3 +2335,17 @@ mtime_ms = 1798300378148
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/efb383de-4f92-47d1-ae93-edb0fb4cd65a/f0797a98-b672-42df-9a36-fb602020c933"
 storage_version_token = "1798300387981782"
 content_type = "text/plain"
+
+[[outputs]]
+id = "JSat9iiwc87TcpB1bIhIE"
+uri = "file://attached_assets/batch680-review-section.txt"
+type = "text"
+title = "Batch #680 — Contractor fix report review"
+description = "STEP 0 and V1–V5, including all six verbatim diffs, eight new-file measurements, translation checks, Jest and CI build results."
+logical_id = "88afb3ae-113f-41e4-b2ef-dc0353696f4e"
+content_hash = "sha256:1f04cd9b77e907a76b9e9e4cfb8ceecc827acd16508b3c92136b4d03d0b06e3d"
+size = 30221
+mtime_ms = 1798309984328
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/88afb3ae-113f-41e4-b2ef-dc0353696f4e/ce89433e-1751-4e56-90b9-f3f3b33d0dfa"
+storage_version_token = "1798309997422588"
+content_type = "text/plain"

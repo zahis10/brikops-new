@@ -39,6 +39,7 @@ import PaymentFailurePage from './pages/PaymentFailurePage';
 
 const JoinRequestsPage = React.lazy(() => import('./pages/JoinRequestsPage'));
 const TaskDetailPage = React.lazy(() => import('./pages/TaskDetailPage'));
+const FixReportPage = React.lazy(() => import('./pages/FixReportPage'));
 const AdminPage = React.lazy(() => import('./pages/AdminPage'));
 const AdminBillingPage = React.lazy(() => import('./pages/AdminBillingPage'));
 const OrgBillingPage = React.lazy(() => import('./pages/OrgBillingPage'));
@@ -621,6 +622,14 @@ const AppRoutes = () => {
           element={
             <ProtectedRoute>
               <TaskDetailPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/tasks/:id/fix"
+          element={
+            <ProtectedRoute>
+              <FixReportPage />
             </ProtectedRoute>
           }
         />
