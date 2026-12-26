@@ -42862,3 +42862,332 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#681 (26.12)
+
+STEP 0 — Before edits
+30189 attached_assets/Pasted--681-A-defect-the-manager-sent-back-shows-on-the-contra_1798318773801.txt
+991c7b1bae765966d36807a6ffaa6746  attached_assets/Pasted--681-A-defect-the-manager-sent-back-shows-on-the-contra_1798318773801.txt
+2569729 review.txt
+ed87c106c96ef34806ccc0df47d2a9c0  frontend/src/pages/ContractorDashboard.js
+1a0cf648c275f2fcdb1fac4908aae2f5  frontend/src/i18n/he.json
+07e536e0c85f41e92c0998ee7c8c9d08  frontend/src/i18n/en.json
+f1534779ba5cb45f73c7df588e50c5ee  frontend/src/i18n/ar.json
+98683ce7629635cb6a5d944db69b42dc  frontend/src/i18n/zh.json
+99557d7d328304d439bcb61120927cc5  frontend/src/utils/fixReport.js
+007670c8a3e6d8988312e5faa4cf715d  frontend/src/pages/FixReportPage.jsx
+cb47f03e47f2f3db79ae650b65c9ed12  frontend/src/pages/TaskDetailPage.js
+d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+6ece33a5563828e3998ea9cac9e8b0ec  frontend/src/i18n/index.js
+00e21edc176eee1b18561fb45a1c8773  frontend/src/App.js
+   620 frontend/src/pages/ContractorDashboard.js
+   754 frontend/src/i18n/he.json
+   501 frontend/src/i18n/en.json
+   502 frontend/src/i18n/ar.json
+   502 frontend/src/i18n/zh.json
+    82 frontend/src/utils/fixReport.js
+   125 frontend/src/pages/FixReportPage.jsx
+  2099 frontend/src/pages/TaskDetailPage.js
+  2647 frontend/src/services/api.js
+    68 frontend/src/i18n/index.js
+   745 frontend/src/App.js
+  8645 total
+LF, zero CR, final LF present. Both dashed lines and END OF SPEC #681 verified. No normalization.
+ls: cannot access 'frontend/src/utils/contractorHome.js': No such file or directory
+ls: cannot access 'frontend/src/utils/__tests__/contractorHome.test.js': No such file or directory
+find frontend/src -type f | wc -l
+390
+grep -rl 'contractorHome' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+(no output)
+grep -c 'returned_to_contractor' frontend/src/pages/ContractorDashboard.js
+0
+grep -c '^const OPEN_STATUSES' frontend/src/pages/ContractorDashboard.js
+1
+grep -c 'OPEN_STATUSES.includes(t.status)' frontend/src/pages/ContractorDashboard.js
+1
+node -e "for(const l of ['he','en','ar','zh']){const d=require('./frontend/src/i18n/'+l+'.json').dashboard;console.log(l,Object.keys(d).length,typeof d.returned_note)}"
+he 26 undefined
+en 26 undefined
+ar 26 undefined
+zh 26 undefined
+ed87c106c96ef34806ccc0df47d2a9c0  attached_assets/batch681-before/ContractorDashboard.js
+1a0cf648c275f2fcdb1fac4908aae2f5  attached_assets/batch681-before/he.json
+07e536e0c85f41e92c0998ee7c8c9d08  attached_assets/batch681-before/en.json
+f1534779ba5cb45f73c7df588e50c5ee  attached_assets/batch681-before/ar.json
+98683ce7629635cb6a5d944db69b42dc  attached_assets/batch681-before/zh.json
+238 attached_assets/batch681-before/root-before.txt
+Verified before copying:
+    13    923 /tmp/batch681/new/contractorHome.js
+    38   2561 /tmp/batch681/new/contractorHome.test.js
+   630  27871 /tmp/batch681/new/ContractorDashboard.js
+   755  37684 /tmp/batch681/new/he.json
+   502  22640 /tmp/batch681/new/en.json
+   503  29124 /tmp/batch681/new/ar.json
+   503  21287 /tmp/batch681/new/zh.json
+  2944 142090 total
+3e8bd9ca490d1abb6b60992aaee14bc5  /tmp/batch681/new/contractorHome.js
+eae628588bd927cb037e8cab3d932169  /tmp/batch681/new/contractorHome.test.js
+d8e866f376e78b7dd0406d755dc434b2  /tmp/batch681/new/ContractorDashboard.js
+16f2c0481e87223a03fc1e8e8abcd9e9  /tmp/batch681/new/he.json
+77b168bae4fa7bd590d83a113b486c30  /tmp/batch681/new/en.json
+7544eb705d21575d6d2dad901a9269bc  /tmp/batch681/new/ar.json
+aad9848b9a4fcd7fa629ab78b67321a7  /tmp/batch681/new/zh.json
+
+V1 — Code
+diff -u attached_assets/batch681-before/ContractorDashboard.js frontend/src/pages/ContractorDashboard.js
+--- attached_assets/batch681-before/ContractorDashboard.js	2026-12-26 20:04:29.054195350 +0000
++++ frontend/src/pages/ContractorDashboard.js	2026-12-26 21:25:47.092164708 +0000
+@@ -7,7 +7,7 @@
+ import {
+   LogOut, Clock, CheckCircle2, AlertTriangle,
+   Camera, Eye, Settings, ChevronLeft, Flame,
+-  User, Users, LayoutGrid
++  User, Users, LayoutGrid, RotateCcw
+ } from 'lucide-react';
+ import { Card } from '../components/ui/card';
+ import {
+@@ -18,6 +18,7 @@
+ import CategoryPill from '../components/CategoryPill';
+ import DefectNumber from '../components/DefectNumber';
+ import { fixAddress } from '../utils/fixReport';
++import { OPEN_STATUSES, isReturned, returnedFirst } from '../utils/contractorHome';
+ 
+ const PAGE_SIZE = 50;
+ 
+@@ -28,6 +29,7 @@
+   waiting_verify: 'bg-orange-100 text-orange-700',
+   pending_contractor_proof: 'bg-orange-100 text-orange-700',
+   pending_manager_approval: 'bg-indigo-100 text-indigo-700',
++  returned_to_contractor: 'bg-rose-100 text-rose-700',
+   closed: 'bg-green-100 text-green-700',
+   reopened: 'bg-red-100 text-red-700',
+ };
+@@ -41,7 +43,6 @@
+   low: 'bg-slate-100 text-slate-500',
+ };
+ 
+-const OPEN_STATUSES = ['open', 'assigned', 'in_progress', 'pending_contractor_proof', 'reopened', 'waiting_verify'];
+ const WAITING_FOR_ME_STATUSES = ['assigned', 'in_progress', 'pending_contractor_proof'];
+ const HANDLED_STATUSES = ['closed', 'pending_manager_approval'];
+ 
+@@ -288,6 +289,8 @@
+ 
+   const sortedOpenTasks = useMemo(() =>
+     [...openTasks].sort((a, b) => {
++      const back = returnedFirst(a, b);
++      if (back) return back;
+       const pa = PRIORITY_ORDER[a.priority] ?? 2;
+       const pb = PRIORITY_ORDER[b.priority] ?? 2;
+       if (pa !== pb) return pa - pb;
+@@ -513,6 +516,13 @@
+                         </span>
+                       </div>
+ 
++                      {isReturned(task) && (
++                        <p className="mb-1.5 flex items-center gap-1 text-xs font-medium text-red-700">
++                          <RotateCcw className="w-3.5 h-3.5 flex-shrink-0" />
++                          {t('dashboard', 'returned_note')}
++                        </p>
++                      )}
++
+                       {location && (
+                         <p className="text-xs text-slate-400 mb-1.5">{location}</p>
+                       )}
+
+diff -u attached_assets/batch681-before/he.json frontend/src/i18n/he.json
+--- attached_assets/batch681-before/he.json	2026-12-26 20:04:29.054195350 +0000
++++ frontend/src/i18n/he.json	2026-12-26 21:25:47.092405449 +0000
+@@ -364,6 +364,7 @@
+     "time_day": "יום",
+     "time_days": "ימים",
+     "photo_fix": "צלם ותקן",
++    "returned_note": "המנהל החזיר את התיקון. צריך לתקן ולדווח שוב.",
+     "details": "פרטים",
+     "recently_handled": "טופלו לאחרונה",
+     "loading_more": "טוען עוד...",
+
+diff -u attached_assets/batch681-before/en.json frontend/src/i18n/en.json
+--- attached_assets/batch681-before/en.json	2026-12-26 20:04:29.054195350 +0000
++++ frontend/src/i18n/en.json	2026-12-26 21:25:47.092674060 +0000
+@@ -191,6 +191,7 @@
+     "time_day": "day",
+     "time_days": "days",
+     "photo_fix": "Photo & Fix",
++    "returned_note": "The manager returned the fix. Fix it and report again.",
+     "details": "Details",
+     "recently_handled": "Recently handled",
+     "loading_more": "Loading more...",
+
+diff -u attached_assets/batch681-before/ar.json frontend/src/i18n/ar.json
+--- attached_assets/batch681-before/ar.json	2026-12-26 20:04:29.050418204 +0000
++++ frontend/src/i18n/ar.json	2026-12-26 21:25:47.092874781 +0000
+@@ -192,6 +192,7 @@
+     "time_day": "يوم",
+     "time_days": "أيام",
+     "photo_fix": "صوّر وأصلح",
++    "returned_note": "المدير أعاد الإصلاح. يجب الإصلاح والإبلاغ مرة أخرى.",
+     "details": "تفاصيل",
+     "recently_handled": "تمت معالجتها مؤخراً",
+     "loading_more": "جاري التحميل...",
+
+diff -u attached_assets/batch681-before/zh.json frontend/src/i18n/zh.json
+--- attached_assets/batch681-before/zh.json	2026-12-26 20:04:29.054195350 +0000
++++ frontend/src/i18n/zh.json	2026-12-26 21:25:47.093108924 +0000
+@@ -192,6 +192,7 @@
+     "time_day": "天",
+     "time_days": "天",
+     "photo_fix": "拍照修复",
++    "returned_note": "经理已退回维修，请修复后重新报告。",
+     "details": "详情",
+     "recently_handled": "最近处理",
+     "loading_more": "加载更多...",
+
+13 frontend/src/utils/contractorHome.js
+923 frontend/src/utils/contractorHome.js
+3e8bd9ca490d1abb6b60992aaee14bc5  frontend/src/utils/contractorHome.js
+
+38 frontend/src/utils/__tests__/contractorHome.test.js
+2561 frontend/src/utils/__tests__/contractorHome.test.js
+eae628588bd927cb037e8cab3d932169  frontend/src/utils/__tests__/contractorHome.test.js
+
+V2 — Lines added/removed
+contractorHome.js new (13 lines)
+contractorHome.test.js new (38 lines)
+ContractorDashboard.js +12/-2 (620 -> 630 lines)
+he.json +1/-0 (754 -> 755 lines)
+en.json +1/-0 (501 -> 502 lines)
+ar.json +1/-0 (502 -> 503 lines)
+zh.json +1/-0 (502 -> 503 lines)
+
+V3 — Checks
+T1 — md5sum
+3e8bd9ca490d1abb6b60992aaee14bc5  frontend/src/utils/contractorHome.js
+eae628588bd927cb037e8cab3d932169  frontend/src/utils/__tests__/contractorHome.test.js
+d8e866f376e78b7dd0406d755dc434b2  frontend/src/pages/ContractorDashboard.js
+16f2c0481e87223a03fc1e8e8abcd9e9  frontend/src/i18n/he.json
+77b168bae4fa7bd590d83a113b486c30  frontend/src/i18n/en.json
+7544eb705d21575d6d2dad901a9269bc  frontend/src/i18n/ar.json
+aad9848b9a4fcd7fa629ab78b67321a7  frontend/src/i18n/zh.json
+99557d7d328304d439bcb61120927cc5  frontend/src/utils/fixReport.js
+007670c8a3e6d8988312e5faa4cf715d  frontend/src/pages/FixReportPage.jsx
+cb47f03e47f2f3db79ae650b65c9ed12  frontend/src/pages/TaskDetailPage.js
+d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+6ece33a5563828e3998ea9cac9e8b0ec  frontend/src/i18n/index.js
+00e21edc176eee1b18561fb45a1c8773  frontend/src/App.js
+
+T2 — wc -l and wc -c
+    13 frontend/src/utils/contractorHome.js
+    38 frontend/src/utils/__tests__/contractorHome.test.js
+   630 frontend/src/pages/ContractorDashboard.js
+   755 frontend/src/i18n/he.json
+   502 frontend/src/i18n/en.json
+   503 frontend/src/i18n/ar.json
+   503 frontend/src/i18n/zh.json
+  2944 total
+   923 frontend/src/utils/contractorHome.js
+  2561 frontend/src/utils/__tests__/contractorHome.test.js
+ 27871 frontend/src/pages/ContractorDashboard.js
+ 37684 frontend/src/i18n/he.json
+ 22640 frontend/src/i18n/en.json
+ 29124 frontend/src/i18n/ar.json
+ 21287 frontend/src/i18n/zh.json
+142090 total
+
+T3
+grep -rl 'contractorHome' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+frontend/src/pages/ContractorDashboard.js
+frontend/src/utils/__tests__/contractorHome.test.js
+
+grep -c 'returned_to_contractor' frontend/src/pages/ContractorDashboard.js
+1
+
+grep -c '^const OPEN_STATUSES' frontend/src/pages/ContractorDashboard.js
+0
+
+grep -c "import { OPEN_STATUSES, isReturned, returnedFirst } from '../utils/contractorHome';" frontend/src/pages/ContractorDashboard.js
+1
+
+grep -c 'returnedFirst(a, b)' frontend/src/pages/ContractorDashboard.js
+1
+
+grep -c "t('dashboard', 'returned_note')" frontend/src/pages/ContractorDashboard.js
+1
+
+grep -c 'OPEN_STATUSES.includes(t.status)' frontend/src/pages/ContractorDashboard.js
+1
+
+grep -c '^  test(' frontend/src/utils/__tests__/contractorHome.test.js
+5
+
+grep -c '"returned_note"' frontend/src/i18n/he.json frontend/src/i18n/en.json frontend/src/i18n/ar.json frontend/src/i18n/zh.json | LC_ALL=C sort
+frontend/src/i18n/ar.json:1
+frontend/src/i18n/en.json:1
+frontend/src/i18n/he.json:1
+frontend/src/i18n/zh.json:1
+
+node -e "for(const l of ['he','en','ar','zh']){const d=require('./frontend/src/i18n/'+l+'.json').dashboard;console.log(l,Object.keys(d).length,typeof d.returned_note)}"
+he 27 string
+en 27 string
+ar 27 string
+zh 27 string
+
+
+T4
+cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/safetyScoreReasons src/utils/__tests__/safetyFlagged src/utils/__tests__/assistant src/utils/__tests__/fixReport src/utils/__tests__/contractorHome
+Test Suites: 22 passed, 22 total
+Tests:       923 passed, 923 total
+
+T5
+cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch681/verified-build npm run build
+
+> frontend@0.1.0 build
+> craco build
+
+Creating an optimized production build...
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Compiled successfully.
+
+
+find /tmp/batch681/verified-build -type f | wc -l
+354
+ls /tmp/batch681/verified-build/static/js/ | grep '^main.*js$'
+main.4ea424d2.js
+ls /tmp/batch681/verified-build/static/css/
+main.fe1e52f8.css
+Browser: not run — local harness
+
+T6: nothing was called
+
+T7 — Files created or edited
+frontend/src/utils/contractorHome.js
+frontend/src/utils/__tests__/contractorHome.test.js
+frontend/src/pages/ContractorDashboard.js
+frontend/src/i18n/he.json
+frontend/src/i18n/en.json
+frontend/src/i18n/ar.json
+frontend/src/i18n/zh.json
+attached_assets/batch681-review-section.txt
+attached_assets/batch681-before/ContractorDashboard.js
+attached_assets/batch681-before/ar.json
+attached_assets/batch681-before/en.json
+attached_assets/batch681-before/he.json
+attached_assets/batch681-before/root-before.txt
+attached_assets/batch681-before/zh.json
+/tmp/batch681/ (scratch: staged files, checks, diffs, test and build outputs, verified build)
+No install or update. No changes to backend, frontend/ios or frontend/android. No Git, deployment, server startup, database connection, login or stored settings access.
+find frontend/src -type f | wc -l
+392
+ls -A1 | diff attached_assets/batch681-before/root-before.txt -
+(no output; exit 0)
+review.txt untouched: 2569729 bytes, SHA-256 unchanged.
+T8 — Staging verification reserved for Zahi: return a fix as manager and check the contractor’s home.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL - DO NOT DEPLOY
