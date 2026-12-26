@@ -41460,3 +41460,174 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#678c (26.12)
+
+STEP 0 — Before edits
+26040 attached_assets/Pasted--678c-the-line-of-the-points-says-the-word-28-40-the-ap_1798289362168.txt
+616cc21f7b1012335f85bcea75c43e5a  attached_assets/Pasted--678c-the-line-of-the-points-says-the-word-28-40-the-ap_1798289362168.txt
+2499461 review.txt
+9a98ebe9538b1a5402f9de7cfe106db8  frontend/src/utils/safetyScoreReasons.js
+37d29f247ee1313c69c11a0e72742042  frontend/src/utils/__tests__/safetyScoreReasons.test.js
+35425f322e1c10244b2e154bba8df7a1  frontend/src/components/safety/SafetyScoreReasons.jsx
+ba867065015cb344451fa188fefaabe4  frontend/src/pages/SafetyHomePage.js
+    68 frontend/src/utils/safetyScoreReasons.js
+   106 frontend/src/utils/__tests__/safetyScoreReasons.test.js
+    31 frontend/src/components/safety/SafetyScoreReasons.jsx
+  2795 frontend/src/pages/SafetyHomePage.js
+  3000 total
+LF, zero CR, final LF present. Both dashed lines and END OF SPEC #678c verified. No normalization.
+find frontend/src -type f | wc -l
+377
+find backend -name '*.py' | wc -l
+278
+grep -c '} נקודות' frontend/src/utils/safetyScoreReasons.js
+0
+grep -c '^  test(' frontend/src/utils/__tests__/safetyScoreReasons.test.js
+13
+9a98ebe9538b1a5402f9de7cfe106db8  attached_assets/batch678c-before/safetyScoreReasons.js
+37d29f247ee1313c69c11a0e72742042  attached_assets/batch678c-before/safetyScoreReasons.test.js
+238 attached_assets/batch678c-before/root-before.txt
+Verified before copying:
+   71  4887 /tmp/batch678c/new/safetyScoreReasons.js
+  110  8362 /tmp/batch678c/new/safetyScoreReasons.test.js
+  181 13249 total
+99e9968caed5e821bcb3e66f024382fd  /tmp/batch678c/new/safetyScoreReasons.js
+4a52160e715b95932effad732c7c1bb7  /tmp/batch678c/new/safetyScoreReasons.test.js
+
+V1 — Code
+diff -u attached_assets/batch678c-before/safetyScoreReasons.js frontend/src/utils/safetyScoreReasons.js
+--- attached_assets/batch678c-before/safetyScoreReasons.js	2026-12-26 11:30:25.007081772 +0000
++++ frontend/src/utils/safetyScoreReasons.js	2026-12-26 12:51:23.939299195 +0000
+@@ -10,10 +10,13 @@
+ // Points as they are said: "39" for a whole number, "1.5" for a half.
+ export const pointsText = (v) => { const n = num(v); return Number.isInteger(n) ? String(n) : n.toFixed(1); };
+ 
+-// "ירדו 39 מתוך 40": the points that went down, and the most this part can take. A part that took nothing says so.
++// "ירדו 39 נקודות מתוך 40": the points that went down, and the most this part can take. A part that took nothing says so.
++// Zahi, 26.12, on staging: "רצוי שיהיה רשום ירדו 26 נקודות ולא רק ירדו 26 זה יותר ברור" — so the word is always there (#678c).
+ export const pointsLine = (points, max) => {
+-  if (num(points) === 0) return 'לא ירדו נקודות';
+-  return num(max) > 0 ? `ירדו ${pointsText(points)} מתוך ${pointsText(max)}` : `ירדו ${pointsText(points)}`;
++  const p = num(points);
++  if (p === 0) return 'לא ירדו נקודות';
++  const went = p === 1 ? 'ירדה נקודה אחת' : `ירדו ${pointsText(p)} נקודות`;
++  return num(max) > 0 ? `${went} מתוך ${pointsText(max)}` : went;
+ };
+ 
+ // The width of the bar of a part, in percent.
+
+diff -u attached_assets/batch678c-before/safetyScoreReasons.test.js frontend/src/utils/__tests__/safetyScoreReasons.test.js
+--- attached_assets/batch678c-before/safetyScoreReasons.test.js	2026-12-26 11:30:25.007300792 +0000
++++ frontend/src/utils/__tests__/safetyScoreReasons.test.js	2026-12-26 12:51:23.939661192 +0000
+@@ -10,11 +10,15 @@
+     [0, -3, '7', null, undefined, NaN, Infinity].forEach((bad) => expect(pointsText(bad)).toBe('0'));
+   });
+   test('what went down, out of the most the part can take', () => {
+-    expect(pointsLine(39, 40)).toBe('ירדו 39 מתוך 40');
+-    expect(pointsLine(40, 40)).toBe('ירדו 40 מתוך 40');
+-    expect(pointsLine(4.5, 25)).toBe('ירדו 4.5 מתוך 25');
+-    expect(pointsLine(7, undefined)).toBe('ירדו 7');
+-    expect(pointsLine(7, 0)).toBe('ירדו 7');
++    expect(pointsLine(39, 40)).toBe('ירדו 39 נקודות מתוך 40');
++    expect(pointsLine(40, 40)).toBe('ירדו 40 נקודות מתוך 40');
++    expect(pointsLine(4.5, 25)).toBe('ירדו 4.5 נקודות מתוך 25');
++    expect(pointsLine(1.5, 25)).toBe('ירדו 1.5 נקודות מתוך 25');
++    expect(pointsLine(2, 25)).toBe('ירדו 2 נקודות מתוך 25');
++    expect(pointsLine(1, 15)).toBe('ירדה נקודה אחת מתוך 15');
++    expect(pointsLine(7, undefined)).toBe('ירדו 7 נקודות');
++    expect(pointsLine(7, 0)).toBe('ירדו 7 נקודות');
++    expect(pointsLine(1, 0)).toBe('ירדה נקודה אחת');
+     [[0, 15], [0, 0], [undefined, 40], [-2, 40], ['3', 40]].forEach(([p, m]) => expect(pointsLine(p, m)).toBe('לא ירדו נקודות'));
+   });
+   test('the width of the bar', () => {
+
+V2 — Lines added/removed
+safetyScoreReasons.js +6/-3 (68 -> 71 lines)
+safetyScoreReasons.test.js +9/-5 (106 -> 110 lines)
+
+V3 — Checks
+T1 — md5sum
+99e9968caed5e821bcb3e66f024382fd  frontend/src/utils/safetyScoreReasons.js
+4a52160e715b95932effad732c7c1bb7  frontend/src/utils/__tests__/safetyScoreReasons.test.js
+35425f322e1c10244b2e154bba8df7a1  frontend/src/components/safety/SafetyScoreReasons.jsx
+ba867065015cb344451fa188fefaabe4  frontend/src/pages/SafetyHomePage.js
+
+T2 — wc -l and wc -c
+   71 frontend/src/utils/safetyScoreReasons.js
+  110 frontend/src/utils/__tests__/safetyScoreReasons.test.js
+  181 total
+ 4887 frontend/src/utils/safetyScoreReasons.js
+ 8362 frontend/src/utils/__tests__/safetyScoreReasons.test.js
+13249 total
+
+T3
+grep -c '} נקודות' frontend/src/utils/safetyScoreReasons.js
+1
+
+grep -c 'ירדה נקודה אחת' frontend/src/utils/safetyScoreReasons.js
+1
+
+grep -c 'לא ירדו נקודות' frontend/src/utils/safetyScoreReasons.js
+1
+
+grep -c 'נקודות מתוך' frontend/src/utils/__tests__/safetyScoreReasons.test.js
+5
+
+grep -c '^  test(' frontend/src/utils/__tests__/safetyScoreReasons.test.js
+13
+
+
+T4
+cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/safetyScoreReasons src/utils/__tests__/safetyFlagged src/utils/__tests__/assistant
+Test Suites: 19 passed, 19 total
+Tests:       896 passed, 896 total
+
+T5
+cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch678c/verified-build npm run build
+
+> frontend@0.1.0 build
+> craco build
+
+Creating an optimized production build...
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Compiled successfully.
+
+
+find /tmp/batch678c/verified-build -type f | wc -l
+350
+ls /tmp/batch678c/verified-build/static/js/ | grep '^main.*js$'
+main.1044bf81.js
+ls /tmp/batch678c/verified-build/static/css/
+main.efca9630.css
+Browser: not run — local harness
+
+T6: nothing was called
+
+T7 — Files created or edited
+frontend/src/utils/safetyScoreReasons.js
+frontend/src/utils/__tests__/safetyScoreReasons.test.js
+attached_assets/batch678c-review-section.txt
+attached_assets/batch678c-before/root-before.txt
+attached_assets/batch678c-before/safetyScoreReasons.js
+attached_assets/batch678c-before/safetyScoreReasons.test.js
+/tmp/batch678c/ (scratch: staged files, checks, diffs, test and build outputs, verified build)
+No install or update. No change to backend, frontend/ios or frontend/android. No Git, deployment, server startup, login or stored settings access.
+find frontend/src -type f | wc -l
+377
+find backend -name '*.py' | wc -l
+278
+ls -A1 | diff attached_assets/batch678c-before/root-before.txt -
+(no output; exit 0)
+review.txt untouched: 2499461 bytes, SHA-256 unchanged.
+T8 — Staging verification reserved for Zahi before the joint release of #678a, #678b and #678c.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
