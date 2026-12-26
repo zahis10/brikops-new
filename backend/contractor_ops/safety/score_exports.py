@@ -22,6 +22,7 @@ from contractor_ops.safety._shared import (  # noqa: F401
     timezone,
 )
 from contractor_ops.xlsx_safe import set_cell
+from contractor_ops.safety_flagged import flagged_counts
 
 # =====================================================================
 # Score & Exports — Phase 1 Part 3 (Backend Advanced)
@@ -44,7 +45,8 @@ async def _compute_safety_score(db, project_id: str) -> dict:
     Compute 0-100 safety score from live state via four capped penalty buckets:
 
       - documents bucket  (≤ _SCORE_DOCS_MAX = 40)
-            sev3*10 + sev2*5 + sev1*2 over open/in_progress documents
+            sev3*10 + sev2*5 + sev1*2 over open/in_progress documents, and over
+            the open regular defects that are marked safety (#678, safety_flagged.py)
       - tasks bucket      (≤ _SCORE_TASKS_MAX = 25)
             overdue (due_at past, status not completed/cancelled): 5 each
       - training bucket   (≤ _SCORE_TRAINING_MAX = 20)
@@ -80,6 +82,9 @@ async def _compute_safety_score(db, project_id: str) -> dict:
     sev3 = docs_agg[0].get("sev3", 0) if docs_agg else 0
     sev2 = docs_agg[0].get("sev2", 0) if docs_agg else 0
     sev1 = docs_agg[0].get("sev1", 0) if docs_agg else 0
+    # #678: the open regular defects that are marked "בטיחות" count in this bucket too, each by its priority
+    flagged = await flagged_counts(db, project_id)
+    sev3, sev2, sev1 = sev3 + flagged["sev3"], sev2 + flagged["sev2"], sev1 + flagged["sev1"]
     docs_raw = sev3 * 10 + sev2 * 5 + sev1 * 2
     docs_penalty = min(docs_raw, _SCORE_DOCS_MAX)
 
@@ -185,6 +190,7 @@ async def _compute_safety_score(db, project_id: str) -> dict:
             "training_penalty": round(training_penalty, 2),
             "incident_penalty": round(incidents_penalty, 2),
             "doc_counts": {"sev3": sev3, "sev2": sev2, "sev1": sev1},
+            "flagged_task_counts": flagged,
             "overdue_task_counts": {
                 "sev3": t_sev3, "sev2": t_sev2, "sev1": t_sev1,
                 "total": overdue_tasks_total,
