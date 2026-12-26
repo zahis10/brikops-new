@@ -41221,3 +41221,242 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#678b (26.12)
+
+STEP 0 — Before edits
+37106 attached_assets/Pasted--678b-under-the-safety-score-what-lowers-it-in-words-th_1798284194469.txt
+2cf4978a7ac5ccba501368c65ee4c9bd  attached_assets/Pasted--678b-under-the-safety-score-what-lowers-it-in-words-th_1798284194469.txt
+2488339 review.txt
+4a5b861891184bde3d2c66df4da8db9f  frontend/src/pages/SafetyHomePage.js
+0da54dfd0f92ede87797b9deb01d9a2c  frontend/src/components/safety/SafetyScoreGauge.js
+620be633faa5c6f437109c2180c77ada  frontend/src/components/safety/SafetyKpiCard.js
+31c237fb02552ddbf1358fe17e91f9bc  frontend/src/components/safety/SafetyFlaggedDefects.jsx
+75987579e4df553e3abf9a587b67b84b  frontend/src/utils/safetyFlagged.js
+d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+3358efaf277abd2271ad0a99e0c1d7ca  backend/contractor_ops/safety/score_exports.py
+6f74cb0de1d061ecf4cd19ad4dc28173  backend/contractor_ops/safety_flagged.py
+  2817 frontend/src/pages/SafetyHomePage.js
+    78 frontend/src/components/safety/SafetyScoreGauge.js
+    41 frontend/src/components/safety/SafetyKpiCard.js
+    76 frontend/src/components/safety/SafetyFlaggedDefects.jsx
+    44 frontend/src/utils/safetyFlagged.js
+  2647 frontend/src/services/api.js
+   745 backend/contractor_ops/safety/score_exports.py
+    45 backend/contractor_ops/safety_flagged.py
+  6493 total
+LF, zero CR, final LF present. Both dashed lines and END OF SPEC #678b verified. No normalization.
+ls: cannot access 'frontend/src/components/safety/SafetyScoreReasons.jsx': No such file or directory
+ls: cannot access 'frontend/src/utils/safetyScoreReasons.js': No such file or directory
+ls: cannot access 'frontend/src/utils/__tests__/safetyScoreReasons.test.js': No such file or directory
+find frontend/src -type f | wc -l
+374
+find backend -name '*.py' | wc -l
+278
+grep -rlw 'SafetyScoreReasons' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+(no output)
+grep -c 'BreakdownBar' frontend/src/pages/SafetyHomePage.js
+5
+grep -c 'caps' frontend/src/pages/SafetyHomePage.js
+5
+grep -c 'SafetyScoreGauge' frontend/src/pages/SafetyHomePage.js
+2
+4a5b861891184bde3d2c66df4da8db9f  attached_assets/batch678b-before/SafetyHomePage.js
+238 attached_assets/batch678b-before/root-before.txt
+Verified before copying:
+    31   1976 /tmp/batch678b/new/SafetyScoreReasons.jsx
+    68   4640 /tmp/batch678b/new/safetyScoreReasons.js
+   106   8000 /tmp/batch678b/new/safetyScoreReasons.test.js
+  2795 119754 /tmp/batch678b/new/SafetyHomePage.js
+  3000 134370 total
+35425f322e1c10244b2e154bba8df7a1  /tmp/batch678b/new/SafetyScoreReasons.jsx
+9a98ebe9538b1a5402f9de7cfe106db8  /tmp/batch678b/new/safetyScoreReasons.js
+37d29f247ee1313c69c11a0e72742042  /tmp/batch678b/new/safetyScoreReasons.test.js
+ba867065015cb344451fa188fefaabe4  /tmp/batch678b/new/SafetyHomePage.js
+
+V1 — Code
+diff -u attached_assets/batch678b-before/SafetyHomePage.js frontend/src/pages/SafetyHomePage.js
+--- attached_assets/batch678b-before/SafetyHomePage.js	2026-12-26 09:41:29.951097286 +0000
++++ frontend/src/pages/SafetyHomePage.js	2026-12-26 11:30:25.007505177 +0000
+@@ -20,6 +20,7 @@
+ import { Switch } from '../components/ui/switch';
+ import { safetyService, projectService, projectCompanyService, userService } from '../services/api';
+ import SafetyFlaggedDefects, { useSafetyFlagged } from '../components/safety/SafetyFlaggedDefects';
++import SafetyScoreReasons from '../components/safety/SafetyScoreReasons';
+ import { downloadBlob, shareText } from '../utils/fileDownload';
+ import SafetyScoreGauge from '../components/safety/SafetyScoreGauge';
+ import SafetyKpiCard from '../components/safety/SafetyKpiCard';
+@@ -455,7 +456,6 @@
+   if (flagOff) return <SafetyFlagOff onBack={() => navigate(`/projects/${projectId}/control?workMode=structure`)} />;
+ 
+   const b = scoreData?.breakdown || {};
+-  const caps = b.caps || {};
+   const cacheAge = scoreData?.cache_age_seconds ?? 0;
+ 
+   const sev3 = b.doc_counts?.sev3 ?? 0;
+@@ -912,12 +912,7 @@
+             <Card className="p-5 bg-white shadow-sm">
+               <div className="flex flex-col md:flex-row items-center gap-6">
+                 <SafetyScoreGauge score={scoreData?.score ?? 0} label="ציון בטיחות" />
+-                <div className="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
+-                  <BreakdownBar label="ליקויים" value={b.doc_penalty} max={caps.doc_max} color="bg-red-500" />
+-                  <BreakdownBar label="משימות באיחור" value={b.task_penalty} max={caps.task_max} color="bg-amber-500" />
+-                  <BreakdownBar label="הדרכות" value={b.training_penalty} max={caps.training_max} color="bg-blue-500" />
+-                  <BreakdownBar label="אירועים (90 יום)" value={b.incident_penalty} max={caps.incident_max} color="bg-fuchsia-500" />
+-                </div>
++                <SafetyScoreReasons breakdown={b} onOpen={setActiveTab} />
+               </div>
+             </Card>
+ 
+@@ -1494,23 +1489,6 @@
+     </div>
+   );
+ }
+-
+-function BreakdownBar({ label, value = 0, max = 1, color }) {
+-  const safeMax = Number(max) > 0 ? Number(max) : 1;
+-  const safeVal = Math.max(0, Number(value) || 0);
+-  const pct = Math.min(100, (safeVal / safeMax) * 100);
+-  return (
+-    <div>
+-      <div className="flex items-center justify-between mb-1">
+-        <span className="text-xs font-medium text-slate-600">{label}</span>
+-        <span className="text-xs text-slate-500">{safeVal.toFixed(1)} / {safeMax}</span>
+-      </div>
+-      <div className="h-2 bg-slate-200 rounded-full overflow-hidden">
+-        <div className={`h-full ${color} transition-all duration-500`} style={{ width: `${pct}%` }} />
+-      </div>
+-    </div>
+-  );
+-}
+ 
+ // Row thumbnail — first display url, falling back to a neutral placeholder both
+ // when there is no photo and when the (per-GET, expiry-prone) url fails to load,
+
+31 frontend/src/components/safety/SafetyScoreReasons.jsx
+1976 frontend/src/components/safety/SafetyScoreReasons.jsx
+35425f322e1c10244b2e154bba8df7a1  frontend/src/components/safety/SafetyScoreReasons.jsx
+
+68 frontend/src/utils/safetyScoreReasons.js
+4640 frontend/src/utils/safetyScoreReasons.js
+9a98ebe9538b1a5402f9de7cfe106db8  frontend/src/utils/safetyScoreReasons.js
+
+106 frontend/src/utils/__tests__/safetyScoreReasons.test.js
+8000 frontend/src/utils/__tests__/safetyScoreReasons.test.js
+37d29f247ee1313c69c11a0e72742042  frontend/src/utils/__tests__/safetyScoreReasons.test.js
+
+V2 — Lines added/removed
+SafetyScoreReasons.jsx new (31 lines)
+safetyScoreReasons.js new (68 lines)
+safetyScoreReasons.test.js new (106 lines)
+SafetyHomePage.js +2/-24 (2817 -> 2795 lines; four hunks)
+
+V3 — Checks
+T1 — md5sum
+35425f322e1c10244b2e154bba8df7a1  frontend/src/components/safety/SafetyScoreReasons.jsx
+9a98ebe9538b1a5402f9de7cfe106db8  frontend/src/utils/safetyScoreReasons.js
+37d29f247ee1313c69c11a0e72742042  frontend/src/utils/__tests__/safetyScoreReasons.test.js
+ba867065015cb344451fa188fefaabe4  frontend/src/pages/SafetyHomePage.js
+0da54dfd0f92ede87797b9deb01d9a2c  frontend/src/components/safety/SafetyScoreGauge.js
+620be633faa5c6f437109c2180c77ada  frontend/src/components/safety/SafetyKpiCard.js
+31c237fb02552ddbf1358fe17e91f9bc  frontend/src/components/safety/SafetyFlaggedDefects.jsx
+75987579e4df553e3abf9a587b67b84b  frontend/src/utils/safetyFlagged.js
+d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+3358efaf277abd2271ad0a99e0c1d7ca  backend/contractor_ops/safety/score_exports.py
+6f74cb0de1d061ecf4cd19ad4dc28173  backend/contractor_ops/safety_flagged.py
+
+T2 — wc -l and wc -c
+    31 frontend/src/components/safety/SafetyScoreReasons.jsx
+    68 frontend/src/utils/safetyScoreReasons.js
+   106 frontend/src/utils/__tests__/safetyScoreReasons.test.js
+  2795 frontend/src/pages/SafetyHomePage.js
+  3000 total
+  1976 frontend/src/components/safety/SafetyScoreReasons.jsx
+  4640 frontend/src/utils/safetyScoreReasons.js
+  8000 frontend/src/utils/__tests__/safetyScoreReasons.test.js
+119754 frontend/src/pages/SafetyHomePage.js
+134370 total
+
+T3
+grep -rlw 'SafetyScoreReasons' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+frontend/src/components/safety/SafetyScoreReasons.jsx
+frontend/src/pages/SafetyHomePage.js
+frontend/src/utils/safetyScoreReasons.js
+
+grep -c 'BreakdownBar' frontend/src/pages/SafetyHomePage.js
+0
+
+grep -c 'caps' frontend/src/pages/SafetyHomePage.js
+0
+
+grep -c '<SafetyScoreReasons breakdown={b} onOpen={setActiveTab} />' frontend/src/pages/SafetyHomePage.js
+1
+
+grep -c 'flagged_task_counts' frontend/src/utils/safetyScoreReasons.js
+2
+
+grep -c '^  test(' frontend/src/utils/__tests__/safetyScoreReasons.test.js
+13
+
+grep -c 'role="button"' frontend/src/components/safety/SafetyScoreReasons.jsx
+0
+
+grep -cE 'localStorage|sessionStorage|console\.|axios|fetch\(' frontend/src/components/safety/SafetyScoreReasons.jsx frontend/src/utils/safetyScoreReasons.js | LC_ALL=C sort
+frontend/src/components/safety/SafetyScoreReasons.jsx:0
+frontend/src/utils/safetyScoreReasons.js:0
+
+
+T4
+cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/safetyScoreReasons src/utils/__tests__/safetyFlagged src/utils/__tests__/assistant
+Test Suites: 19 passed, 19 total
+Tests:       896 passed, 896 total
+
+T5
+cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch678b/verified-build npm run build
+
+> frontend@0.1.0 build
+> craco build
+
+Creating an optimized production build...
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Compiled successfully.
+
+
+find /tmp/batch678b/verified-build -type f | wc -l
+350
+ls /tmp/batch678b/verified-build/static/js/ | grep '^main.*js$'
+main.5f375e8e.js
+ls /tmp/batch678b/verified-build/static/css/
+main.efca9630.css
+Browser: not run — local harness
+
+T6: nothing was called
+
+T7 — Files created or edited
+frontend/src/components/safety/SafetyScoreReasons.jsx
+frontend/src/utils/safetyScoreReasons.js
+frontend/src/utils/__tests__/safetyScoreReasons.test.js
+frontend/src/pages/SafetyHomePage.js
+attached_assets/batch678b-review-section.txt
+attached_assets/batch678b-before/SafetyHomePage.js
+attached_assets/batch678b-before/root-before.txt
+/tmp/batch678b/ (scratch: staged files, checks, diff, test and build outputs, verified build)
+No install or update. No change to backend, frontend/ios or frontend/android. No Git, deployment, server startup, login or stored settings access.
+find frontend/src -type f | wc -l
+377
+find backend -name '*.py' | wc -l
+278
+ls -A1 | diff attached_assets/batch678b-before/root-before.txt -
+(no output; exit 0)
+review.txt untouched: 2488339 bytes, SHA-256 unchanged.
+T8 — Staging verification reserved for Zahi before the joint release of #678a and #678b.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
