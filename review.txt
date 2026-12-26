@@ -42685,3 +42685,180 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#680b (26.12)
+
+STEP 0 — Before edits
+21462 attached_assets/Pasted--680b-the-two-photo-buttons-are-smaller-app-only-one-fi_1798313337178.txt
+fee245769b64415e5902ff7d0bc7db44  attached_assets/Pasted--680b-the-two-photo-buttons-are-smaller-app-only-one-fi_1798313337178.txt
+2560035 review.txt
+291553f3cc4230560fd4e0ff7cdbf69a  frontend/src/components/fixreport/FixPhotos.jsx
+007670c8a3e6d8988312e5faa4cf715d  frontend/src/pages/FixReportPage.jsx
+b01a88f451dbf9012306a0ff334ed97c  frontend/src/components/fixreport/useFixReport.js
+e1dc622f142a8aa70990380a35b300fd  frontend/src/components/fixreport/FixSource.jsx
+a990f720047d19ab3986aa6071b3407d  frontend/src/components/fixreport/FixDone.jsx
+4a3a243fdd194b6669d0b551e7dccfbc  frontend/src/components/fixreport/FixNote.jsx
+99557d7d328304d439bcb61120927cc5  frontend/src/utils/fixReport.js
+6fa0960c8a4ee737974a1954a760b3ff  frontend/src/utils/__tests__/fixReport.test.js
+00e21edc176eee1b18561fb45a1c8773  frontend/src/App.js
+ed87c106c96ef34806ccc0df47d2a9c0  frontend/src/pages/ContractorDashboard.js
+cb47f03e47f2f3db79ae650b65c9ed12  frontend/src/pages/TaskDetailPage.js
+1a0cf648c275f2fcdb1fac4908aae2f5  frontend/src/i18n/he.json
+    73 frontend/src/components/fixreport/FixPhotos.jsx
+   125 frontend/src/pages/FixReportPage.jsx
+   126 frontend/src/components/fixreport/useFixReport.js
+    54 frontend/src/components/fixreport/FixSource.jsx
+    33 frontend/src/components/fixreport/FixDone.jsx
+    38 frontend/src/components/fixreport/FixNote.jsx
+    82 frontend/src/utils/fixReport.js
+   158 frontend/src/utils/__tests__/fixReport.test.js
+   745 frontend/src/App.js
+   620 frontend/src/pages/ContractorDashboard.js
+  2099 frontend/src/pages/TaskDetailPage.js
+   754 frontend/src/i18n/he.json
+  4907 total
+LF, zero CR, final LF present. Both dashed lines and END OF SPEC #680b verified. No normalization.
+find frontend/src -type f | wc -l
+390
+grep -c 'min-h-\[112px\]' frontend/src/components/fixreport/FixPhotos.jsx
+2
+grep -c 'min-h-\[64px\]' frontend/src/components/fixreport/FixPhotos.jsx
+0
+grep -c 'h-8 w-8' frontend/src/components/fixreport/FixPhotos.jsx
+2
+grep -c 'h-6 w-6 shrink-0' frontend/src/components/fixreport/FixPhotos.jsx
+0
+grep -c 'flex-col' frontend/src/components/fixreport/FixPhotos.jsx
+3
+grep -c 'data-fix-input=' frontend/src/components/fixreport/FixPhotos.jsx
+2
+grep -c 'onClick=' frontend/src/components/fixreport/FixPhotos.jsx
+6
+grep -cE 'localStorage|sessionStorage|console\.|dangerouslySetInnerHTML' frontend/src/components/fixreport/FixPhotos.jsx
+0
+291553f3cc4230560fd4e0ff7cdbf69a  attached_assets/batch680b-before/FixPhotos.jsx
+238 attached_assets/batch680b-before/root-before.txt
+Verified before copying:
+  73 5753 /tmp/batch680b/new/FixPhotos.jsx
+b8261e765304777ab9346b77c3bbeebc  /tmp/batch680b/new/FixPhotos.jsx
+
+V1 — Code
+diff -u attached_assets/batch680b-before/FixPhotos.jsx frontend/src/components/fixreport/FixPhotos.jsx
+--- attached_assets/batch680b-before/FixPhotos.jsx	2026-12-26 18:32:06.972069033 +0000
++++ frontend/src/components/fixreport/FixPhotos.jsx	2026-12-26 19:33:27.691595189 +0000
+@@ -5,7 +5,7 @@
+ 
+ const ERRORS = { format: ['toasts', 'format_error'], process: ['toasts', 'process_error'], full: ['fixReport', 'full'] };
+ 
+-// The photos of the fix. With none yet: two large surfaces, "צילום עכשיו" (the screen's main action until there is a photo) and "בחירה מהגלריה".
++// The photos of the fix. With none yet: two wide buttons of 64 px, "צילום עכשיו" (the screen's main action until there is a photo) and "בחירה מהגלריה".
+ // With photos: the photos themselves — a tap opens the marking screen for the one who wants to mark, the X takes a photo out — and under them two
+ // quieter buttons for one more. A photo goes straight into the report; while it is being made small a waiting square says so.
+ const FixPhotos = ({ photos, preparing, error, locked, onAdd, onRemove, onMark }) => {
+@@ -25,12 +25,12 @@
+ 
+       {empty ? (
+         <div className="grid grid-cols-2 gap-3">
+-          <button type="button" disabled={locked} onClick={() => camera.current && camera.current.click()} className="flex min-h-[112px] flex-col items-center justify-center gap-2 rounded-2xl bg-action px-2 text-body font-bold text-white active:bg-action-2 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2">
+-            <Camera className="h-8 w-8" aria-hidden="true" />
++          <button type="button" disabled={locked} onClick={() => camera.current && camera.current.click()} className="flex min-h-[64px] items-center justify-center gap-2 rounded-xl bg-action px-2 text-center text-body font-bold leading-tight text-white active:bg-action-2 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2">
++            <Camera className="h-6 w-6 shrink-0" aria-hidden="true" />
+             {t('fixReport', 'shoot')}
+           </button>
+-          <button type="button" disabled={locked} onClick={() => gallery.current && gallery.current.click()} className="flex min-h-[112px] flex-col items-center justify-center gap-2 rounded-2xl border border-line-2 bg-white px-2 text-body font-medium text-ink disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-action">
+-            <ImageIcon className="h-8 w-8 text-ink-2" aria-hidden="true" />
++          <button type="button" disabled={locked} onClick={() => gallery.current && gallery.current.click()} className="flex min-h-[64px] items-center justify-center gap-2 rounded-xl border border-line-2 bg-white px-2 text-center text-body font-medium leading-tight text-ink disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-action">
++            <ImageIcon className="h-6 w-6 shrink-0 text-ink-2" aria-hidden="true" />
+             {t('fixReport', 'gallery')}
+           </button>
+         </div>
+
+V2 — Lines added/removed
+FixPhotos.jsx +5/-5 (73 -> 73 lines)
+
+V3 — Checks
+T1 — md5sum
+b8261e765304777ab9346b77c3bbeebc  frontend/src/components/fixreport/FixPhotos.jsx
+007670c8a3e6d8988312e5faa4cf715d  frontend/src/pages/FixReportPage.jsx
+b01a88f451dbf9012306a0ff334ed97c  frontend/src/components/fixreport/useFixReport.js
+e1dc622f142a8aa70990380a35b300fd  frontend/src/components/fixreport/FixSource.jsx
+a990f720047d19ab3986aa6071b3407d  frontend/src/components/fixreport/FixDone.jsx
+4a3a243fdd194b6669d0b551e7dccfbc  frontend/src/components/fixreport/FixNote.jsx
+99557d7d328304d439bcb61120927cc5  frontend/src/utils/fixReport.js
+6fa0960c8a4ee737974a1954a760b3ff  frontend/src/utils/__tests__/fixReport.test.js
+00e21edc176eee1b18561fb45a1c8773  frontend/src/App.js
+ed87c106c96ef34806ccc0df47d2a9c0  frontend/src/pages/ContractorDashboard.js
+cb47f03e47f2f3db79ae650b65c9ed12  frontend/src/pages/TaskDetailPage.js
+1a0cf648c275f2fcdb1fac4908aae2f5  frontend/src/i18n/he.json
+
+T2 — wc -l and wc -c
+73 frontend/src/components/fixreport/FixPhotos.jsx
+5753 frontend/src/components/fixreport/FixPhotos.jsx
+
+T3
+grep -c 'min-h-\[112px\]' frontend/src/components/fixreport/FixPhotos.jsx
+0
+grep -c 'min-h-\[64px\]' frontend/src/components/fixreport/FixPhotos.jsx
+2
+grep -c 'h-8 w-8' frontend/src/components/fixreport/FixPhotos.jsx
+0
+grep -c 'h-6 w-6 shrink-0' frontend/src/components/fixreport/FixPhotos.jsx
+2
+grep -c 'flex-col' frontend/src/components/fixreport/FixPhotos.jsx
+1
+grep -c 'data-fix-input=' frontend/src/components/fixreport/FixPhotos.jsx
+2
+grep -c 'onClick=' frontend/src/components/fixreport/FixPhotos.jsx
+6
+grep -cE 'localStorage|sessionStorage|console\.|dangerouslySetInnerHTML' frontend/src/components/fixreport/FixPhotos.jsx
+0
+
+T4
+cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/safetyScoreReasons src/utils/__tests__/safetyFlagged src/utils/__tests__/assistant src/utils/__tests__/fixReport
+Test Suites: 21 passed, 21 total
+Tests:       918 passed, 918 total
+
+T5
+cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch680b/verified-build npm run build
+
+> frontend@0.1.0 build
+> craco build
+
+Creating an optimized production build...
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Compiled successfully.
+
+
+find /tmp/batch680b/verified-build -type f | wc -l
+354
+ls /tmp/batch680b/verified-build/static/js/ | grep '^main.*js$'
+main.b245cc60.js
+ls /tmp/batch680b/verified-build/static/css/
+main.fe1e52f8.css
+Browser: not run — local harness
+
+T6: nothing was called
+
+T7 — Files created or edited
+frontend/src/components/fixreport/FixPhotos.jsx
+attached_assets/batch680b-review-section.txt
+attached_assets/batch680b-before/FixPhotos.jsx
+attached_assets/batch680b-before/root-before.txt
+/tmp/batch680b/ (scratch: staged file, checks, diff, test and build outputs, verified build)
+No install or update. No changes to backend, frontend/ios or frontend/android. No Git, deployment, server startup, database connection, login or stored settings access.
+find frontend/src -type f | wc -l
+390
+ls -A1 | diff attached_assets/batch680b-before/root-before.txt -
+(no output; exit 0)
+review.txt untouched: 2560035 bytes, SHA-256 unchanged.
+T8 — Phone verification reserved for Zahi on staging before the joint release with #680.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
