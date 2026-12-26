@@ -2,12 +2,15 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import AssistantSheet from './AssistantSheet';
 import useArrival from './useArrival';
+import useBrief from './useBrief';
 import VIOLA from './violaPicture';
 import { greeting } from '../../utils/assistantSwitch';
+import { helloOf } from '../../utils/assistantBrief';
 
 // Viola's button: a round floating button with her face, in the same place on every screen of a project — the bottom-left corner.
 // It is meant to be seen and never to be in the way:
-//   - nothing blinks and nothing pops up; a short greeting stands next to it for a few seconds on every entry into a project;
+//   - nothing blinks and nothing pops up; a short greeting stands next to it for a few seconds on every entry into a project —
+//     and when something that is relevant to the user waits there, its last line says how many things (#679: useBrief.js);
 //   - where the page has its own bar or floating button in that corner, it sits right above it;
 //   - while a window covers the screen, or while the user is typing, it is not there;
 //   - at the very end of a long page it steps aside if it would hide the last line (there is nowhere further to scroll).
@@ -52,6 +55,7 @@ const AssistantButton = ({ projectId }) => {
   const [open, setOpen] = useState(false);
   const [again, setAgain] = useState(null);   // the sentence of a page the AI model named, when the person said "לא נכון": her window opens on it again
   const go = useArrival();   // she goes to a page, and says so when it is on the screen (#641) — also after her window has closed
+  const brief = useBrief(projectId, open);   // #679: what is relevant now for this user here — for her greeting, and for the top of her window
   const out = place.hidden || typing || open;
 
   useEffect(() => {
@@ -80,9 +84,10 @@ const AssistantButton = ({ projectId }) => {
   useEffect(() => {
     if (out) { setHello(false); return undefined; }
     if (greeting.project === projectId) return undefined;
+    if (!brief.settled) return undefined;   // #679: the greeting says how many things wait, so it waits until they were read (useBrief gives up after a moment)
     const show = window.setTimeout(() => { greeting.project = projectId; setHello(true); }, HELLO_AFTER_MS);
     return () => window.clearTimeout(show);
-  }, [out, projectId]);
+  }, [out, projectId, brief.settled]);
   useEffect(() => {
     if (!hello) return undefined;
     const hide = window.setTimeout(() => setHello(false), HELLO_FOR_MS);
@@ -120,12 +125,12 @@ const AssistantButton = ({ projectId }) => {
           >
             <span className="block">היי, אני ויולה,</span>
             <span className="block">העוזרת האישית שלך.</span>
-            <span className="block font-bold">במה אפשר לעזור?</span>
+            <span className="block font-bold">{helloOf(brief.rows) || 'במה אפשר לעזור?'}</span>
             <span className="absolute top-1/2 -mt-1.5 w-3 h-3 rotate-45 bg-white border-l border-b border-slate-200" style={{ left: -6 }} />
           </button>
         )}
       </div>
-      {open && <AssistantSheet key={again || ''} projectId={projectId} wrong={again} onWrong={openAgain} onClose={() => { setOpen(false); setAgain(null); }} onGo={go} />}
+      {open && <AssistantSheet key={again || ''} projectId={projectId} brief={brief} wrong={again} onWrong={openAgain} onClose={() => { setOpen(false); setAgain(null); }} onGo={go} />}
     </>
   );
 };

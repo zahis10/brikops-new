@@ -280,3 +280,15 @@ async def admin_remove_blocked(user_id: str, user: dict = Depends(require_super_
     if removed:
         await _audit(db, 'assistant_blocked', user['id'], {'action': 'remove', 'user_id': user_id})
     return await _blocked_answer(db, removed=removed)
+
+
+# #679: her opening brief - what is relevant, right now, for this user in this project (assistant_brief.py: the
+# list of what she looks for is open, and it lives there). The lines are for the roles that can act on them; a
+# user of another role - and a user who is not in the project at all - gets no lines, not an error: her window
+# then stays as it was, and nothing is told about a project that is not his. Nothing is written, and no model is asked.
+@router.get("/assistant/brief/{project_id}")
+async def assistant_brief(project_id: str, user: dict = Depends(get_current_user)):
+    from contractor_ops.router import get_db, _get_project_role
+    from contractor_ops.assistant_brief import lines, today
+    role = await _get_project_role(user, project_id)
+    return {'lines': await lines(get_db(), project_id, role, today())}

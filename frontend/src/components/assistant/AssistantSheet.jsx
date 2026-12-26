@@ -24,6 +24,7 @@ import AssistantVoiceField, { FIELD_ROOM } from './AssistantVoiceField';
 import { useDictation } from './useDictation';
 import { useAssistantConsent } from './useAssistantAccess';
 import AssistantConsent from './AssistantConsent';
+import AssistantBrief from './AssistantBrief';
 import VIOLA from './violaPicture';
 
 // Viola's window: one field. The manager writes where he wants to go, and she takes him there.
@@ -49,9 +50,10 @@ import VIOLA from './violaPicture';
 // It is the message's own style for that one button (sonner's actionButtonStyle): no CSS is added, and no other message of the app changes.
 const PRESS = { height: 44, minWidth: 64, padding: '0 14px', fontSize: 14, borderRadius: 10 };
 const COMPANIES_WAIT_MS = 4000;   // a sentence that was sent does not wait longer than this for the companies: without them she works as she did before
+const isTouch = () => typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
 const within = (promise, ms, otherwise) => Promise.race([promise, new Promise((done) => { setTimeout(() => done(otherwise), ms); })]);
 
-const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
+const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => {
   const { pathname, search } = useLocation();
   const here = { pathname, search };
   const { user } = useAuth();
@@ -64,6 +66,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
   const [reply, setReply] = useState(null);
   const [busy, setBusy] = useState(!!wrong);         // … and after "לא נכון": until her question is on the screen
   const [thinking, setThinking] = useState(false);   // the model is being asked
+  const [typing, setTyping] = useState(false);       // #679: on a phone, while her field is touched (the keyboard is open): her brief steps aside
   const [learned, setLearned] = useState(() => readNotebook(userId, projectId));   // what she was taught before
   const taught = useRef([]);                                                        // what she was taught just now, while this sentence was open
   const fixed = useRef(null);                                                       // the sentence she was told a page for just now, in her question about a correction
@@ -189,7 +192,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
   const backToField = (sentence) => { setText(sentence); setReply(null); fixed.current = null; if (field.current) field.current.focus(); };
   // on a phone the keyboard should open only when the field is touched; with a mouse the field is ready at once
   const firstFocus = (e) => {
-    const touch = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+    const touch = isTouch();
     if (!touch && field.current) { e.preventDefault(); field.current.focus(); }
     else if (frame.current) { e.preventDefault(); frame.current.focus(); }
   };
@@ -226,6 +229,8 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
 
             {consent.open && <AssistantConsent consent={consent} />}
             <div className="space-y-3 px-4 pb-4 pt-4" hidden={consent.open}>
+              {/* #679: her opening brief — what is relevant now for the user — until he writes, speaks, or she answers */}
+              {!text && !reply && !busy && !thinking && !typing && !voice.listening && <AssistantBrief brief={brief} onGo={go} />}
               <div>
                 <AssistantVoiceField voice={voice} busy={busy}>
                   <textarea
@@ -235,6 +240,8 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong }) => {
                     value={text}
                     onChange={(e) => { setText(e.target.value); setReply(null); fixed.current = null; }}
                     onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
+                    onFocus={() => setTyping(isTouch())}
+                    onBlur={() => setTyping(false)}
                     enterKeyHint="go"
                     aria-label="במה אפשר לעזור?"
                     placeholder={`למשל: ${tries[1]}`}
