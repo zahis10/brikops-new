@@ -42040,3 +42040,648 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#680 (26.12)
+
+STEP 0 — Before edits
+94855 attached_assets/Pasted--680-The-redesign-screen-1-the-contractor-s-one-screen-_1798308947874.txt
+357237f90634c2cb332c8dab1061fea8  attached_assets/Pasted--680-The-redesign-screen-1-the-contractor-s-one-screen-_1798308947874.txt
+2529813 review.txt
+e6bed1b16756a128a903a5e839654adb  frontend/src/App.js
+504890b6a976575c7d001359e2a447fc  frontend/src/pages/ContractorDashboard.js
+49bc8ed87820d935b6e45a999e0367d2  frontend/src/i18n/he.json
+d1566be6b863696fc3431dffb207b4fa  frontend/src/i18n/en.json
+946dcfe7e90572b3f791fb114c4448da  frontend/src/i18n/ar.json
+39e92bc2c907a3398986ff7fc3ba895d  frontend/src/i18n/zh.json
+cb47f03e47f2f3db79ae650b65c9ed12  frontend/src/pages/TaskDetailPage.js
+d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+cb059c2e4afe047822c9ad33f6ce7791  frontend/src/utils/imageCompress.js
+2d54b45bc749b92e4a2d84a7112f17c7  frontend/src/utils/defectNumber.js
+3364c29eb7f6bf066b97cb9dd675d926  frontend/src/utils/intendedPath.js
+6ece33a5563828e3998ea9cac9e8b0ec  frontend/src/i18n/index.js
+9e937c392fd857accb862c573d214f3b  frontend/src/components/PhotoAnnotation.js
+5f3e74fac965fda18afb234460f0950e  frontend/src/components/PageHeader.jsx
+55a45548dd7058810f0afcb588c767c9  frontend/src/components/ui/alert-dialog.jsx
+e3a7a6c4c818cbefd0d1fa588de62aae  frontend/tailwind.config.js
+   736 frontend/src/App.js
+   619 frontend/src/pages/ContractorDashboard.js
+   696 frontend/src/i18n/he.json
+   443 frontend/src/i18n/en.json
+   444 frontend/src/i18n/ar.json
+   444 frontend/src/i18n/zh.json
+  2099 frontend/src/pages/TaskDetailPage.js
+  2647 frontend/src/services/api.js
+   104 frontend/src/utils/imageCompress.js
+    16 frontend/src/utils/defectNumber.js
+    48 frontend/src/utils/intendedPath.js
+    68 frontend/src/i18n/index.js
+   986 frontend/src/components/PhotoAnnotation.js
+    42 frontend/src/components/PageHeader.jsx
+    97 frontend/src/components/ui/alert-dialog.jsx
+   114 frontend/tailwind.config.js
+  9603 total
+LF, zero CR, final LF present. Both dashed lines and END OF SPEC #680 verified. No normalization.
+ls: cannot access 'frontend/src/utils/fixReport.js': No such file or directory
+ls: cannot access 'frontend/src/utils/__tests__/fixReport.test.js': No such file or directory
+ls: cannot access 'frontend/src/components/fixreport/useFixReport.js': No such file or directory
+ls: cannot access 'frontend/src/components/fixreport/FixSource.jsx': No such file or directory
+ls: cannot access 'frontend/src/components/fixreport/FixPhotos.jsx': No such file or directory
+ls: cannot access 'frontend/src/components/fixreport/FixDone.jsx': No such file or directory
+ls: cannot access 'frontend/src/components/fixreport/FixNote.jsx': No such file or directory
+ls: cannot access 'frontend/src/pages/FixReportPage.jsx': No such file or directory
+ls: cannot access 'frontend/src/components/fixreport': No such file or directory
+find frontend/src -type f | wc -l
+382
+grep -rlE 'fixReport|FixReport|fixreport|FixSource|FixPhotos|FixDone|FixNote' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+(no output)
+grep -c 'path="/tasks/:id/fix"' frontend/src/App.js
+0
+grep -c 'path="/tasks/:id"' frontend/src/App.js
+1
+grep -c 'action=proof' frontend/src/pages/ContractorDashboard.js
+1
+grep -c 'contractor-proof' frontend/src/services/api.js
+1
+e6bed1b16756a128a903a5e839654adb  attached_assets/batch680-before/App.js
+504890b6a976575c7d001359e2a447fc  attached_assets/batch680-before/ContractorDashboard.js
+49bc8ed87820d935b6e45a999e0367d2  attached_assets/batch680-before/he.json
+d1566be6b863696fc3431dffb207b4fa  attached_assets/batch680-before/en.json
+946dcfe7e90572b3f791fb114c4448da  attached_assets/batch680-before/ar.json
+39e92bc2c907a3398986ff7fc3ba895d  attached_assets/batch680-before/zh.json
+238 attached_assets/batch680-before/root-before.txt
+Verified before copying:
+    82   5564 /tmp/batch680/new/fixReport.js
+   158  11008 /tmp/batch680/new/fixReport.test.js
+   126   6031 /tmp/batch680/new/useFixReport.js
+    54   3456 /tmp/batch680/new/FixSource.jsx
+    73   5698 /tmp/batch680/new/FixPhotos.jsx
+    33   2195 /tmp/batch680/new/FixDone.jsx
+    38   2257 /tmp/batch680/new/FixNote.jsx
+   125   8506 /tmp/batch680/new/FixReportPage.jsx
+   745  27292 /tmp/batch680/new/App.js
+   620  27427 /tmp/batch680/new/ContractorDashboard.js
+   754  37580 /tmp/batch680/new/he.json
+   501  22561 /tmp/batch680/new/en.json
+   502  29006 /tmp/batch680/new/ar.json
+   502  21211 /tmp/batch680/new/zh.json
+  4313 209792 total
+99557d7d328304d439bcb61120927cc5  /tmp/batch680/new/fixReport.js
+6fa0960c8a4ee737974a1954a760b3ff  /tmp/batch680/new/fixReport.test.js
+b01a88f451dbf9012306a0ff334ed97c  /tmp/batch680/new/useFixReport.js
+e1dc622f142a8aa70990380a35b300fd  /tmp/batch680/new/FixSource.jsx
+291553f3cc4230560fd4e0ff7cdbf69a  /tmp/batch680/new/FixPhotos.jsx
+a990f720047d19ab3986aa6071b3407d  /tmp/batch680/new/FixDone.jsx
+4a3a243fdd194b6669d0b551e7dccfbc  /tmp/batch680/new/FixNote.jsx
+007670c8a3e6d8988312e5faa4cf715d  /tmp/batch680/new/FixReportPage.jsx
+00e21edc176eee1b18561fb45a1c8773  /tmp/batch680/new/App.js
+ed87c106c96ef34806ccc0df47d2a9c0  /tmp/batch680/new/ContractorDashboard.js
+1a0cf648c275f2fcdb1fac4908aae2f5  /tmp/batch680/new/he.json
+07e536e0c85f41e92c0998ee7c8c9d08  /tmp/batch680/new/en.json
+f1534779ba5cb45f73c7df588e50c5ee  /tmp/batch680/new/ar.json
+98683ce7629635cb6a5d944db69b42dc  /tmp/batch680/new/zh.json
+
+V1 — Code
+diff -u attached_assets/batch680-before/App.js frontend/src/App.js
+--- attached_assets/batch680-before/App.js	2026-12-21 06:16:43.841976990 +0000
++++ frontend/src/App.js	2026-12-26 18:32:06.973147636 +0000
+@@ -39,6 +39,7 @@
+ 
+ const JoinRequestsPage = React.lazy(() => import('./pages/JoinRequestsPage'));
+ const TaskDetailPage = React.lazy(() => import('./pages/TaskDetailPage'));
++const FixReportPage = React.lazy(() => import('./pages/FixReportPage'));
+ const AdminPage = React.lazy(() => import('./pages/AdminPage'));
+ const AdminBillingPage = React.lazy(() => import('./pages/AdminBillingPage'));
+ const OrgBillingPage = React.lazy(() => import('./pages/OrgBillingPage'));
+@@ -624,6 +625,14 @@
+             </ProtectedRoute>
+           }
+         />
++        <Route
++          path="/tasks/:id/fix"
++          element={
++            <ProtectedRoute>
++              <FixReportPage />
++            </ProtectedRoute>
++          }
++        />
+         <Route
+             path="/org/transfer/settings"
+             element={
+
+diff -u attached_assets/batch680-before/ContractorDashboard.js frontend/src/pages/ContractorDashboard.js
+--- attached_assets/batch680-before/ContractorDashboard.js	2026-11-30 11:27:51.023212892 +0000
++++ frontend/src/pages/ContractorDashboard.js	2026-12-26 18:32:06.973399409 +0000
+@@ -17,6 +17,7 @@
+ import NotificationBell from '../components/NotificationBell';
+ import CategoryPill from '../components/CategoryPill';
+ import DefectNumber from '../components/DefectNumber';
++import { fixAddress } from '../utils/fixReport';
+ 
+ const PAGE_SIZE = 50;
+ 
+@@ -529,7 +530,7 @@
+ 
+                       <div className="flex items-center gap-2 mt-3">
+                         <button
+-                          onClick={(e) => { e.stopPropagation(); navigate(`/tasks/${task.id}?action=proof`, { state: { returnTo: '/' } }); }}
++                          onClick={(e) => { e.stopPropagation(); navigate(fixAddress(task.id), { state: { returnTo: '/' } }); }}
+                           className="flex-1 py-2.5 rounded-lg bg-green-500 hover:bg-green-600 text-white text-sm font-medium flex items-center justify-center gap-1.5 touch-manipulation active:scale-[0.97] transition-all"
+                         >
+                           <Camera className="w-4 h-4" />
+
+diff -u attached_assets/batch680-before/he.json frontend/src/i18n/he.json
+--- attached_assets/batch680-before/he.json	2026-10-15 12:39:12.987257540 +0000
++++ frontend/src/i18n/he.json	2026-12-26 18:32:06.973682622 +0000
+@@ -692,5 +692,63 @@
+     "defect_close_request_short": "ממתין לאישורך",
+     "defect_approved_short": "תיקון אושר",
+     "defect_rejected_short": "תיקון נדחה"
++  },
++  "fixReport": {
++    "title": "דיווח תיקון",
++    "back": "חזרה",
++    "defect": "ליקוי",
++    "what": "מה צריך לתקן",
++    "enlarge": "הגדלת התמונה",
++    "close": "סגירה",
++    "all_details": "לכל פרטי הליקוי",
++    "returned_title": "המנהל החזיר את התיקון",
++    "photos_title": "תמונות של התיקון",
++    "photos_need": "לפחות אחת",
++    "photos_count": "{n} מתוך {max}",
++    "shoot": "צילום עכשיו",
++    "gallery": "בחירה מהגלריה",
++    "shoot_more": "צילום נוסף",
++    "gallery_more": "מהגלריה",
++    "preparing": "מעבד את התמונה",
++    "mark": "סימון על תמונה",
++    "remove": "הסרת תמונה",
++    "full": "אפשר עד 10 תמונות בדיווח אחד",
++    "note_label": "הערה למנהל",
++    "optional": "לא חובה",
++    "note_placeholder": "מה תוקן?",
++    "need_photo": "כדי לשלוח צריך לפחות תמונה אחת",
++    "ready_one": "תמונה אחת מוכנה לשליחה",
++    "ready_many": "{n} תמונות מוכנות לשליחה",
++    "sending_hint": "שולח את התמונות. לא לסגור את המסך.",
++    "send": "שליחה לאישור המנהל",
++    "sending": "שולח",
++    "retry": "ניסיון נוסף",
++    "fail_title": "הדיווח לא נשלח",
++    "fail_offline": "אין חיבור לרשת.",
++    "fail_timeout": "השליחה לקחה יותר מדי זמן.",
++    "fail_server": "תקלה בשרת.",
++    "fail_keep": "התמונות נשמרו כאן. אפשר לנסות שוב.",
++    "done_title": "הדיווח התקבל",
++    "done_text": "הליקוי מחכה עכשיו לאישור המנהל.",
++    "sent_one": "נשלחה תמונה אחת",
++    "sent_many": "נשלחו {n} תמונות",
++    "back_mine": "חזרה לליקויים שלי",
++    "see_defect": "צפייה בליקוי",
++    "missing_title": "הליקוי אינו זמין",
++    "missing_text": "ייתכן שהוא נמחק, או שאין לך הרשאה לראות אותו.",
++    "unread_title": "הליקוי לא נטען",
++    "unread_text": "בדוק את החיבור לרשת ונסה שוב.",
++    "waiting_title": "הדיווח כבר נשלח",
++    "waiting_text": "הליקוי מחכה לאישור המנהל.",
++    "closed_title": "הליקוי סגור",
++    "closed_text": "אין צורך בדיווח תיקון.",
++    "not_yours_title": "אי אפשר לדווח תיקון כאן",
++    "not_yours_text": "דיווח תיקון שולח הקבלן שהליקוי משויך אליו.",
++    "state_title": "אי אפשר לדווח תיקון כאן",
++    "state_text": "במצב הנוכחי של הליקוי אין דיווח תיקון.",
++    "leave_title": "לצאת בלי לשלוח?",
++    "leave_text": "התמונות שצילמת לא יישמרו.",
++    "leave_stay": "להישאר",
++    "leave_go": "לצאת"
+   }
+ }
+
+diff -u attached_assets/batch680-before/en.json frontend/src/i18n/en.json
+--- attached_assets/batch680-before/en.json	2026-10-15 12:39:12.931843722 +0000
++++ frontend/src/i18n/en.json	2026-12-26 18:32:06.973924416 +0000
+@@ -439,5 +439,63 @@
+     "err_company_required": "Please select a company",
+     "toast_registered": "Registration successful! Waiting for approval",
+     "err_register": "Registration error"
++  },
++  "fixReport": {
++    "title": "Report a Fix",
++    "back": "Back",
++    "defect": "Defect",
++    "what": "What needs fixing",
++    "enlarge": "Enlarge photo",
++    "close": "Close",
++    "all_details": "All defect details",
++    "returned_title": "The manager returned the fix",
++    "photos_title": "Photos of the fix",
++    "photos_need": "At least one",
++    "photos_count": "{n} of {max}",
++    "shoot": "Take Photo Now",
++    "gallery": "Choose from Gallery",
++    "shoot_more": "Another Photo",
++    "gallery_more": "From Gallery",
++    "preparing": "Processing photo",
++    "mark": "Mark up photo",
++    "remove": "Remove photo",
++    "full": "Up to 10 photos per report",
++    "note_label": "Note to the manager",
++    "optional": "Optional",
++    "note_placeholder": "What was fixed?",
++    "need_photo": "Add at least one photo to send",
++    "ready_one": "1 photo ready to send",
++    "ready_many": "{n} photos ready to send",
++    "sending_hint": "Sending the photos. Keep this screen open.",
++    "send": "Send for Manager Approval",
++    "sending": "Sending",
++    "retry": "Try Again",
++    "fail_title": "The report was not sent",
++    "fail_offline": "No network connection.",
++    "fail_timeout": "Sending took too long.",
++    "fail_server": "Server problem.",
++    "fail_keep": "Your photos are kept here. You can try again.",
++    "done_title": "Report received",
++    "done_text": "The defect is now waiting for manager approval.",
++    "sent_one": "1 photo sent",
++    "sent_many": "{n} photos sent",
++    "back_mine": "Back to my defects",
++    "see_defect": "View defect",
++    "missing_title": "Defect unavailable",
++    "missing_text": "It may have been deleted, or you do not have permission to see it.",
++    "unread_title": "The defect did not load",
++    "unread_text": "Check your connection and try again.",
++    "waiting_title": "Report already sent",
++    "waiting_text": "The defect is waiting for manager approval.",
++    "closed_title": "The defect is closed",
++    "closed_text": "No fix report is needed.",
++    "not_yours_title": "A fix cannot be reported here",
++    "not_yours_text": "A fix report is sent by the contractor the defect is assigned to.",
++    "state_title": "A fix cannot be reported here",
++    "state_text": "The defect is not open for a fix report right now.",
++    "leave_title": "Leave without sending?",
++    "leave_text": "The photos you took will not be saved.",
++    "leave_stay": "Stay",
++    "leave_go": "Leave"
+   }
+ }
+
+diff -u attached_assets/batch680-before/ar.json frontend/src/i18n/ar.json
+--- attached_assets/batch680-before/ar.json	2026-10-15 12:39:12.931843722 +0000
++++ frontend/src/i18n/ar.json	2026-12-26 18:32:06.974150376 +0000
+@@ -440,5 +440,63 @@
+     "err_company_required": "يرجى اختيار شركة",
+     "toast_registered": "تم التسجيل بنجاح! في انتظار الموافقة",
+     "err_register": "خطأ في التسجيل"
++  },
++  "fixReport": {
++    "title": "الإبلاغ عن إصلاح",
++    "back": "رجوع",
++    "defect": "خلل",
++    "what": "ما المطلوب إصلاحه",
++    "enlarge": "تكبير الصورة",
++    "close": "إغلاق",
++    "all_details": "كل تفاصيل الخلل",
++    "returned_title": "المدير أعاد الإصلاح",
++    "photos_title": "صور الإصلاح",
++    "photos_need": "واحدة على الأقل",
++    "photos_count": "{n} من {max}",
++    "shoot": "التقط صورة الآن",
++    "gallery": "اختر من المعرض",
++    "shoot_more": "صورة أخرى",
++    "gallery_more": "من المعرض",
++    "preparing": "جاري تجهيز الصورة",
++    "mark": "التعليم على الصورة",
++    "remove": "إزالة الصورة",
++    "full": "حتى 10 صور في البلاغ الواحد",
++    "note_label": "ملاحظة للمدير",
++    "optional": "اختياري",
++    "note_placeholder": "ما الذي تم إصلاحه؟",
++    "need_photo": "أضف صورة واحدة على الأقل للإرسال",
++    "ready_one": "صورة واحدة جاهزة للإرسال",
++    "ready_many": "{n} صور جاهزة للإرسال",
++    "sending_hint": "جاري إرسال الصور. لا تغلق الشاشة.",
++    "send": "إرسال لموافقة المدير",
++    "sending": "جاري الإرسال",
++    "retry": "حاول مرة أخرى",
++    "fail_title": "لم يتم إرسال البلاغ",
++    "fail_offline": "لا يوجد اتصال بالشبكة.",
++    "fail_timeout": "استغرق الإرسال وقتا طويلا.",
++    "fail_server": "مشكلة في الخادم.",
++    "fail_keep": "الصور محفوظة هنا. يمكنك المحاولة مرة أخرى.",
++    "done_title": "تم استلام البلاغ",
++    "done_text": "الخلل الآن بانتظار موافقة المدير.",
++    "sent_one": "تم إرسال صورة واحدة",
++    "sent_many": "تم إرسال {n} صور",
++    "back_mine": "العودة لقائمة العيوب",
++    "see_defect": "عرض الخلل",
++    "missing_title": "الخلل غير متاح",
++    "missing_text": "ربما تم حذفه، أو ليس لديك صلاحية لعرضه.",
++    "unread_title": "لم يتم تحميل الخلل",
++    "unread_text": "تحقق من الاتصال وحاول مرة أخرى.",
++    "waiting_title": "تم إرسال البلاغ مسبقا",
++    "waiting_text": "الخلل بانتظار موافقة المدير.",
++    "closed_title": "الخلل مغلق",
++    "closed_text": "لا حاجة للإبلاغ عن إصلاح.",
++    "not_yours_title": "لا يمكن الإبلاغ عن إصلاح هنا",
++    "not_yours_text": "يرسل بلاغ الإصلاح المقاول المسند إليه الخلل.",
++    "state_title": "لا يمكن الإبلاغ عن إصلاح هنا",
++    "state_text": "الخلل غير متاح للإبلاغ عن إصلاح في حالته الحالية.",
++    "leave_title": "الخروج بدون إرسال؟",
++    "leave_text": "الصور التي التقطتها لن تحفظ.",
++    "leave_stay": "البقاء",
++    "leave_go": "خروج"
+   }
+ }
+
+diff -u attached_assets/batch680-before/zh.json frontend/src/i18n/zh.json
+--- attached_assets/batch680-before/zh.json	2026-10-15 12:39:13.123257540 +0000
++++ frontend/src/i18n/zh.json	2026-12-26 18:32:06.974368808 +0000
+@@ -440,5 +440,63 @@
+     "err_company_required": "请选择公司",
+     "toast_registered": "注册成功！等待审批",
+     "err_register": "注册错误"
++  },
++  "fixReport": {
++    "title": "报告维修",
++    "back": "返回",
++    "defect": "缺陷",
++    "what": "需要维修的内容",
++    "enlarge": "放大照片",
++    "close": "关闭",
++    "all_details": "查看缺陷全部详情",
++    "returned_title": "经理已退回维修",
++    "photos_title": "维修照片",
++    "photos_need": "至少一张",
++    "photos_count": "{n} / {max}",
++    "shoot": "立即拍照",
++    "gallery": "从相册选择",
++    "shoot_more": "再拍一张",
++    "gallery_more": "从相册",
++    "preparing": "正在处理照片",
++    "mark": "在照片上标记",
++    "remove": "移除照片",
++    "full": "每次报告最多 10 张照片",
++    "note_label": "给经理的备注",
++    "optional": "可选",
++    "note_placeholder": "修了什么？",
++    "need_photo": "至少添加一张照片才能发送",
++    "ready_one": "1 张照片可发送",
++    "ready_many": "{n} 张照片可发送",
++    "sending_hint": "正在发送照片，请不要关闭此页面。",
++    "send": "发送给经理审批",
++    "sending": "发送中",
++    "retry": "重试",
++    "fail_title": "报告未发送",
++    "fail_offline": "没有网络连接。",
++    "fail_timeout": "发送时间过长。",
++    "fail_server": "服务器出现问题。",
++    "fail_keep": "照片已保留在这里，可以重试。",
++    "done_title": "报告已收到",
++    "done_text": "该缺陷正在等待经理审批。",
++    "sent_one": "已发送 1 张照片",
++    "sent_many": "已发送 {n} 张照片",
++    "back_mine": "返回我的缺陷",
++    "see_defect": "查看缺陷",
++    "missing_title": "缺陷不可用",
++    "missing_text": "它可能已被删除，或您无权查看。",
++    "unread_title": "缺陷未能加载",
++    "unread_text": "请检查网络连接后重试。",
++    "waiting_title": "报告已发送",
++    "waiting_text": "该缺陷正在等待经理审批。",
++    "closed_title": "缺陷已关闭",
++    "closed_text": "无需报告维修。",
++    "not_yours_title": "此处无法报告维修",
++    "not_yours_text": "维修报告由该缺陷指派的承包商发送。",
++    "state_title": "此处无法报告维修",
++    "state_text": "该缺陷当前状态下无法报告维修。",
++    "leave_title": "不发送就离开？",
++    "leave_text": "您拍摄的照片将不会保存。",
++    "leave_stay": "留下",
++    "leave_go": "离开"
+   }
+ }
+
+82 frontend/src/utils/fixReport.js
+5564 frontend/src/utils/fixReport.js
+99557d7d328304d439bcb61120927cc5  frontend/src/utils/fixReport.js
+
+158 frontend/src/utils/__tests__/fixReport.test.js
+11008 frontend/src/utils/__tests__/fixReport.test.js
+6fa0960c8a4ee737974a1954a760b3ff  frontend/src/utils/__tests__/fixReport.test.js
+
+126 frontend/src/components/fixreport/useFixReport.js
+6031 frontend/src/components/fixreport/useFixReport.js
+b01a88f451dbf9012306a0ff334ed97c  frontend/src/components/fixreport/useFixReport.js
+
+54 frontend/src/components/fixreport/FixSource.jsx
+3456 frontend/src/components/fixreport/FixSource.jsx
+e1dc622f142a8aa70990380a35b300fd  frontend/src/components/fixreport/FixSource.jsx
+
+73 frontend/src/components/fixreport/FixPhotos.jsx
+5698 frontend/src/components/fixreport/FixPhotos.jsx
+291553f3cc4230560fd4e0ff7cdbf69a  frontend/src/components/fixreport/FixPhotos.jsx
+
+33 frontend/src/components/fixreport/FixDone.jsx
+2195 frontend/src/components/fixreport/FixDone.jsx
+a990f720047d19ab3986aa6071b3407d  frontend/src/components/fixreport/FixDone.jsx
+
+38 frontend/src/components/fixreport/FixNote.jsx
+2257 frontend/src/components/fixreport/FixNote.jsx
+4a3a243fdd194b6669d0b551e7dccfbc  frontend/src/components/fixreport/FixNote.jsx
+
+125 frontend/src/pages/FixReportPage.jsx
+8506 frontend/src/pages/FixReportPage.jsx
+007670c8a3e6d8988312e5faa4cf715d  frontend/src/pages/FixReportPage.jsx
+
+V2 — Lines added/removed
+fixReport.js new (82 lines)
+fixReport.test.js new (158 lines)
+useFixReport.js new (126 lines)
+FixSource.jsx new (54 lines)
+FixPhotos.jsx new (73 lines)
+FixDone.jsx new (33 lines)
+FixNote.jsx new (38 lines)
+FixReportPage.jsx new (125 lines)
+App.js +9/-0 (736 -> 745 lines)
+ContractorDashboard.js +2/-1 (619 -> 620 lines)
+he.json +58/-0 (696 -> 754 lines)
+en.json +58/-0 (443 -> 501 lines)
+ar.json +58/-0 (444 -> 502 lines)
+zh.json +58/-0 (444 -> 502 lines)
+
+V3 — Checks
+T1 — md5sum
+99557d7d328304d439bcb61120927cc5  frontend/src/utils/fixReport.js
+6fa0960c8a4ee737974a1954a760b3ff  frontend/src/utils/__tests__/fixReport.test.js
+b01a88f451dbf9012306a0ff334ed97c  frontend/src/components/fixreport/useFixReport.js
+e1dc622f142a8aa70990380a35b300fd  frontend/src/components/fixreport/FixSource.jsx
+291553f3cc4230560fd4e0ff7cdbf69a  frontend/src/components/fixreport/FixPhotos.jsx
+a990f720047d19ab3986aa6071b3407d  frontend/src/components/fixreport/FixDone.jsx
+4a3a243fdd194b6669d0b551e7dccfbc  frontend/src/components/fixreport/FixNote.jsx
+007670c8a3e6d8988312e5faa4cf715d  frontend/src/pages/FixReportPage.jsx
+00e21edc176eee1b18561fb45a1c8773  frontend/src/App.js
+ed87c106c96ef34806ccc0df47d2a9c0  frontend/src/pages/ContractorDashboard.js
+1a0cf648c275f2fcdb1fac4908aae2f5  frontend/src/i18n/he.json
+07e536e0c85f41e92c0998ee7c8c9d08  frontend/src/i18n/en.json
+f1534779ba5cb45f73c7df588e50c5ee  frontend/src/i18n/ar.json
+98683ce7629635cb6a5d944db69b42dc  frontend/src/i18n/zh.json
+cb47f03e47f2f3db79ae650b65c9ed12  frontend/src/pages/TaskDetailPage.js
+d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+cb059c2e4afe047822c9ad33f6ce7791  frontend/src/utils/imageCompress.js
+2d54b45bc749b92e4a2d84a7112f17c7  frontend/src/utils/defectNumber.js
+3364c29eb7f6bf066b97cb9dd675d926  frontend/src/utils/intendedPath.js
+6ece33a5563828e3998ea9cac9e8b0ec  frontend/src/i18n/index.js
+9e937c392fd857accb862c573d214f3b  frontend/src/components/PhotoAnnotation.js
+5f3e74fac965fda18afb234460f0950e  frontend/src/components/PageHeader.jsx
+55a45548dd7058810f0afcb588c767c9  frontend/src/components/ui/alert-dialog.jsx
+e3a7a6c4c818cbefd0d1fa588de62aae  frontend/tailwind.config.js
+
+T2 — wc -l and wc -c
+    82 frontend/src/utils/fixReport.js
+   158 frontend/src/utils/__tests__/fixReport.test.js
+   126 frontend/src/components/fixreport/useFixReport.js
+    54 frontend/src/components/fixreport/FixSource.jsx
+    73 frontend/src/components/fixreport/FixPhotos.jsx
+    33 frontend/src/components/fixreport/FixDone.jsx
+    38 frontend/src/components/fixreport/FixNote.jsx
+   125 frontend/src/pages/FixReportPage.jsx
+   745 frontend/src/App.js
+   620 frontend/src/pages/ContractorDashboard.js
+   754 frontend/src/i18n/he.json
+   501 frontend/src/i18n/en.json
+   502 frontend/src/i18n/ar.json
+   502 frontend/src/i18n/zh.json
+  4313 total
+  5564 frontend/src/utils/fixReport.js
+ 11008 frontend/src/utils/__tests__/fixReport.test.js
+  6031 frontend/src/components/fixreport/useFixReport.js
+  3456 frontend/src/components/fixreport/FixSource.jsx
+  5698 frontend/src/components/fixreport/FixPhotos.jsx
+  2195 frontend/src/components/fixreport/FixDone.jsx
+  2257 frontend/src/components/fixreport/FixNote.jsx
+  8506 frontend/src/pages/FixReportPage.jsx
+ 27292 frontend/src/App.js
+ 27427 frontend/src/pages/ContractorDashboard.js
+ 37580 frontend/src/i18n/he.json
+ 22561 frontend/src/i18n/en.json
+ 29006 frontend/src/i18n/ar.json
+ 21211 frontend/src/i18n/zh.json
+209792 total
+
+T3
+grep -rlE 'fixReport|FixReport|fixreport|FixSource|FixPhotos|FixDone|FixNote' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+frontend/src/App.js
+frontend/src/components/fixreport/FixDone.jsx
+frontend/src/components/fixreport/FixNote.jsx
+frontend/src/components/fixreport/FixPhotos.jsx
+frontend/src/components/fixreport/FixSource.jsx
+frontend/src/components/fixreport/useFixReport.js
+frontend/src/pages/ContractorDashboard.js
+frontend/src/pages/FixReportPage.jsx
+frontend/src/utils/__tests__/fixReport.test.js
+frontend/src/utils/fixReport.js
+
+grep -c 'path="/tasks/:id/fix"' frontend/src/App.js
+1
+
+grep -c 'path="/tasks/:id"' frontend/src/App.js
+1
+
+grep -c 'action=proof' frontend/src/pages/ContractorDashboard.js
+0
+
+grep -c "navigate(fixAddress(task.id), { state: { returnTo: '/' } });" frontend/src/pages/ContractorDashboard.js
+1
+
+grep -c 'submitContractorProof' frontend/src/components/fixreport/useFixReport.js
+1
+
+grep -c 'contractor-proof' frontend/src/services/api.js
+1
+
+grep -c '^  test(' frontend/src/utils/__tests__/fixReport.test.js
+13
+
+grep -cE 'localStorage|sessionStorage|console\.|dangerouslySetInnerHTML' frontend/src/utils/fixReport.js frontend/src/components/fixreport/useFixReport.js frontend/src/components/fixreport/FixSource.jsx frontend/src/components/fixreport/FixPhotos.jsx frontend/src/components/fixreport/FixDone.jsx frontend/src/components/fixreport/FixNote.jsx frontend/src/pages/FixReportPage.jsx | LC_ALL=C sort
+frontend/src/components/fixreport/FixDone.jsx:0
+frontend/src/components/fixreport/FixNote.jsx:0
+frontend/src/components/fixreport/FixPhotos.jsx:0
+frontend/src/components/fixreport/FixSource.jsx:0
+frontend/src/components/fixreport/useFixReport.js:0
+frontend/src/pages/FixReportPage.jsx:0
+frontend/src/utils/fixReport.js:0
+
+node -e "const k=(l)=>Object.keys(require('./frontend/src/i18n/'+l+'.json').fixReport);const he=k('he');for(const l of ['he','en','ar','zh'])console.log(l,k(l).length,JSON.stringify(k(l))===JSON.stringify(he))"
+he 56 true
+en 56 true
+ar 56 true
+zh 56 true
+
+
+T4
+cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/safetyScoreReasons src/utils/__tests__/safetyFlagged src/utils/__tests__/assistant src/utils/__tests__/fixReport
+Test Suites: 21 passed, 21 total
+Tests:       918 passed, 918 total
+
+T5
+cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch680/verified-build npm run build
+
+> frontend@0.1.0 build
+> craco build
+
+Creating an optimized production build...
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Compiled successfully.
+
+
+find /tmp/batch680/verified-build -type f | wc -l
+354
+ls /tmp/batch680/verified-build/static/js/ | grep '^main.*js$'
+main.b1559c97.js
+ls /tmp/batch680/verified-build/static/css/
+main.a9499585.css
+Browser: not run — local harness
+
+T6: nothing was called
+
+T7 — Files created or edited
+frontend/src/utils/fixReport.js
+frontend/src/utils/__tests__/fixReport.test.js
+frontend/src/components/fixreport/useFixReport.js
+frontend/src/components/fixreport/FixSource.jsx
+frontend/src/components/fixreport/FixPhotos.jsx
+frontend/src/components/fixreport/FixDone.jsx
+frontend/src/components/fixreport/FixNote.jsx
+frontend/src/pages/FixReportPage.jsx
+frontend/src/App.js
+frontend/src/pages/ContractorDashboard.js
+frontend/src/i18n/he.json
+frontend/src/i18n/en.json
+frontend/src/i18n/ar.json
+frontend/src/i18n/zh.json
+attached_assets/batch680-review-section.txt
+attached_assets/batch680-before/App.js
+attached_assets/batch680-before/ContractorDashboard.js
+attached_assets/batch680-before/ar.json
+attached_assets/batch680-before/en.json
+attached_assets/batch680-before/he.json
+attached_assets/batch680-before/root-before.txt
+attached_assets/batch680-before/zh.json
+/tmp/batch680/ (scratch: staged files, checks, diffs, test and build outputs, verified build)
+No install or update. No changes to backend, frontend/ios or frontend/android. No Git, deployment, server startup, database connection, login or stored settings access.
+find frontend/src -type f | wc -l
+390
+ls -A1 | diff attached_assets/batch680-before/root-before.txt -
+(no output; exit 0)
+review.txt untouched: 2529813 bytes, SHA-256 unchanged.
+T8 — Staging verification reserved for Zahi: צלם ותקן, photo, submission, הדיווח התקבל.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
