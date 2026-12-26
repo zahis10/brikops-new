@@ -2265,3 +2265,17 @@ mtime_ms = 1798262506166
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/6a7732a3-9f40-4caf-9085-8bf32fb8d0d0/4072eea3-84cf-42ff-8fbb-78d8db132550"
 storage_version_token = "1798262517341723"
 content_type = "text/plain"
+
+[[outputs]]
+id = "_Jp1YfIUpiBa6IdG1O6xL"
+uri = "file://attached_assets/batch677-review-section.txt"
+type = "text"
+title = "Batch #677 — Review section"
+description = "STEP 0 and V1–V5 including the exact safety page diff, file measurements, tests and build results."
+logical_id = "71704692-232f-4c3f-aafa-cf7475ea5d50"
+content_hash = "sha256:b6c48bed920a45dc994f51d780b2bc1b3165c7352e4609e597a01b491ac1a6e0"
+size = 11000
+mtime_ms = 1798274883470
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/71704692-232f-4c3f-aafa-cf7475ea5d50/55a27eec-80f1-496e-9fbf-556d24d1185b"
+storage_version_token = "1798274893454934"
+content_type = "text/plain"

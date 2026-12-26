@@ -19,6 +19,7 @@ import {
 import { Button } from '../components/ui/button';
 import { Switch } from '../components/ui/switch';
 import { safetyService, projectService, projectCompanyService, userService } from '../services/api';
+import SafetyFlaggedDefects, { useSafetyFlagged } from '../components/safety/SafetyFlaggedDefects';
 import { downloadBlob, shareText } from '../utils/fileDownload';
 import SafetyScoreGauge from '../components/safety/SafetyScoreGauge';
 import SafetyKpiCard from '../components/safety/SafetyKpiCard';
@@ -152,6 +153,7 @@ export default function SafetyHomePage() {
   // Batch safety-p3b — equipment (ציוד). Page owns ONLY the summary (tab
   // counter + category counters); item lists are fetched inside the tab.
   const [equipSummary, setEquipSummary] = useState({ items: [], total: 0 });
+  const flagged = useSafetyFlagged(projectId);   // #677: the regular defects that are marked "בטיחות" — shown in the tab "ליקויים", above the safety area's own
 
   // Skip the filter useEffect's initial run — main useEffect's Promise.all
   // already fetched documents. The ref flips to false after the first real run.
@@ -706,7 +708,7 @@ export default function SafetyHomePage() {
                 value="documents"
                 className="rounded-none data-[state=active]:bg-white data-[state=active]:shadow-none border-b-2 border-transparent data-[state=active]:border-blue-500 px-5 py-3"
               >
-                ליקויים ({docs.total})
+                ליקויים ({docs.total + (hasActiveFilter ? 0 : flagged.total)})
               </TabsTrigger>
               <TabsTrigger
                 value="observations"
@@ -759,7 +761,8 @@ export default function SafetyHomePage() {
             </div>
 
             <TabsContent value="documents" className="p-0 m-0">
-              <DocumentsList
+              {!hasActiveFilter && <SafetyFlaggedDefects projectId={projectId} flagged={flagged} />}
+              {(docItems.length > 0 || hasActiveFilter || flagged.total === 0) && <DocumentsList
                 items={docItems}
                 selectedIds={selectedIds}
                 onToggle={toggleOne}
@@ -770,7 +773,7 @@ export default function SafetyHomePage() {
                 isWriter={isWriter}
                 onEdit={(d) => setDocForm({ open: true, record: d, kind: 'defect' })}
                 onOpenDetail={(d) => setDetailDoc(d)}
-              />
+              />}
             </TabsContent>
             <TabsContent value="observations" className="p-0 m-0">
               <ObservationsList
