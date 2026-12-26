@@ -2349,3 +2349,17 @@ mtime_ms = 1798309984328
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/88afb3ae-113f-41e4-b2ef-dc0353696f4e/ce89433e-1751-4e56-90b9-f3f3b33d0dfa"
 storage_version_token = "1798309997422588"
 content_type = "text/plain"
+
+[[outputs]]
+id = "3uPvDpcTcE2dSIOp2Z0oJ"
+uri = "file://attached_assets/batch680b-review-section.txt"
+type = "text"
+title = "Batch #680b — Compact photo buttons"
+description = "STEP 0 and V1–V5 with the exact five-line diff, checksums, Jest and CI results."
+logical_id = "f36bc1d2-e460-4f19-acc9-5192bc2b9f6c"
+content_hash = "sha256:20170f841141bea9cd2eb33e9ab5d458bda4f7f4aa139c2e51b17f7f8b3d6e76"
+size = 9693
+mtime_ms = 1798313663826
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/f36bc1d2-e460-4f19-acc9-5192bc2b9f6c/37c9739a-c664-4fb9-a124-161c3856082b"
+storage_version_token = "1798313675222481"
+content_type = "text/plain"

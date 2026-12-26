@@ -5,7 +5,7 @@ import { MAX_PHOTOS, roomFor } from '../../utils/fixReport';
 
 const ERRORS = { format: ['toasts', 'format_error'], process: ['toasts', 'process_error'], full: ['fixReport', 'full'] };
 
-// The photos of the fix. With none yet: two large surfaces, "צילום עכשיו" (the screen's main action until there is a photo) and "בחירה מהגלריה".
+// The photos of the fix. With none yet: two wide buttons of 64 px, "צילום עכשיו" (the screen's main action until there is a photo) and "בחירה מהגלריה".
 // With photos: the photos themselves — a tap opens the marking screen for the one who wants to mark, the X takes a photo out — and under them two
 // quieter buttons for one more. A photo goes straight into the report; while it is being made small a waiting square says so.
 const FixPhotos = ({ photos, preparing, error, locked, onAdd, onRemove, onMark }) => {
@@ -25,12 +25,12 @@ const FixPhotos = ({ photos, preparing, error, locked, onAdd, onRemove, onMark }
 
       {empty ? (
         <div className="grid grid-cols-2 gap-3">
-          <button type="button" disabled={locked} onClick={() => camera.current && camera.current.click()} className="flex min-h-[112px] flex-col items-center justify-center gap-2 rounded-2xl bg-action px-2 text-body font-bold text-white active:bg-action-2 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2">
-            <Camera className="h-8 w-8" aria-hidden="true" />
+          <button type="button" disabled={locked} onClick={() => camera.current && camera.current.click()} className="flex min-h-[64px] items-center justify-center gap-2 rounded-xl bg-action px-2 text-center text-body font-bold leading-tight text-white active:bg-action-2 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2">
+            <Camera className="h-6 w-6 shrink-0" aria-hidden="true" />
             {t('fixReport', 'shoot')}
           </button>
-          <button type="button" disabled={locked} onClick={() => gallery.current && gallery.current.click()} className="flex min-h-[112px] flex-col items-center justify-center gap-2 rounded-2xl border border-line-2 bg-white px-2 text-body font-medium text-ink disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-action">
-            <ImageIcon className="h-8 w-8 text-ink-2" aria-hidden="true" />
+          <button type="button" disabled={locked} onClick={() => gallery.current && gallery.current.click()} className="flex min-h-[64px] items-center justify-center gap-2 rounded-xl border border-line-2 bg-white px-2 text-center text-body font-medium leading-tight text-ink disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-action">
+            <ImageIcon className="h-6 w-6 shrink-0 text-ink-2" aria-hidden="true" />
             {t('fixReport', 'gallery')}
           </button>
         </div>
