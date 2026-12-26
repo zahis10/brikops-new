@@ -10,11 +10,15 @@ describe('the points', () => {
     [0, -3, '7', null, undefined, NaN, Infinity].forEach((bad) => expect(pointsText(bad)).toBe('0'));
   });
   test('what went down, out of the most the part can take', () => {
-    expect(pointsLine(39, 40)).toBe('ירדו 39 מתוך 40');
-    expect(pointsLine(40, 40)).toBe('ירדו 40 מתוך 40');
-    expect(pointsLine(4.5, 25)).toBe('ירדו 4.5 מתוך 25');
-    expect(pointsLine(7, undefined)).toBe('ירדו 7');
-    expect(pointsLine(7, 0)).toBe('ירדו 7');
+    expect(pointsLine(39, 40)).toBe('ירדו 39 נקודות מתוך 40');
+    expect(pointsLine(40, 40)).toBe('ירדו 40 נקודות מתוך 40');
+    expect(pointsLine(4.5, 25)).toBe('ירדו 4.5 נקודות מתוך 25');
+    expect(pointsLine(1.5, 25)).toBe('ירדו 1.5 נקודות מתוך 25');
+    expect(pointsLine(2, 25)).toBe('ירדו 2 נקודות מתוך 25');
+    expect(pointsLine(1, 15)).toBe('ירדה נקודה אחת מתוך 15');
+    expect(pointsLine(7, undefined)).toBe('ירדו 7 נקודות');
+    expect(pointsLine(7, 0)).toBe('ירדו 7 נקודות');
+    expect(pointsLine(1, 0)).toBe('ירדה נקודה אחת');
     [[0, 15], [0, 0], [undefined, 40], [-2, 40], ['3', 40]].forEach(([p, m]) => expect(pointsLine(p, m)).toBe('לא ירדו נקודות'));
   });
   test('the width of the bar', () => {

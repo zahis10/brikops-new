@@ -2307,3 +2307,17 @@ mtime_ms = 1798284681107
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/8dd5af9c-2c32-4fb8-8ed4-d26bb288ec36/0001341f-73a6-4191-8f82-a5dd04487a3e"
 storage_version_token = "1798284691116822"
 content_type = "text/plain"
+
+[[outputs]]
+id = "Cb-WUuqnFGda1RbreaI-J"
+uri = "file://attached_assets/batch678c-review-section.txt"
+type = "text"
+title = "Batch #678c — Review section"
+description = "STEP 0 and V1–V5, both verbatim diffs, file checks, Jest and CI build results."
+logical_id = "8caadcde-c038-4be5-a393-31e7775bdc0f"
+content_hash = "sha256:68b04b5f5d4f779e1922ec2169bcce0ac554bbf7d4f30ea57097a738d7f5d359"
+size = 8131
+mtime_ms = 1798289540941
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/8caadcde-c038-4be5-a393-31e7775bdc0f/4890aaec-b1e5-459f-af18-4dc9ee569009"
+storage_version_token = "1798289557471156"
+content_type = "text/plain"

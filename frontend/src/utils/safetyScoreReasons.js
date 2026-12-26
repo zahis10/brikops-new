@@ -10,10 +10,13 @@ const part = (v) => (v && typeof v === 'object' ? v : {});
 // Points as they are said: "39" for a whole number, "1.5" for a half.
 export const pointsText = (v) => { const n = num(v); return Number.isInteger(n) ? String(n) : n.toFixed(1); };
 
-// "ירדו 39 מתוך 40": the points that went down, and the most this part can take. A part that took nothing says so.
+// "ירדו 39 נקודות מתוך 40": the points that went down, and the most this part can take. A part that took nothing says so.
+// Zahi, 26.12, on staging: "רצוי שיהיה רשום ירדו 26 נקודות ולא רק ירדו 26 זה יותר ברור" — so the word is always there (#678c).
 export const pointsLine = (points, max) => {
-  if (num(points) === 0) return 'לא ירדו נקודות';
-  return num(max) > 0 ? `ירדו ${pointsText(points)} מתוך ${pointsText(max)}` : `ירדו ${pointsText(points)}`;
+  const p = num(points);
+  if (p === 0) return 'לא ירדו נקודות';
+  const went = p === 1 ? 'ירדה נקודה אחת' : `ירדו ${pointsText(p)} נקודות`;
+  return num(max) > 0 ? `${went} מתוך ${pointsText(max)}` : went;
 };
 
 // The width of the bar of a part, in percent.
