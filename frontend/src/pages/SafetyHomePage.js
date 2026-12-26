@@ -20,6 +20,7 @@ import { Button } from '../components/ui/button';
 import { Switch } from '../components/ui/switch';
 import { safetyService, projectService, projectCompanyService, userService } from '../services/api';
 import SafetyFlaggedDefects, { useSafetyFlagged } from '../components/safety/SafetyFlaggedDefects';
+import SafetyScoreReasons from '../components/safety/SafetyScoreReasons';
 import { downloadBlob, shareText } from '../utils/fileDownload';
 import SafetyScoreGauge from '../components/safety/SafetyScoreGauge';
 import SafetyKpiCard from '../components/safety/SafetyKpiCard';
@@ -455,7 +456,6 @@ export default function SafetyHomePage() {
   if (flagOff) return <SafetyFlagOff onBack={() => navigate(`/projects/${projectId}/control?workMode=structure`)} />;
 
   const b = scoreData?.breakdown || {};
-  const caps = b.caps || {};
   const cacheAge = scoreData?.cache_age_seconds ?? 0;
 
   const sev3 = b.doc_counts?.sev3 ?? 0;
@@ -912,12 +912,7 @@ export default function SafetyHomePage() {
             <Card className="p-5 bg-white shadow-sm">
               <div className="flex flex-col md:flex-row items-center gap-6">
                 <SafetyScoreGauge score={scoreData?.score ?? 0} label="ציון בטיחות" />
-                <div className="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <BreakdownBar label="ליקויים" value={b.doc_penalty} max={caps.doc_max} color="bg-red-500" />
-                  <BreakdownBar label="משימות באיחור" value={b.task_penalty} max={caps.task_max} color="bg-amber-500" />
-                  <BreakdownBar label="הדרכות" value={b.training_penalty} max={caps.training_max} color="bg-blue-500" />
-                  <BreakdownBar label="אירועים (90 יום)" value={b.incident_penalty} max={caps.incident_max} color="bg-fuchsia-500" />
-                </div>
+                <SafetyScoreReasons breakdown={b} onOpen={setActiveTab} />
               </div>
             </Card>
 
@@ -1491,23 +1486,6 @@ function ToursList({ items = [], isWriter, onOpen, onCreate }) {
           );
         })
       )}
-    </div>
-  );
-}
-
-function BreakdownBar({ label, value = 0, max = 1, color }) {
-  const safeMax = Number(max) > 0 ? Number(max) : 1;
-  const safeVal = Math.max(0, Number(value) || 0);
-  const pct = Math.min(100, (safeVal / safeMax) * 100);
-  return (
-    <div>
-      <div className="flex items-center justify-between mb-1">
-        <span className="text-xs font-medium text-slate-600">{label}</span>
-        <span className="text-xs text-slate-500">{safeVal.toFixed(1)} / {safeMax}</span>
-      </div>
-      <div className="h-2 bg-slate-200 rounded-full overflow-hidden">
-        <div className={`h-full ${color} transition-all duration-500`} style={{ width: `${pct}%` }} />
-      </div>
     </div>
   );
 }
