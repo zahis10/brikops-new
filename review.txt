@@ -44748,3 +44748,428 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#684 (27.12)
+
+STEP 0 — Before edits
+41607 attached_assets/Pasted--684-Viola-s-window-opens-clean-her-field-first-what-wa_1798400580040.txt
+6bb316d0f72d0168618c8494fecb57d1  attached_assets/Pasted--684-Viola-s-window-opens-clean-her-field-first-what-wa_1798400580040.txt
+LF, final newline, no CR; closing marker verified.
+2673869 review.txt
+517a0c5b2903d7e802e29b30205f8639  frontend/src/utils/assistantBrief.js
+d25a5e5f624eb034ca4eae72a81ac0d6  frontend/src/utils/__tests__/assistantBrief.test.js
+bddef155fc951bd55d81f7e21dae1bc5  frontend/src/utils/assistantHelp.js
+1606ffd79571028e90ff1bdebb40f3b1  frontend/src/utils/__tests__/assistantHelp.test.js
+ee774c4fa558ee4e2e8ba1d2e84979bc  frontend/src/components/assistant/AssistantBrief.jsx
+a7787e2c5e611ec3b8df3efcd7718052  frontend/src/components/assistant/AssistantReply.jsx
+e8a0012af5bb2887c1414545629f7179  frontend/src/components/assistant/AssistantSheet.jsx
+5d1e1f0364fd67d7ab1ff2af1f4b8186  frontend/src/utils/assistantWaiting.js
+5b897ba1cc7de5d158e5ec517c17e0d8  frontend/src/utils/assistantGo.js
+e5c3737e072f29bbaf462bf98c56adbd  frontend/src/services/assistantBriefService.js
+44a67fd77608d3a24896ac70469067d1  frontend/src/components/assistant/useBrief.js
+57a2a46be4b05137798255b4b68424c6  frontend/src/components/assistant/AssistantButton.jsx
+733b7400e3ebed6b4c6cacbc62eca7d7  frontend/src/components/assistant/AssistantVoiceField.jsx
+c0ee25c211ec1c63178215eecd0241e1  frontend/src/components/assistant/AssistantHelp.jsx
+    46 frontend/src/utils/assistantBrief.js
+    81 frontend/src/utils/__tests__/assistantBrief.test.js
+    48 frontend/src/utils/assistantHelp.js
+   226 frontend/src/utils/__tests__/assistantHelp.test.js
+    41 frontend/src/components/assistant/AssistantBrief.jsx
+    91 frontend/src/components/assistant/AssistantReply.jsx
+   303 frontend/src/components/assistant/AssistantSheet.jsx
+    49 frontend/src/utils/assistantWaiting.js
+   132 frontend/src/utils/assistantGo.js
+    17 frontend/src/services/assistantBriefService.js
+    31 frontend/src/components/assistant/useBrief.js
+   138 frontend/src/components/assistant/AssistantButton.jsx
+    40 frontend/src/components/assistant/AssistantVoiceField.jsx
+    24 frontend/src/components/assistant/AssistantHelp.jsx
+  1267 total
+ls: cannot access 'frontend/src/components/assistant/AssistantBriefLine.jsx': No such file or directory
+find frontend/src -type f | wc -l
+402
+find backend -name '*.py' | wc -l
+280
+grep -rl 'AssistantBriefLine' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+
+grep -c 'tries\[1\]' frontend/src/components/assistant/AssistantSheet.jsx
+1
+grep -c '<AssistantBrief ' frontend/src/components/assistant/AssistantSheet.jsx
+1
+grep -c 'bare' frontend/src/components/assistant/AssistantBrief.jsx
+3
+grep -c 'bare' frontend/src/components/assistant/AssistantReply.jsx
+1
+grep -c "^  test('" frontend/src/utils/__tests__/assistantBrief.test.js
+9
+grep -c "^  test('" frontend/src/utils/__tests__/assistantHelp.test.js
+24
+238 attached_assets/batch684-before/root-before.txt
+
+All 14 originals matched CONTEXT. Seven originals saved with their relative paths under attached_assets/batch684-before/.
+
+V1 — Code
+21 frontend/src/components/assistant/AssistantBriefLine.jsx
+1507 frontend/src/components/assistant/AssistantBriefLine.jsx
+a620c8e001d3c2b2b5137924e7778959  frontend/src/components/assistant/AssistantBriefLine.jsx
+
+diff -u attached_assets/batch684-before/frontend/src/utils/assistantBrief.js frontend/src/utils/assistantBrief.js
+--- attached_assets/batch684-before/frontend/src/utils/assistantBrief.js	2026-12-26 17:06:24.453992266 +0000
++++ frontend/src/utils/assistantBrief.js	2026-12-27 19:52:51.321430707 +0000
+@@ -1,6 +1,7 @@
+-// Viola's opening brief (#679): what is relevant, right now, for this user in this project. She says it when her window opens — "יש לך 3 דברים", a line
+-// for each, and a tap on a line takes him there — and her greeting on entering the project says how many there are. When nothing is relevant she says
+-// nothing: her window and her greeting are as they were. Nothing pops up, and nothing is sent to anyone.
++// Viola's opening brief (#679): what is relevant, right now, for this user in this project. Her window opens with it as one line under her field —
++// "3 דברים מחכים לך" (#684) — and a tap on it opens the list in her answer: "יש לך 3 דברים", a line for each, and a tap on a line takes him there.
++// Her greeting on entering the project says how many there are. When nothing is relevant she says nothing: her window and her greeting are as they
++// were. Nothing pops up, and nothing is sent to anyone.
+ // Zahi, 26.12: "אם יש משהו באמת רלוונטי למשתמש היא תציג לו את זה, אם לא אז לא", and: "לא להיות מקובעים למשהו ספציפי".
+ // So the list is open, and it is the server's (contractor_ops/assistant_brief.py): what she looks for, for whom, the words of every line and the page
+ // it opens. The app knows no kind by name — it shows the lines that come. This file is what the app keeps of an answer, and her own few words around
+@@ -44,3 +45,5 @@
+ export const headOf = (rows) => (rows.length === 1 ? 'יש לך דבר אחד' : `יש לך ${rows.length} דברים`);
+ // The last line of her greeting when something waits; null -> her usual line stays.
+ export const helloOf = (rows) => { const n = Array.isArray(rows) ? rows.length : 0; if (n === 0) return null; return n === 1 ? 'דבר אחד מחכה לך.' : `${n} דברים מחכים לך.`; };
++// #684: the same words on the one line her window opens with — a button, so without the full stop; null -> there is no line.
++export const lineOf = (rows) => { const said = helloOf(rows); return said ? said.replace(/\.$/, '') : null; };
+
+
+diff -u attached_assets/batch684-before/frontend/src/utils/__tests__/assistantBrief.test.js frontend/src/utils/__tests__/assistantBrief.test.js
+--- attached_assets/batch684-before/frontend/src/utils/__tests__/assistantBrief.test.js	2026-12-26 17:06:24.453992266 +0000
++++ frontend/src/utils/__tests__/assistantBrief.test.js	2026-12-27 19:52:51.322158611 +0000
+@@ -1,4 +1,4 @@
+-import { MAX_LINES, FIRST_SHOWN, tidy, shownOf, moreOf, headOf, helloOf } from '../assistantBrief';
++import { MAX_LINES, FIRST_SHOWN, tidy, shownOf, moreOf, headOf, helloOf, lineOf } from '../assistantBrief';
+ 
+ // the three lines the server says today, as it sends them (contractor_ops/assistant_brief.py)
+ const LINES = [
+@@ -78,4 +78,12 @@
+     expect(helloOf(rows.slice(0, 1))).toBe('דבר אחד מחכה לך.');
+     [[], null, undefined, 'x'].forEach((none) => expect(helloOf(none)).toBeNull());
+   });
++  test('the one line her window opens with (#684): the words of her greeting, without the full stop — and no line when nothing waits', () => {
++    const rows = tidy({ lines: LINES }, 'P1');
++    expect(lineOf(rows)).toBe('3 דברים מחכים לך');
++    expect(lineOf(rows.slice(0, 2))).toBe('2 דברים מחכים לך');
++    expect(lineOf(rows.slice(0, 1))).toBe('דבר אחד מחכה לך');
++    for (const n of [1, 2, 3]) expect(`${lineOf(rows.slice(0, n))}.`).toBe(helloOf(rows.slice(0, n)));   // her button and her line never say two different numbers
++    [[], null, undefined, 'x'].forEach((none) => expect(lineOf(none)).toBeNull());
++  });
+ });
+
+
+diff -u attached_assets/batch684-before/frontend/src/utils/assistantHelp.js frontend/src/utils/assistantHelp.js
+--- attached_assets/batch684-before/frontend/src/utils/assistantHelp.js	2026-12-27 13:05:49.316534190 +0000
++++ frontend/src/utils/assistantHelp.js	2026-12-27 19:52:51.323316252 +0000
+@@ -19,6 +19,11 @@
+ ];
+ export const isHelp = (text) => { const t = plain(text); return !!t && ASKS.some((re) => re.test(t)); };
+ export const HELP_ASK = 'מה את יודעת לעשות?';   // #665: the question itself, offered as the last of the examples under her field
++// #684 — her window opens clean. Zahi, 27.12: "יש המון מידע והמון פרטים שאתה כבר שוכח בכלל מה אתה רוצה ואיפה ללחוץ על הצט בוקס כדי לדבר איתה".
++// The words in her empty field say what it is for (it used to show an example — "למשל: הליקויים של בניין 1 דירה 1" — and he found that unclear):
++export const FIELD_HINT = 'כתוב כאן מה אתה צריך';
++// and under the field two sentences are offered, not four: the first of the project's own (assistantGo.examples), and the question that lists them all.
++export const offered = (tries) => [...(Array.isArray(tries) ? tries : []).slice(0, 1), HELP_ASK];
+ 
+ export const HELP = {
+   head: 'מה אני יודעת לעשות',
+@@ -31,7 +36,7 @@
+   learn: 'ללמוד מילים שלך: כשאני לא מכירה מילה אני שואלת, וזוכרת לפעם הבאה',
+   note: 'עוד לא: לענות על "כמה…?". אלמד בקרוב.',
+ };
+-// -> her answer: { kind: 'help', head, text, items: [{ text, example | null }], note }.  `tries` = the three sentences she offers under her field (assistantGo.examples),
++// -> her answer: { kind: 'help', head, text, items: [{ text, example | null }], note }.  `tries` = the three sentences of this project (assistantGo.examples),
+ // so that the place in the first example is a real building and apartment of this project when they are known. The sentence to try for a new defect (#655)
+ // is said of that same apartment; when no apartment is known there is none.
+ export function helpAnswer(tries) {
+
+
+diff -u attached_assets/batch684-before/frontend/src/utils/__tests__/assistantHelp.test.js frontend/src/utils/__tests__/assistantHelp.test.js
+--- attached_assets/batch684-before/frontend/src/utils/__tests__/assistantHelp.test.js	2026-12-27 13:05:49.316534190 +0000
++++ frontend/src/utils/__tests__/assistantHelp.test.js	2026-12-27 19:52:51.324090673 +0000
+@@ -5,7 +5,7 @@
+ // Run in the plain Node environment:
+ //   cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantHelp.test.js
+ import { answer, examples, TEXT } from '../assistantGo';
+-import { isHelp, helpAnswer, HELP, HELP_ASK } from '../assistantHelp';
++import { isHelp, helpAnswer, HELP, HELP_ASK, FIELD_HINT, offered } from '../assistantHelp';
+ import { draftOf } from '../assistantDraft';
+ import { withoutOpening, withoutWhich, inPlural } from '../assistantList';
+ import { parseCommand, pageAddress, israelDay } from '../assistantParser';
+@@ -32,7 +32,18 @@
+   test('the question offered as the last example under her field (#665) is one she answers', () => {
+     expect(HELP_ASK).toBe('מה את יודעת לעשות?');
+     expect([isHelp(HELP_ASK), ask(HELP_ASK).kind]).toEqual([true, 'help']);
+-    expect(examples(S, 'P')).not.toContain(HELP_ASK);   // the window adds it after the three sentences that belong to the project
++    expect(examples(S, 'P')).not.toContain(HELP_ASK);   // the window adds it after the sentence of the project that it offers
++  });
++  test('her window opens clean (#684): two sentences under her field, and plain words in the empty field', () => {
++    expect(offered(examples(S, 'P'))).toEqual(['קחי אותי לדף הבטיחות', 'מה את יודעת לעשות?']);
++    expect(offered(examples(null, 'P'))).toEqual(['קחי אותי לדף הבטיחות', 'מה את יודעת לעשות?']);
++    expect(offered(examples(S, 'P', { pathname: '/projects/P/tasks', search: '' }))).toEqual(['רק הפתוחים', 'מה את יודעת לעשות?']);   // on the list of defects
++    for (const tries of [examples(S, 'P'), examples(null, 'P')]) for (const text of offered(tries)) expect([text, ['go', 'help'].includes(answer(text, S, 'P').kind)]).toEqual([text, true]);
++    for (const none of [undefined, null, [], 'x']) expect(offered(none)).toEqual([HELP_ASK]);   // never an empty row, never an undefined button
++    // the sentences that left the row are still offered: her answer to the question lists a sentence to try next to each thing she does
++    expect(helpAnswer(examples(S, 'P')).items.map((i) => i.example).filter(Boolean)).toHaveLength(5);
++    expect(FIELD_HINT).toBe('כתוב כאן מה אתה צריך');
++    expect(FIELD_HINT).not.toMatch(/למשל|בניין|דירה|[.:?!]/);   // no example inside the field, and no punctuation
+   });
+   test('her answer: what she can do, a sentence to try next to four of the five things, and what she cannot do yet', () => {
+     expect(ask('מה את יודעת לעשות?')).toEqual({ kind: 'help', head: 'מה אני יודעת לעשות', text: 'לחץ על דוגמה כדי לנסות אותה.', items: [
+
+
+diff -u attached_assets/batch684-before/frontend/src/components/assistant/AssistantBrief.jsx frontend/src/components/assistant/AssistantBrief.jsx
+--- attached_assets/batch684-before/frontend/src/components/assistant/AssistantBrief.jsx	2026-12-27 13:05:49.284534190 +0000
++++ frontend/src/components/assistant/AssistantBrief.jsx	2026-12-27 19:52:51.325080012 +0000
+@@ -2,20 +2,20 @@
+ import { ChevronLeft } from 'lucide-react';
+ import { headOf, moreOf, shownOf } from '../../utils/assistantBrief';
+ 
+-// Viola's opening brief (#679), at the top of her window, above her field: "יש לך 3 דברים", and under it a line for each thing that is relevant now —
+-// its number when it has one, what waits, and a tap that takes the user there (she says "פתחתי את …" when the page is on the screen, as always).
+-// `brief` is what useBrief.js read: { rows }. The lines are the server's, and the list is open: whatever comes is shown, the first few at once and
+-// the rest behind "הצג את כל". With no lines nothing is drawn — her window is as it was.
++// The lines of Viola's brief (#679), inside her answer box: a line for each thing that is relevant now — its number when it has one, what waits, and
++// a tap that takes the user there (she says "פתחתי את …" when the page is on the screen, as always). The box itself says "יש לך 3 דברים".
++// She answers with them when she is asked in words ("מה מחכה לי?", #683), and when the one line her window opens with is tapped (#684,
++// AssistantBriefLine.jsx) — until #684 they stood above her field, with a head of their own.
++// `brief` is { rows }. The lines are the server's, and the list is open: whatever comes is shown, the first few at once and the rest behind
++// "הצג את כל". With no lines nothing is drawn.
+ // The lines are buttons of 48 px; the window's one main button stays "המשך". Only classes the app's CSS already has.
+-// #683: asked in words ("מה מחכה לי?") she answers with the same lines inside her answer box — there without the head (bare): the box says it.
+-const AssistantBrief = ({ brief, onGo, bare }) => {
++const AssistantBrief = ({ brief, onGo }) => {
+   const [all, setAll] = useState(false);
+   const rows = brief && Array.isArray(brief.rows) ? brief.rows : [];
+   if (!rows.length) return null;
+   const more = moreOf(rows, all);
+   return (
+     <section data-assistant-brief aria-label={headOf(rows)}>
+-      {!bare && <p className="mb-1.5 text-sm font-bold text-slate-900">{headOf(rows)}</p>}
+       <ul className="space-y-1.5">
+         {shownOf(rows, all).map((row) => (
+           <li key={row.key}>
+
+
+diff -u attached_assets/batch684-before/frontend/src/components/assistant/AssistantReply.jsx frontend/src/components/assistant/AssistantReply.jsx
+--- attached_assets/batch684-before/frontend/src/components/assistant/AssistantReply.jsx	2026-12-27 13:05:49.288534190 +0000
++++ frontend/src/components/assistant/AssistantReply.jsx	2026-12-27 19:52:51.325716212 +0000
+@@ -45,7 +45,7 @@
+       </div>
+ 
+       {reply.kind === 'help' && <AssistantHelp items={reply.items} note={reply.note} onTry={onTry} />}
+-      {reply.kind === 'brief' && <div className="mt-3"><AssistantBrief brief={{ rows: reply.rows }} onGo={onGo} bare /></div>}
++      {reply.kind === 'brief' && <div className="mt-3"><AssistantBrief brief={{ rows: reply.rows }} onGo={onGo} /></div>}
+       {reply.kind === 'draft' && <AssistantDraft key={reply.said} reply={reply} structure={structure} onMake={() => onGo(reply)} onCancel={() => onBack(reply.said)} onFix={onFix} />}
+       {reply.kind === 'pick' && (
+         <div className="mt-3 flex flex-wrap gap-2">
+
+
+diff -u attached_assets/batch684-before/frontend/src/components/assistant/AssistantSheet.jsx frontend/src/components/assistant/AssistantSheet.jsx
+--- attached_assets/batch684-before/frontend/src/components/assistant/AssistantSheet.jsx	2026-12-27 13:05:49.312534190 +0000
++++ frontend/src/components/assistant/AssistantSheet.jsx	2026-12-27 19:52:51.326412849 +0000
+@@ -6,7 +6,7 @@
+ import { useAuth } from '../../contexts/AuthContext';
+ import { projectService, projectCompanyService } from '../../services/api';
+ import { answer, examples, teach, MAX_TEXT } from '../../utils/assistantGo';
+-import { HELP_ASK } from '../../utils/assistantHelp';
++import { FIELD_HINT, offered } from '../../utils/assistantHelp';
+ import { draftOf, amend } from '../../utils/assistantDraft';
+ import { saveDefectDraft } from '../../utils/defectDraft';
+ import { learnedText, usedText } from '../../utils/assistantAsk';
+@@ -24,7 +24,7 @@
+ import { useDictation } from './useDictation';
+ import { useAssistantConsent } from './useAssistantAccess';
+ import AssistantConsent from './AssistantConsent';
+-import AssistantBrief from './AssistantBrief';
++import AssistantBriefLine from './AssistantBriefLine';
+ import { isWaitingReading, waitingAnswer } from '../../utils/assistantWaiting';
+ import { readBrief } from '../../services/assistantBriefService';
+ import { tidy } from '../../utils/assistantBrief';
+@@ -243,8 +243,6 @@
+ 
+             {consent.open && <AssistantConsent consent={consent} />}
+             <div className="space-y-3 px-4 pb-4 pt-4" hidden={consent.open}>
+-              {/* #679: her opening brief — what is relevant now for the user — until he writes, speaks, or she answers */}
+-              {!text && !reply && !busy && !thinking && !typing && !voice.listening && <AssistantBrief brief={brief} onGo={go} />}
+               <div>
+                 <AssistantVoiceField voice={voice} busy={busy}>
+                   <textarea
+@@ -258,12 +256,14 @@
+                     onBlur={() => setTyping(false)}
+                     enterKeyHint="go"
+                     aria-label="במה אפשר לעזור?"
+-                    placeholder={`למשל: ${tries[1]}`}
++                    placeholder={FIELD_HINT}
+                     className="block w-full resize-none rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
+                     style={voice.engine ? FIELD_ROOM : undefined}
+                   />
+                 </AssistantVoiceField>
+               </div>
++              {/* #679, #684: her opening brief — what is relevant now for the user — folded into one line under her field, until he writes, speaks, or she answers */}
++              {!text && !reply && !busy && !thinking && !typing && !voice.listening && <AssistantBriefLine brief={brief} onOpen={() => show(waitingAnswer(brief.rows))} />}
+ 
+               {thinking ? <AssistantThinking /> : reply && <AssistantReply reply={reply} onGo={go} onAnswer={answered} onTry={runExample} onBack={backToField} onShow={show} onFix={fix} structure={asked.current || structure || null} />}
+ 
+@@ -272,7 +272,7 @@
+                   <div hidden={!!reply && reply.kind === 'help'}>
+                     <p className="mb-1.5 text-xs text-slate-500">דוגמאות למה שאפשר לבקש:</p>
+                     <div className="flex flex-wrap gap-2">
+-                      {[...tries, HELP_ASK].map((sentence) => (   // 665: the last one asks her what she can do
++                      {offered(tries).map((sentence) => (   // 665, 684: one sentence of the project, and the question about what she can do
+                         <button key={sentence} type="button" onClick={() => runExample(sentence)} disabled={busy || voice.listening} className="min-h-[44px] rounded-full border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-700 hover:bg-slate-100 disabled:opacity-50">
+                           {sentence}
+                         </button>
+
+V2 — Lines added/removed
+frontend/src/components/assistant/AssistantBriefLine.jsx new (21 lines)
+frontend/src/utils/assistantBrief.js +6/-3 (46 -> 49 lines)
+frontend/src/utils/__tests__/assistantBrief.test.js +9/-1 (81 -> 89 lines)
+frontend/src/utils/assistantHelp.js +6/-1 (48 -> 53 lines)
+frontend/src/utils/__tests__/assistantHelp.test.js +13/-2 (226 -> 237 lines)
+frontend/src/components/assistant/AssistantBrief.jsx +7/-7 (41 -> 41 lines)
+frontend/src/components/assistant/AssistantReply.jsx +1/-1 (91 -> 91 lines)
+frontend/src/components/assistant/AssistantSheet.jsx +6/-6 (303 -> 303 lines)
+
+V3 — Checks
+T1 — md5sum
+a620c8e001d3c2b2b5137924e7778959  frontend/src/components/assistant/AssistantBriefLine.jsx
+c56575cf29971ede640692b8e1e3d7f8  frontend/src/utils/assistantBrief.js
+16d01a97a1b5231477b171d8cdffd2ba  frontend/src/utils/__tests__/assistantBrief.test.js
+3e179dba21c651b4df96dc530e036a31  frontend/src/utils/assistantHelp.js
+2009c8d2187fa30607aeb2e9d4149e2c  frontend/src/utils/__tests__/assistantHelp.test.js
+1e55c2b5f0e9d1d22253eff0f2727355  frontend/src/components/assistant/AssistantBrief.jsx
+eba257e6843249e54afb3b00bf98e5d6  frontend/src/components/assistant/AssistantReply.jsx
+d5351ba72326be2e1ea7f0485862353c  frontend/src/components/assistant/AssistantSheet.jsx
+5d1e1f0364fd67d7ab1ff2af1f4b8186  frontend/src/utils/assistantWaiting.js
+5b897ba1cc7de5d158e5ec517c17e0d8  frontend/src/utils/assistantGo.js
+e5c3737e072f29bbaf462bf98c56adbd  frontend/src/services/assistantBriefService.js
+44a67fd77608d3a24896ac70469067d1  frontend/src/components/assistant/useBrief.js
+57a2a46be4b05137798255b4b68424c6  frontend/src/components/assistant/AssistantButton.jsx
+733b7400e3ebed6b4c6cacbc62eca7d7  frontend/src/components/assistant/AssistantVoiceField.jsx
+c0ee25c211ec1c63178215eecd0241e1  frontend/src/components/assistant/AssistantHelp.jsx
+
+T2 — wc -lc
+   21  1507 frontend/src/components/assistant/AssistantBriefLine.jsx
+   49  4388 frontend/src/utils/assistantBrief.js
+   89  7537 frontend/src/utils/__tests__/assistantBrief.test.js
+   53  5393 frontend/src/utils/assistantHelp.js
+  237 27944 frontend/src/utils/__tests__/assistantHelp.test.js
+   41  2675 frontend/src/components/assistant/AssistantBrief.jsx
+   91  6225 frontend/src/components/assistant/AssistantReply.jsx
+  303 25640 frontend/src/components/assistant/AssistantSheet.jsx
+  884 81309 total
+
+T3 — 14 checks
+grep -rl 'AssistantBriefLine' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+frontend/src/components/assistant/AssistantBrief.jsx
+frontend/src/components/assistant/AssistantBriefLine.jsx
+frontend/src/components/assistant/AssistantSheet.jsx
+
+grep -c 'export const lineOf = ' frontend/src/utils/assistantBrief.js
+1
+
+grep -c '^export const FIELD_HINT = ' frontend/src/utils/assistantHelp.js
+1
+
+grep -c '^export const offered = ' frontend/src/utils/assistantHelp.js
+1
+
+grep -c 'placeholder={FIELD_HINT}' frontend/src/components/assistant/AssistantSheet.jsx
+1
+
+grep -c 'tries\[1\]' frontend/src/components/assistant/AssistantSheet.jsx
+0
+
+grep -c 'offered(tries).map' frontend/src/components/assistant/AssistantSheet.jsx
+1
+
+grep -c '<AssistantBriefLine ' frontend/src/components/assistant/AssistantSheet.jsx
+1
+
+grep -c '<AssistantBrief ' frontend/src/components/assistant/AssistantSheet.jsx
+0
+
+grep -c 'bare' frontend/src/components/assistant/AssistantBrief.jsx
+0
+
+grep -c 'bare' frontend/src/components/assistant/AssistantReply.jsx
+0
+
+grep -c "^  test('" frontend/src/utils/__tests__/assistantBrief.test.js
+10
+
+grep -c "^  test('" frontend/src/utils/__tests__/assistantHelp.test.js
+25
+
+grep -cE 'localStorage|sessionStorage|console\.|dangerouslySetInnerHTML|axios|fetch' frontend/src/components/assistant/AssistantBriefLine.jsx
+0
+
+
+T4
+cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/safetyScoreReasons src/utils/__tests__/safetyFlagged src/utils/__tests__/assistant src/utils/__tests__/fixReport src/utils/__tests__/contractorHome src/utils/__tests__/fixReview
+Test Suites: 24 passed, 24 total
+Tests:       951 passed, 951 total
+
+T5
+cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch684/verified-build npm run build
+
+> frontend@0.1.0 build
+> craco build
+
+Creating an optimized production build...
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Compiled successfully.
+
+
+find /tmp/batch684/verified-build -type f | wc -l
+356
+ls /tmp/batch684/verified-build/static/js/ | grep '^main.*js$'
+main.31129fce.js
+ls /tmp/batch684/verified-build/static/css/
+main.000acec5.css
+Browser: not run — local harness
+
+T6: nothing was called
+
+T7 — Files created or edited
+frontend/src/components/assistant/AssistantBriefLine.jsx
+frontend/src/utils/assistantBrief.js
+frontend/src/utils/__tests__/assistantBrief.test.js
+frontend/src/utils/assistantHelp.js
+frontend/src/utils/__tests__/assistantHelp.test.js
+frontend/src/components/assistant/AssistantBrief.jsx
+frontend/src/components/assistant/AssistantReply.jsx
+frontend/src/components/assistant/AssistantSheet.jsx
+attached_assets/batch684-review-section.txt
+Originals and root listing:
+attached_assets/batch684-before/frontend/src/components/assistant/AssistantBrief.jsx
+attached_assets/batch684-before/frontend/src/components/assistant/AssistantReply.jsx
+attached_assets/batch684-before/frontend/src/components/assistant/AssistantSheet.jsx
+attached_assets/batch684-before/frontend/src/utils/__tests__/assistantBrief.test.js
+attached_assets/batch684-before/frontend/src/utils/__tests__/assistantHelp.test.js
+attached_assets/batch684-before/frontend/src/utils/assistantBrief.js
+attached_assets/batch684-before/frontend/src/utils/assistantHelp.js
+attached_assets/batch684-before/root-before.txt
+Scratch: /tmp/batch684/ (staged files, checks, test and build outputs, verified build)
+No installation or update. No changes under backend, frontend/ios or frontend/android. No Git, deployment, server startup, login, model call, database connection or stored settings access.
+find frontend/src -type f | wc -l
+403
+find backend -name '*.py' | wc -l
+280
+ls -A1 | diff attached_assets/batch684-before/root-before.txt -
+(no output; exit 0)
+review.txt untouched: 2673869 bytes, SHA-256 unchanged.
+
+T8 — Deferred to Zahi on staging: check the first field, one summary line and two examples on a phone; tap the summary and open a result.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL - DO NOT DEPLOY
