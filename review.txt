@@ -43191,3 +43191,646 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL - DO NOT DEPLOY
+
+#682 (27.12)
+
+STEP 0 — Before edits
+89210 attached_assets/Pasted--682-Redesign-screen-2-the-manager-s-fix-review-app-onl_1798356946084.txt
+a2c687e2fc8c8d49684d8de8f31bff22  attached_assets/Pasted--682-Redesign-screen-2-the-manager-s-fix-review-app-onl_1798356946084.txt
+2583741 review.txt
+00e21edc176eee1b18561fb45a1c8773  frontend/src/App.js
+cb47f03e47f2f3db79ae650b65c9ed12  frontend/src/pages/TaskDetailPage.js
+16f2c0481e87223a03fc1e8e8abcd9e9  frontend/src/i18n/he.json
+77b168bae4fa7bd590d83a113b486c30  frontend/src/i18n/en.json
+7544eb705d21575d6d2dad901a9269bc  frontend/src/i18n/ar.json
+aad9848b9a4fcd7fa629ab78b67321a7  frontend/src/i18n/zh.json
+d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+5f3e74fac965fda18afb234460f0950e  frontend/src/components/PageHeader.jsx
+2d54b45bc749b92e4a2d84a7112f17c7  frontend/src/utils/defectNumber.js
+6ece33a5563828e3998ea9cac9e8b0ec  frontend/src/i18n/index.js
+99557d7d328304d439bcb61120927cc5  frontend/src/utils/fixReport.js
+007670c8a3e6d8988312e5faa4cf715d  frontend/src/pages/FixReportPage.jsx
+   745 frontend/src/App.js
+  2099 frontend/src/pages/TaskDetailPage.js
+   755 frontend/src/i18n/he.json
+   502 frontend/src/i18n/en.json
+   503 frontend/src/i18n/ar.json
+   503 frontend/src/i18n/zh.json
+  2647 frontend/src/services/api.js
+    42 frontend/src/components/PageHeader.jsx
+    16 frontend/src/utils/defectNumber.js
+    68 frontend/src/i18n/index.js
+    82 frontend/src/utils/fixReport.js
+   125 frontend/src/pages/FixReportPage.jsx
+  8087 total
+LF, zero CR, final LF present. Both dashed lines and END OF SPEC #682 verified. No normalization.
+ls: cannot access 'frontend/src/utils/fixReview.js': No such file or directory
+ls: cannot access 'frontend/src/utils/__tests__/fixReview.test.js': No such file or directory
+ls: cannot access 'frontend/src/components/fixreview/useFixReview.js': No such file or directory
+ls: cannot access 'frontend/src/components/fixreview/ReviewCompare.jsx': No such file or directory
+ls: cannot access 'frontend/src/components/fixreview/ReviewDone.jsx': No such file or directory
+ls: cannot access 'frontend/src/components/fixreview/ReviewNote.jsx': No such file or directory
+ls: cannot access 'frontend/src/components/fixreview/ReviewEntry.jsx': No such file or directory
+ls: cannot access 'frontend/src/pages/FixReviewPage.jsx': No such file or directory
+ls: cannot access 'frontend/src/components/fixreview': No such file or directory
+find frontend/src -type f | wc -l
+392
+grep -rl 'fixReview' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+(no output)
+grep -c 'FixReviewPage' frontend/src/App.js
+0
+grep -c 'ReviewEntry' frontend/src/pages/TaskDetailPage.js
+0
+grep -c 'showManagerDecision' frontend/src/pages/TaskDetailPage.js
+2
+node -e "const k=(l)=>Object.keys(require('./frontend/src/i18n/'+l+'.json').fixReview||{});const he=k('he').join();for(const l of ['he','en','ar','zh'])console.log(l,k(l).length,k(l).join()===he)"
+he 0 true
+en 0 true
+ar 0 true
+zh 0 true
+00e21edc176eee1b18561fb45a1c8773  attached_assets/batch682-before/App.js
+cb47f03e47f2f3db79ae650b65c9ed12  attached_assets/batch682-before/TaskDetailPage.js
+16f2c0481e87223a03fc1e8e8abcd9e9  attached_assets/batch682-before/he.json
+77b168bae4fa7bd590d83a113b486c30  attached_assets/batch682-before/en.json
+7544eb705d21575d6d2dad901a9269bc  attached_assets/batch682-before/ar.json
+aad9848b9a4fcd7fa629ab78b67321a7  attached_assets/batch682-before/zh.json
+238 attached_assets/batch682-before/root-before.txt
+Verified before copying:
+    87   5467 /tmp/batch682/new/fixReview.js
+   156   9403 /tmp/batch682/new/fixReview.test.js
+    76   3523 /tmp/batch682/new/useFixReview.js
+   107   7292 /tmp/batch682/new/ReviewCompare.jsx
+    36   2398 /tmp/batch682/new/ReviewDone.jsx
+    37   2263 /tmp/batch682/new/ReviewNote.jsx
+    27   1609 /tmp/batch682/new/ReviewEntry.jsx
+   156  10812 /tmp/batch682/new/FixReviewPage.jsx
+   754  27549 /tmp/batch682/new/App.js
+  2101  98611 /tmp/batch682/new/TaskDetailPage.js
+   813  40746 /tmp/batch682/new/he.json
+   560  25347 /tmp/batch682/new/en.json
+   561  32450 /tmp/batch682/new/ar.json
+   561  23784 /tmp/batch682/new/zh.json
+  6032 291254 total
+054040eb8a9baca46636b396de918da8  /tmp/batch682/new/fixReview.js
+950803212849a58a8e3e5a88ac42f768  /tmp/batch682/new/fixReview.test.js
+8a42afd96f0e7d9df66b817f9978ba9c  /tmp/batch682/new/useFixReview.js
+6584345884b397433fd8b40a8430d673  /tmp/batch682/new/ReviewCompare.jsx
+1d6311c93067fcd6d7a35a791c955325  /tmp/batch682/new/ReviewDone.jsx
+e9af24160418722c982208ff32211fb4  /tmp/batch682/new/ReviewNote.jsx
+9e61a117438b351a8470c71cb961b86a  /tmp/batch682/new/ReviewEntry.jsx
+48fe0df43b18214ca09c5e75dd85bde2  /tmp/batch682/new/FixReviewPage.jsx
+498ce065bc0add9340a0f95476f8c257  /tmp/batch682/new/App.js
+27b7a458462d27d98e9ebbba557d5c78  /tmp/batch682/new/TaskDetailPage.js
+6d2b690d6d1d6b163f0afc4d8ea80b52  /tmp/batch682/new/he.json
+b51d7ec1845dfdb1fc3b1153ce38e842  /tmp/batch682/new/en.json
+1ed46eae0034fdb8d2b92b462a9b8f10  /tmp/batch682/new/ar.json
+307f6271e0f9d61a512dbd97d59a6d63  /tmp/batch682/new/zh.json
+
+V1 — Code
+diff -u attached_assets/batch682-before/App.js frontend/src/App.js
+--- attached_assets/batch682-before/App.js	2026-12-26 20:04:29.047363715 +0000
++++ frontend/src/App.js	2026-12-27 07:41:28.249956649 +0000
+@@ -40,6 +40,7 @@
+ const JoinRequestsPage = React.lazy(() => import('./pages/JoinRequestsPage'));
+ const TaskDetailPage = React.lazy(() => import('./pages/TaskDetailPage'));
+ const FixReportPage = React.lazy(() => import('./pages/FixReportPage'));
++const FixReviewPage = React.lazy(() => import('./pages/FixReviewPage'));
+ const AdminPage = React.lazy(() => import('./pages/AdminPage'));
+ const AdminBillingPage = React.lazy(() => import('./pages/AdminBillingPage'));
+ const OrgBillingPage = React.lazy(() => import('./pages/OrgBillingPage'));
+@@ -633,6 +634,14 @@
+             </ProtectedRoute>
+           }
+         />
++        <Route
++          path="/tasks/:id/review"
++          element={
++            <ProtectedRoute>
++              <FixReviewPage />
++            </ProtectedRoute>
++          }
++        />
+         <Route
+             path="/org/transfer/settings"
+             element={
+
+diff -u attached_assets/batch682-before/TaskDetailPage.js frontend/src/pages/TaskDetailPage.js
+--- attached_assets/batch682-before/TaskDetailPage.js	2026-11-30 11:27:51.029948586 +0000
++++ frontend/src/pages/TaskDetailPage.js	2026-12-27 07:41:28.250300905 +0000
+@@ -65,6 +65,7 @@
+ };
+ 
+ import { getNotifEventLabel } from '../utils/actionLabels';
++import ReviewEntry from '../components/fixreview/ReviewEntry';
+ 
+ const MGMT_ROLES = ['project_manager', 'management_team'];
+ 
+@@ -921,6 +922,7 @@
+       />
+ 
+       <div className="max-w-2xl mx-auto px-4 py-6 space-y-4" dir="rtl">
++        <ReviewEntry task={task} show={showManagerDecision} />
+         <Card className="p-5">
+           <div className="flex items-start justify-between mb-3">
+             <div className="flex gap-2">
+
+diff -u attached_assets/batch682-before/he.json frontend/src/i18n/he.json
+--- attached_assets/batch682-before/he.json	2026-12-26 21:52:46.106677231 +0000
++++ frontend/src/i18n/he.json	2026-12-27 07:41:28.251034784 +0000
+@@ -751,5 +751,63 @@
+     "leave_text": "התמונות שצילמת לא יישמרו.",
+     "leave_stay": "להישאר",
+     "leave_go": "לצאת"
++  },
++  "fixReview": {
++    "title": "בדיקת תיקון",
++    "back": "חזרה",
++    "defect": "ליקוי",
++    "compare": "לפני ואחרי",
++    "before": "לפני",
++    "after": "אחרי",
++    "of": "{n} מתוך {total}",
++    "no_before": "אין תמונה מפתיחת הליקוי",
++    "no_after": "הקבלן לא צירף תמונה",
++    "photo_failed": "התמונה לא נטענה",
++    "try_again": "ניסיון נוסף",
++    "enlarge": "הגדלת התמונה",
++    "close": "סגירה",
++    "prev": "התמונה הקודמת",
++    "next": "התמונה הבאה",
++    "reported_by": "דיווח: {name}",
++    "note_title": "הערת הקבלן",
++    "earlier_one": "התיקון הזה כבר הוחזר פעם אחת",
++    "earlier_many": "התיקון הזה כבר הוחזר {n} פעמים",
++    "earlier_text": "בפעם האחרונה ביקשת:",
++    "all_details": "לכל פרטי הליקוי",
++    "approve": "אישור התיקון",
++    "approving": "מאשר…",
++    "send_back": "החזרה לקבלן",
++    "returning": "מחזיר…",
++    "cancel": "ביטול",
++    "reason_label": "מה עוד צריך לתקן?",
++    "reason_placeholder": "למשל: החלון עדיין נתקע בסוף המסילה",
++    "reason_hint": "הקבלן יראה את ההסבר הזה כשיפתח את הליקוי.",
++    "fail_title": "ההחלטה לא נשמרה",
++    "fail_timeout": "השרת לא ענה בזמן.",
++    "fail_offline": "אין חיבור לאינטרנט.",
++    "fail_server": "משהו השתבש בשרת.",
++    "fail_forbidden": "אין לך הרשאה להחליט על הליקוי הזה.",
++    "fail_again": "אפשר לנסות שוב.",
++    "approved_title": "התיקון אושר",
++    "approved_text": "הליקוי נסגר.",
++    "returned_title": "הליקוי הוחזר לקבלן",
++    "returned_text": "ההסבר שלך נשמר בליקוי, והקבלן יראה אותו.",
++    "to_list": "לשאר הממתינים לאישור",
++    "see_defect": "לדף הליקוי",
++    "missing_title": "הליקוי לא נמצא",
++    "missing_text": "ייתכן שהוא נמחק, או שאין לך גישה אליו.",
++    "unread_title": "הליקוי לא נטען",
++    "unread_text": "השרת לא ענה. אפשר לנסות שוב.",
++    "not_manager_title": "רק מנהל מאשר תיקון",
++    "not_manager_text": "ההחלטה שמורה למנהל הפרויקט ולצוות הניהול.",
++    "closed_title": "הליקוי כבר סגור",
++    "closed_text": "אין כאן תיקון שמחכה לאישור.",
++    "sent_back_title": "הליקוי כבר הוחזר לקבלן",
++    "sent_back_text": "מחכים לדיווח חדש ממנו.",
++    "state_title": "אין תיקון שמחכה לאישור",
++    "state_text": "הקבלן עוד לא דיווח על תיקון של הליקוי הזה.",
++    "entry_title": "הקבלן דיווח על תיקון",
++    "entry_text": "התיקון מחכה לאישור שלך.",
++    "entry_go": "לבדיקה"
+   }
+ }
+
+diff -u attached_assets/batch682-before/en.json frontend/src/i18n/en.json
+--- attached_assets/batch682-before/en.json	2026-12-26 21:52:46.106677231 +0000
++++ frontend/src/i18n/en.json	2026-12-27 07:41:28.251610585 +0000
+@@ -498,5 +498,63 @@
+     "leave_text": "The photos you took will not be saved.",
+     "leave_stay": "Stay",
+     "leave_go": "Leave"
++  },
++  "fixReview": {
++    "title": "Fix Review",
++    "back": "Back",
++    "defect": "Defect",
++    "compare": "Before and after",
++    "before": "Before",
++    "after": "After",
++    "of": "{n} of {total}",
++    "no_before": "No photo from when the defect was opened",
++    "no_after": "The contractor attached no photo",
++    "photo_failed": "The photo did not load",
++    "try_again": "Try Again",
++    "enlarge": "Enlarge photo",
++    "close": "Close",
++    "prev": "Previous photo",
++    "next": "Next photo",
++    "reported_by": "Reported by {name}",
++    "note_title": "The contractor's note",
++    "earlier_one": "This fix was already sent back once",
++    "earlier_many": "This fix was already sent back {n} times",
++    "earlier_text": "Last time you asked:",
++    "all_details": "All defect details",
++    "approve": "Approve Fix",
++    "approving": "Approving…",
++    "send_back": "Send Back",
++    "returning": "Sending back…",
++    "cancel": "Cancel",
++    "reason_label": "What else needs fixing?",
++    "reason_placeholder": "For example: the window still sticks at the end of the track",
++    "reason_hint": "The contractor will see this explanation when he opens the defect.",
++    "fail_title": "The decision was not saved",
++    "fail_timeout": "The server did not answer in time.",
++    "fail_offline": "No network connection.",
++    "fail_server": "Server problem.",
++    "fail_forbidden": "You are not allowed to decide on this defect.",
++    "fail_again": "You can try again.",
++    "approved_title": "Fix approved",
++    "approved_text": "The defect is closed.",
++    "returned_title": "The defect went back to the contractor",
++    "returned_text": "Your explanation is saved in the defect, and the contractor will see it.",
++    "to_list": "Other fixes waiting for approval",
++    "see_defect": "View defect",
++    "missing_title": "Defect unavailable",
++    "missing_text": "It may have been deleted, or you have no access to it.",
++    "unread_title": "The defect did not load",
++    "unread_text": "The server did not answer. You can try again.",
++    "not_manager_title": "Only a manager approves a fix",
++    "not_manager_text": "The decision belongs to the project manager and the management team.",
++    "closed_title": "The defect is already closed",
++    "closed_text": "No fix is waiting for approval here.",
++    "sent_back_title": "The defect was already sent back to the contractor",
++    "sent_back_text": "Waiting for a new report from him.",
++    "state_title": "No fix is waiting for approval",
++    "state_text": "The contractor has not reported a fix of this defect yet.",
++    "entry_title": "The contractor reported a fix",
++    "entry_text": "The fix is waiting for your approval.",
++    "entry_go": "Review"
+   }
+ }
+
+diff -u attached_assets/batch682-before/ar.json frontend/src/i18n/ar.json
+--- attached_assets/batch682-before/ar.json	2026-12-26 21:52:46.106677231 +0000
++++ frontend/src/i18n/ar.json	2026-12-27 07:41:28.252211263 +0000
+@@ -499,5 +499,63 @@
+     "leave_text": "الصور التي التقطتها لن تحفظ.",
+     "leave_stay": "البقاء",
+     "leave_go": "خروج"
++  },
++  "fixReview": {
++    "title": "مراجعة الإصلاح",
++    "back": "رجوع",
++    "defect": "خلل",
++    "compare": "قبل وبعد",
++    "before": "قبل",
++    "after": "بعد",
++    "of": "{n} من {total}",
++    "no_before": "لا توجد صورة من فتح الخلل",
++    "no_after": "المقاول لم يرفق صورة",
++    "photo_failed": "لم يتم تحميل الصورة",
++    "try_again": "حاول مرة أخرى",
++    "enlarge": "تكبير الصورة",
++    "close": "إغلاق",
++    "prev": "الصورة السابقة",
++    "next": "الصورة التالية",
++    "reported_by": "بلاغ من {name}",
++    "note_title": "ملاحظة المقاول",
++    "earlier_one": "هذا الإصلاح أعيد مرة واحدة من قبل",
++    "earlier_many": "هذا الإصلاح أعيد {n} مرات من قبل",
++    "earlier_text": "في المرة الأخيرة طلبت:",
++    "all_details": "كل تفاصيل الخلل",
++    "approve": "اعتماد الإصلاح",
++    "approving": "جاري الاعتماد…",
++    "send_back": "إعادة للمقاول",
++    "returning": "جاري الإعادة…",
++    "cancel": "إلغاء",
++    "reason_label": "ما الذي يجب إصلاحه بعد؟",
++    "reason_placeholder": "مثلا: النافذة ما زالت تعلق في نهاية السكة",
++    "reason_hint": "المقاول سيرى هذا الشرح عند فتح الخلل.",
++    "fail_title": "لم يتم حفظ القرار",
++    "fail_timeout": "الخادم لم يرد في الوقت.",
++    "fail_offline": "لا يوجد اتصال بالشبكة.",
++    "fail_server": "مشكلة في الخادم.",
++    "fail_forbidden": "ليست لديك صلاحية القرار في هذا الخلل.",
++    "fail_again": "يمكن المحاولة مرة أخرى.",
++    "approved_title": "تم اعتماد الإصلاح",
++    "approved_text": "تم إغلاق الخلل.",
++    "returned_title": "أعيد الخلل إلى المقاول",
++    "returned_text": "شرحك محفوظ في الخلل، والمقاول سيراه.",
++    "to_list": "باقي الإصلاحات بانتظار الاعتماد",
++    "see_defect": "عرض الخلل",
++    "missing_title": "الخلل غير متاح",
++    "missing_text": "ربما تم حذفه، أو ليست لديك صلاحية الوصول إليه.",
++    "unread_title": "لم يتم تحميل الخلل",
++    "unread_text": "الخادم لم يرد. يمكن المحاولة مرة أخرى.",
++    "not_manager_title": "اعتماد الإصلاح للمدير فقط",
++    "not_manager_text": "القرار لمدير المشروع ولفريق الإدارة.",
++    "closed_title": "الخلل مغلق بالفعل",
++    "closed_text": "لا يوجد هنا إصلاح بانتظار الاعتماد.",
++    "sent_back_title": "الخلل أعيد إلى المقاول بالفعل",
++    "sent_back_text": "بانتظار بلاغ جديد منه.",
++    "state_title": "لا يوجد إصلاح بانتظار الاعتماد",
++    "state_text": "المقاول لم يبلغ بعد عن إصلاح هذا الخلل.",
++    "entry_title": "المقاول أبلغ عن إصلاح",
++    "entry_text": "الإصلاح بانتظار اعتمادك.",
++    "entry_go": "مراجعة"
+   }
+ }
+
+diff -u attached_assets/batch682-before/zh.json frontend/src/i18n/zh.json
+--- attached_assets/batch682-before/zh.json	2026-12-26 21:52:46.106677231 +0000
++++ frontend/src/i18n/zh.json	2026-12-27 07:41:28.252585967 +0000
+@@ -499,5 +499,63 @@
+     "leave_text": "您拍摄的照片将不会保存。",
+     "leave_stay": "留下",
+     "leave_go": "离开"
++  },
++  "fixReview": {
++    "title": "维修审核",
++    "back": "返回",
++    "defect": "缺陷",
++    "compare": "维修前后",
++    "before": "维修前",
++    "after": "维修后",
++    "of": "第 {n} 张，共 {total} 张",
++    "no_before": "没有创建缺陷时的照片",
++    "no_after": "承包商未附照片",
++    "photo_failed": "照片未能加载",
++    "try_again": "重试",
++    "enlarge": "放大照片",
++    "close": "关闭",
++    "prev": "上一张照片",
++    "next": "下一张照片",
++    "reported_by": "报告人：{name}",
++    "note_title": "承包商备注",
++    "earlier_one": "此维修已被退回过一次",
++    "earlier_many": "此维修已被退回过 {n} 次",
++    "earlier_text": "上次您的要求：",
++    "all_details": "查看缺陷全部详情",
++    "approve": "批准维修",
++    "approving": "正在批准…",
++    "send_back": "退回承包商",
++    "returning": "正在退回…",
++    "cancel": "取消",
++    "reason_label": "还需要维修什么？",
++    "reason_placeholder": "例如：窗户在轨道末端仍然卡住",
++    "reason_hint": "承包商打开缺陷时会看到这段说明。",
++    "fail_title": "决定未保存",
++    "fail_timeout": "服务器未及时响应。",
++    "fail_offline": "没有网络连接。",
++    "fail_server": "服务器出现问题。",
++    "fail_forbidden": "您无权对此缺陷作出决定。",
++    "fail_again": "可以重试。",
++    "approved_title": "维修已批准",
++    "approved_text": "缺陷已关闭。",
++    "returned_title": "缺陷已退回承包商",
++    "returned_text": "您的说明已保存在缺陷中，承包商会看到。",
++    "to_list": "其他待批准的维修",
++    "see_defect": "查看缺陷",
++    "missing_title": "缺陷不可用",
++    "missing_text": "它可能已被删除，或者您无权访问。",
++    "unread_title": "缺陷未能加载",
++    "unread_text": "服务器没有响应。可以重试。",
++    "not_manager_title": "只有经理可以批准维修",
++    "not_manager_text": "此决定属于项目经理和管理团队。",
++    "closed_title": "缺陷已关闭",
++    "closed_text": "这里没有待批准的维修。",
++    "sent_back_title": "缺陷已退回承包商",
++    "sent_back_text": "正在等待他的新报告。",
++    "state_title": "没有待批准的维修",
++    "state_text": "承包商尚未报告此缺陷的维修。",
++    "entry_title": "承包商已报告维修",
++    "entry_text": "该维修正在等待您的批准。",
++    "entry_go": "检查"
+   }
+ }
+
+87 frontend/src/utils/fixReview.js
+5467 frontend/src/utils/fixReview.js
+054040eb8a9baca46636b396de918da8  frontend/src/utils/fixReview.js
+
+156 frontend/src/utils/__tests__/fixReview.test.js
+9403 frontend/src/utils/__tests__/fixReview.test.js
+950803212849a58a8e3e5a88ac42f768  frontend/src/utils/__tests__/fixReview.test.js
+
+76 frontend/src/components/fixreview/useFixReview.js
+3523 frontend/src/components/fixreview/useFixReview.js
+8a42afd96f0e7d9df66b817f9978ba9c  frontend/src/components/fixreview/useFixReview.js
+
+107 frontend/src/components/fixreview/ReviewCompare.jsx
+7292 frontend/src/components/fixreview/ReviewCompare.jsx
+6584345884b397433fd8b40a8430d673  frontend/src/components/fixreview/ReviewCompare.jsx
+
+36 frontend/src/components/fixreview/ReviewDone.jsx
+2398 frontend/src/components/fixreview/ReviewDone.jsx
+1d6311c93067fcd6d7a35a791c955325  frontend/src/components/fixreview/ReviewDone.jsx
+
+37 frontend/src/components/fixreview/ReviewNote.jsx
+2263 frontend/src/components/fixreview/ReviewNote.jsx
+e9af24160418722c982208ff32211fb4  frontend/src/components/fixreview/ReviewNote.jsx
+
+27 frontend/src/components/fixreview/ReviewEntry.jsx
+1609 frontend/src/components/fixreview/ReviewEntry.jsx
+9e61a117438b351a8470c71cb961b86a  frontend/src/components/fixreview/ReviewEntry.jsx
+
+156 frontend/src/pages/FixReviewPage.jsx
+10812 frontend/src/pages/FixReviewPage.jsx
+48fe0df43b18214ca09c5e75dd85bde2  frontend/src/pages/FixReviewPage.jsx
+
+V2 — Lines added/removed
+fixReview.js new (87 lines)
+fixReview.test.js new (156 lines)
+useFixReview.js new (76 lines)
+ReviewCompare.jsx new (107 lines)
+ReviewDone.jsx new (36 lines)
+ReviewNote.jsx new (37 lines)
+ReviewEntry.jsx new (27 lines)
+FixReviewPage.jsx new (156 lines)
+App.js +9/-0 (745 -> 754 lines)
+TaskDetailPage.js +2/-0 (2099 -> 2101 lines)
+he.json +58/-0 (755 -> 813 lines)
+en.json +58/-0 (502 -> 560 lines)
+ar.json +58/-0 (503 -> 561 lines)
+zh.json +58/-0 (503 -> 561 lines)
+
+V3 — Checks
+T1 — md5sum
+054040eb8a9baca46636b396de918da8  frontend/src/utils/fixReview.js
+950803212849a58a8e3e5a88ac42f768  frontend/src/utils/__tests__/fixReview.test.js
+8a42afd96f0e7d9df66b817f9978ba9c  frontend/src/components/fixreview/useFixReview.js
+6584345884b397433fd8b40a8430d673  frontend/src/components/fixreview/ReviewCompare.jsx
+1d6311c93067fcd6d7a35a791c955325  frontend/src/components/fixreview/ReviewDone.jsx
+e9af24160418722c982208ff32211fb4  frontend/src/components/fixreview/ReviewNote.jsx
+9e61a117438b351a8470c71cb961b86a  frontend/src/components/fixreview/ReviewEntry.jsx
+48fe0df43b18214ca09c5e75dd85bde2  frontend/src/pages/FixReviewPage.jsx
+498ce065bc0add9340a0f95476f8c257  frontend/src/App.js
+27b7a458462d27d98e9ebbba557d5c78  frontend/src/pages/TaskDetailPage.js
+6d2b690d6d1d6b163f0afc4d8ea80b52  frontend/src/i18n/he.json
+b51d7ec1845dfdb1fc3b1153ce38e842  frontend/src/i18n/en.json
+1ed46eae0034fdb8d2b92b462a9b8f10  frontend/src/i18n/ar.json
+307f6271e0f9d61a512dbd97d59a6d63  frontend/src/i18n/zh.json
+d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+5f3e74fac965fda18afb234460f0950e  frontend/src/components/PageHeader.jsx
+2d54b45bc749b92e4a2d84a7112f17c7  frontend/src/utils/defectNumber.js
+6ece33a5563828e3998ea9cac9e8b0ec  frontend/src/i18n/index.js
+99557d7d328304d439bcb61120927cc5  frontend/src/utils/fixReport.js
+007670c8a3e6d8988312e5faa4cf715d  frontend/src/pages/FixReportPage.jsx
+
+T2 — wc -l and wc -c
+    87 frontend/src/utils/fixReview.js
+   156 frontend/src/utils/__tests__/fixReview.test.js
+    76 frontend/src/components/fixreview/useFixReview.js
+   107 frontend/src/components/fixreview/ReviewCompare.jsx
+    36 frontend/src/components/fixreview/ReviewDone.jsx
+    37 frontend/src/components/fixreview/ReviewNote.jsx
+    27 frontend/src/components/fixreview/ReviewEntry.jsx
+   156 frontend/src/pages/FixReviewPage.jsx
+   754 frontend/src/App.js
+  2101 frontend/src/pages/TaskDetailPage.js
+   813 frontend/src/i18n/he.json
+   560 frontend/src/i18n/en.json
+   561 frontend/src/i18n/ar.json
+   561 frontend/src/i18n/zh.json
+  6032 total
+  5467 frontend/src/utils/fixReview.js
+  9403 frontend/src/utils/__tests__/fixReview.test.js
+  3523 frontend/src/components/fixreview/useFixReview.js
+  7292 frontend/src/components/fixreview/ReviewCompare.jsx
+  2398 frontend/src/components/fixreview/ReviewDone.jsx
+  2263 frontend/src/components/fixreview/ReviewNote.jsx
+  1609 frontend/src/components/fixreview/ReviewEntry.jsx
+ 10812 frontend/src/pages/FixReviewPage.jsx
+ 27549 frontend/src/App.js
+ 98611 frontend/src/pages/TaskDetailPage.js
+ 40746 frontend/src/i18n/he.json
+ 25347 frontend/src/i18n/en.json
+ 32450 frontend/src/i18n/ar.json
+ 23784 frontend/src/i18n/zh.json
+291254 total
+
+T3
+grep -rl 'fixReview' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+frontend/src/components/fixreview/ReviewCompare.jsx
+frontend/src/components/fixreview/ReviewDone.jsx
+frontend/src/components/fixreview/ReviewEntry.jsx
+frontend/src/components/fixreview/ReviewNote.jsx
+frontend/src/components/fixreview/useFixReview.js
+frontend/src/pages/FixReviewPage.jsx
+frontend/src/utils/__tests__/fixReview.test.js
+frontend/src/utils/fixReview.js
+
+grep -c 'FixReviewPage' frontend/src/App.js
+2
+
+grep -c 'path="/tasks/:id/review"' frontend/src/App.js
+1
+
+grep -c 'path="/tasks/:id/fix"' frontend/src/App.js
+1
+
+grep -c 'ReviewEntry' frontend/src/pages/TaskDetailPage.js
+2
+
+grep -c 'showManagerDecision' frontend/src/pages/TaskDetailPage.js
+3
+
+grep -c 'handleApprove\|handleReject' frontend/src/pages/TaskDetailPage.js
+4
+
+grep -c 'managerDecision' frontend/src/components/fixreview/useFixReview.js
+1
+
+grep -c 'manager-decision' frontend/src/services/api.js
+1
+
+grep -c '^  test(' frontend/src/utils/__tests__/fixReview.test.js
+18
+
+ls frontend/src/components/fixreview | LC_ALL=C sort
+ReviewCompare.jsx
+ReviewDone.jsx
+ReviewEntry.jsx
+ReviewNote.jsx
+useFixReview.js
+
+grep -c '"fixReview": {' frontend/src/i18n/he.json frontend/src/i18n/en.json frontend/src/i18n/ar.json frontend/src/i18n/zh.json | LC_ALL=C sort
+frontend/src/i18n/ar.json:1
+frontend/src/i18n/en.json:1
+frontend/src/i18n/he.json:1
+frontend/src/i18n/zh.json:1
+
+node -e "const k=(l)=>Object.keys(require('./frontend/src/i18n/'+l+'.json').fixReview||{});const he=k('he').join();for(const l of ['he','en','ar','zh'])console.log(l,k(l).length,k(l).join()===he)"
+he 56 true
+en 56 true
+ar 56 true
+zh 56 true
+
+
+T4
+cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/safetyScoreReasons src/utils/__tests__/safetyFlagged src/utils/__tests__/assistant src/utils/__tests__/fixReport src/utils/__tests__/contractorHome src/utils/__tests__/fixReview
+Test Suites: 23 passed, 23 total
+Tests:       941 passed, 941 total
+
+T5
+cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch682/verified-build npm run build
+
+> frontend@0.1.0 build
+> craco build
+
+Creating an optimized production build...
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Compiled successfully.
+
+
+find /tmp/batch682/verified-build -type f | wc -l
+356
+ls /tmp/batch682/verified-build/static/js/ | grep '^main.*js$'
+main.b40b2ba2.js
+ls /tmp/batch682/verified-build/static/css/
+main.000acec5.css
+Browser: not run — local harness
+
+T6: nothing was called
+
+T7 — Files created or edited
+frontend/src/utils/fixReview.js
+frontend/src/utils/__tests__/fixReview.test.js
+frontend/src/components/fixreview/useFixReview.js
+frontend/src/components/fixreview/ReviewCompare.jsx
+frontend/src/components/fixreview/ReviewDone.jsx
+frontend/src/components/fixreview/ReviewNote.jsx
+frontend/src/components/fixreview/ReviewEntry.jsx
+frontend/src/pages/FixReviewPage.jsx
+frontend/src/App.js
+frontend/src/pages/TaskDetailPage.js
+frontend/src/i18n/he.json
+frontend/src/i18n/en.json
+frontend/src/i18n/ar.json
+frontend/src/i18n/zh.json
+attached_assets/batch682-review-section.txt
+attached_assets/batch682-before/App.js
+attached_assets/batch682-before/TaskDetailPage.js
+attached_assets/batch682-before/ar.json
+attached_assets/batch682-before/en.json
+attached_assets/batch682-before/he.json
+attached_assets/batch682-before/root-before.txt
+attached_assets/batch682-before/zh.json
+/tmp/batch682/ (scratch: staged files, checks, diffs, test and build outputs, verified build)
+No install or update. No changes to backend, frontend/ios or frontend/android. No Git, deployment, server startup, database connection, login or stored settings access.
+find frontend/src -type f | wc -l
+400
+ls -A1 | diff attached_assets/batch682-before/root-before.txt -
+(no output; exit 0)
+review.txt untouched: 2583741 bytes, SHA-256 unchanged.
+T8 — Staging verification reserved for Zahi: contractor reports a fix, manager opens the defect, taps לבדיקה and decides.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
