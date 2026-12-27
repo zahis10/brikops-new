@@ -2391,3 +2391,17 @@ mtime_ms = 1798357356481
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/2e372e6e-c86b-4cb8-aebe-ce7170f7553d/ed98a9c6-e407-485e-a86e-08ec2ea87b6f"
 storage_version_token = "1798357366142732"
 content_type = "text/plain"
+
+[[outputs]]
+id = "lTHUxEif_TAw8T1KL8cQO"
+uri = "file://attached_assets/batch682b-review-section.txt"
+type = "text"
+title = "Batch #682b — Return buttons below the reason field"
+description = "Complete STEP 0 and V1–V5, including the verbatim diff, checksums, Jest and CI build results."
+logical_id = "008cd8ad-39c5-4c05-abfc-d3b1d913a56c"
+content_hash = "sha256:9fafa7f2e221ddb771767b4cbe07addce7ff04fa99979239d5804fedad53b910"
+size = 14769
+mtime_ms = 1798362785919
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/008cd8ad-39c5-4c05-abfc-d3b1d913a56c/ab15961e-5e1a-4f44-b292-13d45bb26e36"
+storage_version_token = "1798362796311719"
+content_type = "text/plain"

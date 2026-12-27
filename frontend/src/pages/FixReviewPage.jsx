@@ -18,7 +18,9 @@ const SIDE = `flex h-12 w-full items-center justify-center gap-2 rounded-xl bord
 
 // "בדיקת תיקון" (/tasks/<id>/review) — the manager's own screen for deciding on a fix. One job: what the defect was ("לפני"), what the contractor sent
 // ("אחרי") side by side, his note, and at the bottom, where the thumb is, the two decisions: "אישור התיקון" and "החזרה לקבלן".
-// A return asks for its reason on a screen of its own, with the field at the top, so a phone's keyboard does not cover it.
+// A return asks for its reason on a step of its own. A phone's keyboard covers the bottom of the screen, so in that step the field is at the top and
+// its two buttons are right under it — in reach while he types — and the bar at the bottom is not shown. The field is two rows high (a longer
+// reason scrolls inside it), so the buttons stay above the keyboard in a phone's browser too.
 // The server and what it takes are the defect page's: POST /tasks/<id>/manager-decision. This screen only shows and sends.
 const FixReviewPage = () => {
   const { id } = useParams();
@@ -58,6 +60,17 @@ const FixReviewPage = () => {
   const deciding = phase === 'deciding';
   const failed = r.failure;
   const who = [report && report.by ? t('fixReview', 'reported_by').replace('{name}', report.by) : null, task.company_name, ...(report ? when(report.at) : [])].filter(Boolean).join(' · ');
+  // what went wrong with the last decision, in the screen's own words; `space` is the margin its place asks for
+  const failure = (space) => failed && !deciding && (
+    <div className={`flex gap-2.5 rounded-xl border border-red-200 bg-danger-soft p-3${space ? ` ${space}` : ''}`} role="alert" data-review-failure={failed}>
+      <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-700" aria-hidden="true" />
+      <div className="min-w-0 text-body-sm">
+        <p className="font-bold text-red-800">{t('fixReview', 'fail_title')}</p>
+        <p className="text-ink">{t('fixReview', `fail_${failed}`)}</p>
+        {failed !== 'forbidden' && <p className="text-ink-2">{t('fixReview', 'fail_again')}</p>}
+      </div>
+    </div>
+  );
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-surface" dir="rtl" data-fix-review={returning ? 'reason' : phase}>
@@ -67,10 +80,18 @@ const FixReviewPage = () => {
           <div className="mx-auto w-full max-w-lg space-y-3 px-4 py-4">
             <label className="block">
               <span className="mb-1.5 block text-body font-bold text-ink">{t('fixReview', 'reason_label')}</span>
-              <textarea autoFocus value={reason} onChange={(e) => setReason(e.target.value.slice(0, REASON_MAX))} disabled={deciding} rows={4} maxLength={REASON_MAX} placeholder={t('fixReview', 'reason_placeholder')} data-review-reason
+              <textarea autoFocus value={reason} onChange={(e) => setReason(e.target.value.slice(0, REASON_MAX))} disabled={deciding} rows={2} maxLength={REASON_MAX} placeholder={t('fixReview', 'reason_placeholder')} data-review-reason
                 className="block w-full resize-none rounded-xl border border-line-2 bg-white px-3 py-3 text-body text-ink placeholder:text-ink-3 focus:border-action focus:outline-none focus:ring-2 focus:ring-action/30 disabled:opacity-60" />
-              <span className="mt-1.5 block text-caption text-ink-2">{t('fixReview', 'reason_hint')}</span>
             </label>
+            <div className="grid grid-cols-2 gap-3">
+              <button type="button" onClick={() => r.decide('reject', reason)} disabled={deciding || !cleanReason(reason)} className={MAIN} data-review-send>
+                {deciding ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <RotateCcw className="h-5 w-5" aria-hidden="true" />}
+                {deciding ? t('fixReview', 'returning') : t('fixReview', 'send_back')}
+              </button>
+              <button type="button" onClick={() => setReturning(false)} disabled={deciding} className={SIDE}>{t('fixReview', 'cancel')}</button>
+            </div>
+            {failure('')}
+            <p className="text-caption text-ink-2">{t('fixReview', 'reason_hint')}</p>
             <div className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3">
               {after[0] && <img src={after[0]} alt="" className="h-14 w-14 shrink-0 rounded-lg border border-line object-cover" />}
               <div className="min-w-0">
@@ -113,42 +134,23 @@ const FixReviewPage = () => {
         )}
       </div>
 
-      <div className="border-t border-line bg-white" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
-        <div className="mx-auto w-full max-w-lg px-4 pt-3">
-          {failed && !deciding && (
-            <div className="mb-3 flex gap-2.5 rounded-xl border border-red-200 bg-danger-soft p-3" role="alert" data-review-failure={failed}>
-              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-700" aria-hidden="true" />
-              <div className="min-w-0 text-body-sm">
-                <p className="font-bold text-red-800">{t('fixReview', 'fail_title')}</p>
-                <p className="text-ink">{t('fixReview', `fail_${failed}`)}</p>
-                {failed !== 'forbidden' && <p className="text-ink-2">{t('fixReview', 'fail_again')}</p>}
-              </div>
+      {!returning && (
+        <div className="border-t border-line bg-white" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
+          <div className="mx-auto w-full max-w-lg px-4 pt-3">
+            {failure('mb-3')}
+            <div className="grid grid-cols-2 gap-3">
+              <button type="button" onClick={() => r.decide('approve')} disabled={deciding} className={MAIN} data-review-approve>
+                {deciding ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <CheckCircle2 className="h-5 w-5" aria-hidden="true" />}
+                {deciding ? t('fixReview', 'approving') : t('fixReview', 'approve')}
+              </button>
+              <button type="button" onClick={() => setReturning(true)} disabled={deciding} className={SIDE} data-review-return>
+                <RotateCcw className="h-5 w-5" aria-hidden="true" />
+                {t('fixReview', 'send_back')}
+              </button>
             </div>
-          )}
-          <div className="grid grid-cols-2 gap-3">
-            {returning ? (
-              <>
-                <button type="button" onClick={() => r.decide('reject', reason)} disabled={deciding || !cleanReason(reason)} className={MAIN} data-review-send>
-                  {deciding ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <RotateCcw className="h-5 w-5" aria-hidden="true" />}
-                  {deciding ? t('fixReview', 'returning') : t('fixReview', 'send_back')}
-                </button>
-                <button type="button" onClick={() => setReturning(false)} disabled={deciding} className={SIDE}>{t('fixReview', 'cancel')}</button>
-              </>
-            ) : (
-              <>
-                <button type="button" onClick={() => r.decide('approve')} disabled={deciding} className={MAIN} data-review-approve>
-                  {deciding ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <CheckCircle2 className="h-5 w-5" aria-hidden="true" />}
-                  {deciding ? t('fixReview', 'approving') : t('fixReview', 'approve')}
-                </button>
-                <button type="button" onClick={() => setReturning(true)} disabled={deciding} className={SIDE} data-review-return>
-                  <RotateCcw className="h-5 w-5" aria-hidden="true" />
-                  {t('fixReview', 'send_back')}
-                </button>
-              </>
-            )}
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };
