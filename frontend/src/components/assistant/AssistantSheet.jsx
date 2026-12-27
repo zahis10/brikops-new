@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { useAuth } from '../../contexts/AuthContext';
 import { projectService, projectCompanyService } from '../../services/api';
 import { answer, examples, teach, MAX_TEXT } from '../../utils/assistantGo';
-import { HELP_ASK } from '../../utils/assistantHelp';
+import { FIELD_HINT, offered } from '../../utils/assistantHelp';
 import { draftOf, amend } from '../../utils/assistantDraft';
 import { saveDefectDraft } from '../../utils/defectDraft';
 import { learnedText, usedText } from '../../utils/assistantAsk';
@@ -24,7 +24,7 @@ import AssistantVoiceField, { FIELD_ROOM } from './AssistantVoiceField';
 import { useDictation } from './useDictation';
 import { useAssistantConsent } from './useAssistantAccess';
 import AssistantConsent from './AssistantConsent';
-import AssistantBrief from './AssistantBrief';
+import AssistantBriefLine from './AssistantBriefLine';
 import { isWaitingReading, waitingAnswer } from '../../utils/assistantWaiting';
 import { readBrief } from '../../services/assistantBriefService';
 import { tidy } from '../../utils/assistantBrief';
@@ -243,8 +243,6 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
 
             {consent.open && <AssistantConsent consent={consent} />}
             <div className="space-y-3 px-4 pb-4 pt-4" hidden={consent.open}>
-              {/* #679: her opening brief — what is relevant now for the user — until he writes, speaks, or she answers */}
-              {!text && !reply && !busy && !thinking && !typing && !voice.listening && <AssistantBrief brief={brief} onGo={go} />}
               <div>
                 <AssistantVoiceField voice={voice} busy={busy}>
                   <textarea
@@ -258,12 +256,14 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
                     onBlur={() => setTyping(false)}
                     enterKeyHint="go"
                     aria-label="במה אפשר לעזור?"
-                    placeholder={`למשל: ${tries[1]}`}
+                    placeholder={FIELD_HINT}
                     className="block w-full resize-none rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
                     style={voice.engine ? FIELD_ROOM : undefined}
                   />
                 </AssistantVoiceField>
               </div>
+              {/* #679, #684: her opening brief — what is relevant now for the user — folded into one line under her field, until he writes, speaks, or she answers */}
+              {!text && !reply && !busy && !thinking && !typing && !voice.listening && <AssistantBriefLine brief={brief} onOpen={() => show(waitingAnswer(brief.rows))} />}
 
               {thinking ? <AssistantThinking /> : reply && <AssistantReply reply={reply} onGo={go} onAnswer={answered} onTry={runExample} onBack={backToField} onShow={show} onFix={fix} structure={asked.current || structure || null} />}
 
@@ -272,7 +272,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
                   <div hidden={!!reply && reply.kind === 'help'}>
                     <p className="mb-1.5 text-xs text-slate-500">דוגמאות למה שאפשר לבקש:</p>
                     <div className="flex flex-wrap gap-2">
-                      {[...tries, HELP_ASK].map((sentence) => (   // 665: the last one asks her what she can do
+                      {offered(tries).map((sentence) => (   // 665, 684: one sentence of the project, and the question about what she can do
                         <button key={sentence} type="button" onClick={() => runExample(sentence)} disabled={busy || voice.listening} className="min-h-[44px] rounded-full border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-700 hover:bg-slate-100 disabled:opacity-50">
                           {sentence}
                         </button>

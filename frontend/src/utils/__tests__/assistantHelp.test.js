@@ -5,7 +5,7 @@
 // Run in the plain Node environment:
 //   cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/assistantHelp.test.js
 import { answer, examples, TEXT } from '../assistantGo';
-import { isHelp, helpAnswer, HELP, HELP_ASK } from '../assistantHelp';
+import { isHelp, helpAnswer, HELP, HELP_ASK, FIELD_HINT, offered } from '../assistantHelp';
 import { draftOf } from '../assistantDraft';
 import { withoutOpening, withoutWhich, inPlural } from '../assistantList';
 import { parseCommand, pageAddress, israelDay } from '../assistantParser';
@@ -32,7 +32,18 @@ describe('asked what she can do, she says it', () => {
   test('the question offered as the last example under her field (#665) is one she answers', () => {
     expect(HELP_ASK).toBe('מה את יודעת לעשות?');
     expect([isHelp(HELP_ASK), ask(HELP_ASK).kind]).toEqual([true, 'help']);
-    expect(examples(S, 'P')).not.toContain(HELP_ASK);   // the window adds it after the three sentences that belong to the project
+    expect(examples(S, 'P')).not.toContain(HELP_ASK);   // the window adds it after the sentence of the project that it offers
+  });
+  test('her window opens clean (#684): two sentences under her field, and plain words in the empty field', () => {
+    expect(offered(examples(S, 'P'))).toEqual(['קחי אותי לדף הבטיחות', 'מה את יודעת לעשות?']);
+    expect(offered(examples(null, 'P'))).toEqual(['קחי אותי לדף הבטיחות', 'מה את יודעת לעשות?']);
+    expect(offered(examples(S, 'P', { pathname: '/projects/P/tasks', search: '' }))).toEqual(['רק הפתוחים', 'מה את יודעת לעשות?']);   // on the list of defects
+    for (const tries of [examples(S, 'P'), examples(null, 'P')]) for (const text of offered(tries)) expect([text, ['go', 'help'].includes(answer(text, S, 'P').kind)]).toEqual([text, true]);
+    for (const none of [undefined, null, [], 'x']) expect(offered(none)).toEqual([HELP_ASK]);   // never an empty row, never an undefined button
+    // the sentences that left the row are still offered: her answer to the question lists a sentence to try next to each thing she does
+    expect(helpAnswer(examples(S, 'P')).items.map((i) => i.example).filter(Boolean)).toHaveLength(5);
+    expect(FIELD_HINT).toBe('כתוב כאן מה אתה צריך');
+    expect(FIELD_HINT).not.toMatch(/למשל|בניין|דירה|[.:?!]/);   // no example inside the field, and no punctuation
   });
   test('her answer: what she can do, a sentence to try next to four of the five things, and what she cannot do yet', () => {
     expect(ask('מה את יודעת לעשות?')).toEqual({ kind: 'help', head: 'מה אני יודעת לעשות', text: 'לחץ על דוגמה כדי לנסות אותה.', items: [

@@ -19,6 +19,11 @@ const ASKS = [
 ];
 export const isHelp = (text) => { const t = plain(text); return !!t && ASKS.some((re) => re.test(t)); };
 export const HELP_ASK = 'מה את יודעת לעשות?';   // #665: the question itself, offered as the last of the examples under her field
+// #684 — her window opens clean. Zahi, 27.12: "יש המון מידע והמון פרטים שאתה כבר שוכח בכלל מה אתה רוצה ואיפה ללחוץ על הצט בוקס כדי לדבר איתה".
+// The words in her empty field say what it is for (it used to show an example — "למשל: הליקויים של בניין 1 דירה 1" — and he found that unclear):
+export const FIELD_HINT = 'כתוב כאן מה אתה צריך';
+// and under the field two sentences are offered, not four: the first of the project's own (assistantGo.examples), and the question that lists them all.
+export const offered = (tries) => [...(Array.isArray(tries) ? tries : []).slice(0, 1), HELP_ASK];
 
 export const HELP = {
   head: 'מה אני יודעת לעשות',
@@ -31,7 +36,7 @@ export const HELP = {
   learn: 'ללמוד מילים שלך: כשאני לא מכירה מילה אני שואלת, וזוכרת לפעם הבאה',
   note: 'עוד לא: לענות על "כמה…?". אלמד בקרוב.',
 };
-// -> her answer: { kind: 'help', head, text, items: [{ text, example | null }], note }.  `tries` = the three sentences she offers under her field (assistantGo.examples),
+// -> her answer: { kind: 'help', head, text, items: [{ text, example | null }], note }.  `tries` = the three sentences of this project (assistantGo.examples),
 // so that the place in the first example is a real building and apartment of this project when they are known. The sentence to try for a new defect (#655)
 // is said of that same apartment; when no apartment is known there is none.
 export function helpAnswer(tries) {

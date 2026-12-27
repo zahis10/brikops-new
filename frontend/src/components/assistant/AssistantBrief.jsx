@@ -2,20 +2,20 @@ import React, { useState } from 'react';
 import { ChevronLeft } from 'lucide-react';
 import { headOf, moreOf, shownOf } from '../../utils/assistantBrief';
 
-// Viola's opening brief (#679), at the top of her window, above her field: "יש לך 3 דברים", and under it a line for each thing that is relevant now —
-// its number when it has one, what waits, and a tap that takes the user there (she says "פתחתי את …" when the page is on the screen, as always).
-// `brief` is what useBrief.js read: { rows }. The lines are the server's, and the list is open: whatever comes is shown, the first few at once and
-// the rest behind "הצג את כל". With no lines nothing is drawn — her window is as it was.
+// The lines of Viola's brief (#679), inside her answer box: a line for each thing that is relevant now — its number when it has one, what waits, and
+// a tap that takes the user there (she says "פתחתי את …" when the page is on the screen, as always). The box itself says "יש לך 3 דברים".
+// She answers with them when she is asked in words ("מה מחכה לי?", #683), and when the one line her window opens with is tapped (#684,
+// AssistantBriefLine.jsx) — until #684 they stood above her field, with a head of their own.
+// `brief` is { rows }. The lines are the server's, and the list is open: whatever comes is shown, the first few at once and the rest behind
+// "הצג את כל". With no lines nothing is drawn.
 // The lines are buttons of 48 px; the window's one main button stays "המשך". Only classes the app's CSS already has.
-// #683: asked in words ("מה מחכה לי?") she answers with the same lines inside her answer box — there without the head (bare): the box says it.
-const AssistantBrief = ({ brief, onGo, bare }) => {
+const AssistantBrief = ({ brief, onGo }) => {
   const [all, setAll] = useState(false);
   const rows = brief && Array.isArray(brief.rows) ? brief.rows : [];
   if (!rows.length) return null;
   const more = moreOf(rows, all);
   return (
     <section data-assistant-brief aria-label={headOf(rows)}>
-      {!bare && <p className="mb-1.5 text-sm font-bold text-slate-900">{headOf(rows)}</p>}
       <ul className="space-y-1.5">
         {shownOf(rows, all).map((row) => (
           <li key={row.key}>

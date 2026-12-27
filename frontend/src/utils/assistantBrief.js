@@ -1,6 +1,7 @@
-// Viola's opening brief (#679): what is relevant, right now, for this user in this project. She says it when her window opens — "יש לך 3 דברים", a line
-// for each, and a tap on a line takes him there — and her greeting on entering the project says how many there are. When nothing is relevant she says
-// nothing: her window and her greeting are as they were. Nothing pops up, and nothing is sent to anyone.
+// Viola's opening brief (#679): what is relevant, right now, for this user in this project. Her window opens with it as one line under her field —
+// "3 דברים מחכים לך" (#684) — and a tap on it opens the list in her answer: "יש לך 3 דברים", a line for each, and a tap on a line takes him there.
+// Her greeting on entering the project says how many there are. When nothing is relevant she says nothing: her window and her greeting are as they
+// were. Nothing pops up, and nothing is sent to anyone.
 // Zahi, 26.12: "אם יש משהו באמת רלוונטי למשתמש היא תציג לו את זה, אם לא אז לא", and: "לא להיות מקובעים למשהו ספציפי".
 // So the list is open, and it is the server's (contractor_ops/assistant_brief.py): what she looks for, for whom, the words of every line and the page
 // it opens. The app knows no kind by name — it shows the lines that come. This file is what the app keeps of an answer, and her own few words around
@@ -44,3 +45,5 @@ export const moreOf = (rows, all) => (rows.length > FIRST_SHOWN ? (all ? 'הצג
 export const headOf = (rows) => (rows.length === 1 ? 'יש לך דבר אחד' : `יש לך ${rows.length} דברים`);
 // The last line of her greeting when something waits; null -> her usual line stays.
 export const helloOf = (rows) => { const n = Array.isArray(rows) ? rows.length : 0; if (n === 0) return null; return n === 1 ? 'דבר אחד מחכה לך.' : `${n} דברים מחכים לך.`; };
+// #684: the same words on the one line her window opens with — a button, so without the full stop; null -> there is no line.
+export const lineOf = (rows) => { const said = helloOf(rows); return said ? said.replace(/\.$/, '') : null; };

@@ -1,4 +1,4 @@
-import { MAX_LINES, FIRST_SHOWN, tidy, shownOf, moreOf, headOf, helloOf } from '../assistantBrief';
+import { MAX_LINES, FIRST_SHOWN, tidy, shownOf, moreOf, headOf, helloOf, lineOf } from '../assistantBrief';
 
 // the three lines the server says today, as it sends them (contractor_ops/assistant_brief.py)
 const LINES = [
@@ -77,5 +77,13 @@ describe('Viola\'s opening brief (#679)', () => {
     expect(helloOf(rows.slice(0, 2))).toBe('2 דברים מחכים לך.');
     expect(helloOf(rows.slice(0, 1))).toBe('דבר אחד מחכה לך.');
     [[], null, undefined, 'x'].forEach((none) => expect(helloOf(none)).toBeNull());
+  });
+  test('the one line her window opens with (#684): the words of her greeting, without the full stop — and no line when nothing waits', () => {
+    const rows = tidy({ lines: LINES }, 'P1');
+    expect(lineOf(rows)).toBe('3 דברים מחכים לך');
+    expect(lineOf(rows.slice(0, 2))).toBe('2 דברים מחכים לך');
+    expect(lineOf(rows.slice(0, 1))).toBe('דבר אחד מחכה לך');
+    for (const n of [1, 2, 3]) expect(`${lineOf(rows.slice(0, n))}.`).toBe(helloOf(rows.slice(0, n)));   // her button and her line never say two different numbers
+    [[], null, undefined, 'x'].forEach((none) => expect(lineOf(none)).toBeNull());
   });
 });
