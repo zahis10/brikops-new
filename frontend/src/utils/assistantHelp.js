@@ -3,7 +3,7 @@
 // Pure functions, no React, no network.
 const GREETING = /^(?:(?:היי|הי|הלו|שלום|ויולה|אז|טוב|אוקיי|אוקי|עכשיו|ועכשיו|רגע|תגידי|תגיד|ספרי|תספרי|הסבירי|תסבירי|תראי|הראי|לי)\s+)+/;   // a greeting, her name, a word a sentence opens with ("אז מה את יודעת לעשות", "תגידי לי …")
 // the sentence as it is compared: no punctuation, no greeting in front, no "please" / her name at the end
-const plain = (text) => String(text == null ? '' : text).normalize('NFC').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\u0591-\u05c7]/g, '').replace(/[?!.,:;"'`׳״…]/g, ' ').replace(/\s+/g, ' ').trim()
+export const plain = (text) => String(text == null ? '' : text).normalize('NFC').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\u0591-\u05c7]/g, '').replace(/[?!.,:;"'`׳״…]/g, ' ').replace(/\s+/g, ' ').trim()
   .replace(GREETING, '').replace(/(?:\s+(?:ויולה|בבקשה|תודה))+$/, '').trim();
 const ASKS = [
   /^(?:עזרה|אפשר עזרה|(?:אני )?(?:צריך|צריכה|רוצה|מבקש|מבקשת) עזרה|עזרי לי|תעזרי לי|תעזור לי)$/,
@@ -27,6 +27,7 @@ export const HELP = {
   list: 'לפתוח רשימת ליקויים מסוננת: לפי תחום, מצב, איחור, מילה, בניין או דירה',
   more: 'להמשיך מרשימה שכבר פתוחה',
   make: 'להכין ליקוי חדש ממשפט אחד: אני ממלאת את הטופס, ואתה מצלם ומאשר',   // #655 (assistantDraft.js)
+  wait: 'להגיד לך מה מחכה לך עכשיו בפרויקט',   // #683 (assistantWaiting.js)
   learn: 'ללמוד מילים שלך: כשאני לא מכירה מילה אני שואלת, וזוכרת לפעם הבאה',
   note: 'עוד לא: לענות על "כמה…?". אלמד בקרוב.',
 };
@@ -41,6 +42,7 @@ export function helpAnswer(tries) {
     { text: HELP.list, example: 'הליקויים הפתוחים של החשמלאי' },
     { text: HELP.more, example: 'רק הפתוחים' },
     { text: HELP.make, example: at ? `ליקוי ב${at[1]}, נזילה בכיור` : null },
+    { text: HELP.wait, example: 'מה מחכה לי?' },
     { text: HELP.learn, example: null },
   ] };
 }

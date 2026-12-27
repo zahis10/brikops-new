@@ -4,6 +4,7 @@ import { TEXT as FIX } from '../../utils/assistantFix';
 import VIOLA from './violaPicture';
 import AssistantHelp from './AssistantHelp';
 import AssistantDraft from './AssistantDraft';
+import AssistantBrief from './AssistantBrief';
 
 // What Viola says back inside her window — always in the same clear box, with her face, so that it is not missed.
 // When she could not place a word she asks: first whether she guessed right ("לפתוח את …?"), and if not, or when she has no guess —
@@ -11,6 +12,7 @@ import AssistantDraft from './AssistantDraft';
 // There is always a way out of her question: "אף אחד מאלה" — she learns nothing, and says what she can do meanwhile.
 // Her question about a sentence she was corrected on (reply.fixing — assistantFix.js) is the same question, and the page that is pointed at she remembers for
 // that sentence; right after "לא נכון" (reply.wrong) it opens with "סליחה, טעיתי.".
+// Asked what waits for the user (#683, reply.kind 'brief') she answers with the lines of her brief, in this same box: a tap on a line opens its page.
 const CHIP = 'min-h-[44px] rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-800 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400';
 const YES = 'min-h-[44px] rounded-xl bg-amber-500 px-5 text-sm font-semibold text-white hover:bg-amber-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2';
 const NONE = 'min-h-[44px] rounded-xl border border-dashed border-slate-400 px-3.5 text-sm font-medium text-slate-700 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400';
@@ -43,6 +45,7 @@ const AssistantReply = ({ reply, onGo, onAnswer, onTry, onBack, onShow, onFix, s
       </div>
 
       {reply.kind === 'help' && <AssistantHelp items={reply.items} note={reply.note} onTry={onTry} />}
+      {reply.kind === 'brief' && <div className="mt-3"><AssistantBrief brief={{ rows: reply.rows }} onGo={onGo} bare /></div>}
       {reply.kind === 'draft' && <AssistantDraft key={reply.said} reply={reply} structure={structure} onMake={() => onGo(reply)} onCancel={() => onBack(reply.said)} onFix={onFix} />}
       {reply.kind === 'pick' && (
         <div className="mt-3 flex flex-wrap gap-2">

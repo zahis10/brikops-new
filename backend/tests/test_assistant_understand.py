@@ -126,11 +126,11 @@ def test_the_statuses_and_the_trades_are_the_ones_of_the_list_page():
     # every example of an answer that the instruction gives is an answer this module accepts for its own sentence
     # (an example with buildings says which list came with its sentence: "… (the buildings: [...]) -> {...}")
     examples = [line.split(' -> ') for line in und.SYSTEM.split('\n') if ' -> {' in line]
-    assert len(examples) == 9
+    assert len(examples) == 11
     for sentence, answer in examples:
         sentence, _, names = sentence.partition(' (the buildings: ')
         names = json.loads(names[:-1]) if names else None
-        assert und.read_reading(answer, sentence, names) is not None and json.loads(answer)['do'] in ('list', 'page', 'defect')
+        assert und.read_reading(answer, sentence, names) is not None and json.loads(answer)['do'] in ('list', 'page', 'defect', 'brief')
         assert ('buildings' in json.loads(answer)) == (names is not None)
     assert sum('(the buildings: ' in sentence for sentence, _ in examples) == 3
 
@@ -229,7 +229,7 @@ def test_the_model_names_a_page():
     assert (line['kind'], line['actor_id'], line['model'], line['ok'], line['input_tokens'], line['output_tokens']) == ('understand', 'user-1', SONNET, True, 400, 30)
     assert line['microcents'] == 400 * 200 + 30 * 1000
     kept = db.assistant_model_cache.docs[und.cache_key(SONNET, SENTENCE)]
-    assert set(kept) == {'_id', 'reading', 'model', 'version', 'at', 'hits'} and (kept['reading'], kept['model'], kept['version'], kept['hits']) == ({'do': 'page', 'page': 'safety'}, SONNET, 4, 0)
+    assert set(kept) == {'_id', 'reading', 'model', 'version', 'at', 'hits'} and (kept['reading'], kept['model'], kept['version'], kept['hits']) == ({'do': 'page', 'page': 'safety'}, SONNET, 5, 0)
     assert SENTENCE not in everything_kept(db) and 'הדרכה' not in everything_kept(db)
 
 
@@ -469,7 +469,7 @@ def test_the_names_go_with_the_sentence_and_only_their_places_are_remembered():
     assert seen == [(SONNET, und.SYSTEM, und.user_message(sentence, names), 300)]
     assert seen[0][2].endswith('\nThe buildings of the project:\n<buildings>\n["9", "מגדל הים", "11"]\n</buildings>')
     kept = db.assistant_model_cache.docs[und.cache_key(SONNET, sentence, names)]
-    assert kept['reading'] == {'do': 'list', 'more': True, 'buildings': [0, 2]} and kept['version'] == 4
+    assert kept['reading'] == {'do': 'list', 'more': True, 'buildings': [0, 2]} and kept['version'] == 5
     for word in ('מגדל', 'הים', sentence, 'בבניין'):
         assert word not in everything_kept(db)
     line = db.assistant_model_usage.inserted[0]
@@ -505,4 +505,37 @@ def test_a_window_that_sends_no_names_gets_what_it_got_before():
 def test_the_instructions_say_that_only_buildings_can_be_named_several_at_once():
     # two apartments / statuses / kinds of work / companies / words: a reading holds one of each, and half a request must not be shown as if it were the whole
     assert 'Only buildings can be named several at once.' in und.SYSTEM and 'never choose one of them: {"do":"none"}' in und.SYSTEM
-    assert und.PROMPT_VERSION == 4 and und.MAX_BUILDINGS == 60 and und.MAX_NAME == 40 and und.MAX_NAMED == 10
+    assert und.PROMPT_VERSION == 5 and und.MAX_BUILDINGS == 60 and und.MAX_NAME == 40 and und.MAX_NAMED == 10
+
+
+# #683: what waits for the user — "do":"brief", and nothing next to it
+@pytest.mark.parametrize('said,expected', [
+    ('{"do":"brief"}', {'do': 'brief'}), ('Sure: {"do":"brief"}', {'do': 'brief'}), ('{"do":"brief","why":"x","late":false,"who":null,"word":"","buildings":[]}', {'do': 'brief'}),
+    ('{"do":"brief","status":"open"}', None), ('{"do":"brief","late":true}', None), ('{"do":"brief","more":true}', None), ('{"do":"brief","who":"Electra"}', None),
+    ('{"do":"brief","building":"10"}', None), ('{"do":"brief","unit":"7"}', None), ('{"do":"brief","floor":"3"}', None), ('{"do":"brief","rest":"השבוע"}', None),
+    ('{"do":"brief","page":"safety"}', None), ('{"do":"brief","trade":"plumbing"}', None), ('{"do":"brief","word":"רטיבות"}', None), ('{"do":"brief","buildings":["10"]}', None),
+    ('{"do":"brief","what":["רטיבות"]}', None), ('{"do":"brief","priority":"high"}', None), ('{"do":"brief","safety":true}', None), ('{"do":"Brief"}', None), ('{"do":"briefing"}', None),
+])
+def test_a_brief_is_read_alone_or_not_at_all(said, expected):
+    assert und.read_reading(said, T) == expected
+
+
+def test_a_brief_as_it_is_remembered_shown_and_said_by_the_instruction():
+    assert und.kept_reading({'do': 'brief'}, T) == {'do': 'brief'}
+    for broken in ({'do': 'brief', 'status': 'open'}, {'do': 'brief', 'late': True}, {'do': 'brief', 'other': 1}, {'do': 'brief', 'who': at('Electra')}):
+        assert und.kept_reading(broken, T) is None
+    assert und.shown({'do': 'brief'}, T) == {'do': 'brief'} and und.page_of({'do': 'brief'}) is None   # a window of before #683 gets no page, and goes on by itself
+    assert und.WITH == ('page', 'status', 'trade', 'priority', 'late', 'more', 'safety', 'what', 'buildings', 'who', 'building', 'unit', 'floor', 'word', 'rest')
+    assert '\nbrief — ' in und.SYSTEM and 'it is a list, not a brief' in und.SYSTEM and und.SYSTEM.count('-> {"do":"brief"}') == 2
+    assert 'It can also say what WAITS for the user now (her brief).' in und.SYSTEM
+
+
+def test_the_model_reads_a_brief_and_it_is_remembered_as_any_reading():
+    db, seen = FakeDb(), []
+    assert understand(db, model_that_says('{"do":"brief"}', seen)) == {'page': None, 'reading': {'do': 'brief'}, 'source': 'model'}
+    kept = db.assistant_model_cache.docs[und.cache_key(SONNET, SENTENCE)]
+    assert (kept['reading'], kept['version']) == ({'do': 'brief'}, 5) and SENTENCE not in everything_kept(db)
+    assert understand(db, model_that_says('{"do":"none"}', seen)) == {'page': None, 'reading': {'do': 'brief'}, 'source': 'cache'} and len(seen) == 1   # the second time the model is not asked
+    other = FakeDb()
+    assert understand(other, model_that_says('{"do":"brief","status":"open"}', [])) == {'page': None, 'reading': None, 'source': 'failed'}   # a brief with a filter: nothing, and nothing is remembered
+    assert other.assistant_model_cache.docs == {}

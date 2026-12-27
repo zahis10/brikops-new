@@ -1,5 +1,5 @@
 // What Viola does with a sentence in this step of hers: she takes the manager to a page of the project. Pure functions, no React, no network.
-// The understanding itself is assistantParser.js; here its result is turned into one of seven answers:
+// The understanding itself is assistantParser.js; here its result is turned into one of eight answers:
 //   { kind: 'go', url, where, note? }         go there now (nothing is created, so nothing has to be approved first) — a page, or a filtered list of defects (assistantList.js)
 //   { kind: 'pick', text, options: [{ label, url, where, note? }] }   one question with buttons: an apartment number that several buildings have — for a page, or for a filtered list
 //   { kind: 'say', text, head? }               she cannot go, and says why (no such building / apartment, two apartments, the buildings were not loaded;
@@ -10,6 +10,7 @@
 //                                              in a sentence that asks for a list the guess she offers is the list without that word (assistantList.js)
 //   { kind: 'unknown', text }                  she did not understand, and has nothing to ask about (an empty sentence)
 //   { kind: 'help', head, text, items, note }  she was asked what she can do ("מה את יודעת לעשות?"): a short list, with a sentence to try next to each thing (assistantHelp.js)
+//   { kind: 'waiting' }                        she was asked what waits for the user ("מה מחכה לי?", #683): her window reads the lines of her brief, and they are her answer (assistantWaiting.js)
 // `learned` = her notebook (assistantNotebook.js): what a person taught her. A "go" that leaned on it carries `used` — the taught words.
 // `here` = { pathname, search } of the page that is open (#639): when it is the list of the project's defects, what is said goes on top of the filter
 // that list already shows ("רק הפתוחים", "בדירה 2"). Nothing is remembered between sentences: the address of the page is all she knows of the one before.
@@ -18,6 +19,7 @@ import { question, lessonFor, fallback } from './assistantAsk';
 import { listRequest, listQuestion, withoutOpening, inPlural, withoutWhich, withoutLegal } from './assistantList';
 import { hereFilter } from './assistantHere';
 import { isHelp, helpAnswer } from './assistantHelp';
+import { isWaiting } from './assistantWaiting';
 
 export const TEXT = {
   later: 'לפתוח ליקוי בשבילך אלמד בקרוב. בינתיים אני יודעת להעביר אותך לכל דף בפרויקט.',
@@ -38,6 +40,7 @@ export const newOf = (a) => (a && typeof a === 'object' && NEW.get(a)) || null;
 export function answer(given, structure, projectId, learned, here, again) {
   const text = String(given == null ? '' : given).slice(0, MAX_TEXT), tries = again || { left: MAX_AGAIN };   // `again` is hers alone: the count of the readings that are left, when she reads a sentence again
   if (isHelp(text)) return helpAnswer(examples(structure, projectId));   // "מה את יודעת לעשות?": she says what she can do today, with a sentence to try next to each thing
+  if (isWaiting(text, learned)) return { kind: 'waiting' };   // #683: "מה מחכה לי?" — her window reads the lines of her brief, and they are her answer
   const ready = !!(structure && Array.isArray(structure.buildings));
   const buildings = ready ? structure.buildings : [];
   const companies = ready && Array.isArray(structure.companies) ? structure.companies : [];   // #646: the companies of the project (taskCompany.companiesOf), when her window loaded them

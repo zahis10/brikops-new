@@ -40,6 +40,7 @@ describe('asked what she can do, she says it', () => {
       { text: 'לפתוח רשימת ליקויים מסוננת: לפי תחום, מצב, איחור, מילה, בניין או דירה', example: 'הליקויים הפתוחים של החשמלאי' },
       { text: 'להמשיך מרשימה שכבר פתוחה', example: 'רק הפתוחים' },
       { text: 'להכין ליקוי חדש ממשפט אחד: אני ממלאת את הטופס, ואתה מצלם ומאשר', example: 'ליקוי בבניין 1 דירה 1, נזילה בכיור' },   // #655
+      { text: 'להגיד לך מה מחכה לך עכשיו בפרויקט', example: 'מה מחכה לי?' },   // #683
       { text: 'ללמוד מילים שלך: כשאני לא מכירה מילה אני שואלת, וזוכרת לפעם הבאה', example: null },
     ], note: 'עוד לא: לענות על "כמה…?". אלמד בקרוב.' });
     expect(ask('עזרה', on('bucket=electrical'))).toEqual(ask('עזרה'));   // the same answer on every page
@@ -47,7 +48,9 @@ describe('asked what she can do, she says it', () => {
   });
   test('every sentence she offers there is one she really does — anywhere, and on the list that is open', () => {
     const tries = ask('עזרה').items.map((x) => x.example).filter(Boolean);
-    expect(tries).toHaveLength(4);
+    expect(tries).toHaveLength(5);
+    const waits = tries.pop();   // #683: what waits for the user is not a place to go to either — her window reads the lines and answers with them
+    expect([waits, ask(waits), ask(waits, on('overdue=true'))]).toEqual(['מה מחכה לי?', { kind: 'waiting' }, { kind: 'waiting' }]);
     const made = tries.pop();   // #655: the sentence for a new defect is not a place to go to — it is checked below
     expect(tries.map((t) => ask(t).url)).toEqual(['/projects/P/units/b1-u1/defects', `${LIST}statusChip=open&bucket=electrical`, `${LIST}statusChip=open`]);
     expect(filter(ask('רק הפתוחים', on('bucket=plumbing&building=b2')))).toEqual({ statusChip: 'open', bucket: 'plumbing', building: 'b2' });   // on the list it goes on top
@@ -59,7 +62,7 @@ describe('asked what she can do, she says it', () => {
     expect(a.items[0].example).toBe('קחי אותי לדף הבטיחות');
     expect(answer(a.items[0].example, null, 'P')).toEqual({ kind: 'go', url: '/projects/P/safety', where: 'הבטיחות של הפרויקט' });
     expect(helpAnswer(examples({ buildings: [] }, 'P')).items[0].example).toBe('קחי אותי לדף הבטיחות');
-    expect(helpAnswer().items).toHaveLength(5);
+    expect(helpAnswer().items).toHaveLength(6);
     expect(helpAnswer().items[3]).toEqual({ text: HELP.make, example: null });   // #655: no apartment is known — no sentence to try for a new defect
     expect(a.items[3].example).toBeNull();
   });

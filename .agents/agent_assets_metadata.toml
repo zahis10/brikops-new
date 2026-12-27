@@ -2405,3 +2405,17 @@ mtime_ms = 1798362785919
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/008cd8ad-39c5-4c05-abfc-d3b1d913a56c/ab15961e-5e1a-4f44-b292-13d45bb26e36"
 storage_version_token = "1798362796311719"
 content_type = "text/plain"
+
+[[outputs]]
+id = "_ZmMKsPM3ZnNtIER1WXiK"
+uri = "file://attached_assets/batch683-review-section.txt"
+type = "text"
+title = "Batch #683 — Viola: מה מחכה לי?"
+description = "Complete STEP 0 and V1–V5 with all nine verified diffs, checksums, test results and build output."
+logical_id = "c9cd5e73-f87c-47e1-9b8c-7a85a753a964"
+content_hash = "sha256:62f523c8cc498ad18150410516e69154706ae1c6bc48ccddf4ecf179c97fcbe0"
+size = 45928
+mtime_ms = 1798370811734
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/c9cd5e73-f87c-47e1-9b8c-7a85a753a964/a2108522-0c69-451c-9a24-45c899413dcc"
+storage_version_token = "1798370821664381"
+content_type = "text/plain"

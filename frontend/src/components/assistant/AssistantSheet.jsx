@@ -25,6 +25,9 @@ import { useDictation } from './useDictation';
 import { useAssistantConsent } from './useAssistantAccess';
 import AssistantConsent from './AssistantConsent';
 import AssistantBrief from './AssistantBrief';
+import { isWaitingReading, waitingAnswer } from '../../utils/assistantWaiting';
+import { readBrief } from '../../services/assistantBriefService';
+import { tidy } from '../../utils/assistantBrief';
 import VIOLA from './violaPicture';
 
 // Viola's window: one field. The manager writes where he wants to go, and she takes him there.
@@ -141,7 +144,16 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
     onGo(a.url, a.where, 'פתחתי את ' + a.where, { description, duration: fromNow ? 9000 : 6000, actionButtonStyle: PRESS, action: { label: fromNow ? 'ביטול' : 'לא נכון', onClick: () => { if (phrases.length) dropLessons(userId, projectId, phrases); if (now) keepFix(userId, now, NONE); toast('שכחתי. בפעם הבאה אשאל שוב.'); } } });
   };
   // an answer with buttons has to be seen whole: the keyboard closes
-  const show = (a) => { setReply(a); if ((a.kind === 'ask' || a.kind === 'pick' || a.kind === 'help' || a.kind === 'draft') && frame.current) frame.current.focus(); };
+  const show = (a) => { setReply(a); if ((a.kind === 'ask' || a.kind === 'pick' || a.kind === 'help' || a.kind === 'draft' || a.kind === 'brief') && frame.current) frame.current.focus(); };
+  // #683: "מה מחכה לי?" — as her rules read it, or as the model did. The lines of her brief are read now, and they are her answer; when the server
+  // does not answer, the lines her window opened with stand in for them.
+  const waiting = async (said) => {
+    const now = await readBrief(projectId);
+    if (!field.current) return;                                            // her window was closed meanwhile: nothing happens
+    setBusy(false);
+    if (field.current.value.trim() !== said) return;                       // the sentence was changed meanwhile: the answer to the old one is dropped
+    show(waitingAnswer(now ? tidy(now, projectId) : brief && Array.isArray(brief.rows) && brief.rows.length ? brief.rows : null));
+  };
   const send = async (heard, own) => {   // own (#666): an example of hers that was pressed
     if (typeof heard !== 'string' && voice.listening) return;   // #659: while she listens, what is heard is sent when listening ends — not by "המשך" or Enter
     const said = (typeof heard === 'string' ? heard : text).trim();
@@ -150,6 +162,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
     const known = structure === null || (structure && structure.companies) ? structure : await loading.current();
     asked.current = known;
     const a = answer(said, known, projectId, learned, here);
+    if (a.kind === 'waiting') { waiting(said); return; }   // #683: "מה מחכה לי?" — her own rules read it, so the model is not asked
     // #655: her rules read a new defect — what she understood of it, for the person to approve (assistantDraft.js); null for every other answer
     const made = draftOf(a, projectId, known, said);
     // she was corrected on this very sentence: the model is not asked again. She goes to the page she was told; as long as she was not told one, she asks the person.
@@ -162,6 +175,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
       if (!field.current) return;                                            // her window was closed meanwhile: nothing happens
       setThinking(false);
       if (field.current.value.trim() !== said) { setBusy(false); return; }   // the sentence was changed meanwhile: the answer to the old one is dropped
+      if (isWaitingReading(got && got.reading)) { waiting(said); return; }   // #683: the model read the sentence as "מה מחכה לי?"
       // #674b: the model read a new defect -> her own rules make the draft of it (assistantDefectReading.js); nothing for any other reading
       const drafted = draftByReading(a, made, got && got.reading, said, (hers) => answer(hers, known, projectId, learned, here), known, projectId);
       if (drafted) { setBusy(false); show(drafted); return; }
