@@ -65,6 +65,7 @@ const NOTIF_STATUS_CONFIG = {
 };
 
 import { getNotifEventLabel } from '../utils/actionLabels';
+import ReviewEntry from '../components/fixreview/ReviewEntry';
 
 const MGMT_ROLES = ['project_manager', 'management_team'];
 
@@ -921,6 +922,7 @@ const TaskDetailPage = () => {
       />
 
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-4" dir="rtl">
+        <ReviewEntry task={task} show={showManagerDecision} />
         <Card className="p-5">
           <div className="flex items-start justify-between mb-3">
             <div className="flex gap-2">

@@ -2377,3 +2377,17 @@ mtime_ms = 1798320412893
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/6c783fef-abe6-4154-95d9-c7bb32d27fff/540aa42e-7c1f-40ff-827f-2c0cace37b9a"
 storage_version_token = "1798320424306104"
 content_type = "text/plain"
+
+[[outputs]]
+id = "P2pxsJWQzCOHQKGKTUGRT"
+uri = "file://attached_assets/batch682-review-section.txt"
+type = "text"
+title = "Batch #682 — Manager fix review"
+description = "Complete STEP 0 and V1–V5, including six verbatim diffs, eight new-file measurements, Jest and CI build results."
+logical_id = "2e372e6e-c86b-4cb8-aebe-ce7170f7553d"
+content_hash = "sha256:412824df6d6ac57d9345ba24b9beb8f5f01258ffc67d82b0bfba12fe5deeaaab"
+size = 29428
+mtime_ms = 1798357356481
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/2e372e6e-c86b-4cb8-aebe-ce7170f7553d/ed98a9c6-e407-485e-a86e-08ec2ea87b6f"
+storage_version_token = "1798357366142732"
+content_type = "text/plain"
