@@ -2433,3 +2433,17 @@ mtime_ms = 1798401241098
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/0c72ada5-b1e9-493f-90d0-d9aed437ccff/4b6e790e-18f4-453d-8f11-b4bdd2b6498e"
 storage_version_token = "1798401250611676"
 content_type = "text/plain"
+
+[[outputs]]
+id = "ASe-EVgBq-EMMy2pMJ9wr"
+uri = "file://attached_assets/batch684b-review-section.txt"
+type = "text"
+title = "Batch #684b — Viola’s window header"
+description = "STEP 0 and V1–V5, including the exact diff, checksums, Jest and CI results."
+logical_id = "795957e1-8ade-447f-99d1-9caf4b0aa99b"
+content_hash = "sha256:5a4c276a46c680e307f8908e4eec22fddf7f69994868ab5d27b8d6db2eb613ea"
+size = 10217
+mtime_ms = 1798405085295
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/795957e1-8ade-447f-99d1-9caf4b0aa99b/37c4e368-f242-4b99-a79b-32ca16e89812"
+storage_version_token = "1798405093984680"
+content_type = "text/plain"

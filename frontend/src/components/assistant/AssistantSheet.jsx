@@ -34,7 +34,10 @@ import VIOLA from './violaPicture';
 // #659: or he speaks to her — the microphone in her field (AssistantVoiceField.jsx, useDictation.js), in a browser that can listen: the words go into the
 // field as they are heard, and when he stops she answers them, as if "המשך" was pressed. Speaking creates nothing by itself: her answer is what it is
 // for a typed sentence. Where she cannot listen (an iPhone's browser; a version of the store app from before #660) there is no button, and nothing is said
-// about speaking (#666): the line under her title leaves "לדבר" out, and the line about the keyboard's microphone is gone.
+// about speaking (#666): the line about the keyboard's microphone is gone.
+// #684b: there is no line under her title. It listed three things she does — and Zahi, 27.12: "זה כבר לא מה שהיא עושה, היא בעצם עושה הכל, ממש
+// עוזרת אישית". Her title asks, her field answers, and what she can do is one press away ("מה את יודעת לעשות?"). The two lines of the consent text
+// stay, so her window has a description only while that text is open: without one the window says so itself (aria-describedby is taken off).
 // #666: an example of hers that is pressed — under her field, or in her answer about what she can do — is answered at once, as if it was written and
 // "המשך" was pressed. Her own rules answer it: the model is never asked about a sentence she offered herself.
 // Going to a page happens at once (nothing is created). When she could not place a word she asks what it is, and what she is told she remembers
@@ -220,6 +223,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
         <Dialog.Content
           ref={setFrame}
           data-assistant-window
+          {...(consent.open ? {} : { 'aria-describedby': undefined })}
           onOpenAutoFocus={firstFocus}
           onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
           className="fixed inset-x-0 top-0 z-50 flex h-full flex-col justify-end outline-none"
@@ -235,9 +239,9 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
             <div className="flex items-end gap-3 border-b border-slate-200 px-4 pt-2">
               <img src={VIOLA} alt="" draggable={false} className="block shrink-0" style={{ width: 104 }} />
               <div className="min-w-0 flex-1 self-center pb-3">
-                <p className="pl-9 text-xs text-slate-500"><span className="font-bold text-amber-600">ויולה</span> · העוזרת של BrikOps</p>
+                <p className="pl-9 text-xs text-slate-500"><span className="font-bold text-amber-600">ויולה</span> · העוזרת האישית שלך</p>
                 <Dialog.Title className="mt-0.5 text-2xl font-bold text-slate-900">{consent.open ? (consent.agreed ? 'פרטיות ו-AI' : 'לפני שמתחילים') : 'במה אפשר לעזור?'}</Dialog.Title>
-                <Dialog.Description className="mt-1 text-sm leading-snug text-slate-600">{consent.open ? (consent.agreed ? 'מה נשלח למודל, ואיך מבטלים.' : 'פעם אחת, לפני השימוש הראשון.') : `${voice.engine ? 'אפשר לכתוב או לדבר. ' : ''}אני פותחת דפים, מציגה ליקויים ומכינה ליקוי חדש.`}</Dialog.Description>
+                {consent.open && <Dialog.Description className="mt-1 text-sm leading-snug text-slate-600">{consent.agreed ? 'מה נשלח למודל, ואיך מבטלים.' : 'פעם אחת, לפני השימוש הראשון.'}</Dialog.Description>}
               </div>
             </div>
 
