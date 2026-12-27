@@ -43834,3 +43834,269 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#682b (27.12)
+
+STEP 0 — Before edits
+27459 attached_assets/Pasted--682b-in-the-step-of-the-return-the-two-buttons-sit-rig_1798361651605.txt
+9cbd78ec57aafb2ed651177daa030214  attached_assets/Pasted--682b-in-the-step-of-the-return-the-two-buttons-sit-rig_1798361651605.txt
+2613170 review.txt
+48fe0df43b18214ca09c5e75dd85bde2  frontend/src/pages/FixReviewPage.jsx
+8a42afd96f0e7d9df66b817f9978ba9c  frontend/src/components/fixreview/useFixReview.js
+6584345884b397433fd8b40a8430d673  frontend/src/components/fixreview/ReviewCompare.jsx
+1d6311c93067fcd6d7a35a791c955325  frontend/src/components/fixreview/ReviewDone.jsx
+e9af24160418722c982208ff32211fb4  frontend/src/components/fixreview/ReviewNote.jsx
+9e61a117438b351a8470c71cb961b86a  frontend/src/components/fixreview/ReviewEntry.jsx
+054040eb8a9baca46636b396de918da8  frontend/src/utils/fixReview.js
+950803212849a58a8e3e5a88ac42f768  frontend/src/utils/__tests__/fixReview.test.js
+498ce065bc0add9340a0f95476f8c257  frontend/src/App.js
+27b7a458462d27d98e9ebbba557d5c78  frontend/src/pages/TaskDetailPage.js
+6d2b690d6d1d6b163f0afc4d8ea80b52  frontend/src/i18n/he.json
+d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+   156 frontend/src/pages/FixReviewPage.jsx
+    76 frontend/src/components/fixreview/useFixReview.js
+   107 frontend/src/components/fixreview/ReviewCompare.jsx
+    36 frontend/src/components/fixreview/ReviewDone.jsx
+    37 frontend/src/components/fixreview/ReviewNote.jsx
+    27 frontend/src/components/fixreview/ReviewEntry.jsx
+    87 frontend/src/utils/fixReview.js
+   156 frontend/src/utils/__tests__/fixReview.test.js
+   754 frontend/src/App.js
+  2101 frontend/src/pages/TaskDetailPage.js
+   813 frontend/src/i18n/he.json
+  2647 frontend/src/services/api.js
+  6997 total
+LF, zero CR, final LF present. Both dashed lines and END OF SPEC #682b verified. No normalization.
+find frontend/src -type f | wc -l
+400
+grep -c 'rows={2}' frontend/src/pages/FixReviewPage.jsx
+0
+grep -c 'rows={4}' frontend/src/pages/FixReviewPage.jsx
+1
+grep -c '{!returning && (' frontend/src/pages/FixReviewPage.jsx
+0
+grep -c 'grid grid-cols-2 gap-3' frontend/src/pages/FixReviewPage.jsx
+1
+grep -c "failure('" frontend/src/pages/FixReviewPage.jsx
+0
+grep -c 'data-review-failure' frontend/src/pages/FixReviewPage.jsx
+1
+grep -c 'data-review-send' frontend/src/pages/FixReviewPage.jsx
+1
+grep -c 'data-review-approve' frontend/src/pages/FixReviewPage.jsx
+1
+grep -c "t('fixReview', 'reason_hint')" frontend/src/pages/FixReviewPage.jsx
+1
+grep -cE 'localStorage|sessionStorage|console\.|dangerouslySetInnerHTML' frontend/src/pages/FixReviewPage.jsx
+0
+48fe0df43b18214ca09c5e75dd85bde2  attached_assets/batch682b-before/FixReviewPage.jsx
+238 attached_assets/batch682b-before/root-before.txt
+Verified before copying:
+  158 11158 /tmp/batch682b/new/FixReviewPage.jsx
+c7c02e4cb7f067b804b54e79bd3e7166  /tmp/batch682b/new/FixReviewPage.jsx
+
+V1 — Code
+diff -u attached_assets/batch682b-before/FixReviewPage.jsx frontend/src/pages/FixReviewPage.jsx
+--- attached_assets/batch682b-before/FixReviewPage.jsx	2026-12-27 07:41:28.249730272 +0000
++++ frontend/src/pages/FixReviewPage.jsx	2026-12-27 09:12:12.563349931 +0000
+@@ -18,7 +18,9 @@
+ 
+ // "בדיקת תיקון" (/tasks/<id>/review) — the manager's own screen for deciding on a fix. One job: what the defect was ("לפני"), what the contractor sent
+ // ("אחרי") side by side, his note, and at the bottom, where the thumb is, the two decisions: "אישור התיקון" and "החזרה לקבלן".
+-// A return asks for its reason on a screen of its own, with the field at the top, so a phone's keyboard does not cover it.
++// A return asks for its reason on a step of its own. A phone's keyboard covers the bottom of the screen, so in that step the field is at the top and
++// its two buttons are right under it — in reach while he types — and the bar at the bottom is not shown. The field is two rows high (a longer
++// reason scrolls inside it), so the buttons stay above the keyboard in a phone's browser too.
+ // The server and what it takes are the defect page's: POST /tasks/<id>/manager-decision. This screen only shows and sends.
+ const FixReviewPage = () => {
+   const { id } = useParams();
+@@ -58,6 +60,17 @@
+   const deciding = phase === 'deciding';
+   const failed = r.failure;
+   const who = [report && report.by ? t('fixReview', 'reported_by').replace('{name}', report.by) : null, task.company_name, ...(report ? when(report.at) : [])].filter(Boolean).join(' · ');
++  // what went wrong with the last decision, in the screen's own words; `space` is the margin its place asks for
++  const failure = (space) => failed && !deciding && (
++    <div className={`flex gap-2.5 rounded-xl border border-red-200 bg-danger-soft p-3${space ? ` ${space}` : ''}`} role="alert" data-review-failure={failed}>
++      <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-700" aria-hidden="true" />
++      <div className="min-w-0 text-body-sm">
++        <p className="font-bold text-red-800">{t('fixReview', 'fail_title')}</p>
++        <p className="text-ink">{t('fixReview', `fail_${failed}`)}</p>
++        {failed !== 'forbidden' && <p className="text-ink-2">{t('fixReview', 'fail_again')}</p>}
++      </div>
++    </div>
++  );
+ 
+   return (
+     <div className="fixed inset-0 z-50 flex flex-col bg-surface" dir="rtl" data-fix-review={returning ? 'reason' : phase}>
+@@ -67,10 +80,18 @@
+           <div className="mx-auto w-full max-w-lg space-y-3 px-4 py-4">
+             <label className="block">
+               <span className="mb-1.5 block text-body font-bold text-ink">{t('fixReview', 'reason_label')}</span>
+-              <textarea autoFocus value={reason} onChange={(e) => setReason(e.target.value.slice(0, REASON_MAX))} disabled={deciding} rows={4} maxLength={REASON_MAX} placeholder={t('fixReview', 'reason_placeholder')} data-review-reason
++              <textarea autoFocus value={reason} onChange={(e) => setReason(e.target.value.slice(0, REASON_MAX))} disabled={deciding} rows={2} maxLength={REASON_MAX} placeholder={t('fixReview', 'reason_placeholder')} data-review-reason
+                 className="block w-full resize-none rounded-xl border border-line-2 bg-white px-3 py-3 text-body text-ink placeholder:text-ink-3 focus:border-action focus:outline-none focus:ring-2 focus:ring-action/30 disabled:opacity-60" />
+-              <span className="mt-1.5 block text-caption text-ink-2">{t('fixReview', 'reason_hint')}</span>
+             </label>
++            <div className="grid grid-cols-2 gap-3">
++              <button type="button" onClick={() => r.decide('reject', reason)} disabled={deciding || !cleanReason(reason)} className={MAIN} data-review-send>
++                {deciding ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <RotateCcw className="h-5 w-5" aria-hidden="true" />}
++                {deciding ? t('fixReview', 'returning') : t('fixReview', 'send_back')}
++              </button>
++              <button type="button" onClick={() => setReturning(false)} disabled={deciding} className={SIDE}>{t('fixReview', 'cancel')}</button>
++            </div>
++            {failure('')}
++            <p className="text-caption text-ink-2">{t('fixReview', 'reason_hint')}</p>
+             <div className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3">
+               {after[0] && <img src={after[0]} alt="" className="h-14 w-14 shrink-0 rounded-lg border border-line object-cover" />}
+               <div className="min-w-0">
+@@ -113,42 +134,23 @@
+         )}
+       </div>
+ 
+-      <div className="border-t border-line bg-white" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
+-        <div className="mx-auto w-full max-w-lg px-4 pt-3">
+-          {failed && !deciding && (
+-            <div className="mb-3 flex gap-2.5 rounded-xl border border-red-200 bg-danger-soft p-3" role="alert" data-review-failure={failed}>
+-              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-700" aria-hidden="true" />
+-              <div className="min-w-0 text-body-sm">
+-                <p className="font-bold text-red-800">{t('fixReview', 'fail_title')}</p>
+-                <p className="text-ink">{t('fixReview', `fail_${failed}`)}</p>
+-                {failed !== 'forbidden' && <p className="text-ink-2">{t('fixReview', 'fail_again')}</p>}
+-              </div>
++      {!returning && (
++        <div className="border-t border-line bg-white" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
++          <div className="mx-auto w-full max-w-lg px-4 pt-3">
++            {failure('mb-3')}
++            <div className="grid grid-cols-2 gap-3">
++              <button type="button" onClick={() => r.decide('approve')} disabled={deciding} className={MAIN} data-review-approve>
++                {deciding ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <CheckCircle2 className="h-5 w-5" aria-hidden="true" />}
++                {deciding ? t('fixReview', 'approving') : t('fixReview', 'approve')}
++              </button>
++              <button type="button" onClick={() => setReturning(true)} disabled={deciding} className={SIDE} data-review-return>
++                <RotateCcw className="h-5 w-5" aria-hidden="true" />
++                {t('fixReview', 'send_back')}
++              </button>
+             </div>
+-          )}
+-          <div className="grid grid-cols-2 gap-3">
+-            {returning ? (
+-              <>
+-                <button type="button" onClick={() => r.decide('reject', reason)} disabled={deciding || !cleanReason(reason)} className={MAIN} data-review-send>
+-                  {deciding ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <RotateCcw className="h-5 w-5" aria-hidden="true" />}
+-                  {deciding ? t('fixReview', 'returning') : t('fixReview', 'send_back')}
+-                </button>
+-                <button type="button" onClick={() => setReturning(false)} disabled={deciding} className={SIDE}>{t('fixReview', 'cancel')}</button>
+-              </>
+-            ) : (
+-              <>
+-                <button type="button" onClick={() => r.decide('approve')} disabled={deciding} className={MAIN} data-review-approve>
+-                  {deciding ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <CheckCircle2 className="h-5 w-5" aria-hidden="true" />}
+-                  {deciding ? t('fixReview', 'approving') : t('fixReview', 'approve')}
+-                </button>
+-                <button type="button" onClick={() => setReturning(true)} disabled={deciding} className={SIDE} data-review-return>
+-                  <RotateCcw className="h-5 w-5" aria-hidden="true" />
+-                  {t('fixReview', 'send_back')}
+-                </button>
+-              </>
+-            )}
+           </div>
+         </div>
+-      </div>
++      )}
+     </div>
+   );
+ };
+
+V2 — Lines added/removed
+FixReviewPage.jsx +38/-36 (156 -> 158 lines)
+
+V3 — Checks
+T1 — md5sum
+c7c02e4cb7f067b804b54e79bd3e7166  frontend/src/pages/FixReviewPage.jsx
+8a42afd96f0e7d9df66b817f9978ba9c  frontend/src/components/fixreview/useFixReview.js
+6584345884b397433fd8b40a8430d673  frontend/src/components/fixreview/ReviewCompare.jsx
+1d6311c93067fcd6d7a35a791c955325  frontend/src/components/fixreview/ReviewDone.jsx
+e9af24160418722c982208ff32211fb4  frontend/src/components/fixreview/ReviewNote.jsx
+9e61a117438b351a8470c71cb961b86a  frontend/src/components/fixreview/ReviewEntry.jsx
+054040eb8a9baca46636b396de918da8  frontend/src/utils/fixReview.js
+950803212849a58a8e3e5a88ac42f768  frontend/src/utils/__tests__/fixReview.test.js
+498ce065bc0add9340a0f95476f8c257  frontend/src/App.js
+27b7a458462d27d98e9ebbba557d5c78  frontend/src/pages/TaskDetailPage.js
+6d2b690d6d1d6b163f0afc4d8ea80b52  frontend/src/i18n/he.json
+d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+
+T2 — wc -l and wc -c
+158 frontend/src/pages/FixReviewPage.jsx
+11158 frontend/src/pages/FixReviewPage.jsx
+
+T3
+grep -c 'rows={2}' frontend/src/pages/FixReviewPage.jsx
+1
+grep -c 'rows={4}' frontend/src/pages/FixReviewPage.jsx
+0
+grep -c '{!returning && (' frontend/src/pages/FixReviewPage.jsx
+1
+grep -c 'grid grid-cols-2 gap-3' frontend/src/pages/FixReviewPage.jsx
+2
+grep -c "failure('" frontend/src/pages/FixReviewPage.jsx
+2
+grep -c 'data-review-failure' frontend/src/pages/FixReviewPage.jsx
+1
+grep -c 'data-review-send' frontend/src/pages/FixReviewPage.jsx
+1
+grep -c 'data-review-approve' frontend/src/pages/FixReviewPage.jsx
+1
+grep -c "t('fixReview', 'reason_hint')" frontend/src/pages/FixReviewPage.jsx
+1
+grep -cE 'localStorage|sessionStorage|console\.|dangerouslySetInnerHTML' frontend/src/pages/FixReviewPage.jsx
+0
+
+T4
+cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/safetyScoreReasons src/utils/__tests__/safetyFlagged src/utils/__tests__/assistant src/utils/__tests__/fixReport src/utils/__tests__/contractorHome src/utils/__tests__/fixReview
+Test Suites: 23 passed, 23 total
+Tests:       941 passed, 941 total
+
+T5
+cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch682b/verified-build npm run build
+
+> frontend@0.1.0 build
+> craco build
+
+Creating an optimized production build...
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Compiled successfully.
+
+
+find /tmp/batch682b/verified-build -type f | wc -l
+356
+ls /tmp/batch682b/verified-build/static/js/ | grep '^main.*js$'
+main.1e7876e4.js
+ls /tmp/batch682b/verified-build/static/css/
+main.000acec5.css
+Browser: not run — local harness
+
+T6: nothing was called
+
+T7 — Files created or edited
+frontend/src/pages/FixReviewPage.jsx
+attached_assets/batch682b-review-section.txt
+attached_assets/batch682b-before/FixReviewPage.jsx
+attached_assets/batch682b-before/root-before.txt
+/tmp/batch682b/ (scratch: staged file, checks, diff, test and build outputs, verified build)
+No install or update. No changes to backend, frontend/ios or frontend/android. No Git, deployment, server startup, database connection, login or stored settings access.
+find frontend/src -type f | wc -l
+400
+ls -A1 | diff attached_assets/batch682b-before/root-before.txt -
+(no output; exit 0)
+review.txt untouched: 2613170 bytes, SHA-256 unchanged.
+T8 — Real keyboard verification reserved for Zahi on staging before the joint release with #682.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
