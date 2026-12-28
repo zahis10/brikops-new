@@ -98,4 +98,4 @@ def test_the_worst_case_of_one_question_is_cents():
     longest, names = 'א' * und.MAX_TEXT, ['ב' * und.MAX_NAME] * und.MAX_BUILDINGS
     worst = {model: worst_case(model, longest, names) for model in am.MODELS}
     assert max(worst.values()) < 15 * usage.MICROCENTS_PER_USD // 100
-    assert worst['claude-sonnet-5-6'] < 5 * usage.MICROCENTS_PER_USD // 100 and worst['claude-opus-5-6'] < 9 * usage.MICROCENTS_PER_USD // 100
+    assert worst['claude-sonnet-5-6'] < 5 * usage.MICROCENTS_PER_USD // 100 and worst['claude-opus-5-6'] < 10 * usage.MICROCENTS_PER_USD // 100

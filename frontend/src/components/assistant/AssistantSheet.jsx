@@ -29,6 +29,7 @@ import { isWaitingReading, waitingAnswer } from '../../utils/assistantWaiting';
 import { readBrief } from '../../services/assistantBriefService';
 import { tidy } from '../../utils/assistantBrief';
 import { tidyMemory, keptAnswer, recallAnswer } from '../../utils/assistantMemory';
+import { noteOf } from '../../utils/assistantNoteReading';
 import { readMemory, keepLine, forgetLine } from '../../services/assistantMemoryService';
 import VIOLA from './violaPicture';
 
@@ -190,6 +191,8 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
       setThinking(false);
       if (field.current.value.trim() !== said) { setBusy(false); return; }   // the sentence was changed meanwhile: the answer to the old one is dropped
       if (isWaitingReading(got && got.reading)) { waiting(said); return; }   // #683: the model read the sentence as "מה מחכה לי?"
+      const noted = noteOf(got && got.reading, said);   // her memory, step 2: the model read the sentence as a thing he tells her — she writes it by herself
+      if (noted) { remember(said, noted); return; }
       // #674b: the model read a new defect -> her own rules make the draft of it (assistantDefectReading.js); nothing for any other reading
       const drafted = draftByReading(a, made, got && got.reading, said, (hers) => answer(hers, known, projectId, learned, here), known, projectId);
       if (drafted) { setBusy(false); show(drafted); return; }

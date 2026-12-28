@@ -3,7 +3,8 @@
 // תהיה עבור המשתמשים שלנו".
 // In this step he tells her to remember — "תזכרי ש…" — and she writes the line; he asks what she remembers — "מה את זוכרת?" — and she shows her lines,
 // each with a button that deletes it. The lines are the server's (contractor_ops/assistant_memory.py): his own alone, at most MAX_LINES of them.
-// She does not use the lines yet, and the AI model has no part here: a sentence that says it in other words is the step right after this one.
+// She does not use the lines yet. The AI model has no part in this file: what she writes by herself, when a sentence tells her a thing without
+// "תזכרי ש", is step 2 (assistantNoteReading.js).
 // "תזכירי לי …" (a reminder for a day) is not hers here either: that is the step of the reminders.
 // Two things she never writes: a password, and a long number (a phone, an identity number, a card). The server refuses them too.
 // Pure functions, no React, no network.
