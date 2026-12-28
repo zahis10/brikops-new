@@ -45353,3 +45353,568 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL - DO NOT DEPLOY
+
+#685 (28.12)
+
+STEP 0 — Before edits
+107034 attached_assets/Pasted--685-Viola-s-memory-step-1-her-notebook-of-the-user-and_1798443497074.txt
+81e5058d3c479957d90dc655b15701d4  attached_assets/Pasted--685-Viola-s-memory-step-1-her-notebook-of-the-user-and_1798443497074.txt
+LF, final newline, no CR; normalized size and MD5 identical; closing marker verified.
+2711320 review.txt
+de58b65f2e3563251f5055f0805b5330  backend/contractor_ops/assistant_router.py
+83823383352cddc45ac9591fd82a2ddf  backend/contractor_ops/deletion_router.py
+5b897ba1cc7de5d158e5ec517c17e0d8  frontend/src/utils/assistantGo.js
+3e179dba21c651b4df96dc530e036a31  frontend/src/utils/assistantHelp.js
+2009c8d2187fa30607aeb2e9d4149e2c  frontend/src/utils/__tests__/assistantHelp.test.js
+eba257e6843249e54afb3b00bf98e5d6  frontend/src/components/assistant/AssistantReply.jsx
+0d770cc46a6b738f873b83679be78898  frontend/src/components/assistant/AssistantSheet.jsx
+f18779a59cbf9ebcbc942426ff3f6321  backend/contractor_ops/router.py
+124a4957da796c884813e904f8bc706e  backend/contractor_ops/rate_limit.py
+f47fcf28ec317d0961bef976f8b6f142  backend/contractor_ops/assistant_understand.py
+1ae5aa3adb2eb7098e41aee76f8d8213  backend/contractor_ops/assistant_brief.py
+a99ae1702eb32e25e2c340c699d72585  backend/tests/test_otp_delivery.py
+c56575cf29971ede640692b8e1e3d7f8  frontend/src/utils/assistantBrief.js
+5d1e1f0364fd67d7ab1ff2af1f4b8186  frontend/src/utils/assistantWaiting.js
+e5c3737e072f29bbaf462bf98c56adbd  frontend/src/services/assistantBriefService.js
+1e55c2b5f0e9d1d22253eff0f2727355  frontend/src/components/assistant/AssistantBrief.jsx
+c0ee25c211ec1c63178215eecd0241e1  frontend/src/components/assistant/AssistantHelp.jsx
+a620c8e001d3c2b2b5137924e7778959  frontend/src/components/assistant/AssistantBriefLine.jsx
+   294 backend/contractor_ops/assistant_router.py
+   825 backend/contractor_ops/deletion_router.py
+   132 frontend/src/utils/assistantGo.js
+    53 frontend/src/utils/assistantHelp.js
+   237 frontend/src/utils/__tests__/assistantHelp.test.js
+    91 frontend/src/components/assistant/AssistantReply.jsx
+   307 frontend/src/components/assistant/AssistantSheet.jsx
+   788 backend/contractor_ops/router.py
+    70 backend/contractor_ops/rate_limit.py
+   342 backend/contractor_ops/assistant_understand.py
+    86 backend/contractor_ops/assistant_brief.py
+   414 backend/tests/test_otp_delivery.py
+    49 frontend/src/utils/assistantBrief.js
+    49 frontend/src/utils/assistantWaiting.js
+    17 frontend/src/services/assistantBriefService.js
+    41 frontend/src/components/assistant/AssistantBrief.jsx
+    24 frontend/src/components/assistant/AssistantHelp.jsx
+    21 frontend/src/components/assistant/AssistantBriefLine.jsx
+  3840 total
+ls: cannot access 'backend/contractor_ops/assistant_memory.py': No such file or directory
+ls: cannot access 'backend/tests/test_assistant_memory.py': No such file or directory
+ls: cannot access 'backend/tests/test_memory_addresses.py': No such file or directory
+ls: cannot access 'frontend/src/utils/assistantMemory.js': No such file or directory
+ls: cannot access 'frontend/src/utils/__tests__/assistantMemory.test.js': No such file or directory
+ls: cannot access 'frontend/src/services/assistantMemoryService.js': No such file or directory
+ls: cannot access 'frontend/src/components/assistant/AssistantMemory.jsx': No such file or directory
+find frontend/src -type f | wc -l
+403
+find backend -name '*.py' | wc -l
+280
+grep -rlE 'assistantMemory|AssistantMemory' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+
+grep -rl 'assistant_memory' backend --include='*.py' | LC_ALL=C sort
+
+grep -c '"/assistant/memory' backend/contractor_ops/assistant_router.py
+0
+grep -c 'forget_user' backend/contractor_ops/deletion_router.py
+0
+grep -c "^  test('" frontend/src/utils/__tests__/assistantHelp.test.js
+25
+238 attached_assets/batch685-before/root-before.txt
+
+All 18 originals matched CONTEXT. Seven originals saved with their relative paths under attached_assets/batch685-before/.
+
+V1 — Code
+121 backend/contractor_ops/assistant_memory.py
+5891 backend/contractor_ops/assistant_memory.py
+07d88729b627f1c81126763e44e075fd  backend/contractor_ops/assistant_memory.py
+216 backend/tests/test_assistant_memory.py
+11919 backend/tests/test_assistant_memory.py
+d9faee931076c4fedceef2867fe601ae  backend/tests/test_assistant_memory.py
+116 backend/tests/test_memory_addresses.py
+7379 backend/tests/test_memory_addresses.py
+f56b1353703a8122a59e9ba82cad143f  backend/tests/test_memory_addresses.py
+119 frontend/src/utils/assistantMemory.js
+9440 frontend/src/utils/assistantMemory.js
+55a26d6da016fa5c13e5be514098d48a  frontend/src/utils/assistantMemory.js
+109 frontend/src/utils/__tests__/assistantMemory.test.js
+14054 frontend/src/utils/__tests__/assistantMemory.test.js
+58f8e485f105ad9dbf9a5c0669469184  frontend/src/utils/__tests__/assistantMemory.test.js
+34 frontend/src/services/assistantMemoryService.js
+1445 frontend/src/services/assistantMemoryService.js
+c049584362568bc0abc714ecbe0c0983  frontend/src/services/assistantMemoryService.js
+55 frontend/src/components/assistant/AssistantMemory.jsx
+3737 frontend/src/components/assistant/AssistantMemory.jsx
+b2636e679986d8a737d9a92a3827485c  frontend/src/components/assistant/AssistantMemory.jsx
+
+diff -u attached_assets/batch685-before/backend/contractor_ops/assistant_router.py backend/contractor_ops/assistant_router.py
+--- attached_assets/batch685-before/backend/contractor_ops/assistant_router.py	2026-12-26 17:06:24.449992266 +0000
++++ backend/contractor_ops/assistant_router.py	2026-12-28 07:50:48.611827686 +0000
+@@ -9,7 +9,9 @@
+ then the model, inside the cap of the month. Nothing of a sentence is kept or logged here.
+ #676a: the model's switch may stand on "all". Then the model's address is for everybody the assistant's own switch
+ shows her to, but the users the super admin blocked — each of them, too, only after he agreed; his consent is kept
+-by itself (assistant_everyone.py), and the super admin has the list of the blocked next to the list of the chosen."""
++by itself (assistant_everyone.py), and the super admin has the list of the blocked next to the list of the chosen.
++Her notebook of a user (her memory, step 1; assistant_memory.py) has three addresses at the end of this file: the
++signed-in user reads, writes and deletes his own lines, and nobody else's."""
+ import uuid
+ from datetime import datetime, timezone
+ 
+@@ -292,3 +294,46 @@
+     from contractor_ops.assistant_brief import lines, today
+     role = await _get_project_role(user, project_id)
+     return {'lines': await lines(get_db(), project_id, role, today())}
++
++
++# Her notebook of the user (her memory, step 1; assistant_memory.py): what he asked her to remember. The three
++# addresses are for the signed-in user and his own lines alone - no user id is taken from the request. A line is
++# written or deleted at a pace (MEMORY_WRITES a minute; the notebook itself holds at most MAX_LINES lines), and
++# the project that was open is kept next to a line only when it is a project he has a role in. Nothing of a line
++# is logged, nothing is sent to anybody, and no model is asked.
++MEMORY_WRITES = 20
++
++
++@router.get("/assistant/memory")
++async def assistant_memory(user: dict = Depends(get_current_user)):
++    from contractor_ops.router import get_db
++    from contractor_ops.assistant_memory import lines_of, shown
++    return {'lines': shown(await lines_of(get_db(), user['id']))}
++
++
++@router.post("/assistant/memory")
++async def assistant_remember(request: Request, user: dict = Depends(get_current_user)):
++    from contractor_ops.router import get_db, _get_project_role
++    from contractor_ops.assistant_memory import clean, clean_project, keep, shown
++    from contractor_ops.rate_limit import check_reminder_rate_limit
++    body = await _body(request)
++    if clean(body.get('text')) is None:
++        raise HTTPException(status_code=400, detail='text must be one line of 1 to 300 characters')
++    if not await check_reminder_rate_limit('assistant_memory_minute', user['id'], MEMORY_WRITES, 60):
++        raise HTTPException(status_code=429, detail='too many lines')
++    project_id = clean_project(body.get('project_id'))
++    if project_id is not None and await _get_project_role(user, project_id) in (None, 'none'):
++        project_id = None   # not a project of his: the line is kept without it
++    status, lines = await keep(get_db(), user['id'], body.get('text'), project_id)
++    return {'status': status, 'lines': shown(lines)}
++
++
++@router.delete("/assistant/memory/{line_id}")
++async def assistant_forget(line_id: str, user: dict = Depends(get_current_user)):
++    from contractor_ops.router import get_db
++    from contractor_ops.assistant_memory import forget, shown
++    from contractor_ops.rate_limit import check_reminder_rate_limit
++    if not await check_reminder_rate_limit('assistant_memory_minute', user['id'], MEMORY_WRITES, 60):
++        raise HTTPException(status_code=429, detail='too many lines')
++    done, lines = await forget(get_db(), user['id'], line_id)
++    return {'status': 'forgotten' if done else 'missing', 'lines': shown(lines)}
+
+
+diff -u attached_assets/batch685-before/backend/contractor_ops/deletion_router.py backend/contractor_ops/deletion_router.py
+--- attached_assets/batch685-before/backend/contractor_ops/deletion_router.py	2026-12-15 09:34:23.550598774 +0000
++++ backend/contractor_ops/deletion_router.py	2026-12-28 07:50:48.612176976 +0000
+@@ -426,6 +426,9 @@
+     }})
+     await db.organization_memberships.delete_many({'user_id': user_id})
+     await db.project_memberships.delete_many({'user_id': user_id})
++    # Viola's notebook of this user goes with him (assistant_memory.py): the lines are his own words
++    from contractor_ops.assistant_memory import forget_user
++    await forget_user(db, user_id)
+     await _anonymize_user_references(db, user_id)
+ 
+ 
+
+
+diff -u attached_assets/batch685-before/frontend/src/utils/assistantGo.js frontend/src/utils/assistantGo.js
+--- attached_assets/batch685-before/frontend/src/utils/assistantGo.js	2026-12-27 13:05:49.316534190 +0000
++++ frontend/src/utils/assistantGo.js	2026-12-28 07:50:48.613013734 +0000
+@@ -1,5 +1,5 @@
+ // What Viola does with a sentence in this step of hers: she takes the manager to a page of the project. Pure functions, no React, no network.
+-// The understanding itself is assistantParser.js; here its result is turned into one of eight answers:
++// The understanding itself is assistantParser.js; here its result is turned into one of ten answers:
+ //   { kind: 'go', url, where, note? }         go there now (nothing is created, so nothing has to be approved first) — a page, or a filtered list of defects (assistantList.js)
+ //   { kind: 'pick', text, options: [{ label, url, where, note? }] }   one question with buttons: an apartment number that several buildings have — for a page, or for a filtered list
+ //   { kind: 'say', text, head? }               she cannot go, and says why (no such building / apartment, two apartments, the buildings were not loaded;
+@@ -11,6 +11,8 @@
+ //   { kind: 'unknown', text }                  she did not understand, and has nothing to ask about (an empty sentence)
+ //   { kind: 'help', head, text, items, note }  she was asked what she can do ("מה את יודעת לעשות?"): a short list, with a sentence to try next to each thing (assistantHelp.js)
+ //   { kind: 'waiting' }                        she was asked what waits for the user ("מה מחכה לי?", #683): her window reads the lines of her brief, and they are her answer (assistantWaiting.js)
++//   { kind: 'recall' }                         she was asked what she remembers ("מה את זוכרת?"): her window reads her notebook of the user, and its lines are her answer (assistantMemory.js)
++//   { kind: 'remember', note }                 she was told to remember something ("תזכרי ש…"): her window sends the line to her notebook; note = assistantMemory.toRemember()
+ // `learned` = her notebook (assistantNotebook.js): what a person taught her. A "go" that leaned on it carries `used` — the taught words.
+ // `here` = { pathname, search } of the page that is open (#639): when it is the list of the project's defects, what is said goes on top of the filter
+ // that list already shows ("רק הפתוחים", "בדירה 2"). Nothing is remembered between sentences: the address of the page is all she knows of the one before.
+@@ -20,6 +22,7 @@
+ import { hereFilter } from './assistantHere';
+ import { isHelp, helpAnswer } from './assistantHelp';
+ import { isWaiting } from './assistantWaiting';
++import { isRecall, toRemember } from './assistantMemory';
+ 
+ export const TEXT = {
+   later: 'לפתוח ליקוי בשבילך אלמד בקרוב. בינתיים אני יודעת להעביר אותך לכל דף בפרויקט.',
+@@ -39,6 +42,10 @@
+ 
+ export function answer(given, structure, projectId, learned, here, again) {
+   const text = String(given == null ? '' : given).slice(0, MAX_TEXT), tries = again || { left: MAX_AGAIN };   // `again` is hers alone: the count of the readings that are left, when she reads a sentence again
++  // her notebook of the user (assistantMemory.js): "מה את זוכרת?" — before her help, which opens with the same words ("מה את יודעת עליי?") — and "תזכרי ש…"
++  if (isRecall(text, learned)) return { kind: 'recall' };
++  const note = toRemember(text);
++  if (note) return { kind: 'remember', note };
+   if (isHelp(text)) return helpAnswer(examples(structure, projectId));   // "מה את יודעת לעשות?": she says what she can do today, with a sentence to try next to each thing
+   if (isWaiting(text, learned)) return { kind: 'waiting' };   // #683: "מה מחכה לי?" — her window reads the lines of her brief, and they are her answer
+   const ready = !!(structure && Array.isArray(structure.buildings));
+
+
+diff -u attached_assets/batch685-before/frontend/src/utils/assistantHelp.js frontend/src/utils/assistantHelp.js
+--- attached_assets/batch685-before/frontend/src/utils/assistantHelp.js	2026-12-28 06:24:32.435150781 +0000
++++ frontend/src/utils/assistantHelp.js	2026-12-28 07:50:48.613896114 +0000
+@@ -33,6 +33,7 @@
+   more: 'להמשיך מרשימה שכבר פתוחה',
+   make: 'להכין ליקוי חדש ממשפט אחד: אני ממלאת את הטופס, ואתה מצלם ומאשר',   // #655 (assistantDraft.js)
+   wait: 'להגיד לך מה מחכה לך עכשיו בפרויקט',   // #683 (assistantWaiting.js)
++  keep: 'לזכור מה שתבקש: אמור "תזכרי ש…", ואני רושמת בפנקס שלי',   // her memory, step 1 (assistantMemory.js)
+   learn: 'ללמוד מילים שלך: כשאני לא מכירה מילה אני שואלת, וזוכרת לפעם הבאה',
+   note: 'עוד לא: לענות על "כמה…?". אלמד בקרוב.',
+ };
+@@ -48,6 +49,7 @@
+     { text: HELP.more, example: 'רק הפתוחים' },
+     { text: HELP.make, example: at ? `ליקוי ב${at[1]}, נזילה בכיור` : null },
+     { text: HELP.wait, example: 'מה מחכה לי?' },
++    { text: HELP.keep, example: 'מה את זוכרת?' },
+     { text: HELP.learn, example: null },
+   ] };
+ }
+
+
+diff -u attached_assets/batch685-before/frontend/src/utils/__tests__/assistantHelp.test.js frontend/src/utils/__tests__/assistantHelp.test.js
+--- attached_assets/batch685-before/frontend/src/utils/__tests__/assistantHelp.test.js	2026-12-28 06:24:32.432734418 +0000
++++ frontend/src/utils/__tests__/assistantHelp.test.js	2026-12-28 07:50:48.614609349 +0000
+@@ -41,7 +41,7 @@
+     for (const tries of [examples(S, 'P'), examples(null, 'P')]) for (const text of offered(tries)) expect([text, ['go', 'help'].includes(answer(text, S, 'P').kind)]).toEqual([text, true]);
+     for (const none of [undefined, null, [], 'x']) expect(offered(none)).toEqual([HELP_ASK]);   // never an empty row, never an undefined button
+     // the sentences that left the row are still offered: her answer to the question lists a sentence to try next to each thing she does
+-    expect(helpAnswer(examples(S, 'P')).items.map((i) => i.example).filter(Boolean)).toHaveLength(5);
++    expect(helpAnswer(examples(S, 'P')).items.map((i) => i.example).filter(Boolean)).toHaveLength(6);
+     expect(FIELD_HINT).toBe('כתוב כאן מה אתה צריך');
+     expect(FIELD_HINT).not.toMatch(/למשל|בניין|דירה|[.:?!]/);   // no example inside the field, and no punctuation
+   });
+@@ -52,6 +52,7 @@
+       { text: 'להמשיך מרשימה שכבר פתוחה', example: 'רק הפתוחים' },
+       { text: 'להכין ליקוי חדש ממשפט אחד: אני ממלאת את הטופס, ואתה מצלם ומאשר', example: 'ליקוי בבניין 1 דירה 1, נזילה בכיור' },   // #655
+       { text: 'להגיד לך מה מחכה לך עכשיו בפרויקט', example: 'מה מחכה לי?' },   // #683
++      { text: 'לזכור מה שתבקש: אמור "תזכרי ש…", ואני רושמת בפנקס שלי', example: 'מה את זוכרת?' },   // her memory, step 1
+       { text: 'ללמוד מילים שלך: כשאני לא מכירה מילה אני שואלת, וזוכרת לפעם הבאה', example: null },
+     ], note: 'עוד לא: לענות על "כמה…?". אלמד בקרוב.' });
+     expect(ask('עזרה', on('bucket=electrical'))).toEqual(ask('עזרה'));   // the same answer on every page
+@@ -59,7 +60,9 @@
+   });
+   test('every sentence she offers there is one she really does — anywhere, and on the list that is open', () => {
+     const tries = ask('עזרה').items.map((x) => x.example).filter(Boolean);
+-    expect(tries).toHaveLength(5);
++    expect(tries).toHaveLength(6);
++    const keeps = tries.pop();   // her memory, step 1: what she remembers is not a place to go to — her window reads her notebook and answers with its lines
++    expect([keeps, ask(keeps), ask(keeps, on('overdue=true'))]).toEqual(['מה את זוכרת?', { kind: 'recall' }, { kind: 'recall' }]);
+     const waits = tries.pop();   // #683: what waits for the user is not a place to go to either — her window reads the lines and answers with them
+     expect([waits, ask(waits), ask(waits, on('overdue=true'))]).toEqual(['מה מחכה לי?', { kind: 'waiting' }, { kind: 'waiting' }]);
+     const made = tries.pop();   // #655: the sentence for a new defect is not a place to go to — it is checked below
+@@ -73,7 +76,7 @@
+     expect(a.items[0].example).toBe('קחי אותי לדף הבטיחות');
+     expect(answer(a.items[0].example, null, 'P')).toEqual({ kind: 'go', url: '/projects/P/safety', where: 'הבטיחות של הפרויקט' });
+     expect(helpAnswer(examples({ buildings: [] }, 'P')).items[0].example).toBe('קחי אותי לדף הבטיחות');
+-    expect(helpAnswer().items).toHaveLength(6);
++    expect(helpAnswer().items).toHaveLength(7);
+     expect(helpAnswer().items[3]).toEqual({ text: HELP.make, example: null });   // #655: no apartment is known — no sentence to try for a new defect
+     expect(a.items[3].example).toBeNull();
+   });
+
+
+diff -u attached_assets/batch685-before/frontend/src/components/assistant/AssistantReply.jsx frontend/src/components/assistant/AssistantReply.jsx
+--- attached_assets/batch685-before/frontend/src/components/assistant/AssistantReply.jsx	2026-12-28 06:24:32.432734418 +0000
++++ frontend/src/components/assistant/AssistantReply.jsx	2026-12-28 07:50:48.615399239 +0000
+@@ -5,6 +5,7 @@
+ import AssistantHelp from './AssistantHelp';
+ import AssistantDraft from './AssistantDraft';
+ import AssistantBrief from './AssistantBrief';
++import AssistantMemory from './AssistantMemory';
+ 
+ // What Viola says back inside her window — always in the same clear box, with her face, so that it is not missed.
+ // When she could not place a word she asks: first whether she guessed right ("לפתוח את …?"), and if not, or when she has no guess —
+@@ -13,11 +14,12 @@
+ // Her question about a sentence she was corrected on (reply.fixing — assistantFix.js) is the same question, and the page that is pointed at she remembers for
+ // that sentence; right after "לא נכון" (reply.wrong) it opens with "סליחה, טעיתי.".
+ // Asked what waits for the user (#683, reply.kind 'brief') she answers with the lines of her brief, in this same box: a tap on a line opens its page.
++// Her notebook of the user (reply.kind 'memory') is in this same box too: what she was asked to remember, each line with the button that deletes it.
+ const CHIP = 'min-h-[44px] rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-800 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400';
+ const YES = 'min-h-[44px] rounded-xl bg-amber-500 px-5 text-sm font-semibold text-white hover:bg-amber-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2';
+ const NONE = 'min-h-[44px] rounded-xl border border-dashed border-slate-400 px-3.5 text-sm font-medium text-slate-700 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400';
+ 
+-const AssistantReply = ({ reply, onGo, onAnswer, onTry, onBack, onShow, onFix, structure }) => {
++const AssistantReply = ({ reply, onGo, onAnswer, onTry, onBack, onShow, onFix, onForget, structure }) => {
+   const box = useRef(null);
+   const [refused, setRefused] = useState(null);   // the question whose guess was answered "no, something else"
+   const other = refused === reply;
+@@ -46,6 +48,7 @@
+ 
+       {reply.kind === 'help' && <AssistantHelp items={reply.items} note={reply.note} onTry={onTry} />}
+       {reply.kind === 'brief' && <div className="mt-3"><AssistantBrief brief={{ rows: reply.rows }} onGo={onGo} /></div>}
++      {reply.kind === 'memory' && <AssistantMemory rows={reply.rows} onForget={onForget} />}
+       {reply.kind === 'draft' && <AssistantDraft key={reply.said} reply={reply} structure={structure} onMake={() => onGo(reply)} onCancel={() => onBack(reply.said)} onFix={onFix} />}
+       {reply.kind === 'pick' && (
+         <div className="mt-3 flex flex-wrap gap-2">
+
+
+diff -u attached_assets/batch685-before/frontend/src/components/assistant/AssistantSheet.jsx frontend/src/components/assistant/AssistantSheet.jsx
+--- attached_assets/batch685-before/frontend/src/components/assistant/AssistantSheet.jsx	2026-12-28 06:24:32.432734418 +0000
++++ frontend/src/components/assistant/AssistantSheet.jsx	2026-12-28 07:50:48.616354366 +0000
+@@ -28,6 +28,8 @@
+ import { isWaitingReading, waitingAnswer } from '../../utils/assistantWaiting';
+ import { readBrief } from '../../services/assistantBriefService';
+ import { tidy } from '../../utils/assistantBrief';
++import { tidyMemory, keptAnswer, recallAnswer } from '../../utils/assistantMemory';
++import { readMemory, keepLine, forgetLine } from '../../services/assistantMemoryService';
+ import VIOLA from './violaPicture';
+ 
+ // Viola's window: one field. The manager writes where he wants to go, and she takes him there.
+@@ -147,7 +149,7 @@
+     onGo(a.url, a.where, 'פתחתי את ' + a.where, { description, duration: fromNow ? 9000 : 6000, actionButtonStyle: PRESS, action: { label: fromNow ? 'ביטול' : 'לא נכון', onClick: () => { if (phrases.length) dropLessons(userId, projectId, phrases); if (now) keepFix(userId, now, NONE); toast('שכחתי. בפעם הבאה אשאל שוב.'); } } });
+   };
+   // an answer with buttons has to be seen whole: the keyboard closes
+-  const show = (a) => { setReply(a); if ((a.kind === 'ask' || a.kind === 'pick' || a.kind === 'help' || a.kind === 'draft' || a.kind === 'brief') && frame.current) frame.current.focus(); };
++  const show = (a) => { setReply(a); if ((a.kind === 'ask' || a.kind === 'pick' || a.kind === 'help' || a.kind === 'draft' || a.kind === 'brief' || a.kind === 'memory') && frame.current) frame.current.focus(); };
+   // #683: "מה מחכה לי?" — as her rules read it, or as the model did. The lines of her brief are read now, and they are her answer; when the server
+   // does not answer, the lines her window opened with stand in for them.
+   const waiting = async (said) => {
+@@ -157,6 +159,13 @@
+     if (field.current.value.trim() !== said) return;                       // the sentence was changed meanwhile: the answer to the old one is dropped
+     show(waitingAnswer(now ? tidy(now, projectId) : brief && Array.isArray(brief.rows) && brief.rows.length ? brief.rows : null));
+   };
++  // Her notebook of the user (her memory, step 1; assistantMemory.js): "מה את זוכרת?" reads his lines from the server, and they are her answer;
++  // "תזכרי ש…" sends the line there, and her answer is the notebook with the new line first. A line that was deleted: the lines that are left.
++  // Her own rules read these sentences, so the model is not asked — and nothing of the notebook is sent to it.
++  const settled = (said) => { if (!field.current) return false; setBusy(false); return field.current.value.trim() === said; };   // false: her window was closed, or the sentence was changed, meanwhile
++  const recall = async (said) => { const got = await readMemory(); if (settled(said)) show(recallAnswer(tidyMemory(got))); };
++  const remember = async (said, note) => { const got = note.text ? await keepLine(note.text, projectId) : null; if (settled(said)) show(keptAnswer(note, got)); };
++  const forget = async (id) => { const left = tidyMemory(await forgetLine(id)); if (left && field.current) show(recallAnswer(left)); return !!left; };
+   const send = async (heard, own) => {   // own (#666): an example of hers that was pressed
+     if (typeof heard !== 'string' && voice.listening) return;   // #659: while she listens, what is heard is sent when listening ends — not by "המשך" or Enter
+     const said = (typeof heard === 'string' ? heard : text).trim();
+@@ -166,6 +175,8 @@
+     asked.current = known;
+     const a = answer(said, known, projectId, learned, here);
+     if (a.kind === 'waiting') { waiting(said); return; }   // #683: "מה מחכה לי?" — her own rules read it, so the model is not asked
++    if (a.kind === 'recall') { recall(said); return; }     // her notebook of the user: "מה את זוכרת?"
++    if (a.kind === 'remember') { remember(said, a.note); return; }   // … and "תזכרי ש…"
+     // #655: her rules read a new defect — what she understood of it, for the person to approve (assistantDraft.js); null for every other answer
+     const made = draftOf(a, projectId, known, said);
+     // she was corrected on this very sentence: the model is not asked again. She goes to the page she was told; as long as she was not told one, she asks the person.
+@@ -269,7 +280,7 @@
+               {/* #679, #684: her opening brief — what is relevant now for the user — folded into one line under her field, until he writes, speaks, or she answers */}
+               {!text && !reply && !busy && !thinking && !typing && !voice.listening && <AssistantBriefLine brief={brief} onOpen={() => show(waitingAnswer(brief.rows))} />}
+ 
+-              {thinking ? <AssistantThinking /> : reply && <AssistantReply reply={reply} onGo={go} onAnswer={answered} onTry={runExample} onBack={backToField} onShow={show} onFix={fix} structure={asked.current || structure || null} />}
++              {thinking ? <AssistantThinking /> : reply && <AssistantReply reply={reply} onGo={go} onAnswer={answered} onTry={runExample} onBack={backToField} onShow={show} onFix={fix} onForget={forget} structure={asked.current || structure || null} />}
+ 
+               {!asking && (
+                 <>
+
+V2 — Lines added/removed
+backend/contractor_ops/assistant_memory.py new (121 lines)
+backend/tests/test_assistant_memory.py new (216 lines)
+backend/tests/test_memory_addresses.py new (116 lines)
+frontend/src/utils/assistantMemory.js new (119 lines)
+frontend/src/utils/__tests__/assistantMemory.test.js new (109 lines)
+frontend/src/services/assistantMemoryService.js new (34 lines)
+frontend/src/components/assistant/AssistantMemory.jsx new (55 lines)
+backend/contractor_ops/assistant_router.py +46/-1 (294 -> 339 lines)
+backend/contractor_ops/deletion_router.py +3/-0 (825 -> 828 lines)
+frontend/src/utils/assistantGo.js +8/-1 (132 -> 139 lines)
+frontend/src/utils/assistantHelp.js +2/-0 (53 -> 55 lines)
+frontend/src/utils/__tests__/assistantHelp.test.js +6/-3 (237 -> 240 lines)
+frontend/src/components/assistant/AssistantReply.jsx +4/-1 (91 -> 94 lines)
+frontend/src/components/assistant/AssistantSheet.jsx +13/-2 (307 -> 318 lines)
+
+V3 — Checks
+T1 — md5sum
+07d88729b627f1c81126763e44e075fd  backend/contractor_ops/assistant_memory.py
+d9faee931076c4fedceef2867fe601ae  backend/tests/test_assistant_memory.py
+f56b1353703a8122a59e9ba82cad143f  backend/tests/test_memory_addresses.py
+55a26d6da016fa5c13e5be514098d48a  frontend/src/utils/assistantMemory.js
+58f8e485f105ad9dbf9a5c0669469184  frontend/src/utils/__tests__/assistantMemory.test.js
+c049584362568bc0abc714ecbe0c0983  frontend/src/services/assistantMemoryService.js
+b2636e679986d8a737d9a92a3827485c  frontend/src/components/assistant/AssistantMemory.jsx
+1d7495f2692932971552f58fc76df2f9  backend/contractor_ops/assistant_router.py
+3d138de02afc41fb7bc7b7a10a3a955a  backend/contractor_ops/deletion_router.py
+f5e4d5adae3afe1c90aa12d3040483e0  frontend/src/utils/assistantGo.js
+522bfc0b682b95e071bfad3ab086e79d  frontend/src/utils/assistantHelp.js
+718c0c39962c35cd46d2274c74c52211  frontend/src/utils/__tests__/assistantHelp.test.js
+372006c80faa85cee07a47f9228c017a  frontend/src/components/assistant/AssistantReply.jsx
+25cf3d515d92a5e14b4e78b4511d5bb9  frontend/src/components/assistant/AssistantSheet.jsx
+f18779a59cbf9ebcbc942426ff3f6321  backend/contractor_ops/router.py
+124a4957da796c884813e904f8bc706e  backend/contractor_ops/rate_limit.py
+f47fcf28ec317d0961bef976f8b6f142  backend/contractor_ops/assistant_understand.py
+1ae5aa3adb2eb7098e41aee76f8d8213  backend/contractor_ops/assistant_brief.py
+a99ae1702eb32e25e2c340c699d72585  backend/tests/test_otp_delivery.py
+c56575cf29971ede640692b8e1e3d7f8  frontend/src/utils/assistantBrief.js
+5d1e1f0364fd67d7ab1ff2af1f4b8186  frontend/src/utils/assistantWaiting.js
+e5c3737e072f29bbaf462bf98c56adbd  frontend/src/services/assistantBriefService.js
+1e55c2b5f0e9d1d22253eff0f2727355  frontend/src/components/assistant/AssistantBrief.jsx
+c0ee25c211ec1c63178215eecd0241e1  frontend/src/components/assistant/AssistantHelp.jsx
+a620c8e001d3c2b2b5137924e7778959  frontend/src/components/assistant/AssistantBriefLine.jsx
+
+T2 — wc -lc
+   121   5891 backend/contractor_ops/assistant_memory.py
+   216  11919 backend/tests/test_assistant_memory.py
+   116   7379 backend/tests/test_memory_addresses.py
+   119   9440 frontend/src/utils/assistantMemory.js
+   109  14054 frontend/src/utils/__tests__/assistantMemory.test.js
+    34   1445 frontend/src/services/assistantMemoryService.js
+    55   3737 frontend/src/components/assistant/AssistantMemory.jsx
+   339  19197 backend/contractor_ops/assistant_router.py
+   828  31405 backend/contractor_ops/deletion_router.py
+   139  13620 frontend/src/utils/assistantGo.js
+    55   5603 frontend/src/utils/assistantHelp.js
+   240  28416 frontend/src/utils/__tests__/assistantHelp.test.js
+    94   6527 frontend/src/components/assistant/AssistantReply.jsx
+   318  27497 frontend/src/components/assistant/AssistantSheet.jsx
+  2783 186130 total
+
+T3 — 15 checks
+grep -rlE 'assistantMemory|AssistantMemory' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+frontend/src/components/assistant/AssistantMemory.jsx
+frontend/src/components/assistant/AssistantReply.jsx
+frontend/src/components/assistant/AssistantSheet.jsx
+frontend/src/services/assistantMemoryService.js
+frontend/src/utils/__tests__/assistantMemory.test.js
+frontend/src/utils/assistantGo.js
+frontend/src/utils/assistantHelp.js
+
+grep -rl 'assistant_memory' backend --include='*.py' | LC_ALL=C sort
+backend/contractor_ops/assistant_memory.py
+backend/contractor_ops/assistant_router.py
+backend/contractor_ops/deletion_router.py
+backend/tests/test_assistant_memory.py
+backend/tests/test_memory_addresses.py
+
+grep -c '"/assistant/memory' backend/contractor_ops/assistant_router.py
+3
+
+grep -c 'forget_user' backend/contractor_ops/deletion_router.py
+2
+
+grep -cE 'logger|logging|print\(' backend/contractor_ops/assistant_memory.py
+0
+
+grep -c '^def test_' backend/tests/test_assistant_memory.py
+12
+
+grep -c '^def test_' backend/tests/test_memory_addresses.py
+5
+
+grep -c "^  test('" frontend/src/utils/__tests__/assistantMemory.test.js
+8
+
+grep -c "^  test('" frontend/src/utils/__tests__/assistantHelp.test.js
+25
+
+grep -c "if (isRecall(text, learned)) return { kind: 'recall' };" frontend/src/utils/assistantGo.js
+1
+
+grep -c "if (note) return { kind: 'remember', note };" frontend/src/utils/assistantGo.js
+1
+
+grep -c 'onForget={forget}' frontend/src/components/assistant/AssistantSheet.jsx
+1
+
+grep -c "reply.kind === 'memory'" frontend/src/components/assistant/AssistantReply.jsx
+1
+
+grep -c 'HELP.keep' frontend/src/utils/assistantHelp.js
+1
+
+cat frontend/src/utils/assistantMemory.js frontend/src/services/assistantMemoryService.js frontend/src/components/assistant/AssistantMemory.jsx | grep -cE 'localStorage|sessionStorage|console\.|dangerouslySetInnerHTML'
+0
+
+
+T4
+python3 -m compileall -q backend/contractor_ops/assistant_memory.py backend/contractor_ops/assistant_router.py backend/contractor_ops/deletion_router.py backend/tests/test_assistant_memory.py backend/tests/test_memory_addresses.py
+(no output; exit 0)
+
+T5
+cd backend && python3 -m pytest tests/test_safety_flagged.py tests/test_assistant_*.py -q
+1191 passed, 2 warnings in 4.60s
+
+T6
+cd backend && python3 -m pytest tests/test_memory_addresses.py -q
+15 passed, 2 warnings in 2.37s
+
+T7
+cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/safetyScoreReasons src/utils/__tests__/safetyFlagged src/utils/__tests__/assistant src/utils/__tests__/fixReport src/utils/__tests__/contractorHome src/utils/__tests__/fixReview
+Test Suites: 25 passed, 25 total
+Tests:       959 passed, 959 total
+
+T8
+cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch685/verified-build npm run build
+
+> frontend@0.1.0 build
+> craco build
+
+Creating an optimized production build...
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Compiled successfully.
+
+
+find /tmp/batch685/verified-build -type f | wc -l
+356
+ls /tmp/batch685/verified-build/static/js/ | grep '^main.*js$'
+main.8b5a4094.js
+ls /tmp/batch685/verified-build/static/css/
+main.000acec5.css
+Browser: not run — local harness
+
+T9: nothing was called
+
+T10 — Files created or edited
+backend/contractor_ops/assistant_memory.py
+backend/tests/test_assistant_memory.py
+backend/tests/test_memory_addresses.py
+frontend/src/utils/assistantMemory.js
+frontend/src/utils/__tests__/assistantMemory.test.js
+frontend/src/services/assistantMemoryService.js
+frontend/src/components/assistant/AssistantMemory.jsx
+backend/contractor_ops/assistant_router.py
+backend/contractor_ops/deletion_router.py
+frontend/src/utils/assistantGo.js
+frontend/src/utils/assistantHelp.js
+frontend/src/utils/__tests__/assistantHelp.test.js
+frontend/src/components/assistant/AssistantReply.jsx
+frontend/src/components/assistant/AssistantSheet.jsx
+attached_assets/batch685-review-section.txt
+Originals and root listing:
+attached_assets/batch685-before/backend/contractor_ops/assistant_router.py
+attached_assets/batch685-before/backend/contractor_ops/deletion_router.py
+attached_assets/batch685-before/frontend/src/components/assistant/AssistantReply.jsx
+attached_assets/batch685-before/frontend/src/components/assistant/AssistantSheet.jsx
+attached_assets/batch685-before/frontend/src/utils/__tests__/assistantHelp.test.js
+attached_assets/batch685-before/frontend/src/utils/assistantGo.js
+attached_assets/batch685-before/frontend/src/utils/assistantHelp.js
+attached_assets/batch685-before/root-before.txt
+Scratch: /tmp/batch685/ (staged files, verification outputs and verified build)
+No install or update. No changes under frontend/ios or frontend/android. No Git, deployment, server startup, login, model call, database connection, manual collection or index creation or stored settings access.
+find frontend/src -type f | wc -l
+407
+find backend -name '*.py' | wc -l
+283
+ls -A1 | diff attached_assets/batch685-before/root-before.txt -
+(no output; exit 0)
+review.txt untouched: 2711320 bytes, SHA-256 unchanged.
+
+T11 — Deferred to staging after separate approval: verify files, site and server replacement; Zahi to save, recall and delete a line on his phone.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL - DO NOT DEPLOY
