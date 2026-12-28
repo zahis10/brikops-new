@@ -41,7 +41,7 @@ describe('asked what she can do, she says it', () => {
     for (const tries of [examples(S, 'P'), examples(null, 'P')]) for (const text of offered(tries)) expect([text, ['go', 'help'].includes(answer(text, S, 'P').kind)]).toEqual([text, true]);
     for (const none of [undefined, null, [], 'x']) expect(offered(none)).toEqual([HELP_ASK]);   // never an empty row, never an undefined button
     // the sentences that left the row are still offered: her answer to the question lists a sentence to try next to each thing she does
-    expect(helpAnswer(examples(S, 'P')).items.map((i) => i.example).filter(Boolean)).toHaveLength(5);
+    expect(helpAnswer(examples(S, 'P')).items.map((i) => i.example).filter(Boolean)).toHaveLength(6);
     expect(FIELD_HINT).toBe('כתוב כאן מה אתה צריך');
     expect(FIELD_HINT).not.toMatch(/למשל|בניין|דירה|[.:?!]/);   // no example inside the field, and no punctuation
   });
@@ -52,6 +52,7 @@ describe('asked what she can do, she says it', () => {
       { text: 'להמשיך מרשימה שכבר פתוחה', example: 'רק הפתוחים' },
       { text: 'להכין ליקוי חדש ממשפט אחד: אני ממלאת את הטופס, ואתה מצלם ומאשר', example: 'ליקוי בבניין 1 דירה 1, נזילה בכיור' },   // #655
       { text: 'להגיד לך מה מחכה לך עכשיו בפרויקט', example: 'מה מחכה לי?' },   // #683
+      { text: 'לזכור מה שתבקש: אמור "תזכרי ש…", ואני רושמת בפנקס שלי', example: 'מה את זוכרת?' },   // her memory, step 1
       { text: 'ללמוד מילים שלך: כשאני לא מכירה מילה אני שואלת, וזוכרת לפעם הבאה', example: null },
     ], note: 'עוד לא: לענות על "כמה…?". אלמד בקרוב.' });
     expect(ask('עזרה', on('bucket=electrical'))).toEqual(ask('עזרה'));   // the same answer on every page
@@ -59,7 +60,9 @@ describe('asked what she can do, she says it', () => {
   });
   test('every sentence she offers there is one she really does — anywhere, and on the list that is open', () => {
     const tries = ask('עזרה').items.map((x) => x.example).filter(Boolean);
-    expect(tries).toHaveLength(5);
+    expect(tries).toHaveLength(6);
+    const keeps = tries.pop();   // her memory, step 1: what she remembers is not a place to go to — her window reads her notebook and answers with its lines
+    expect([keeps, ask(keeps), ask(keeps, on('overdue=true'))]).toEqual(['מה את זוכרת?', { kind: 'recall' }, { kind: 'recall' }]);
     const waits = tries.pop();   // #683: what waits for the user is not a place to go to either — her window reads the lines and answers with them
     expect([waits, ask(waits), ask(waits, on('overdue=true'))]).toEqual(['מה מחכה לי?', { kind: 'waiting' }, { kind: 'waiting' }]);
     const made = tries.pop();   // #655: the sentence for a new defect is not a place to go to — it is checked below
@@ -73,7 +76,7 @@ describe('asked what she can do, she says it', () => {
     expect(a.items[0].example).toBe('קחי אותי לדף הבטיחות');
     expect(answer(a.items[0].example, null, 'P')).toEqual({ kind: 'go', url: '/projects/P/safety', where: 'הבטיחות של הפרויקט' });
     expect(helpAnswer(examples({ buildings: [] }, 'P')).items[0].example).toBe('קחי אותי לדף הבטיחות');
-    expect(helpAnswer().items).toHaveLength(6);
+    expect(helpAnswer().items).toHaveLength(7);
     expect(helpAnswer().items[3]).toEqual({ text: HELP.make, example: null });   // #655: no apartment is known — no sentence to try for a new defect
     expect(a.items[3].example).toBeNull();
   });

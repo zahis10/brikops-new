@@ -28,6 +28,8 @@ import AssistantBriefLine from './AssistantBriefLine';
 import { isWaitingReading, waitingAnswer } from '../../utils/assistantWaiting';
 import { readBrief } from '../../services/assistantBriefService';
 import { tidy } from '../../utils/assistantBrief';
+import { tidyMemory, keptAnswer, recallAnswer } from '../../utils/assistantMemory';
+import { readMemory, keepLine, forgetLine } from '../../services/assistantMemoryService';
 import VIOLA from './violaPicture';
 
 // Viola's window: one field. The manager writes where he wants to go, and she takes him there.
@@ -147,7 +149,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
     onGo(a.url, a.where, 'פתחתי את ' + a.where, { description, duration: fromNow ? 9000 : 6000, actionButtonStyle: PRESS, action: { label: fromNow ? 'ביטול' : 'לא נכון', onClick: () => { if (phrases.length) dropLessons(userId, projectId, phrases); if (now) keepFix(userId, now, NONE); toast('שכחתי. בפעם הבאה אשאל שוב.'); } } });
   };
   // an answer with buttons has to be seen whole: the keyboard closes
-  const show = (a) => { setReply(a); if ((a.kind === 'ask' || a.kind === 'pick' || a.kind === 'help' || a.kind === 'draft' || a.kind === 'brief') && frame.current) frame.current.focus(); };
+  const show = (a) => { setReply(a); if ((a.kind === 'ask' || a.kind === 'pick' || a.kind === 'help' || a.kind === 'draft' || a.kind === 'brief' || a.kind === 'memory') && frame.current) frame.current.focus(); };
   // #683: "מה מחכה לי?" — as her rules read it, or as the model did. The lines of her brief are read now, and they are her answer; when the server
   // does not answer, the lines her window opened with stand in for them.
   const waiting = async (said) => {
@@ -157,6 +159,13 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
     if (field.current.value.trim() !== said) return;                       // the sentence was changed meanwhile: the answer to the old one is dropped
     show(waitingAnswer(now ? tidy(now, projectId) : brief && Array.isArray(brief.rows) && brief.rows.length ? brief.rows : null));
   };
+  // Her notebook of the user (her memory, step 1; assistantMemory.js): "מה את זוכרת?" reads his lines from the server, and they are her answer;
+  // "תזכרי ש…" sends the line there, and her answer is the notebook with the new line first. A line that was deleted: the lines that are left.
+  // Her own rules read these sentences, so the model is not asked — and nothing of the notebook is sent to it.
+  const settled = (said) => { if (!field.current) return false; setBusy(false); return field.current.value.trim() === said; };   // false: her window was closed, or the sentence was changed, meanwhile
+  const recall = async (said) => { const got = await readMemory(); if (settled(said)) show(recallAnswer(tidyMemory(got))); };
+  const remember = async (said, note) => { const got = note.text ? await keepLine(note.text, projectId) : null; if (settled(said)) show(keptAnswer(note, got)); };
+  const forget = async (id) => { const left = tidyMemory(await forgetLine(id)); if (left && field.current) show(recallAnswer(left)); return !!left; };
   const send = async (heard, own) => {   // own (#666): an example of hers that was pressed
     if (typeof heard !== 'string' && voice.listening) return;   // #659: while she listens, what is heard is sent when listening ends — not by "המשך" or Enter
     const said = (typeof heard === 'string' ? heard : text).trim();
@@ -166,6 +175,8 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
     asked.current = known;
     const a = answer(said, known, projectId, learned, here);
     if (a.kind === 'waiting') { waiting(said); return; }   // #683: "מה מחכה לי?" — her own rules read it, so the model is not asked
+    if (a.kind === 'recall') { recall(said); return; }     // her notebook of the user: "מה את זוכרת?"
+    if (a.kind === 'remember') { remember(said, a.note); return; }   // … and "תזכרי ש…"
     // #655: her rules read a new defect — what she understood of it, for the person to approve (assistantDraft.js); null for every other answer
     const made = draftOf(a, projectId, known, said);
     // she was corrected on this very sentence: the model is not asked again. She goes to the page she was told; as long as she was not told one, she asks the person.
@@ -269,7 +280,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
               {/* #679, #684: her opening brief — what is relevant now for the user — folded into one line under her field, until he writes, speaks, or she answers */}
               {!text && !reply && !busy && !thinking && !typing && !voice.listening && <AssistantBriefLine brief={brief} onOpen={() => show(waitingAnswer(brief.rows))} />}
 
-              {thinking ? <AssistantThinking /> : reply && <AssistantReply reply={reply} onGo={go} onAnswer={answered} onTry={runExample} onBack={backToField} onShow={show} onFix={fix} structure={asked.current || structure || null} />}
+              {thinking ? <AssistantThinking /> : reply && <AssistantReply reply={reply} onGo={go} onAnswer={answered} onTry={runExample} onBack={backToField} onShow={show} onFix={fix} onForget={forget} structure={asked.current || structure || null} />}
 
               {!asking && (
                 <>

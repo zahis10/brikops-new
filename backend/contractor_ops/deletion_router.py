@@ -426,6 +426,9 @@ async def _anonymize_user_db(db, user_id: str):
     }})
     await db.organization_memberships.delete_many({'user_id': user_id})
     await db.project_memberships.delete_many({'user_id': user_id})
+    # Viola's notebook of this user goes with him (assistant_memory.py): the lines are his own words
+    from contractor_ops.assistant_memory import forget_user
+    await forget_user(db, user_id)
     await _anonymize_user_references(db, user_id)
 
 

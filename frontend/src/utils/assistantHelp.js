@@ -33,6 +33,7 @@ export const HELP = {
   more: 'להמשיך מרשימה שכבר פתוחה',
   make: 'להכין ליקוי חדש ממשפט אחד: אני ממלאת את הטופס, ואתה מצלם ומאשר',   // #655 (assistantDraft.js)
   wait: 'להגיד לך מה מחכה לך עכשיו בפרויקט',   // #683 (assistantWaiting.js)
+  keep: 'לזכור מה שתבקש: אמור "תזכרי ש…", ואני רושמת בפנקס שלי',   // her memory, step 1 (assistantMemory.js)
   learn: 'ללמוד מילים שלך: כשאני לא מכירה מילה אני שואלת, וזוכרת לפעם הבאה',
   note: 'עוד לא: לענות על "כמה…?". אלמד בקרוב.',
 };
@@ -48,6 +49,7 @@ export function helpAnswer(tries) {
     { text: HELP.more, example: 'רק הפתוחים' },
     { text: HELP.make, example: at ? `ליקוי ב${at[1]}, נזילה בכיור` : null },
     { text: HELP.wait, example: 'מה מחכה לי?' },
+    { text: HELP.keep, example: 'מה את זוכרת?' },
     { text: HELP.learn, example: null },
   ] };
 }

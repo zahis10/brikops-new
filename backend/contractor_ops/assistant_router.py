@@ -9,7 +9,9 @@ characters); the user — on the list, and agreed; the two switches and the key;
 then the model, inside the cap of the month. Nothing of a sentence is kept or logged here.
 #676a: the model's switch may stand on "all". Then the model's address is for everybody the assistant's own switch
 shows her to, but the users the super admin blocked — each of them, too, only after he agreed; his consent is kept
-by itself (assistant_everyone.py), and the super admin has the list of the blocked next to the list of the chosen."""
+by itself (assistant_everyone.py), and the super admin has the list of the blocked next to the list of the chosen.
+Her notebook of a user (her memory, step 1; assistant_memory.py) has three addresses at the end of this file: the
+signed-in user reads, writes and deletes his own lines, and nobody else's."""
 import uuid
 from datetime import datetime, timezone
 
@@ -292,3 +294,46 @@ async def assistant_brief(project_id: str, user: dict = Depends(get_current_user
     from contractor_ops.assistant_brief import lines, today
     role = await _get_project_role(user, project_id)
     return {'lines': await lines(get_db(), project_id, role, today())}
+
+
+# Her notebook of the user (her memory, step 1; assistant_memory.py): what he asked her to remember. The three
+# addresses are for the signed-in user and his own lines alone - no user id is taken from the request. A line is
+# written or deleted at a pace (MEMORY_WRITES a minute; the notebook itself holds at most MAX_LINES lines), and
+# the project that was open is kept next to a line only when it is a project he has a role in. Nothing of a line
+# is logged, nothing is sent to anybody, and no model is asked.
+MEMORY_WRITES = 20
+
+
+@router.get("/assistant/memory")
+async def assistant_memory(user: dict = Depends(get_current_user)):
+    from contractor_ops.router import get_db
+    from contractor_ops.assistant_memory import lines_of, shown
+    return {'lines': shown(await lines_of(get_db(), user['id']))}
+
+
+@router.post("/assistant/memory")
+async def assistant_remember(request: Request, user: dict = Depends(get_current_user)):
+    from contractor_ops.router import get_db, _get_project_role
+    from contractor_ops.assistant_memory import clean, clean_project, keep, shown
+    from contractor_ops.rate_limit import check_reminder_rate_limit
+    body = await _body(request)
+    if clean(body.get('text')) is None:
+        raise HTTPException(status_code=400, detail='text must be one line of 1 to 300 characters')
+    if not await check_reminder_rate_limit('assistant_memory_minute', user['id'], MEMORY_WRITES, 60):
+        raise HTTPException(status_code=429, detail='too many lines')
+    project_id = clean_project(body.get('project_id'))
+    if project_id is not None and await _get_project_role(user, project_id) in (None, 'none'):
+        project_id = None   # not a project of his: the line is kept without it
+    status, lines = await keep(get_db(), user['id'], body.get('text'), project_id)
+    return {'status': status, 'lines': shown(lines)}
+
+
+@router.delete("/assistant/memory/{line_id}")
+async def assistant_forget(line_id: str, user: dict = Depends(get_current_user)):
+    from contractor_ops.router import get_db
+    from contractor_ops.assistant_memory import forget, shown
+    from contractor_ops.rate_limit import check_reminder_rate_limit
+    if not await check_reminder_rate_limit('assistant_memory_minute', user['id'], MEMORY_WRITES, 60):
+        raise HTTPException(status_code=429, detail='too many lines')
+    done, lines = await forget(get_db(), user['id'], line_id)
+    return {'status': 'forgotten' if done else 'missing', 'lines': shown(lines)}
