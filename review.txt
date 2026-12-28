@@ -45173,3 +45173,183 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL - DO NOT DEPLOY
+
+#684b (27.12)
+
+STEP 0 — Before edits
+20778 attached_assets/Pasted--684b-Viola-s-window-no-line-under-her-title-and-her-sm_1798404727379.txt
+d262183e68e0921e0ddec2f9c4c1a984  attached_assets/Pasted--684b-Viola-s-window-no-line-under-her-title-and-her-sm_1798404727379.txt
+LF, final newline, no CR; closing marker verified.
+2701102 review.txt
+d5351ba72326be2e1ea7f0485862353c  frontend/src/components/assistant/AssistantSheet.jsx
+c5db9250b51b3fe832746ed90e3456ac  frontend/src/components/assistant/AssistantConsent.jsx
+fcbbe22206e5cfb4a9155eb75617af9f  frontend/src/components/assistant/useAssistantAccess.js
+57a2a46be4b05137798255b4b68424c6  frontend/src/components/assistant/AssistantButton.jsx
+733b7400e3ebed6b4c6cacbc62eca7d7  frontend/src/components/assistant/AssistantVoiceField.jsx
+a620c8e001d3c2b2b5137924e7778959  frontend/src/components/assistant/AssistantBriefLine.jsx
+1e55c2b5f0e9d1d22253eff0f2727355  frontend/src/components/assistant/AssistantBrief.jsx
+eba257e6843249e54afb3b00bf98e5d6  frontend/src/components/assistant/AssistantReply.jsx
+3e179dba21c651b4df96dc530e036a31  frontend/src/utils/assistantHelp.js
+c56575cf29971ede640692b8e1e3d7f8  frontend/src/utils/assistantBrief.js
+  303 frontend/src/components/assistant/AssistantSheet.jsx
+   52 frontend/src/components/assistant/AssistantConsent.jsx
+   91 frontend/src/components/assistant/useAssistantAccess.js
+  138 frontend/src/components/assistant/AssistantButton.jsx
+   40 frontend/src/components/assistant/AssistantVoiceField.jsx
+   21 frontend/src/components/assistant/AssistantBriefLine.jsx
+   41 frontend/src/components/assistant/AssistantBrief.jsx
+   91 frontend/src/components/assistant/AssistantReply.jsx
+   53 frontend/src/utils/assistantHelp.js
+   49 frontend/src/utils/assistantBrief.js
+  879 total
+find frontend/src -type f | wc -l
+403
+find backend -name '*.py' | wc -l
+280
+grep -cF "{...(consent.open ? {} : { 'aria-describedby': undefined })}" frontend/src/components/assistant/AssistantSheet.jsx
+0
+grep -cF '{consent.open && <Dialog.Description ' frontend/src/components/assistant/AssistantSheet.jsx
+0
+grep -cF '<Dialog.Description ' frontend/src/components/assistant/AssistantSheet.jsx
+1
+grep -cF "voice.engine ? '" frontend/src/components/assistant/AssistantSheet.jsx
+1
+grep -c 'BrikOps' frontend/src/components/assistant/AssistantSheet.jsx
+1
+grep -c '#684b' frontend/src/components/assistant/AssistantSheet.jsx
+0
+238 attached_assets/batch684b-before/root-before.txt
+
+All 10 originals matched CONTEXT. Original saved at attached_assets/batch684b-before/AssistantSheet.jsx.
+
+V1 — Code
+diff -u attached_assets/batch684b-before/AssistantSheet.jsx frontend/src/components/assistant/AssistantSheet.jsx
+--- attached_assets/batch684b-before/AssistantSheet.jsx	2026-12-27 19:52:51.326412849 +0000
++++ frontend/src/components/assistant/AssistantSheet.jsx	2026-12-27 20:56:59.849217931 +0000
+@@ -34,7 +34,10 @@
+ // #659: or he speaks to her — the microphone in her field (AssistantVoiceField.jsx, useDictation.js), in a browser that can listen: the words go into the
+ // field as they are heard, and when he stops she answers them, as if "המשך" was pressed. Speaking creates nothing by itself: her answer is what it is
+ // for a typed sentence. Where she cannot listen (an iPhone's browser; a version of the store app from before #660) there is no button, and nothing is said
+-// about speaking (#666): the line under her title leaves "לדבר" out, and the line about the keyboard's microphone is gone.
++// about speaking (#666): the line about the keyboard's microphone is gone.
++// #684b: there is no line under her title. It listed three things she does — and Zahi, 27.12: "זה כבר לא מה שהיא עושה, היא בעצם עושה הכל, ממש
++// עוזרת אישית". Her title asks, her field answers, and what she can do is one press away ("מה את יודעת לעשות?"). The two lines of the consent text
++// stay, so her window has a description only while that text is open: without one the window says so itself (aria-describedby is taken off).
+ // #666: an example of hers that is pressed — under her field, or in her answer about what she can do — is answered at once, as if it was written and
+ // "המשך" was pressed. Her own rules answer it: the model is never asked about a sentence she offered herself.
+ // Going to a page happens at once (nothing is created). When she could not place a word she asks what it is, and what she is told she remembers
+@@ -220,6 +223,7 @@
+         <Dialog.Content
+           ref={setFrame}
+           data-assistant-window
++          {...(consent.open ? {} : { 'aria-describedby': undefined })}
+           onOpenAutoFocus={firstFocus}
+           onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+           className="fixed inset-x-0 top-0 z-50 flex h-full flex-col justify-end outline-none"
+@@ -235,9 +239,9 @@
+             <div className="flex items-end gap-3 border-b border-slate-200 px-4 pt-2">
+               <img src={VIOLA} alt="" draggable={false} className="block shrink-0" style={{ width: 104 }} />
+               <div className="min-w-0 flex-1 self-center pb-3">
+-                <p className="pl-9 text-xs text-slate-500"><span className="font-bold text-amber-600">ויולה</span> · העוזרת של BrikOps</p>
++                <p className="pl-9 text-xs text-slate-500"><span className="font-bold text-amber-600">ויולה</span> · העוזרת האישית שלך</p>
+                 <Dialog.Title className="mt-0.5 text-2xl font-bold text-slate-900">{consent.open ? (consent.agreed ? 'פרטיות ו-AI' : 'לפני שמתחילים') : 'במה אפשר לעזור?'}</Dialog.Title>
+-                <Dialog.Description className="mt-1 text-sm leading-snug text-slate-600">{consent.open ? (consent.agreed ? 'מה נשלח למודל, ואיך מבטלים.' : 'פעם אחת, לפני השימוש הראשון.') : `${voice.engine ? 'אפשר לכתוב או לדבר. ' : ''}אני פותחת דפים, מציגה ליקויים ומכינה ליקוי חדש.`}</Dialog.Description>
++                {consent.open && <Dialog.Description className="mt-1 text-sm leading-snug text-slate-600">{consent.agreed ? 'מה נשלח למודל, ואיך מבטלים.' : 'פעם אחת, לפני השימוש הראשון.'}</Dialog.Description>}
+               </div>
+             </div>
+ 
+
+V2 — Lines added/removed
+AssistantSheet.jsx +7/-3 (303 -> 307 lines)
+
+V3 — Checks
+T1 — md5sum
+0d770cc46a6b738f873b83679be78898  frontend/src/components/assistant/AssistantSheet.jsx
+c5db9250b51b3fe832746ed90e3456ac  frontend/src/components/assistant/AssistantConsent.jsx
+fcbbe22206e5cfb4a9155eb75617af9f  frontend/src/components/assistant/useAssistantAccess.js
+57a2a46be4b05137798255b4b68424c6  frontend/src/components/assistant/AssistantButton.jsx
+733b7400e3ebed6b4c6cacbc62eca7d7  frontend/src/components/assistant/AssistantVoiceField.jsx
+a620c8e001d3c2b2b5137924e7778959  frontend/src/components/assistant/AssistantBriefLine.jsx
+1e55c2b5f0e9d1d22253eff0f2727355  frontend/src/components/assistant/AssistantBrief.jsx
+eba257e6843249e54afb3b00bf98e5d6  frontend/src/components/assistant/AssistantReply.jsx
+3e179dba21c651b4df96dc530e036a31  frontend/src/utils/assistantHelp.js
+c56575cf29971ede640692b8e1e3d7f8  frontend/src/utils/assistantBrief.js
+
+T2 — wc -lc
+  307 26010 frontend/src/components/assistant/AssistantSheet.jsx
+
+T3 — 7 checks
+grep -cF "{...(consent.open ? {} : { 'aria-describedby': undefined })}" frontend/src/components/assistant/AssistantSheet.jsx
+1
+
+grep -cF '{consent.open && <Dialog.Description ' frontend/src/components/assistant/AssistantSheet.jsx
+1
+
+grep -cF '<Dialog.Description ' frontend/src/components/assistant/AssistantSheet.jsx
+1
+
+grep -cF "voice.engine ? '" frontend/src/components/assistant/AssistantSheet.jsx
+0
+
+grep -c 'voice.engine ? FIELD_ROOM' frontend/src/components/assistant/AssistantSheet.jsx
+1
+
+grep -c 'BrikOps' frontend/src/components/assistant/AssistantSheet.jsx
+0
+
+grep -c '#684b' frontend/src/components/assistant/AssistantSheet.jsx
+1
+
+
+T4
+cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/safetyScoreReasons src/utils/__tests__/safetyFlagged src/utils/__tests__/assistant src/utils/__tests__/fixReport src/utils/__tests__/contractorHome src/utils/__tests__/fixReview
+Test Suites: 24 passed, 24 total
+Tests:       951 passed, 951 total
+
+T5
+cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch684b/verified-build npm run build
+
+> frontend@0.1.0 build
+> craco build
+
+Creating an optimized production build...
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Compiled successfully.
+
+
+find /tmp/batch684b/verified-build -type f | wc -l
+356
+ls /tmp/batch684b/verified-build/static/js/ | grep '^main.*js$'
+main.744bef53.js
+ls /tmp/batch684b/verified-build/static/css/
+main.000acec5.css
+Browser: not run — local harness
+
+T6: nothing was called
+
+T7 — Files created or edited
+frontend/src/components/assistant/AssistantSheet.jsx
+attached_assets/batch684b-review-section.txt
+attached_assets/batch684b-before/AssistantSheet.jsx
+attached_assets/batch684b-before/root-before.txt
+/tmp/batch684b/ (scratch: staged file, checks, test and build outputs, verified build)
+No installation or update. No changes under backend, frontend/ios or frontend/android. No Git, deployment, server startup, login, model call, database connection or stored settings access.
+find frontend/src -type f | wc -l
+403
+find backend -name '*.py' | wc -l
+280
+ls -A1 | diff attached_assets/batch684b-before/root-before.txt -
+(no output; exit 0)
+review.txt untouched: 2701102 bytes, SHA-256 unchanged.
+
+T8 — Deferred to Zahi on staging: check the header on a phone before the joint release with #684.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL - DO NOT DEPLOY
