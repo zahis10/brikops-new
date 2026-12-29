@@ -46437,3 +46437,331 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL - DO NOT DEPLOY
+
+#687 (29.12)
+
+STEP 0 — Before edits
+57021 attached_assets/Pasted--687-Viola-s-memory-step-3-asked-about-one-thing-and-to_1798527290319.txt
+745b7133978c35cc146df33f2364c382  attached_assets/Pasted--687-Viola-s-memory-step-3-asked-about-one-thing-and-to_1798527290319.txt
+LF, final newline, no CR; normalized size and MD5 identical; closing marker verified.
+2782197 review.txt
+f5e4d5adae3afe1c90aa12d3040483e0  frontend/src/utils/assistantGo.js
+b2636e679986d8a737d9a92a3827485c  frontend/src/components/assistant/AssistantMemory.jsx
+372006c80faa85cee07a47f9228c017a  frontend/src/components/assistant/AssistantReply.jsx
+ed49dc92fedc80303d1cecd9b408c5b1  frontend/src/components/assistant/AssistantSheet.jsx
+4e187baa94f70d1b25d7c0f0dd9f62ca  frontend/src/utils/assistantMemory.js
+522bfc0b682b95e071bfad3ab086e79d  frontend/src/utils/assistantHelp.js
+d323e9390582378e82475db65f2b3ce3  frontend/src/utils/assistantNoteReading.js
+c56575cf29971ede640692b8e1e3d7f8  frontend/src/utils/assistantBrief.js
+c049584362568bc0abc714ecbe0c0983  frontend/src/services/assistantMemoryService.js
+58f8e485f105ad9dbf9a5c0669469184  frontend/src/utils/__tests__/assistantMemory.test.js
+718c0c39962c35cd46d2274c74c52211  frontend/src/utils/__tests__/assistantHelp.test.js
+07d88729b627f1c81126763e44e075fd  backend/contractor_ops/assistant_memory.py
+1d7495f2692932971552f58fc76df2f9  backend/contractor_ops/assistant_router.py
+633abc36e77ee41900169159477c3531  backend/contractor_ops/assistant_understand.py
+   139 frontend/src/utils/assistantGo.js
+    55 frontend/src/components/assistant/AssistantMemory.jsx
+    94 frontend/src/components/assistant/AssistantReply.jsx
+   321 frontend/src/components/assistant/AssistantSheet.jsx
+   120 frontend/src/utils/assistantMemory.js
+    55 frontend/src/utils/assistantHelp.js
+    23 frontend/src/utils/assistantNoteReading.js
+    49 frontend/src/utils/assistantBrief.js
+    34 frontend/src/services/assistantMemoryService.js
+   109 frontend/src/utils/__tests__/assistantMemory.test.js
+   240 frontend/src/utils/__tests__/assistantHelp.test.js
+   121 backend/contractor_ops/assistant_memory.py
+   339 backend/contractor_ops/assistant_router.py
+   355 backend/contractor_ops/assistant_understand.py
+  2054 total
+ls: cannot access 'frontend/src/utils/assistantRecall.js': No such file or directory
+ls: cannot access 'frontend/src/utils/__tests__/assistantRecall.test.js': No such file or directory
+find frontend/src -type f | wc -l
+409
+find backend -name '*.py' | wc -l
+285
+grep -rlE 'assistantRecall|aboutOf|toForget' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+
+grep -rl 'forgottenAnswer' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+
+grep -c "kind: 'forget'" frontend/src/utils/assistantGo.js
+0
+grep -c 'justKept' frontend/src/components/assistant/AssistantSheet.jsx
+0
+grep -c 'forgetLine(' frontend/src/components/assistant/AssistantSheet.jsx
+1
+238 attached_assets/batch687-before/root-before.txt
+
+All 14 originals matched CONTEXT. Four originals saved with their relative paths under attached_assets/batch687-before/.
+
+V1 — Code
+127 frontend/src/utils/assistantRecall.js
+9735 frontend/src/utils/assistantRecall.js
+2202ae86822f0795e86ad7fa52b6bb98  frontend/src/utils/assistantRecall.js
+89 frontend/src/utils/__tests__/assistantRecall.test.js
+11889 frontend/src/utils/__tests__/assistantRecall.test.js
+070c91fb716d2965dd9cc817346ec344  frontend/src/utils/__tests__/assistantRecall.test.js
+
+diff -u attached_assets/batch687-before/frontend/src/utils/assistantGo.js frontend/src/utils/assistantGo.js
+--- attached_assets/batch687-before/frontend/src/utils/assistantGo.js	2026-12-28 09:23:13.295517018 +0000
++++ frontend/src/utils/assistantGo.js	2026-12-29 07:04:34.362659412 +0000
+@@ -1,5 +1,5 @@
+ // What Viola does with a sentence in this step of hers: she takes the manager to a page of the project. Pure functions, no React, no network.
+-// The understanding itself is assistantParser.js; here its result is turned into one of ten answers:
++// The understanding itself is assistantParser.js; here its result is turned into one of eleven answers:
+ //   { kind: 'go', url, where, note? }         go there now (nothing is created, so nothing has to be approved first) — a page, or a filtered list of defects (assistantList.js)
+ //   { kind: 'pick', text, options: [{ label, url, where, note? }] }   one question with buttons: an apartment number that several buildings have — for a page, or for a filtered list
+ //   { kind: 'say', text, head? }               she cannot go, and says why (no such building / apartment, two apartments, the buildings were not loaded;
+@@ -11,7 +11,9 @@
+ //   { kind: 'unknown', text }                  she did not understand, and has nothing to ask about (an empty sentence)
+ //   { kind: 'help', head, text, items, note }  she was asked what she can do ("מה את יודעת לעשות?"): a short list, with a sentence to try next to each thing (assistantHelp.js)
+ //   { kind: 'waiting' }                        she was asked what waits for the user ("מה מחכה לי?", #683): her window reads the lines of her brief, and they are her answer (assistantWaiting.js)
+-//   { kind: 'recall' }                         she was asked what she remembers ("מה את זוכרת?"): her window reads her notebook of the user, and its lines are her answer (assistantMemory.js)
++//   { kind: 'recall', about? }                 she was asked what she remembers ("מה את זוכרת?"): her window reads her notebook of the user, and its lines are her answer (assistantMemory.js);
++//                                              with `about` ("מה את זוכרת על הטיח?") — only the lines that touch that thing (assistantRecall.js)
++//   { kind: 'forget', lost }                   she was told to forget ("תשכחי את זה", "תשכחי ש…"): her window shows the line for deleting — it deletes nothing by itself; lost = assistantRecall.toForget()
+ //   { kind: 'remember', note }                 she was told to remember something ("תזכרי ש…"): her window sends the line to her notebook; note = assistantMemory.toRemember()
+ // `learned` = her notebook (assistantNotebook.js): what a person taught her. A "go" that leaned on it carries `used` — the taught words.
+ // `here` = { pathname, search } of the page that is open (#639): when it is the list of the project's defects, what is said goes on top of the filter
+@@ -23,6 +25,7 @@
+ import { isHelp, helpAnswer } from './assistantHelp';
+ import { isWaiting } from './assistantWaiting';
+ import { isRecall, toRemember } from './assistantMemory';
++import { aboutOf, toForget } from './assistantRecall';
+ 
+ export const TEXT = {
+   later: 'לפתוח ליקוי בשבילך אלמד בקרוב. בינתיים אני יודעת להעביר אותך לכל דף בפרויקט.',
+@@ -44,6 +47,10 @@
+   const text = String(given == null ? '' : given).slice(0, MAX_TEXT), tries = again || { left: MAX_AGAIN };   // `again` is hers alone: the count of the readings that are left, when she reads a sentence again
+   // her notebook of the user (assistantMemory.js): "מה את זוכרת?" — before her help, which opens with the same words ("מה את יודעת עליי?") — and "תזכרי ש…"
+   if (isRecall(text, learned)) return { kind: 'recall' };
++  const about = aboutOf(text, learned);   // her memory, step 3 (assistantRecall.js): "מה את זוכרת על הטיח?" — only the lines that touch it
++  if (about) return { kind: 'recall', about };
++  const lost = toForget(text, learned);   // … and "תשכחי את זה", "תשכחי ש…": the line is shown, and only "מחק" deletes it
++  if (lost) return { kind: 'forget', lost };
+   const note = toRemember(text);
+   if (note) return { kind: 'remember', note };
+   if (isHelp(text)) return helpAnswer(examples(structure, projectId));   // "מה את יודעת לעשות?": she says what she can do today, with a sentence to try next to each thing
+
+
+diff -u attached_assets/batch687-before/frontend/src/components/assistant/AssistantMemory.jsx frontend/src/components/assistant/AssistantMemory.jsx
+--- attached_assets/batch687-before/frontend/src/components/assistant/AssistantMemory.jsx	2026-12-28 09:23:13.295517018 +0000
++++ frontend/src/components/assistant/AssistantMemory.jsx	2026-12-29 07:04:34.363556249 +0000
+@@ -1,4 +1,4 @@
+-import React, { useState } from 'react';
++import React, { useEffect, useState } from 'react';
+ import { Trash2 } from 'lucide-react';
+ import { shownOf, moreOf } from '../../utils/assistantBrief';
+ import { MEMORY } from '../../utils/assistantMemory';
+@@ -7,9 +7,11 @@
+ // a button that deletes it. A line is not deleted by one press: the button asks "למחוק את השורה?", and "מחק" deletes — on site a thumb lands where it
+ // was not meant to. `rows` are the server's; `onForget(id)` deletes a line there and answers whether it did — her window then shows the lines that are left.
+ // The first few lines are shown at once and the rest behind "הצג את כל", as in her brief. Buttons of 44 px; only classes the app's CSS already has.
+-const AssistantMemory = ({ rows, onForget }) => {
++// `ask` (her memory, step 3): the line she was told to forget — its question is open when the lines are shown; it too is deleted only by "מחק".
++const AssistantMemory = ({ rows, ask, onForget }) => {
+   const [all, setAll] = useState(false);
+-  const [asking, setAsking] = useState(null);   // the line whose button was pressed
++  const [asking, setAsking] = useState(ask || null);   // the line whose button was pressed
++  useEffect(() => { setAsking(ask || null); }, [rows, ask]);   // other lines came: no question of the lines before stays open
+   const [busy, setBusy] = useState(false);
+   const [failed, setFailed] = useState(false);
+   const forget = async (id) => {
+
+
+diff -u attached_assets/batch687-before/frontend/src/components/assistant/AssistantReply.jsx frontend/src/components/assistant/AssistantReply.jsx
+--- attached_assets/batch687-before/frontend/src/components/assistant/AssistantReply.jsx	2026-12-28 09:23:13.295517018 +0000
++++ frontend/src/components/assistant/AssistantReply.jsx	2026-12-29 07:04:34.364442904 +0000
+@@ -48,7 +48,7 @@
+ 
+       {reply.kind === 'help' && <AssistantHelp items={reply.items} note={reply.note} onTry={onTry} />}
+       {reply.kind === 'brief' && <div className="mt-3"><AssistantBrief brief={{ rows: reply.rows }} onGo={onGo} /></div>}
+-      {reply.kind === 'memory' && <AssistantMemory rows={reply.rows} onForget={onForget} />}
++      {reply.kind === 'memory' && <AssistantMemory rows={reply.rows} ask={reply.ask} onForget={onForget} />}
+       {reply.kind === 'draft' && <AssistantDraft key={reply.said} reply={reply} structure={structure} onMake={() => onGo(reply)} onCancel={() => onBack(reply.said)} onFix={onFix} />}
+       {reply.kind === 'pick' && (
+         <div className="mt-3 flex flex-wrap gap-2">
+
+
+diff -u attached_assets/batch687-before/frontend/src/components/assistant/AssistantSheet.jsx frontend/src/components/assistant/AssistantSheet.jsx
+--- attached_assets/batch687-before/frontend/src/components/assistant/AssistantSheet.jsx	2026-12-28 16:02:27.451176507 +0000
++++ frontend/src/components/assistant/AssistantSheet.jsx	2026-12-29 07:04:34.366734924 +0000
+@@ -30,6 +30,7 @@
+ import { tidy } from '../../utils/assistantBrief';
+ import { tidyMemory, keptAnswer, recallAnswer } from '../../utils/assistantMemory';
+ import { noteOf } from '../../utils/assistantNoteReading';
++import { aboutAnswer, forgetAnswer, forgottenAnswer, keptLine } from '../../utils/assistantRecall';
+ import { readMemory, keepLine, forgetLine } from '../../services/assistantMemoryService';
+ import VIOLA from './violaPicture';
+ 
+@@ -164,9 +165,13 @@
+   // "תזכרי ש…" sends the line there, and her answer is the notebook with the new line first. A line that was deleted: the lines that are left.
+   // Her own rules read these sentences, so the model is not asked — and nothing of the notebook is sent to it.
+   const settled = (said) => { if (!field.current) return false; setBusy(false); return field.current.value.trim() === said; };   // false: her window was closed, or the sentence was changed, meanwhile
+-  const recall = async (said) => { const got = await readMemory(); if (settled(said)) show(recallAnswer(tidyMemory(got))); };
+-  const remember = async (said, note) => { const got = note.text ? await keepLine(note.text, projectId) : null; if (settled(said)) show(keptAnswer(note, got)); };
+-  const forget = async (id) => { const left = tidyMemory(await forgetLine(id)); if (left && field.current) show(recallAnswer(left)); return !!left; };
++  // Step 3 (assistantRecall.js): "מה את זוכרת על הטיח?" — only the lines that touch it, found here on the device; "תשכחי את זה" / "תשכחי ש…" — the line
++  // is shown with its question open, and only "מחק" deletes it. `justKept` = the line she wrote in this opening of her window: "את זה" is that line.
++  const justKept = useRef(null);
++  const recall = async (said, about) => { const got = await readMemory(); if (settled(said)) show(about ? aboutAnswer(tidyMemory(got), about) : recallAnswer(tidyMemory(got))); };
++  const remember = async (said, note) => { const got = note.text ? await keepLine(note.text, projectId) : null; if (settled(said)) { const a = keptAnswer(note, got); justKept.current = keptLine(a, note); show(a); } };
++  const losing = async (said, lost) => { const got = await readMemory(); if (settled(said)) show(forgetAnswer(tidyMemory(got), lost, justKept.current)); };
++  const forget = async (id) => { const left = tidyMemory(await forgetLine(id)); if (left && field.current) { if (justKept.current === id) justKept.current = null; show(forgottenAnswer(left)); } return !!left; };
+   const send = async (heard, own) => {   // own (#666): an example of hers that was pressed
+     if (typeof heard !== 'string' && voice.listening) return;   // #659: while she listens, what is heard is sent when listening ends — not by "המשך" or Enter
+     const said = (typeof heard === 'string' ? heard : text).trim();
+@@ -176,7 +181,8 @@
+     asked.current = known;
+     const a = answer(said, known, projectId, learned, here);
+     if (a.kind === 'waiting') { waiting(said); return; }   // #683: "מה מחכה לי?" — her own rules read it, so the model is not asked
+-    if (a.kind === 'recall') { recall(said); return; }     // her notebook of the user: "מה את זוכרת?"
++    if (a.kind === 'recall') { recall(said, a.about); return; }     // her notebook of the user: "מה את זוכרת?", "מה את זוכרת על הטיח?"
++    if (a.kind === 'forget') { losing(said, a.lost); return; }      // … "תשכחי את זה", "תשכחי ש…"
+     if (a.kind === 'remember') { remember(said, a.note); return; }   // … and "תזכרי ש…"
+     // #655: her rules read a new defect — what she understood of it, for the person to approve (assistantDraft.js); null for every other answer
+     const made = draftOf(a, projectId, known, said);
+
+V2 — Lines added/removed
+frontend/src/utils/assistantRecall.js new (127 lines)
+frontend/src/utils/__tests__/assistantRecall.test.js new (89 lines)
+frontend/src/utils/assistantGo.js +9/-2 (139 -> 146 lines)
+frontend/src/components/assistant/AssistantMemory.jsx +5/-3 (55 -> 57 lines)
+frontend/src/components/assistant/AssistantReply.jsx +1/-1 (94 -> 94 lines)
+frontend/src/components/assistant/AssistantSheet.jsx +10/-4 (321 -> 327 lines)
+
+V3 — Checks
+T1 — md5sum
+2202ae86822f0795e86ad7fa52b6bb98  frontend/src/utils/assistantRecall.js
+070c91fb716d2965dd9cc817346ec344  frontend/src/utils/__tests__/assistantRecall.test.js
+7588f73f8fb661daa65b4f371119cbeb  frontend/src/utils/assistantGo.js
+5930669da9cc9f5e1be8dc5fc9f7d17d  frontend/src/components/assistant/AssistantMemory.jsx
+cfbb41fcdafcd67ab128521c155e8921  frontend/src/components/assistant/AssistantReply.jsx
+fd9fed0b7d8a5f69ad3cd8abac5175dd  frontend/src/components/assistant/AssistantSheet.jsx
+4e187baa94f70d1b25d7c0f0dd9f62ca  frontend/src/utils/assistantMemory.js
+522bfc0b682b95e071bfad3ab086e79d  frontend/src/utils/assistantHelp.js
+d323e9390582378e82475db65f2b3ce3  frontend/src/utils/assistantNoteReading.js
+c56575cf29971ede640692b8e1e3d7f8  frontend/src/utils/assistantBrief.js
+c049584362568bc0abc714ecbe0c0983  frontend/src/services/assistantMemoryService.js
+58f8e485f105ad9dbf9a5c0669469184  frontend/src/utils/__tests__/assistantMemory.test.js
+718c0c39962c35cd46d2274c74c52211  frontend/src/utils/__tests__/assistantHelp.test.js
+07d88729b627f1c81126763e44e075fd  backend/contractor_ops/assistant_memory.py
+1d7495f2692932971552f58fc76df2f9  backend/contractor_ops/assistant_router.py
+633abc36e77ee41900169159477c3531  backend/contractor_ops/assistant_understand.py
+
+T2 — wc -lc
+  127  9735 frontend/src/utils/assistantRecall.js
+   89 11889 frontend/src/utils/__tests__/assistantRecall.test.js
+  146 14460 frontend/src/utils/assistantGo.js
+   57  4037 frontend/src/components/assistant/AssistantMemory.jsx
+   94  6543 frontend/src/components/assistant/AssistantReply.jsx
+  327 28738 frontend/src/components/assistant/AssistantSheet.jsx
+  840 75402 total
+
+T3 — 13 checks
+grep -rlE 'assistantRecall|aboutOf|toForget' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+frontend/src/components/assistant/AssistantSheet.jsx
+frontend/src/utils/__tests__/assistantRecall.test.js
+frontend/src/utils/assistantGo.js
+frontend/src/utils/assistantRecall.js
+
+grep -rl 'forgottenAnswer' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+frontend/src/components/assistant/AssistantSheet.jsx
+frontend/src/utils/__tests__/assistantRecall.test.js
+frontend/src/utils/assistantRecall.js
+
+grep -c "kind: 'forget'" frontend/src/utils/assistantGo.js
+2
+
+grep -c "if (about) return { kind: 'recall', about };" frontend/src/utils/assistantGo.js
+1
+
+grep -c 'justKept' frontend/src/components/assistant/AssistantSheet.jsx
+5
+
+grep -c "if (a.kind === 'forget') { losing(said, a.lost); return; }" frontend/src/components/assistant/AssistantSheet.jsx
+1
+
+grep -c 'show(forgottenAnswer(left))' frontend/src/components/assistant/AssistantSheet.jsx
+1
+
+grep -c 'forgetLine(' frontend/src/components/assistant/AssistantSheet.jsx
+1
+
+grep -c 'await understand(' frontend/src/components/assistant/AssistantSheet.jsx
+1
+
+grep -c 'ask={reply.ask}' frontend/src/components/assistant/AssistantReply.jsx
+1
+
+grep -c 'setAsking(ask || null)' frontend/src/components/assistant/AssistantMemory.jsx
+1
+
+grep -c "^  test('" frontend/src/utils/__tests__/assistantRecall.test.js
+8
+
+grep -cE 'localStorage|sessionStorage|console\.|dangerouslySetInnerHTML|axios|fetch\(' frontend/src/utils/assistantRecall.js
+0
+
+
+T4
+cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/safetyScoreReasons src/utils/__tests__/safetyFlagged src/utils/__tests__/assistant src/utils/__tests__/fixReport src/utils/__tests__/contractorHome src/utils/__tests__/fixReview
+Test Suites: 27 passed, 27 total
+Tests:       972 passed, 972 total
+
+T5
+cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch687/verified-build npm run build
+
+> frontend@0.1.0 build
+> craco build
+
+Creating an optimized production build...
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Compiled successfully.
+
+
+find /tmp/batch687/verified-build -type f | wc -l
+356
+ls /tmp/batch687/verified-build/static/js/ | grep '^main.*js$'
+main.d10fcbea.js
+ls /tmp/batch687/verified-build/static/css/
+main.000acec5.css
+Browser: not run — local harness
+
+T6: nothing was called
+
+T7 — Files created or edited
+frontend/src/utils/assistantRecall.js
+frontend/src/utils/__tests__/assistantRecall.test.js
+frontend/src/utils/assistantGo.js
+frontend/src/components/assistant/AssistantMemory.jsx
+frontend/src/components/assistant/AssistantReply.jsx
+frontend/src/components/assistant/AssistantSheet.jsx
+attached_assets/batch687-review-section.txt
+Originals and root listing:
+attached_assets/batch687-before/frontend/src/components/assistant/AssistantMemory.jsx
+attached_assets/batch687-before/frontend/src/components/assistant/AssistantReply.jsx
+attached_assets/batch687-before/frontend/src/components/assistant/AssistantSheet.jsx
+attached_assets/batch687-before/frontend/src/utils/assistantGo.js
+attached_assets/batch687-before/root-before.txt
+Scratch: /tmp/batch687/ (staged files, verification outputs and verified build)
+No install or update. No changes under backend, frontend/ios or frontend/android. No Git, deployment, server startup, login, model call, database connection or stored settings access.
+find frontend/src -type f | wc -l
+411
+find backend -name '*.py' | wc -l
+285
+ls -A1 | diff attached_assets/batch687-before/root-before.txt -
+(no output; exit 0)
+review.txt untouched: 2782197 bytes, SHA-256 unchanged.
+
+T8 — Deferred to staging after separate approval: verify the frontend files and site; Zahi to ask about a topic, request forgetting a line and say “תשכחי את זה” immediately after a save.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL - DO NOT DEPLOY
