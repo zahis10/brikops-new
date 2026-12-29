@@ -48,7 +48,7 @@ const AssistantReply = ({ reply, onGo, onAnswer, onTry, onBack, onShow, onFix, o
 
       {reply.kind === 'help' && <AssistantHelp items={reply.items} note={reply.note} onTry={onTry} />}
       {reply.kind === 'brief' && <div className="mt-3"><AssistantBrief brief={{ rows: reply.rows }} onGo={onGo} /></div>}
-      {reply.kind === 'memory' && <AssistantMemory rows={reply.rows} onForget={onForget} />}
+      {reply.kind === 'memory' && <AssistantMemory rows={reply.rows} ask={reply.ask} onForget={onForget} />}
       {reply.kind === 'draft' && <AssistantDraft key={reply.said} reply={reply} structure={structure} onMake={() => onGo(reply)} onCancel={() => onBack(reply.said)} onFix={onFix} />}
       {reply.kind === 'pick' && (
         <div className="mt-3 flex flex-wrap gap-2">

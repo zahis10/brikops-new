@@ -1,5 +1,5 @@
 // What Viola does with a sentence in this step of hers: she takes the manager to a page of the project. Pure functions, no React, no network.
-// The understanding itself is assistantParser.js; here its result is turned into one of ten answers:
+// The understanding itself is assistantParser.js; here its result is turned into one of eleven answers:
 //   { kind: 'go', url, where, note? }         go there now (nothing is created, so nothing has to be approved first) — a page, or a filtered list of defects (assistantList.js)
 //   { kind: 'pick', text, options: [{ label, url, where, note? }] }   one question with buttons: an apartment number that several buildings have — for a page, or for a filtered list
 //   { kind: 'say', text, head? }               she cannot go, and says why (no such building / apartment, two apartments, the buildings were not loaded;
@@ -11,7 +11,9 @@
 //   { kind: 'unknown', text }                  she did not understand, and has nothing to ask about (an empty sentence)
 //   { kind: 'help', head, text, items, note }  she was asked what she can do ("מה את יודעת לעשות?"): a short list, with a sentence to try next to each thing (assistantHelp.js)
 //   { kind: 'waiting' }                        she was asked what waits for the user ("מה מחכה לי?", #683): her window reads the lines of her brief, and they are her answer (assistantWaiting.js)
-//   { kind: 'recall' }                         she was asked what she remembers ("מה את זוכרת?"): her window reads her notebook of the user, and its lines are her answer (assistantMemory.js)
+//   { kind: 'recall', about? }                 she was asked what she remembers ("מה את זוכרת?"): her window reads her notebook of the user, and its lines are her answer (assistantMemory.js);
+//                                              with `about` ("מה את זוכרת על הטיח?") — only the lines that touch that thing (assistantRecall.js)
+//   { kind: 'forget', lost }                   she was told to forget ("תשכחי את זה", "תשכחי ש…"): her window shows the line for deleting — it deletes nothing by itself; lost = assistantRecall.toForget()
 //   { kind: 'remember', note }                 she was told to remember something ("תזכרי ש…"): her window sends the line to her notebook; note = assistantMemory.toRemember()
 // `learned` = her notebook (assistantNotebook.js): what a person taught her. A "go" that leaned on it carries `used` — the taught words.
 // `here` = { pathname, search } of the page that is open (#639): when it is the list of the project's defects, what is said goes on top of the filter
@@ -23,6 +25,7 @@ import { hereFilter } from './assistantHere';
 import { isHelp, helpAnswer } from './assistantHelp';
 import { isWaiting } from './assistantWaiting';
 import { isRecall, toRemember } from './assistantMemory';
+import { aboutOf, toForget } from './assistantRecall';
 
 export const TEXT = {
   later: 'לפתוח ליקוי בשבילך אלמד בקרוב. בינתיים אני יודעת להעביר אותך לכל דף בפרויקט.',
@@ -44,6 +47,10 @@ export function answer(given, structure, projectId, learned, here, again) {
   const text = String(given == null ? '' : given).slice(0, MAX_TEXT), tries = again || { left: MAX_AGAIN };   // `again` is hers alone: the count of the readings that are left, when she reads a sentence again
   // her notebook of the user (assistantMemory.js): "מה את זוכרת?" — before her help, which opens with the same words ("מה את יודעת עליי?") — and "תזכרי ש…"
   if (isRecall(text, learned)) return { kind: 'recall' };
+  const about = aboutOf(text, learned);   // her memory, step 3 (assistantRecall.js): "מה את זוכרת על הטיח?" — only the lines that touch it
+  if (about) return { kind: 'recall', about };
+  const lost = toForget(text, learned);   // … and "תשכחי את זה", "תשכחי ש…": the line is shown, and only "מחק" deletes it
+  if (lost) return { kind: 'forget', lost };
   const note = toRemember(text);
   if (note) return { kind: 'remember', note };
   if (isHelp(text)) return helpAnswer(examples(structure, projectId));   // "מה את יודעת לעשות?": she says what she can do today, with a sentence to try next to each thing

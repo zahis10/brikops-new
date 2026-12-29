@@ -2475,3 +2475,17 @@ mtime_ms = 1798457856147
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/3b27607b-837d-43ab-805b-43ac4f3fff5f/6dd5d0b3-75fa-4fa7-873f-1fe7dd3c48c3"
 storage_version_token = "1798457864584668"
 content_type = "text/plain"
+
+[[outputs]]
+id = "oWl3oh40mV2aNay2riO53"
+uri = "file://attached_assets/batch687-review-section.txt"
+type = "text"
+title = "Batch #687 — Viola’s notebook search and deletion"
+description = "STEP 0 and V1–V5 with the four verified diffs, checksums, Jest and CI build results."
+logical_id = "46592695-f635-4732-841d-6e8c79f1c895"
+content_hash = "sha256:6472b3584851c54ad8d5c62fc604571b825fb16d9263dd34b634ef18be459eab"
+size = 21547
+mtime_ms = 1798527948352
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/46592695-f635-4732-841d-6e8c79f1c895/df2adb45-11b9-4875-a861-0ee40583e2cc"
+storage_version_token = "1798527957980007"
+content_type = "text/plain"

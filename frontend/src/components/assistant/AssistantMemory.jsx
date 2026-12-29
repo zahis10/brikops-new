@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { shownOf, moreOf } from '../../utils/assistantBrief';
 import { MEMORY } from '../../utils/assistantMemory';
@@ -7,9 +7,11 @@ import { MEMORY } from '../../utils/assistantMemory';
 // a button that deletes it. A line is not deleted by one press: the button asks "למחוק את השורה?", and "מחק" deletes — on site a thumb lands where it
 // was not meant to. `rows` are the server's; `onForget(id)` deletes a line there and answers whether it did — her window then shows the lines that are left.
 // The first few lines are shown at once and the rest behind "הצג את כל", as in her brief. Buttons of 44 px; only classes the app's CSS already has.
-const AssistantMemory = ({ rows, onForget }) => {
+// `ask` (her memory, step 3): the line she was told to forget — its question is open when the lines are shown; it too is deleted only by "מחק".
+const AssistantMemory = ({ rows, ask, onForget }) => {
   const [all, setAll] = useState(false);
-  const [asking, setAsking] = useState(null);   // the line whose button was pressed
+  const [asking, setAsking] = useState(ask || null);   // the line whose button was pressed
+  useEffect(() => { setAsking(ask || null); }, [rows, ask]);   // other lines came: no question of the lines before stays open
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const forget = async (id) => {

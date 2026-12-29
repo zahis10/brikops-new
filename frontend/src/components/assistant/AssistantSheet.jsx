@@ -30,6 +30,7 @@ import { readBrief } from '../../services/assistantBriefService';
 import { tidy } from '../../utils/assistantBrief';
 import { tidyMemory, keptAnswer, recallAnswer } from '../../utils/assistantMemory';
 import { noteOf } from '../../utils/assistantNoteReading';
+import { aboutAnswer, forgetAnswer, forgottenAnswer, keptLine } from '../../utils/assistantRecall';
 import { readMemory, keepLine, forgetLine } from '../../services/assistantMemoryService';
 import VIOLA from './violaPicture';
 
@@ -164,9 +165,13 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
   // "תזכרי ש…" sends the line there, and her answer is the notebook with the new line first. A line that was deleted: the lines that are left.
   // Her own rules read these sentences, so the model is not asked — and nothing of the notebook is sent to it.
   const settled = (said) => { if (!field.current) return false; setBusy(false); return field.current.value.trim() === said; };   // false: her window was closed, or the sentence was changed, meanwhile
-  const recall = async (said) => { const got = await readMemory(); if (settled(said)) show(recallAnswer(tidyMemory(got))); };
-  const remember = async (said, note) => { const got = note.text ? await keepLine(note.text, projectId) : null; if (settled(said)) show(keptAnswer(note, got)); };
-  const forget = async (id) => { const left = tidyMemory(await forgetLine(id)); if (left && field.current) show(recallAnswer(left)); return !!left; };
+  // Step 3 (assistantRecall.js): "מה את זוכרת על הטיח?" — only the lines that touch it, found here on the device; "תשכחי את זה" / "תשכחי ש…" — the line
+  // is shown with its question open, and only "מחק" deletes it. `justKept` = the line she wrote in this opening of her window: "את זה" is that line.
+  const justKept = useRef(null);
+  const recall = async (said, about) => { const got = await readMemory(); if (settled(said)) show(about ? aboutAnswer(tidyMemory(got), about) : recallAnswer(tidyMemory(got))); };
+  const remember = async (said, note) => { const got = note.text ? await keepLine(note.text, projectId) : null; if (settled(said)) { const a = keptAnswer(note, got); justKept.current = keptLine(a, note); show(a); } };
+  const losing = async (said, lost) => { const got = await readMemory(); if (settled(said)) show(forgetAnswer(tidyMemory(got), lost, justKept.current)); };
+  const forget = async (id) => { const left = tidyMemory(await forgetLine(id)); if (left && field.current) { if (justKept.current === id) justKept.current = null; show(forgottenAnswer(left)); } return !!left; };
   const send = async (heard, own) => {   // own (#666): an example of hers that was pressed
     if (typeof heard !== 'string' && voice.listening) return;   // #659: while she listens, what is heard is sent when listening ends — not by "המשך" or Enter
     const said = (typeof heard === 'string' ? heard : text).trim();
@@ -176,7 +181,8 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
     asked.current = known;
     const a = answer(said, known, projectId, learned, here);
     if (a.kind === 'waiting') { waiting(said); return; }   // #683: "מה מחכה לי?" — her own rules read it, so the model is not asked
-    if (a.kind === 'recall') { recall(said); return; }     // her notebook of the user: "מה את זוכרת?"
+    if (a.kind === 'recall') { recall(said, a.about); return; }     // her notebook of the user: "מה את זוכרת?", "מה את זוכרת על הטיח?"
+    if (a.kind === 'forget') { losing(said, a.lost); return; }      // … "תשכחי את זה", "תשכחי ש…"
     if (a.kind === 'remember') { remember(said, a.note); return; }   // … and "תזכרי ש…"
     // #655: her rules read a new defect — what she understood of it, for the person to approve (assistantDraft.js); null for every other answer
     const made = draftOf(a, projectId, known, said);
