@@ -102,7 +102,7 @@ def test_the_instruction_tells_about_the_two_kinds():
     for sentence, answer in examples:
         about = json.loads(answer).get('about')
         assert und.read_reading(answer, sentence) == ({'do': json.loads(answer)['do'], 'about': at(about, sentence)} if about else {'do': json.loads(answer)['do']})
-    assert und.PROMPT_VERSION == 7 and rec.RECALL_KINDS == KINDS and rec.RECALL_KEYS == ('about',) and rec.MAX_ABOUT == 60
+    assert und.PROMPT_VERSION == 8 and rec.RECALL_KINDS == KINDS and rec.RECALL_KEYS == ('about',) and rec.MAX_ABOUT == 60
     assert 'about' not in und.WITH and 'about' not in note.NOTE_KEYS and 'keep' not in rec.RECALL_KEYS
 
 
@@ -113,7 +113,7 @@ def test_the_model_reads_the_two_kinds_and_only_places_are_remembered(do, text, 
     assert understand(db, model_that_says(said(do, thing), seen), text=text) == {'page': None, 'reading': shown, 'source': 'model'}
     assert seen[0][1] == und.SYSTEM and seen[0][2] == und.user_message(text)   # the model gets the instruction and the sentence — nothing of her notebook
     kept = db.assistant_model_cache.docs[und.cache_key(SONNET, text)]
-    assert (kept['reading'], kept['version']) == ({'do': do, 'about': at(thing, text)} if thing else {'do': do}, 7)
+    assert (kept['reading'], kept['version']) == ({'do': do, 'about': at(thing, text)} if thing else {'do': do}, 8)
     assert text not in everything_kept(db) and 'הטיח' not in everything_kept(db) and 'המנוף' not in everything_kept(db)   # no word of the sentence is stored
     assert understand(db, model_that_says('{"do":"none"}', seen), text=text) == {'page': None, 'reading': shown, 'source': 'cache'} and len(seen) == 1
     assert not hasattr(db, 'assistant_memory')   # reading reads nothing of her notebook and deletes nothing: there is none here

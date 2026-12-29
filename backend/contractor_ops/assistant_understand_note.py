@@ -10,12 +10,16 @@ notebook does not take (a password, a long number: assistant_memory.refused) is 
 Nothing is written here, and nothing by the model's address: her window gets the reading and sends the piece to her
 notebook (POST /api/assistant/memory), as it does for "תזכרי ש…" - with the same pace and the same ceiling, and only
 for the signed-in user. Nothing more is sent to the model than before, and she does not use her lines yet.
+A thing that is told inside a request ("אני אחראי על בניין 2, תראי לי את הליקויים שלו"): the model answers the request -
+a list or a page (KEEP_WITH) - and may give "keep" next to it, the piece that tells the thing. It is checked as the
+"keep" of a note is; her window does the request, and writes the piece as it writes a note.
 Here: what the instruction says about a note, its examples, and the two checks of "keep". No database, no network."""
 import unicodedata
 
 from contractor_ops.assistant_memory import MAX_LEN, refused
 
-NOTE_KEYS = ('keep',)   # a reading has it for a note only
+NOTE_KEYS = ('keep',)         # a reading has it for a note - and for a request that also tells a thing:
+KEEP_WITH = ('list', 'page')  # the kinds of a request "keep" may come with
 # The line of a note among the kinds ("do") of the instruction (assistant_understand.SYSTEM)
 DO = (
     'note — the user tells the assistant a thing about his work or about the project to know from now on, and asks for nothing: '
@@ -26,13 +30,16 @@ DO = (
 )
 # What the instruction says about the one thing a note holds, and its examples of an answer
 ABOUT = (
-    'A note ("do":"note") has "keep" and nothing else, and "keep" is given with a note only: the part of the sentence that says the thing, '
+    'A note ("do":"note") has "keep" and nothing else: the part of the sentence that says the thing, '
     'copied letter for letter, that is understood when it is read by itself — the whole sentence when no word of it can be left out. '
     'Leave out words of address and of telling ("ויולה", "שתדעי ש").\n'
+    'A sentence may tell such a thing and also ask for a list or a page. Then answer what is asked — the list or the page — and add "keep": '
+    'the part that tells the thing. "keep" is given with a note, a list or a page only, and never when the sentence only asks.\n'
 )
 EXAMPLES = (
     'אנחנו מתחילים טיח בשבוע הבא -> {"do":"note","keep":"אנחנו מתחילים טיח בשבוע הבא"}\n'
     'ויולה, שתדעי שאני מנהל העבודה של בניין 2 -> {"do":"note","keep":"אני מנהל העבודה של בניין 2"}\n'
+    'אני אחראי על בניין 2, תראי לי את הליקויים שלו -> {"do":"list","building":"2","keep":"אני אחראי על בניין 2"}\n'
 )
 
 

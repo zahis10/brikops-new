@@ -2503,3 +2503,17 @@ mtime_ms = 1798539981342
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/16cba2f8-6b6c-4036-a4b2-0bca4ba8ebfb/041633dc-b5c2-4274-8671-4ffee1981ead"
 storage_version_token = "1798539991855641"
 content_type = "text/plain"
+
+[[outputs]]
+id = "Z2n_Vvq3RuG7bBuz0Utqh"
+uri = "file://attached_assets/batch689-review-section.txt"
+type = "text"
+title = "‎#689 — שמירת עובדה מתוך בקשה"
+description = "STEP 0, V1–V5 כולל שבעת ההבדלים ותוצאות הבדיקות והבנייה."
+logical_id = "af5ee8bd-d072-4b30-be09-c78e62eaa0a5"
+content_hash = "sha256:1e1ccea40123214210c85620297d2b7c4604ad9ca70c0d6f6d3eb0274c90b996"
+size = 42374
+mtime_ms = 1798545926959
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/af5ee8bd-d072-4b30-be09-c78e62eaa0a5/3eb2ba42-c2b0-4665-8b64-0fac54bc9cd1"
+storage_version_token = "1798545937232713"
+content_type = "text/plain"

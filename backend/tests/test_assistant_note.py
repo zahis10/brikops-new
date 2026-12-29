@@ -51,13 +51,13 @@ def test_a_note_is_one_piece_of_the_sentence_and_nothing_else(answer, expected):
 
 
 @pytest.mark.parametrize('answer,expected', [
-    ('{"do":"list","status":"open","keep":"טיח"}', None), ('{"do":"list","status":"open","keep":""}', {'do': 'list', 'status': 'open'}),
-    ('{"do":"page","page":"safety","keep":"טיח"}', None), ('{"do":"page","page":"safety","keep":null}', {'do': 'page', 'page': 'safety'}),
+    ('{"do":"list","status":"open","keep":"טיח"}', {'do': 'list', 'status': 'open', 'keep': at('טיח')}), ('{"do":"list","status":"open","keep":""}', {'do': 'list', 'status': 'open'}),
+    ('{"do":"page","page":"safety","keep":"טיח"}', {'do': 'page', 'page': 'safety', 'keep': at('טיח')}), ('{"do":"page","page":"safety","keep":null}', {'do': 'page', 'page': 'safety'}),
     ('{"do":"defect","what":["טיח"],"keep":"טיח"}', None), ('{"do":"defect","what":["טיח"],"keep":false}', {'do': 'defect', 'what': [at('טיח')]}),
     ('{"do":"brief","keep":"טיח"}', None), ('{"do":"brief","keep":[]}', {'do': 'brief'}),
     ('{"do":"none","keep":"טיח"}', {'do': 'none'}),
 ])
-def test_keep_is_given_with_a_note_only(answer, expected):
+def test_keep_is_given_with_a_note_a_list_or_a_page_only(answer, expected):
     assert und.read_reading(answer, T) == expected
 
 
@@ -87,7 +87,7 @@ def test_a_note_as_it_is_remembered_and_as_her_window_gets_it():
         assert und.kept_reading(broken, T) is None, broken
     assert und.kept_reading({'do': 'note', 'keep': [0, len(NUMBER)]}, NUMBER) is None      # a place that points at what her notebook does not take
     assert und.kept_reading({'do': 'note', 'keep': at('ההזמנה של הטיח', NUMBER)}, NUMBER) == {'do': 'note', 'keep': at('ההזמנה של הטיח', NUMBER)}
-    for other in ({'do': 'list', 'keep': at(PART)}, {'do': 'page', 'page': 'safety', 'keep': at(PART)}, {'do': 'brief', 'keep': at(PART)}, {'do': 'none', 'keep': at(PART)}):
+    for other in ({'do': 'defect', 'keep': at(PART)}, {'do': 'brief', 'keep': at(PART)}, {'do': 'none', 'keep': at(PART)}):
         assert und.kept_reading(other, T) is None, other
     long_text = 'ש' * und.MAX_TEXT
     assert und.kept_reading({'do': 'note', 'keep': [0, und.MAX_TEXT]}, long_text) == {'do': 'note', 'keep': [0, und.MAX_TEXT]}
@@ -101,15 +101,15 @@ def test_the_instruction_tells_about_a_note():
     for never in ('A question', 'a request', 'a request to be reminded', 'an order of how the assistant should act', 'a private matter that is not about the work',
                   'a password', 'an entry code', 'a phone number or an identity number'):
         assert never in note.DO, never
-    assert 'has "keep" and nothing else' in note.ABOUT and 'copied letter for letter' in note.ABOUT and '"keep" is given with a note only' in note.ABOUT
+    assert 'has "keep" and nothing else' in note.ABOUT and 'copied letter for letter' in note.ABOUT and '"keep" is given with a note, a list or a page only' in note.ABOUT
     assert '(her brief). And it keeps a NOTE of a thing the user tells it.\n\n' in und.SYSTEM
     examples = [line.split(' -> ') for line in note.EXAMPLES.split('\n') if line]
-    assert len(examples) == 2 and und.SYSTEM.count('-> {"do":"note"') == 2
-    for sentence, answer in examples:
+    assert len(examples) == 3 and und.SYSTEM.count('-> {"do":"note"') == 2
+    for sentence, answer in examples[:2]:
         reading = und.read_reading(answer, sentence)
         assert reading == {'do': 'note', 'keep': at(json.loads(answer)['keep'], sentence)}
     assert json.loads(examples[0][1])['keep'] == examples[0][0] and json.loads(examples[1][1])['keep'] != examples[1][0]   # the whole sentence, and a part of one
-    assert und.PROMPT_VERSION == 7 and note.NOTE_KEYS == ('keep',) and 'keep' not in und.WITH
+    assert und.PROMPT_VERSION == 8 and note.NOTE_KEYS == ('keep',) and 'keep' not in und.WITH
     assert note.MAX_LEN == memory.MAX_LEN == und.MAX_TEXT == 300   # a piece is never longer than a line of her notebook
 
 
@@ -118,7 +118,7 @@ def test_the_model_reads_a_note_and_only_places_are_remembered():
     assert understand(db, model_that_says(said(PART), seen), text=T) == {'page': None, 'reading': {'do': 'note', 'keep': PART}, 'source': 'model'}
     assert seen[0][1] == und.SYSTEM and seen[0][2] == und.user_message(T)   # the model gets the instruction and the sentence — nothing of her notebook
     kept = db.assistant_model_cache.docs[und.cache_key(SONNET, T)]
-    assert (kept['reading'], kept['version']) == ({'do': 'note', 'keep': at(PART)}, 7)
+    assert (kept['reading'], kept['version']) == ({'do': 'note', 'keep': at(PART)}, 8)
     assert T not in everything_kept(db) and PART not in everything_kept(db) and 'טיח' not in everything_kept(db)   # no word of the sentence is stored
     assert understand(db, model_that_says('{"do":"none"}', seen), text=T) == {'page': None, 'reading': {'do': 'note', 'keep': PART}, 'source': 'cache'} and len(seen) == 1
     assert not hasattr(db, 'assistant_memory')   # reading writes nothing in her notebook: there is none here to write in
@@ -128,7 +128,7 @@ def test_a_note_that_is_not_one_is_not_remembered_as_one():
     refused = FakeDb()
     assert understand(refused, model_that_says(said(NUMBER)), text=NUMBER) == {'page': None, 'reading': None, 'source': 'model'}
     assert refused.assistant_model_cache.docs[und.cache_key(SONNET, NUMBER)]['reading'] == {'do': 'none'}   # the next time the model is not asked again
-    for answer in (said('אנחנו מתחילים ריצוף'), said(PART, status='open'), '{"do":"list","status":"open","keep":"טיח"}'):
+    for answer in (said('אנחנו מתחילים ריצוף'), said(PART, status='open'), '{"do":"brief","keep":"טיח"}'):
         db = FakeDb()
         assert understand(db, model_that_says(answer), text=T) == {'page': None, 'reading': None, 'source': 'failed'}
         assert db.assistant_model_cache.docs == {}

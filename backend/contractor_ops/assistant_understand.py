@@ -23,7 +23,9 @@ Her memory, step 2: a sentence that tells her a thing to know and asks for nothi
 piece to her notebook; nothing is written here, and the model writes no word of its own.
 Her memory, step 3: another wording of "מה את זוכרת על…?" or of "תשכחי…" may be read as a RECALL or as a FORGET
 (assistant_understand_recall.py) - "do", and "about": the piece of the sentence that names the thing. Her window finds
-the lines on the device; nothing of her notebook is read here or sent to the model, and a reading deletes nothing."""
+the lines on the device; nothing of her notebook is read here or sent to the model, and a reading deletes nothing.
+A thing that is told inside a request: a list or a page may hold "keep" too - the piece of the sentence that tells the
+thing. Her window does the request and writes the piece in her notebook, as it writes a note."""
 import hashlib
 import json
 import re
@@ -32,10 +34,10 @@ from datetime import datetime, timezone
 
 from contractor_ops.assistant_model_room import answer_limit
 from contractor_ops.assistant_understand_defect import ABOUT, DEFECT_KEYS, EXAMPLES, LIST_KEYS, PRIORITY_KEYS, kept_places, places_of
-from contractor_ops.assistant_understand_note import ABOUT as NOTE_ABOUT, DO as NOTE_DO, EXAMPLES as NOTE_EXAMPLES, NOTE_KEYS, kept_keep, place_of_keep, taken
+from contractor_ops.assistant_understand_note import ABOUT as NOTE_ABOUT, DO as NOTE_DO, EXAMPLES as NOTE_EXAMPLES, KEEP_WITH, NOTE_KEYS, kept_keep, place_of_keep, taken
 from contractor_ops.assistant_understand_recall import ABOUT as RECALL_ABOUT, DO as RECALL_DO, EXAMPLES as RECALL_EXAMPLES, RECALL_KEYS, RECALL_KINDS, kept_about, place_of_about
 
-PROMPT_VERSION = 7   # raise it when SYSTEM or one of the lists changes: what was remembered under the old number is not used again
+PROMPT_VERSION = 8   # raise it when SYSTEM or one of the lists changes: what was remembered under the old number is not used again
 MAX_TEXT = 300       # characters of a sentence — the limit her window has
 MAX_TOKENS = 300     # of an answer: the few tokens of the JSON, and room for the thinking a model does before it
 PER_MINUTE = 10      # questions of one user
@@ -204,6 +206,7 @@ def read_reading(answer_text, text, buildings=None):
     -> {'do': 'none'}, {'do': 'brief'} (#683: nothing goes with it), {'do': 'note', 'keep': [start, end]} (her memory, step 2: the place in `text` of the piece
     her notebook keeps, and nothing else), {'do': 'recall' | 'forget'} with or without 'about': [start, end] (step 3: the place in `text` of the thing, and
     nothing else), or {'do': 'list' | 'page' | 'defect', and only what was said: 'page' / 'status' / 'trade' /
+    (a list or a page may hold 'keep': [start, end] too - a thing that was told inside the request)
     'priority': a key of the lists, 'late' / 'more' / 'safety': True, a piece ('who', 'building', …): [start, end] — its
     place in `text`, 'what': the places of its pieces, one after the other, 'buildings': the places, in the list
     `buildings` that went with the sentence, of the names it chose}.
@@ -236,7 +239,7 @@ def read_reading(answer_text, text, buildings=None):
         place = place_of_about(data.get('about'), text, _place_of)
         return None if place is None else {'do': do, 'about': [place[0], place[1]]}
     defect = do == 'defect'
-    if any(data.get(name) not in (None, '', [], False) for name in (LIST_KEYS if defect else DEFECT_KEYS) + NOTE_KEYS + RECALL_KEYS):
+    if any(data.get(name) not in (None, '', [], False) for name in (LIST_KEYS if defect else DEFECT_KEYS) + (() if do in KEEP_WITH else NOTE_KEYS) + RECALL_KEYS):
         return None
     reading = {'do': do}
     for name, keys in (('page', PAGE_KEYS), ('status', STATUS_KEYS), ('trade', TRADE_KEYS), ('priority', PRIORITY_KEYS)):
@@ -275,6 +278,12 @@ def read_reading(answer_text, text, buildings=None):
                 return None
             places.append(buildings.index(name))
         reading['buildings'] = places
+    if data.get('keep') not in (None, '', [], False):   # a thing that is told inside the request (a list or a page: a defect with one was dropped above) - what her notebook keeps
+        place = place_of_keep(data.get('keep'), text, _place_of)
+        if place is None:
+            return None
+        if taken(text[place[0]:place[1]]):   # a password, a long number: the request stays, and nothing of it is kept
+            reading['keep'] = [place[0], place[1]]
     return reading
 
 
@@ -307,6 +316,8 @@ def kept_reading(value, text, buildings=None):
         elif name == 'buildings':
             ok = (isinstance(v, list) and 1 <= len(v) <= (1 if defect else MAX_NAMED) and len(set(v)) == len(v) and 'building' not in value
                   and all(isinstance(n, int) and not isinstance(n, bool) and 0 <= n < len(buildings or ()) for n in v))
+        elif name in NOTE_KEYS:
+            ok = value['do'] in KEEP_WITH and kept_keep(v, text)
         else:
             ok = False
         if not ok:

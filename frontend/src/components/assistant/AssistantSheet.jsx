@@ -32,6 +32,7 @@ import { tidyMemory, keptAnswer, recallAnswer } from '../../utils/assistantMemor
 import { noteOf } from '../../utils/assistantNoteReading';
 import { aboutAnswer, forgetAnswer, forgottenAnswer, keptLine } from '../../utils/assistantRecall';
 import { askedOf } from '../../utils/assistantRecallReading';
+import { toldOf, toldNote } from '../../utils/assistantToldReading';
 import { readMemory, keepLine, forgetLine } from '../../services/assistantMemoryService';
 import VIOLA from './violaPicture';
 
@@ -210,6 +211,9 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
       if (read && read.show) { setBusy(false); setText(read.said); show(read.show); return; }
       const page = read ? read.go : byModel(a, got && got.page, projectId);
       to = page && { ...page, model: said, read: !!read };
+      // her memory: a thing that was told inside the request (assistantToldReading.js) — she writes it as she writes a note, and her message about the place says so
+      const told = to ? toldOf(got && got.reading, said) : null;
+      if (told) { const kept = await keepLine(told.text, projectId); if (!settled(said)) return; to.note = [to.note, toldNote(told, kept)].filter(Boolean).join('. '); }
     }
     setBusy(false);
     if (to) go(to); else if (a.kind === 'go') go(a); else show(made || a);
