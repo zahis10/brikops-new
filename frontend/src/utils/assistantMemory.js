@@ -9,6 +9,7 @@
 // Two things she never writes: a password, and a long number (a phone, an identity number, a card). The server refuses them too.
 // Pure functions, no React, no network.
 import { plain } from './assistantHelp';
+import { momentOf } from './assistantMemoryDate';
 
 export const MAX_LINES = 200;   // the server's own limits: the lines of one user,
 export const MAX_LEN = 300;     // and the length of a line — a whole sentence to her (assistantGo.MAX_TEXT)
@@ -61,7 +62,8 @@ export function isRecall(text, learned) {
 }
 
 const ID = /^[A-Za-z0-9-]{8,64}$/;
-// The lines of an answer of the server that are whole, newest first: [{ id, text }] — or null when it is not an answer at all.
+// The lines of an answer of the server that are whole, newest first: [{ id, text, at? }] — or null when it is not an answer at all.
+// `at` = the moment the line was written, when the server gave one (assistantMemoryDate.js: its words are shown under the line).
 // A line is used as data only: its words are shown as text, and its name is only sent back to delete it.
 export function tidyMemory(answer) {
   const raw = answer && typeof answer === 'object' && Array.isArray(answer.lines) ? answer.lines : null;
@@ -74,7 +76,8 @@ export function tidyMemory(answer) {
     const text = typeof l.text === 'string' && l.text.trim() && l.text.length <= MAX_LEN && !/[\u0000-\u001f\u007f]/.test(l.text) ? l.text.trim() : null;
     if (!id || !text || seen.has(id)) continue;
     seen.add(id);
-    rows.push({ id, text });
+    const at = momentOf(l.at);
+    rows.push(at === null ? { id, text } : { id, text, at });
   }
   return rows;
 }

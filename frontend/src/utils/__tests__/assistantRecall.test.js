@@ -84,6 +84,6 @@ describe('her memory, step 3 — asked about one thing, and told to forget', () 
     expect(keptLine(keptAnswer(note, server('same')), note)).toBe(MINE.id);
     for (const [a, n] of [[keptAnswer(note, server('full')), note], [keptAnswer(note, null), note], [keptAnswer({ refused: 'secret' }, null), { refused: 'secret' }],
       [keptAnswer({ text: 'שורה שאינה בפנקס' }, server('kept')), { text: 'שורה שאינה בפנקס' }], [null, note], [keptAnswer(note, server('kept')), null]]) expect(keptLine(a, n)).toBeNull();
-    expect(tidyMemory(server('kept'))).toEqual(ROWS);
+    expect(tidyMemory(server('kept'))).toEqual(ROWS.map((r) => ({ ...r, at: Date.UTC(2026, 11, 29, 6) })));
   });
 });

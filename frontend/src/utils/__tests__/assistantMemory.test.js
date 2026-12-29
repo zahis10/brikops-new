@@ -10,6 +10,7 @@ const S = { buildings: [mk('b1', 'בניין 1'), mk('b2', 'בניין 2')] };
 const on = (search) => ({ pathname: '/projects/P/tasks', search: search ? `?${search}` : '' });
 const ask = (text, here, learned) => answer(text, S, 'P', learned || [], here);
 const line = (id, text) => ({ id, text, at: '2026-12-28T06:00:00+00:00', project_id: 'P' });
+const AT = Date.UTC(2026, 11, 28, 6);   // the moment of `line`, as tidyMemory reads it
 const LINES = [line('mem-0000-0003', 'הקבלן של האלומיניום מאחר תמיד'), line('mem-0000-0002', 'אין חניה באתר'), line('mem-0000-0001', 'הפרויקט בשלב גמרים')];
 
 // the sentence -> the line she keeps: the user's own words, without the word that tells her to remember
@@ -78,13 +79,13 @@ describe('Viola\'s notebook of the user (her memory, step 1)', () => {
     expect(ask('הפנקס', undefined, learned).kind).toBe('go');
   });
   test('the lines of the server that are whole are kept as they came; a line that is not whole is dropped', () => {
-    expect(tidyMemory({ lines: LINES })).toEqual([{ id: 'mem-0000-0003', text: 'הקבלן של האלומיניום מאחר תמיד' }, { id: 'mem-0000-0002', text: 'אין חניה באתר' }, { id: 'mem-0000-0001', text: 'הפרויקט בשלב גמרים' }]);
+    expect(tidyMemory({ lines: LINES })).toEqual([{ id: 'mem-0000-0003', text: 'הקבלן של האלומיניום מאחר תמיד', at: AT }, { id: 'mem-0000-0002', text: 'אין חניה באתר', at: AT }, { id: 'mem-0000-0001', text: 'הפרויקט בשלב גמרים', at: AT }]);
     expect(tidyMemory({ status: 'kept', lines: [] })).toEqual([]);
     for (const none of [null, undefined, 'x', 5, [], {}, { lines: 'x' }, { lines: null }]) expect(tidyMemory(none)).toBeNull();   // not an answer at all
     const broken = [null, 'x', {}, { id: 'mem-0000-0009' }, line('short', 'מזהה קצר מדי'), line('mem 0000 0009', 'רווח במזהה'), line('<img src=x>', 'מזהה שאינו מזהה'), line(12345678, 'מזהה שאינו טקסט'),
       line('mem-0000-0010', ''), line('mem-0000-0011', '   '), line('mem-0000-0012', 5), line('mem-0000-0013', 'א'.repeat(MAX_LEN + 1)), line('mem-0000-0014', `שורה${String.fromCharCode(10)}שבורה`), line('mem-0000-0001', 'אותו מזהה פעם שנייה')];
-    expect(tidyMemory({ lines: [LINES[2], ...broken, LINES[1]] })).toEqual([{ id: 'mem-0000-0001', text: 'הפרויקט בשלב גמרים' }, { id: 'mem-0000-0002', text: 'אין חניה באתר' }]);
-    expect(tidyMemory({ lines: [line('mem-0000-0020', '  רווחים מסביב  '), line('mem-0000-0021', 'א'.repeat(MAX_LEN))] })).toEqual([{ id: 'mem-0000-0020', text: 'רווחים מסביב' }, { id: 'mem-0000-0021', text: 'א'.repeat(MAX_LEN) }]);
+    expect(tidyMemory({ lines: [LINES[2], ...broken, LINES[1]] })).toEqual([{ id: 'mem-0000-0001', text: 'הפרויקט בשלב גמרים', at: AT }, { id: 'mem-0000-0002', text: 'אין חניה באתר', at: AT }]);
+    expect(tidyMemory({ lines: [line('mem-0000-0020', '  רווחים מסביב  '), line('mem-0000-0021', 'א'.repeat(MAX_LEN))] })).toEqual([{ id: 'mem-0000-0020', text: 'רווחים מסביב', at: AT }, { id: 'mem-0000-0021', text: 'א'.repeat(MAX_LEN), at: AT }]);
     const many = Array.from({ length: MAX_LINES + 25 }, (_, i) => line(`mem-1000-${String(i).padStart(4, '0')}`, `שורה ${i}`));
     expect(tidyMemory({ lines: many })).toHaveLength(MAX_LINES);       // she never shows more than the most
     expect([MAX_LINES, MAX_LEN, MAX_LEN === MAX_TEXT]).toEqual([200, 300, true]);   // a line is as long as a sentence to her can be

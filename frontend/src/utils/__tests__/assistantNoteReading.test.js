@@ -52,7 +52,7 @@ describe('her memory, step 2 — what she writes by herself', () => {
   });
   test('her answer is the one of "תזכרי ש…", and the other readers of her window leave a note alone', () => {
     const lines = [{ id: 'mem-0000-0001', text: PART, at: '2026-12-28T10:00:00+00:00', project_id: 'P' }];
-    expect(keptAnswer(noteOf(note(PART), SAID), { status: 'kept', lines })).toEqual({ kind: 'memory', head: 'רשמתי לעצמי.', text: 'כדי למחוק שורה, לחץ על הפח שלידה.', rows: [{ id: 'mem-0000-0001', text: PART }] });
+    expect(keptAnswer(noteOf(note(PART), SAID), { status: 'kept', lines })).toEqual({ kind: 'memory', head: 'רשמתי לעצמי.', text: 'כדי למחוק שורה, לחץ על הפח שלידה.', rows: [{ id: 'mem-0000-0001', text: PART, at: Date.UTC(2026, 11, 28, 10) }] });
     expect(keptAnswer(noteOf(note(PART), SAID), { status: 'same', lines }).head).toBe('את זה אני כבר זוכרת.');
     expect(keptAnswer(noteOf(note(PART), SAID), null)).toEqual({ kind: 'say', head: 'לא הצלחתי לרשום עכשיו.', text: 'בדוק את החיבור ונסה שוב.' });
     expect(isWaitingReading(note(PART))).toBe(false);

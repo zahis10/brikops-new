@@ -2517,3 +2517,17 @@ mtime_ms = 1798545926959
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/af5ee8bd-d072-4b30-be09-c78e62eaa0a5/3eb2ba42-c2b0-4665-8b64-0fac54bc9cd1"
 storage_version_token = "1798545937232713"
 content_type = "text/plain"
+
+[[outputs]]
+id = "E-v2Wnl9YS19krOiahjrQ"
+uri = "file://attached_assets/batch690-review-section.txt"
+type = "text"
+title = "‎#690 — תאריך מתחת לכל שורה בפנקס"
+description = "STEP 0 ו־V1–V5 כולל חמשת ההבדלים ותוצאות הבדיקות והבנייה."
+logical_id = "1b0b2e32-c920-4b64-bc5f-47f966c673fd"
+content_hash = "sha256:266c01d1c661445f912fbdfbe909b95db3ed9eb8780b401a512be349e37e6f21"
+size = 22957
+mtime_ms = 1798557228006
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/1b0b2e32-c920-4b64-bc5f-47f966c673fd/965fa439-9d09-4517-9331-987f205e65d2"
+storage_version_token = "1798557236696026"
+content_type = "text/plain"
