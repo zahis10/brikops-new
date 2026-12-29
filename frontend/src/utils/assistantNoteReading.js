@@ -9,7 +9,7 @@
 import { MAX_LEN, isSecret } from './assistantMemory';
 
 // the sentence as the server reads it (assistant_understand.clean_text): on one line, without invisible characters and without angle brackets
-const flat = (s) => String(s == null ? '' : s).normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff<>]/g, ' ').replace(/\s+/g, ' ').trim();
+export const flat = (s) => String(s == null ? '' : s).normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff<>]/g, ' ').replace(/\s+/g, ' ').trim();
 
 // The model's reading of the sentence `said`, when it is a note:
 //   { text }   the line she writes — a part of the sentence itself

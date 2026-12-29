@@ -109,7 +109,7 @@ def test_the_instruction_tells_about_a_note():
         reading = und.read_reading(answer, sentence)
         assert reading == {'do': 'note', 'keep': at(json.loads(answer)['keep'], sentence)}
     assert json.loads(examples[0][1])['keep'] == examples[0][0] and json.loads(examples[1][1])['keep'] != examples[1][0]   # the whole sentence, and a part of one
-    assert und.PROMPT_VERSION == 6 and note.NOTE_KEYS == ('keep',) and 'keep' not in und.WITH
+    assert und.PROMPT_VERSION == 7 and note.NOTE_KEYS == ('keep',) and 'keep' not in und.WITH
     assert note.MAX_LEN == memory.MAX_LEN == und.MAX_TEXT == 300   # a piece is never longer than a line of her notebook
 
 
@@ -118,7 +118,7 @@ def test_the_model_reads_a_note_and_only_places_are_remembered():
     assert understand(db, model_that_says(said(PART), seen), text=T) == {'page': None, 'reading': {'do': 'note', 'keep': PART}, 'source': 'model'}
     assert seen[0][1] == und.SYSTEM and seen[0][2] == und.user_message(T)   # the model gets the instruction and the sentence — nothing of her notebook
     kept = db.assistant_model_cache.docs[und.cache_key(SONNET, T)]
-    assert (kept['reading'], kept['version']) == ({'do': 'note', 'keep': at(PART)}, 6)
+    assert (kept['reading'], kept['version']) == ({'do': 'note', 'keep': at(PART)}, 7)
     assert T not in everything_kept(db) and PART not in everything_kept(db) and 'טיח' not in everything_kept(db)   # no word of the sentence is stored
     assert understand(db, model_that_says('{"do":"none"}', seen), text=T) == {'page': None, 'reading': {'do': 'note', 'keep': PART}, 'source': 'cache'} and len(seen) == 1
     assert not hasattr(db, 'assistant_memory')   # reading writes nothing in her notebook: there is none here to write in

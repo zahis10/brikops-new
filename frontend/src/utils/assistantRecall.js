@@ -41,6 +41,7 @@ function shapes(word) {
 }
 const meets = (a, b) => a.some((x) => b.includes(x));
 const thingWords = (about) => wordsOf(about).filter((w) => !EMPTY.has(w) && (w.length > 1 || /\d/.test(w))).map(shapes);
+export const hasThing = (about) => thingWords(about).length > 0;   // the words name a thing ("הטיח"), and not "זה" alone — for a reading of the model too (assistantRecallReading.js)
 
 // The lines of the notebook that touch the thing: those that have the most of its words (a line with "בניין 2" before a line with "בניין" alone).
 // `rows` = tidyMemory() of the server's answer, newest first; the order is kept. No word of the thing in any line: [].

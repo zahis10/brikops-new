@@ -23,7 +23,7 @@ def test_the_lists_and_the_limits_of_a_new_defect():
     assert defect.DEFECT_KEYS == ('priority', 'safety', 'what')
     assert defect.LIST_KEYS == ('page', 'status', 'late', 'more', 'word', 'rest')
     assert not set(defect.DEFECT_KEYS) & set(defect.LIST_KEYS) and 'trade' not in defect.DEFECT_KEYS + defect.LIST_KEYS
-    assert und.PROMPT_VERSION == 6 and (und.MAX_TEXT, und.MAX_TOKENS) == (300, 300)
+    assert und.PROMPT_VERSION == 7 and (und.MAX_TEXT, und.MAX_TOKENS) == (300, 300)
 
 
 def test_the_instruction_tells_about_a_new_defect():
@@ -226,7 +226,7 @@ def test_the_model_reads_a_new_defect_and_only_places_are_remembered():
     assert understand(db, ask, buildings=B) == {'page': None, 'reading': reading, 'source': 'model'}
     assert seen == [(SONNET, und.SYSTEM, und.user_message(T, B), 300)]
     kept = db.assistant_model_cache.docs[und.cache_key(SONNET, T, B)]
-    assert kept['version'] == 6 and kept['reading'] == {'do': 'defect', 'trade': 'carpentry_kitchen', 'priority': 'high', 'who': at('משה'), 'unit': at('5'),
+    assert kept['version'] == 7 and kept['reading'] == {'do': 'defect', 'trade': 'carpentry_kitchen', 'priority': 'high', 'who': at('משה'), 'unit': at('5'),
                                                          'what': [at('הדלת'), at('לא נסגרת טוב')], 'buildings': [0]}
     for word in ('הדלת', 'נסגרת', 'משה', 'בניין', T):
         assert word not in repr(db.assistant_model_cache.docs)

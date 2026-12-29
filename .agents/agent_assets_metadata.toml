@@ -2489,3 +2489,17 @@ mtime_ms = 1798527948352
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/46592695-f635-4732-841d-6e8c79f1c895/df2adb45-11b9-4875-a861-0ee40583e2cc"
 storage_version_token = "1798527957980007"
 content_type = "text/plain"
+
+[[outputs]]
+id = "DdGKCG7RxuhRtF-AcFBdW"
+uri = "file://attached_assets/batch688-review-section.txt"
+type = "text"
+title = "Batch #688 — Viola’s recall and forget requests"
+description = "STEP 0 and V1–V5 with all eight verified diffs, checksums, pytest, Jest and CI results."
+logical_id = "16cba2f8-6b6c-4036-a4b2-0bca4ba8ebfb"
+content_hash = "sha256:52cf6fbcefb85c47541adad226eb54f8c23b8d3b14544cb157df9ce07bdf9263"
+size = 39245
+mtime_ms = 1798539981342
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/16cba2f8-6b6c-4036-a4b2-0bca4ba8ebfb/041633dc-b5c2-4274-8671-4ffee1981ead"
+storage_version_token = "1798539991855641"
+content_type = "text/plain"
