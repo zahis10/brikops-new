@@ -1,1 +1,513 @@
 review.txt - the sections of the batches from #691 on. The sections of #598 to #690 are in review-598-690.txt
+
+#691 (29.12)
+
+STEP 0 — Before edits
+83653 attached_assets/Pasted--691-Viola-uses-what-she-knows-the-lines-of-her-noteboo_1798568320418.txt
+02f3897fe6e066cecf1b7bc0731a4f1b  attached_assets/Pasted--691-Viola-uses-what-she-knows-the-lines-of-her-noteboo_1798568320418.txt
+LF, no CR, final newline; closing marker verified.
+wc -c review.txt
+110 review.txt
+md5sum backend/contractor_ops/assistant_understand.py backend/contractor_ops/config_router.py frontend/src/services/assistantUnderstandService.js frontend/src/components/assistant/AssistantSheet.jsx backend/contractor_ops/assistant_memory.py backend/contractor_ops/assistant_router.py backend/contractor_ops/assistant_understand_note.py backend/contractor_ops/assistant_understand_recall.py backend/contractor_ops/assistant_understand_defect.py backend/contractor_ops/assistant_model_room.py backend/contractor_ops/utils/timezone.py backend/tests/test_assistant_understand.py backend/tests/test_assistant_memory.py backend/tests/test_memory_addresses.py frontend/src/utils/assistantMemory.js frontend/src/utils/assistantNoteReading.js frontend/src/utils/assistantReading.js frontend/src/utils/assistantToldReading.js frontend/src/utils/assistantAccess.js frontend/src/components/assistant/AssistantConsent.jsx frontend/src/components/assistant/useArrival.js
+eeed47788a933694e41a8f2da86e88d6  backend/contractor_ops/assistant_understand.py
+33dde3378e8ab0041b6a54271930a97d  backend/contractor_ops/config_router.py
+d4cbc5a1f4aad7d8073d66324c0a33d1  frontend/src/services/assistantUnderstandService.js
+2ba50a96bf35bf2d118356200119eb4d  frontend/src/components/assistant/AssistantSheet.jsx
+07d88729b627f1c81126763e44e075fd  backend/contractor_ops/assistant_memory.py
+1d7495f2692932971552f58fc76df2f9  backend/contractor_ops/assistant_router.py
+1e77a23d352183a7039ae1a3523a7d18  backend/contractor_ops/assistant_understand_note.py
+274b1716d5c44dce103e02c550523032  backend/contractor_ops/assistant_understand_recall.py
+a7ca94a1149af680210db9b640c8b1e0  backend/contractor_ops/assistant_understand_defect.py
+5bc0993663f332c1502aecc5ae1712dd  backend/contractor_ops/assistant_model_room.py
+a164f294afd86fa7f15f8c8911949189  backend/contractor_ops/utils/timezone.py
+4f3d8f556174a29a7151bdafe0b0df00  backend/tests/test_assistant_understand.py
+d9faee931076c4fedceef2867fe601ae  backend/tests/test_assistant_memory.py
+f56b1353703a8122a59e9ba82cad143f  backend/tests/test_memory_addresses.py
+77ef3a164e582cf9354f6f3a7ecffdfa  frontend/src/utils/assistantMemory.js
+b6285b4d0c0fe2e0981294d4078c3825  frontend/src/utils/assistantNoteReading.js
+1cd8591a7fb5c382ca3f42309e3f14f1  frontend/src/utils/assistantReading.js
+97054f0a8f5d690e7759b686606b1833  frontend/src/utils/assistantToldReading.js
+60720321178895f33c95d13afe7b32b1  frontend/src/utils/assistantAccess.js
+c5db9250b51b3fe832746ed90e3456ac  frontend/src/components/assistant/AssistantConsent.jsx
+f7b5298072ef0374111b656ce43f18f7  frontend/src/components/assistant/useArrival.js
+wc -l backend/contractor_ops/assistant_understand.py backend/contractor_ops/config_router.py frontend/src/services/assistantUnderstandService.js frontend/src/components/assistant/AssistantSheet.jsx backend/contractor_ops/assistant_memory.py backend/contractor_ops/assistant_router.py backend/contractor_ops/assistant_understand_note.py backend/contractor_ops/assistant_understand_recall.py backend/contractor_ops/assistant_understand_defect.py backend/contractor_ops/assistant_model_room.py backend/contractor_ops/utils/timezone.py backend/tests/test_assistant_understand.py backend/tests/test_assistant_memory.py backend/tests/test_memory_addresses.py frontend/src/utils/assistantMemory.js frontend/src/utils/assistantNoteReading.js frontend/src/utils/assistantReading.js frontend/src/utils/assistantToldReading.js frontend/src/utils/assistantAccess.js frontend/src/components/assistant/AssistantConsent.jsx frontend/src/components/assistant/useArrival.js
+   380 backend/contractor_ops/assistant_understand.py
+   193 backend/contractor_ops/config_router.py
+    31 frontend/src/services/assistantUnderstandService.js
+   334 frontend/src/components/assistant/AssistantSheet.jsx
+   121 backend/contractor_ops/assistant_memory.py
+   339 backend/contractor_ops/assistant_router.py
+    61 backend/contractor_ops/assistant_understand_note.py
+    48 backend/contractor_ops/assistant_understand_recall.py
+    79 backend/contractor_ops/assistant_understand_defect.py
+    16 backend/contractor_ops/assistant_model_room.py
+    16 backend/contractor_ops/utils/timezone.py
+   541 backend/tests/test_assistant_understand.py
+   216 backend/tests/test_assistant_memory.py
+   116 backend/tests/test_memory_addresses.py
+   123 frontend/src/utils/assistantMemory.js
+    23 frontend/src/utils/assistantNoteReading.js
+   134 frontend/src/utils/assistantReading.js
+    38 frontend/src/utils/assistantToldReading.js
+    25 frontend/src/utils/assistantAccess.js
+    52 frontend/src/components/assistant/AssistantConsent.jsx
+    35 frontend/src/components/assistant/useArrival.js
+  2921 total
+ls backend/contractor_ops/assistant_understand_known.py
+ls: cannot access 'backend/contractor_ops/assistant_understand_known.py': No such file or directory
+ls backend/tests/test_assistant_known.py
+ls: cannot access 'backend/tests/test_assistant_known.py': No such file or directory
+ls backend/tests/test_known_addresses.py
+ls: cannot access 'backend/tests/test_known_addresses.py': No such file or directory
+ls frontend/src/utils/assistantUsedReading.js
+ls: cannot access 'frontend/src/utils/assistantUsedReading.js': No such file or directory
+ls frontend/src/utils/__tests__/assistantUsedReading.test.js
+ls: cannot access 'frontend/src/utils/__tests__/assistantUsedReading.test.js': No such file or directory
+find frontend/src -type f | wc -l
+417
+find backend -name '*.py' | wc -l
+288
+grep -rlE 'assistantUsedReading|usedOf|usedNote|questionOf' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+grep -rlE 'assistant_understand_known|known_of' backend --include='*.py' | LC_ALL=C sort
+grep -c '^PROMPT_VERSION = 8 ' backend/contractor_ops/assistant_understand.py
+1
+grep -c 'known' backend/contractor_ops/assistant_router.py
+0
+grep -cF "known = known_of(await lines_of(db, user['id']), project_id, clean_text)" backend/contractor_ops/config_router.py
+0
+wc -l attached_assets/batch691-before/root-before.txt
+239 attached_assets/batch691-before/root-before.txt
+
+V1 — Code
+wc -l backend/contractor_ops/assistant_understand_known.py
+95 backend/contractor_ops/assistant_understand_known.py
+wc -c backend/contractor_ops/assistant_understand_known.py
+6499 backend/contractor_ops/assistant_understand_known.py
+md5sum backend/contractor_ops/assistant_understand_known.py
+cf726b96dae10c7b3acfb4a3d746193a  backend/contractor_ops/assistant_understand_known.py
+wc -l backend/tests/test_assistant_known.py
+218 backend/tests/test_assistant_known.py
+wc -c backend/tests/test_assistant_known.py
+16931 backend/tests/test_assistant_known.py
+md5sum backend/tests/test_assistant_known.py
+b42af711d243fb5d759c71ea5eed3f1f  backend/tests/test_assistant_known.py
+wc -l backend/tests/test_known_addresses.py
+117 backend/tests/test_known_addresses.py
+wc -c backend/tests/test_known_addresses.py
+6034 backend/tests/test_known_addresses.py
+md5sum backend/tests/test_known_addresses.py
+7bbcb4f0e25a37c5d9bfae1016b10866  backend/tests/test_known_addresses.py
+wc -l frontend/src/utils/assistantUsedReading.js
+30 frontend/src/utils/assistantUsedReading.js
+wc -c frontend/src/utils/assistantUsedReading.js
+2472 frontend/src/utils/assistantUsedReading.js
+md5sum frontend/src/utils/assistantUsedReading.js
+bf349da01b18efe6fbc7c6ce36f34b83  frontend/src/utils/assistantUsedReading.js
+wc -l frontend/src/utils/__tests__/assistantUsedReading.test.js
+50 frontend/src/utils/__tests__/assistantUsedReading.test.js
+wc -c frontend/src/utils/__tests__/assistantUsedReading.test.js
+4174 frontend/src/utils/__tests__/assistantUsedReading.test.js
+md5sum frontend/src/utils/__tests__/assistantUsedReading.test.js
+3a860d14f4523f985d0c95cf3a20e82f  frontend/src/utils/__tests__/assistantUsedReading.test.js
+diff -u attached_assets/batch691-before/backend/contractor_ops/assistant_understand.py backend/contractor_ops/assistant_understand.py
+--- attached_assets/batch691-before/backend/contractor_ops/assistant_understand.py	2026-12-29 13:53:37.732417068 +0000
++++ backend/contractor_ops/assistant_understand.py	2026-12-29 18:56:15.151850261 +0000
+@@ -25,7 +25,10 @@
+ (assistant_understand_recall.py) - "do", and "about": the piece of the sentence that names the thing. Her window finds
+ the lines on the device; nothing of her notebook is read here or sent to the model, and a reading deletes nothing.
+ A thing that is told inside a request: a list or a page may hold "keep" too - the piece of the sentence that tells the
+-thing. Her window does the request and writes the piece in her notebook, as it writes a note."""
++thing. Her window does the request and writes the piece in her notebook, as it writes a note.
++She uses what she knows (assistant_understand_known.py): lines of the user's notebook may go with the sentence - `known` -
++and then a list or a page may hold "by": the number of the line that decided the answer. Without lines nothing here
++changes: the instruction, the question and what is remembered are, to the letter, those of before."""
+ import hashlib
+ import json
+ import re
+@@ -34,10 +37,11 @@
+ 
+ from contractor_ops.assistant_model_room import answer_limit
+ from contractor_ops.assistant_understand_defect import ABOUT, DEFECT_KEYS, EXAMPLES, LIST_KEYS, PRIORITY_KEYS, kept_places, places_of
++from contractor_ops.assistant_understand_known import SYSTEM as KNOWN_SYSTEM, by_of, kept_by, known_key, known_message, was_given
+ from contractor_ops.assistant_understand_note import ABOUT as NOTE_ABOUT, DO as NOTE_DO, EXAMPLES as NOTE_EXAMPLES, KEEP_WITH, NOTE_KEYS, kept_keep, place_of_keep, taken
+ from contractor_ops.assistant_understand_recall import ABOUT as RECALL_ABOUT, DO as RECALL_DO, EXAMPLES as RECALL_EXAMPLES, RECALL_KEYS, RECALL_KINDS, kept_about, place_of_about
+ 
+-PROMPT_VERSION = 8   # raise it when SYSTEM or one of the lists changes: what was remembered under the old number is not used again
++PROMPT_VERSION = 8   # raise it when SYSTEM (or the part of assistant_understand_known) or one of the lists changes: what was remembered under the old number is not used again
+ MAX_TEXT = 300       # characters of a sentence — the limit her window has
+ MAX_TOKENS = 300     # of an answer: the few tokens of the JSON, and room for the thinking a model does before it
+ PER_MINUTE = 10      # questions of one user
+@@ -180,16 +184,22 @@
+     return names
+ 
+ 
+-def user_message(text, buildings=None) -> str:
++def system_for(known=None) -> str:
++    """The instruction of a question: the one of always - and, only when lines of her notebook go with the sentence, what it says about them."""
++    return SYSTEM + KNOWN_SYSTEM if known else SYSTEM
++
++
++def user_message(text, buildings=None, known=None, today=None) -> str:
+     said = 'The sentence:\n<sentence>\n' + text + '\n</sentence>'
+-    if not buildings:
+-        return said
+-    return said + '\nThe buildings of the project:\n<buildings>\n' + json.dumps(buildings, ensure_ascii=False) + '\n</buildings>'
++    if buildings:
++        said += '\nThe buildings of the project:\n<buildings>\n' + json.dumps(buildings, ensure_ascii=False) + '\n</buildings>'
++    return said + known_message(known, today) if known and today else said
+ 
+ 
+-def max_input_tokens(text, buildings=None) -> int:
++def max_input_tokens(text, buildings=None, known=None, today=None) -> int:
+     """An upper bound of what a question can cost on the way in: a token is never less than one byte of text."""
+-    return len((SYSTEM + user_message(text, buildings)).encode('utf-8')) + 64
++    known = known if known and today else None   # lines go only with the day of today
++    return len((system_for(known) + user_message(text, buildings, known, today)).encode('utf-8')) + 64
+ 
+ 
+ def _place_of(piece, text, after=0):
+@@ -201,7 +211,7 @@
+     return (at, at + len(piece)) if at >= 0 else None
+ 
+ 
+-def read_reading(answer_text, text, buildings=None):
++def read_reading(answer_text, text, buildings=None, known=None):
+     """The one thing the model may have said about the sentence `text`: a reading.
+     -> {'do': 'none'}, {'do': 'brief'} (#683: nothing goes with it), {'do': 'note', 'keep': [start, end]} (her memory, step 2: the place in `text` of the piece
+     her notebook keeps, and nothing else), {'do': 'recall' | 'forget'} with or without 'about': [start, end] (step 3: the place in `text` of the thing, and
+@@ -224,6 +234,9 @@
+         return None
+     if do == 'none':
+         return {'do': 'none'}
++    leaned = was_given(data.get('by'))   # a line of her notebook decided the answer: with a list or a page only, and only when lines went
++    if leaned and (do not in KEEP_WITH or by_of(data.get('by'), known) is None):
++        return None
+     if do == 'brief':   # #683: what waits for the user. A brief of one building or of one contractor is another request: nothing
+         return None if any(data.get(name) not in (None, '', [], False) for name in WITH + NOTE_KEYS + RECALL_KEYS) else {'do': 'brief'}
+     if do == 'note':    # her memory, step 2: a thing the user tells her. One piece of the sentence goes with it, and nothing else
+@@ -284,10 +297,12 @@
+             return None
+         if taken(text[place[0]:place[1]]):   # a password, a long number: the request stays, and nothing of it is kept
+             reading['keep'] = [place[0], place[1]]
++    if leaned:   # the place of the line in `known`: its words are never taken from the model
++        reading['by'] = by_of(data.get('by'), known)
+     return reading
+ 
+ 
+-def kept_reading(value, text, buildings=None):
++def kept_reading(value, text, buildings=None, known=None):
+     """A reading as it was remembered, when it can be believed for the sentence `text` -> the reading; anything else -> None."""
+     if not isinstance(value, dict) or value.get('do') not in ('list', 'page', 'defect', 'brief', 'note', 'none') + RECALL_KINDS:
+         return None
+@@ -318,6 +333,8 @@
+                   and all(isinstance(n, int) and not isinstance(n, bool) and 0 <= n < len(buildings or ()) for n in v))
+         elif name in NOTE_KEYS:
+             ok = value['do'] in KEEP_WITH and kept_keep(v, text)
++        elif name == 'by':
++            ok = value['do'] in KEEP_WITH and kept_by(v, known)
+         else:
+             ok = False
+         if not ok:
+@@ -325,14 +342,17 @@
+     return value
+ 
+ 
+-def shown(reading, text):
++def shown(reading, text, known=None):
+     """The reading as her window gets it: every piece as the text it points at ('keep' of a note and 'about' of a recall or a forget too), and 'what' as the texts of its pieces. 'buildings'
+     stays as it is — the places of the buildings in the list of names her window sent: the window has the names, and no name comes
+     back to it. {'do': 'none'} -> None."""
+     if not reading or reading['do'] == 'none':
+         return None
+     names = dict(PIECES)
+-    return {name: text[v[0]:v[1]] if name in names or name in NOTE_KEYS + RECALL_KEYS else [text[a:b] for a, b in v] if name == 'what' else v for name, v in reading.items()}
++    out = {name: text[v[0]:v[1]] if name in names or name in NOTE_KEYS + RECALL_KEYS else [text[a:b] for a, b in v] if name == 'what' else v for name, v in reading.items()}
++    if 'by' in out:   # the line she leaned on, in the user's own words - out of his notebook
++        out['by'] = known[out['by']]['text']
++    return out
+ 
+ 
+ def page_of(reading):
+@@ -343,32 +363,36 @@
+     return 'defects' if reading['do'] == 'list' else reading.get('page')
+ 
+ 
+-def cache_key(model, text, buildings=None) -> str:
+-    """Under what an answer is remembered: a hash — neither the sentence nor the names can be read back from it."""
++def cache_key(model, text, buildings=None, known=None) -> str:
++    """Under what an answer is remembered: a hash — neither the sentence nor the names (nor the lines that went with it) can be read back from it."""
+     names = '|' + json.dumps(buildings, ensure_ascii=False) if buildings else ''
+-    return hashlib.sha256(f'{PROMPT_VERSION}|{model}|{text.casefold()}{names}'.encode('utf-8')).hexdigest()
++    lines = '|known|' + known_key(known) if known else ''
++    return hashlib.sha256(f'{PROMPT_VERSION}|{model}|{text.casefold()}{names}{lines}'.encode('utf-8')).hexdigest()
+ 
+ 
+-async def understand(db, *, actor_id: str, model: str, text: str, ask, run_guarded, buildings=None) -> dict:
++async def understand(db, *, actor_id: str, model: str, text: str, ask, run_guarded, buildings=None, known=None, today=None) -> dict:
+     """-> {'page': the key of a page | None, 'reading': a reading with its pieces as text and its buildings as places in `buildings` | None,
+            'source': 'cache' | 'model' | 'cap' | 'failed'}.
+     `text` is a sentence that went through clean_text, `buildings` — names that went through clean_buildings, or None. `ask` is assistant_model_client.ask and `run_guarded` is
+-    assistant_model_usage.run_guarded: the model is called only inside the cap of the month."""
+-    key = cache_key(model, text, buildings)
++    assistant_model_usage.run_guarded: the model is called only inside the cap of the month.
++    `known` — lines of the user's notebook that go with the sentence (assistant_understand_known.known_of), with `today`, the day in Israel; without both the
++    question is the one of before."""
++    known = known if known and today else None
++    key = cache_key(model, text, buildings, known)
+     kept = await db.assistant_model_cache.find_one({'_id': key})
+-    reading = kept_reading(kept.get('reading'), text, buildings) if isinstance(kept, dict) else None
++    reading = kept_reading(kept.get('reading'), text, buildings, known) if isinstance(kept, dict) else None
+     if reading is not None:
+         await db.assistant_model_cache.update_one({'_id': key}, {'$inc': {'hits': 1}})
+-        return {'page': page_of(reading), 'reading': shown(reading, text), 'source': 'cache'}
++        return {'page': page_of(reading), 'reading': shown(reading, text, known), 'source': 'cache'}
+     limit = answer_limit(model, MAX_TOKENS)   # a model that always thinks first gets room for that thinking
+     answer = await run_guarded(
+         db, kind='understand', actor_id=actor_id, model=model,
+-        max_input_tokens=max_input_tokens(text, buildings), max_tokens=limit,
+-        call=lambda: ask(model, SYSTEM, user_message(text, buildings), limit),
++        max_input_tokens=max_input_tokens(text, buildings, known, today), max_tokens=limit,
++        call=lambda: ask(model, system_for(known), user_message(text, buildings, known, today), limit),
+     )
+     if answer is None:
+         return {'page': None, 'reading': None, 'source': 'cap'}
+-    reading = read_reading(answer.get('text'), text, buildings) if answer.get('ok') else None
++    reading = read_reading(answer.get('text'), text, buildings, known) if answer.get('ok') else None
+     if reading is None:   # no answer, or an answer that is not a reading: nothing is remembered, the next time asks again
+         return {'page': None, 'reading': None, 'source': 'failed'}
+     await db.assistant_model_cache.update_one(
+@@ -377,4 +401,4 @@
+          '$setOnInsert': {'hits': 0}},
+         upsert=True,
+     )
+-    return {'page': page_of(reading), 'reading': shown(reading, text), 'source': 'model'}
++    return {'page': page_of(reading), 'reading': shown(reading, text, known), 'source': 'model'}
+diff -u attached_assets/batch691-before/backend/contractor_ops/config_router.py backend/contractor_ops/config_router.py
+--- attached_assets/batch691-before/backend/contractor_ops/config_router.py	2026-12-26 06:09:27.098626397 +0000
++++ backend/contractor_ops/config_router.py	2026-12-29 18:56:15.153149920 +0000
+@@ -173,6 +173,9 @@
+     from contractor_ops.assistant_model_client import ask
+     from contractor_ops.assistant_model_usage import run_guarded
+     from contractor_ops.assistant_understand import PER_DAY, PER_MINUTE, clean_buildings, clean_text, understand
++    from contractor_ops.assistant_understand_known import known_of
++    from contractor_ops.assistant_memory import clean_project, lines_of
++    from contractor_ops.utils.timezone import israel_today
+     from contractor_ops.rate_limit import check_reminder_rate_limit
+     try:
+         body = await request.json()
+@@ -190,4 +193,8 @@
+         raise HTTPException(status_code=429, detail='too many questions')
+     # #651: the names of the project's buildings may come with the sentence; names that are not as they should be are simply not used
+     buildings = clean_buildings(body.get('buildings'))
+-    return await understand(db, actor_id=user['id'], model=settings['model'], text=text, ask=ask, run_guarded=run_guarded, buildings=buildings)
++    # She uses what she knows - super admins first: the lines of this admin's own notebook that were told in the project he is in go with the sentence
++    project_id = clean_project(body.get('project_id'))   # it is only compared with the project of a line: nothing of the project is read by it
++    known = known_of(await lines_of(db, user['id']), project_id, clean_text)
++    return await understand(db, actor_id=user['id'], model=settings['model'], text=text, ask=ask, run_guarded=run_guarded, buildings=buildings,
++                            known=known or None, today=israel_today())
+diff -u attached_assets/batch691-before/frontend/src/services/assistantUnderstandService.js frontend/src/services/assistantUnderstandService.js
+--- attached_assets/batch691-before/frontend/src/services/assistantUnderstandService.js	2026-12-20 12:29:17.496653337 +0000
++++ frontend/src/services/assistantUnderstandService.js	2026-12-29 18:56:15.154751733 +0000
+@@ -7,19 +7,23 @@
+ // #651: with the sentence go the NAMES of the project's buildings (no people, no companies, nothing else of the project), so that the model can say which
+ // of them the sentence names — it answers with their places in that list. Which names go is decided in one place: utils/assistantReading.js (namesOf);
+ // without names the model reads the sentence alone, as before.
++// She uses what she knows (her memory, stage 2 — super admins first): to the super admins' address goes also the id of the project the sentence was said
++// in, so that the server can send with it the lines of the admin's own notebook that were told there (utils/assistantUsedReading.js). The address of a
++// regular user gets exactly what it got before: his consent says that only his sentence and the names of the buildings are sent. What goes is decided
++// in one place: utils/assistantUsedReading.js (questionOf).
+ import axios from 'axios';
+ import { API, getAuthHeader } from './api';
+ import { understandPath } from '../utils/assistantAccess';
++import { questionOf } from '../utils/assistantUsedReading';
+ 
+ const WAIT_MS = 8000;             // she does not keep a person waiting longer than this for the model
+ const PAUSE_MS = 5 * 60 * 1000;   // after the server said the address is not for this user, it is not asked again for a few minutes
+ let pausedUntil = 0;
+ 
+-export async function understand(text, buildings, chosen) {
++export async function understand(text, buildings, chosen, projectId) {
+   if (Date.now() < pausedUntil) return null;
+   try {
+-    const names = Array.isArray(buildings) && buildings.length ? buildings : null;
+-    const response = await axios.post(`${API}${understandPath(chosen)}`, names ? { text, buildings: names } : { text }, { headers: getAuthHeader(), timeout: WAIT_MS });
++    const response = await axios.post(`${API}${understandPath(chosen)}`, questionOf(text, buildings, chosen, projectId), { headers: getAuthHeader(), timeout: WAIT_MS });
+     const data = response.data && typeof response.data === 'object' ? response.data : {};
+     return { page: typeof data.page === 'string' ? data.page : null, reading: data.reading && typeof data.reading === 'object' ? data.reading : null };
+   } catch (err) {
+diff -u attached_assets/batch691-before/frontend/src/components/assistant/AssistantSheet.jsx frontend/src/components/assistant/AssistantSheet.jsx
+--- attached_assets/batch691-before/frontend/src/components/assistant/AssistantSheet.jsx	2026-12-29 13:53:37.732417068 +0000
++++ frontend/src/components/assistant/AssistantSheet.jsx	2026-12-29 18:56:15.155771847 +0000
+@@ -33,6 +33,7 @@
+ import { aboutAnswer, forgetAnswer, forgottenAnswer, keptLine } from '../../utils/assistantRecall';
+ import { askedOf } from '../../utils/assistantRecallReading';
+ import { toldOf, toldNote } from '../../utils/assistantToldReading';
++import { usedOf, usedNote } from '../../utils/assistantUsedReading';
+ import { readMemory, keepLine, forgetLine } from '../../services/assistantMemoryService';
+ import VIOLA from './violaPicture';
+ 
+@@ -194,7 +195,7 @@
+     let to = null;
+     if (!own && (mayAsk(user) || consent.ask) && worthReading(a) && !(made && made.sure)) {   // a sentence that says "ליקוי" is an order her rules read by themselves: the model is not asked
+       setThinking(true);
+-      const got = await understand(said, namesOf(known), consent.ask);       // #651: the names of the project's buildings go with the sentence
++      const got = await understand(said, namesOf(known), consent.ask, projectId);       // #651: the names of the project's buildings go with the sentence
+       if (!field.current) return;                                            // her window was closed meanwhile: nothing happens
+       setThinking(false);
+       if (field.current.value.trim() !== said) { setBusy(false); return; }   // the sentence was changed meanwhile: the answer to the old one is dropped
+@@ -214,6 +215,8 @@
+       // her memory: a thing that was told inside the request (assistantToldReading.js) — she writes it as she writes a note, and her message about the place says so
+       const told = to ? toldOf(got && got.reading, said) : null;
+       if (told) { const kept = await keepLine(told.text, projectId); if (!settled(said)) return; to.note = [to.note, toldNote(told, kept)].filter(Boolean).join('. '); }
++      const used = to ? usedOf(got && got.reading) : null;   // she uses what she knows: the line of her notebook the answer leaned on is said with the place she opens
++      if (used) to.note = [to.note, usedNote(used)].filter(Boolean).join('. ');
+     }
+     setBusy(false);
+     if (to) go(to); else if (a.kind === 'go') go(a); else show(made || a);
+
+V2 — Lines added/removed
+backend/contractor_ops/assistant_understand_known.py new (95 lines)
+backend/tests/test_assistant_known.py new (218 lines)
+backend/tests/test_known_addresses.py new (117 lines)
+frontend/src/utils/assistantUsedReading.js new (30 lines)
+frontend/src/utils/__tests__/assistantUsedReading.test.js new (50 lines)
+backend/contractor_ops/assistant_understand.py +48/-24 (380 -> 404 lines)
+backend/contractor_ops/config_router.py +8/-1 (193 -> 200 lines)
+frontend/src/services/assistantUnderstandService.js +7/-3 (31 -> 35 lines)
+frontend/src/components/assistant/AssistantSheet.jsx +4/-1 (334 -> 337 lines)
+
+V3 — Checks
+T1
+md5sum backend/contractor_ops/assistant_understand_known.py backend/tests/test_assistant_known.py backend/tests/test_known_addresses.py frontend/src/utils/assistantUsedReading.js frontend/src/utils/__tests__/assistantUsedReading.test.js backend/contractor_ops/assistant_understand.py backend/contractor_ops/config_router.py frontend/src/services/assistantUnderstandService.js frontend/src/components/assistant/AssistantSheet.jsx backend/contractor_ops/assistant_memory.py backend/contractor_ops/assistant_router.py backend/contractor_ops/assistant_understand_note.py backend/contractor_ops/assistant_understand_recall.py backend/contractor_ops/assistant_understand_defect.py backend/contractor_ops/assistant_model_room.py backend/contractor_ops/utils/timezone.py backend/tests/test_assistant_understand.py backend/tests/test_assistant_memory.py backend/tests/test_memory_addresses.py frontend/src/utils/assistantMemory.js frontend/src/utils/assistantNoteReading.js frontend/src/utils/assistantReading.js frontend/src/utils/assistantToldReading.js frontend/src/utils/assistantAccess.js frontend/src/components/assistant/AssistantConsent.jsx frontend/src/components/assistant/useArrival.js
+cf726b96dae10c7b3acfb4a3d746193a  backend/contractor_ops/assistant_understand_known.py
+b42af711d243fb5d759c71ea5eed3f1f  backend/tests/test_assistant_known.py
+7bbcb4f0e25a37c5d9bfae1016b10866  backend/tests/test_known_addresses.py
+bf349da01b18efe6fbc7c6ce36f34b83  frontend/src/utils/assistantUsedReading.js
+3a860d14f4523f985d0c95cf3a20e82f  frontend/src/utils/__tests__/assistantUsedReading.test.js
+2d452c56704d31067d610806833efac0  backend/contractor_ops/assistant_understand.py
+c08f60e0faeeb6a0b99c8a24367e3190  backend/contractor_ops/config_router.py
+e26669f176eaa2b0e41f4fe558b3eafb  frontend/src/services/assistantUnderstandService.js
+64d555082c494aab7f337bb686d60762  frontend/src/components/assistant/AssistantSheet.jsx
+07d88729b627f1c81126763e44e075fd  backend/contractor_ops/assistant_memory.py
+1d7495f2692932971552f58fc76df2f9  backend/contractor_ops/assistant_router.py
+1e77a23d352183a7039ae1a3523a7d18  backend/contractor_ops/assistant_understand_note.py
+274b1716d5c44dce103e02c550523032  backend/contractor_ops/assistant_understand_recall.py
+a7ca94a1149af680210db9b640c8b1e0  backend/contractor_ops/assistant_understand_defect.py
+5bc0993663f332c1502aecc5ae1712dd  backend/contractor_ops/assistant_model_room.py
+a164f294afd86fa7f15f8c8911949189  backend/contractor_ops/utils/timezone.py
+4f3d8f556174a29a7151bdafe0b0df00  backend/tests/test_assistant_understand.py
+d9faee931076c4fedceef2867fe601ae  backend/tests/test_assistant_memory.py
+f56b1353703a8122a59e9ba82cad143f  backend/tests/test_memory_addresses.py
+77ef3a164e582cf9354f6f3a7ecffdfa  frontend/src/utils/assistantMemory.js
+b6285b4d0c0fe2e0981294d4078c3825  frontend/src/utils/assistantNoteReading.js
+1cd8591a7fb5c382ca3f42309e3f14f1  frontend/src/utils/assistantReading.js
+97054f0a8f5d690e7759b686606b1833  frontend/src/utils/assistantToldReading.js
+60720321178895f33c95d13afe7b32b1  frontend/src/utils/assistantAccess.js
+c5db9250b51b3fe832746ed90e3456ac  frontend/src/components/assistant/AssistantConsent.jsx
+f7b5298072ef0374111b656ce43f18f7  frontend/src/components/assistant/useArrival.js
+T2
+wc -lc backend/contractor_ops/assistant_understand_known.py backend/tests/test_assistant_known.py backend/tests/test_known_addresses.py frontend/src/utils/assistantUsedReading.js frontend/src/utils/__tests__/assistantUsedReading.test.js backend/contractor_ops/assistant_understand.py backend/contractor_ops/config_router.py frontend/src/services/assistantUnderstandService.js frontend/src/components/assistant/AssistantSheet.jsx
+    95   6499 backend/contractor_ops/assistant_understand_known.py
+   218  16931 backend/tests/test_assistant_known.py
+   117   6034 backend/tests/test_known_addresses.py
+    30   2472 frontend/src/utils/assistantUsedReading.js
+    50   4174 frontend/src/utils/__tests__/assistantUsedReading.test.js
+   404  29422 backend/contractor_ops/assistant_understand.py
+   200  11451 backend/contractor_ops/config_router.py
+    35   3069 frontend/src/services/assistantUnderstandService.js
+   337  29913 frontend/src/components/assistant/AssistantSheet.jsx
+  1486 109965 total
+T3
+grep -rlE 'assistantUsedReading|usedOf|usedNote|questionOf' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+frontend/src/components/assistant/AssistantSheet.jsx
+frontend/src/services/assistantUnderstandService.js
+frontend/src/utils/__tests__/assistantUsedReading.test.js
+frontend/src/utils/assistantUsedReading.js
+grep -rlE 'assistant_understand_known|known_of' backend --include='*.py' | LC_ALL=C sort
+backend/contractor_ops/assistant_understand.py
+backend/contractor_ops/assistant_understand_known.py
+backend/contractor_ops/config_router.py
+backend/tests/test_assistant_known.py
+backend/tests/test_known_addresses.py
+grep -c '^PROMPT_VERSION = 8 ' backend/contractor_ops/assistant_understand.py
+1
+grep -c 'known' backend/contractor_ops/assistant_router.py
+0
+grep -cF "known = known_of(await lines_of(db, user['id']), project_id, clean_text)" backend/contractor_ops/config_router.py
+1
+grep -c 'system_for(known)' backend/contractor_ops/assistant_understand.py
+2
+grep -c 'await understand(' frontend/src/components/assistant/AssistantSheet.jsx
+1
+grep -c 'questionOf(text, buildings, chosen, projectId)' frontend/src/services/assistantUnderstandService.js
+1
+grep -c '^def test_' backend/tests/test_assistant_known.py
+15
+grep -c "^  test('" frontend/src/utils/__tests__/assistantUsedReading.test.js
+5
+grep -cE 'logger|logging|print\(' backend/contractor_ops/assistant_understand_known.py
+0
+grep -cE 'localStorage|sessionStorage|console\.|dangerouslySetInnerHTML|axios|fetch\(' frontend/src/utils/assistantUsedReading.js
+0
+T4
+python3 -m compileall -q backend/contractor_ops/assistant_understand_known.py backend/contractor_ops/assistant_understand.py backend/contractor_ops/config_router.py backend/tests/test_assistant_known.py backend/tests/test_known_addresses.py
+(no output; exit 0)
+T5
+cd backend && python3 -m pytest tests/test_safety_flagged.py tests/test_assistant_*.py -q
+1297 passed, 2 warnings in 6.38s
+T6
+cd backend && python3 -m pytest tests/test_known_addresses.py tests/test_memory_addresses.py -q
+25 passed, 2 warnings in 3.31s
+T7
+cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/safetyScoreReasons src/utils/__tests__/safetyFlagged src/utils/__tests__/assistant src/utils/__tests__/fixReport src/utils/__tests__/contractorHome src/utils/__tests__/fixReview
+Test Suites: 31 passed, 31 total
+Tests:       997 passed, 997 total
+T8
+cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch691/verified-build npm run build
+> frontend@0.1.0 build
+> craco build
+
+Creating an optimized production build...
+Compiled successfully.
+find /tmp/batch691/verified-build -type f | wc -l
+356
+ls /tmp/batch691/verified-build/static/js/ | grep '^main.*js$'
+main.534c1bed.js
+ls /tmp/batch691/verified-build/static/css/
+main.000acec5.css
+Browser: not run — local harness
+
+T9: nothing was called
+
+T10 — Files created or edited
+backend/contractor_ops/assistant_understand_known.py
+backend/tests/test_assistant_known.py
+backend/tests/test_known_addresses.py
+frontend/src/utils/assistantUsedReading.js
+frontend/src/utils/__tests__/assistantUsedReading.test.js
+backend/contractor_ops/assistant_understand.py
+backend/contractor_ops/config_router.py
+frontend/src/services/assistantUnderstandService.js
+frontend/src/components/assistant/AssistantSheet.jsx
+attached_assets/batch691-review-section.txt
+attached_assets/batch691-before/backend/contractor_ops/assistant_understand.py
+attached_assets/batch691-before/backend/contractor_ops/config_router.py
+attached_assets/batch691-before/frontend/src/components/assistant/AssistantSheet.jsx
+attached_assets/batch691-before/frontend/src/services/assistantUnderstandService.js
+attached_assets/batch691-before/root-before.txt
+/tmp/batch691/ (scratch: staged files, verified build)
+No install. Nothing under frontend/ios or frontend/android. No Git, deployment, server start, login, database, model call or stored settings access.
+find frontend/src -type f | wc -l
+419
+find backend -name '*.py' | wc -l
+291
+ls -A1 | diff attached_assets/batch691-before/root-before.txt -
+(no output; exit 0)
+review.txt (110 bytes) and review-598-690.txt untouched: SHA-256 unchanged.
+
+T11 — Deferred to staging: Zahi to tell her a thing about a building, ask for the defects of "my building", and check that a sentence that leans on nothing, a new defect and a note are as before.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL - DO NOT DEPLOY
