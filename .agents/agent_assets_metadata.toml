@@ -2531,3 +2531,17 @@ mtime_ms = 1798557228006
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/1b0b2e32-c920-4b64-bc5f-47f966c673fd/965fa439-9d09-4517-9331-987f205e65d2"
 storage_version_token = "1798557236696026"
 content_type = "text/plain"
+
+[[outputs]]
+id = "FwyALey9U6i6UkPxhgEhv"
+uri = "file://attached_assets/batch691-review-section.txt"
+type = "text"
+title = "‎#691 — ויולה משתמשת בשורות הפנקס"
+description = "STEP 0 ו־V1–V5 כולל ארבעת ההבדלים ותוצאות הבדיקות והבנייה."
+logical_id = "89a8bfa3-4a24-4afc-a6a4-50f97b79cca6"
+content_hash = "sha256:802280bfafe4a7e7f2872d3d8d0487b1b17ff1bd91d094b98b9e3ee27cfabff5"
+size = 36073
+mtime_ms = 1798570622324
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/89a8bfa3-4a24-4afc-a6a4-50f97b79cca6/c5146bbf-88b7-4c8b-83f8-b69ca421dfe7"
+storage_version_token = "1798570632030557"
+content_type = "text/plain"

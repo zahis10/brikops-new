@@ -33,6 +33,7 @@ import { noteOf } from '../../utils/assistantNoteReading';
 import { aboutAnswer, forgetAnswer, forgottenAnswer, keptLine } from '../../utils/assistantRecall';
 import { askedOf } from '../../utils/assistantRecallReading';
 import { toldOf, toldNote } from '../../utils/assistantToldReading';
+import { usedOf, usedNote } from '../../utils/assistantUsedReading';
 import { readMemory, keepLine, forgetLine } from '../../services/assistantMemoryService';
 import VIOLA from './violaPicture';
 
@@ -194,7 +195,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
     let to = null;
     if (!own && (mayAsk(user) || consent.ask) && worthReading(a) && !(made && made.sure)) {   // a sentence that says "ליקוי" is an order her rules read by themselves: the model is not asked
       setThinking(true);
-      const got = await understand(said, namesOf(known), consent.ask);       // #651: the names of the project's buildings go with the sentence
+      const got = await understand(said, namesOf(known), consent.ask, projectId);       // #651: the names of the project's buildings go with the sentence
       if (!field.current) return;                                            // her window was closed meanwhile: nothing happens
       setThinking(false);
       if (field.current.value.trim() !== said) { setBusy(false); return; }   // the sentence was changed meanwhile: the answer to the old one is dropped
@@ -214,6 +215,8 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
       // her memory: a thing that was told inside the request (assistantToldReading.js) — she writes it as she writes a note, and her message about the place says so
       const told = to ? toldOf(got && got.reading, said) : null;
       if (told) { const kept = await keepLine(told.text, projectId); if (!settled(said)) return; to.note = [to.note, toldNote(told, kept)].filter(Boolean).join('. '); }
+      const used = to ? usedOf(got && got.reading) : null;   // she uses what she knows: the line of her notebook the answer leaned on is said with the place she opens
+      if (used) to.note = [to.note, usedNote(used)].filter(Boolean).join('. ');
     }
     setBusy(false);
     if (to) go(to); else if (a.kind === 'go') go(a); else show(made || a);

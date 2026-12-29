@@ -25,7 +25,10 @@ Her memory, step 3: another wording of "מה את זוכרת על…?" or of "ת
 (assistant_understand_recall.py) - "do", and "about": the piece of the sentence that names the thing. Her window finds
 the lines on the device; nothing of her notebook is read here or sent to the model, and a reading deletes nothing.
 A thing that is told inside a request: a list or a page may hold "keep" too - the piece of the sentence that tells the
-thing. Her window does the request and writes the piece in her notebook, as it writes a note."""
+thing. Her window does the request and writes the piece in her notebook, as it writes a note.
+She uses what she knows (assistant_understand_known.py): lines of the user's notebook may go with the sentence - `known` -
+and then a list or a page may hold "by": the number of the line that decided the answer. Without lines nothing here
+changes: the instruction, the question and what is remembered are, to the letter, those of before."""
 import hashlib
 import json
 import re
@@ -34,10 +37,11 @@ from datetime import datetime, timezone
 
 from contractor_ops.assistant_model_room import answer_limit
 from contractor_ops.assistant_understand_defect import ABOUT, DEFECT_KEYS, EXAMPLES, LIST_KEYS, PRIORITY_KEYS, kept_places, places_of
+from contractor_ops.assistant_understand_known import SYSTEM as KNOWN_SYSTEM, by_of, kept_by, known_key, known_message, was_given
 from contractor_ops.assistant_understand_note import ABOUT as NOTE_ABOUT, DO as NOTE_DO, EXAMPLES as NOTE_EXAMPLES, KEEP_WITH, NOTE_KEYS, kept_keep, place_of_keep, taken
 from contractor_ops.assistant_understand_recall import ABOUT as RECALL_ABOUT, DO as RECALL_DO, EXAMPLES as RECALL_EXAMPLES, RECALL_KEYS, RECALL_KINDS, kept_about, place_of_about
 
-PROMPT_VERSION = 8   # raise it when SYSTEM or one of the lists changes: what was remembered under the old number is not used again
+PROMPT_VERSION = 8   # raise it when SYSTEM (or the part of assistant_understand_known) or one of the lists changes: what was remembered under the old number is not used again
 MAX_TEXT = 300       # characters of a sentence — the limit her window has
 MAX_TOKENS = 300     # of an answer: the few tokens of the JSON, and room for the thinking a model does before it
 PER_MINUTE = 10      # questions of one user
@@ -180,16 +184,22 @@ def clean_buildings(value):
     return names
 
 
-def user_message(text, buildings=None) -> str:
+def system_for(known=None) -> str:
+    """The instruction of a question: the one of always - and, only when lines of her notebook go with the sentence, what it says about them."""
+    return SYSTEM + KNOWN_SYSTEM if known else SYSTEM
+
+
+def user_message(text, buildings=None, known=None, today=None) -> str:
     said = 'The sentence:\n<sentence>\n' + text + '\n</sentence>'
-    if not buildings:
-        return said
-    return said + '\nThe buildings of the project:\n<buildings>\n' + json.dumps(buildings, ensure_ascii=False) + '\n</buildings>'
+    if buildings:
+        said += '\nThe buildings of the project:\n<buildings>\n' + json.dumps(buildings, ensure_ascii=False) + '\n</buildings>'
+    return said + known_message(known, today) if known and today else said
 
 
-def max_input_tokens(text, buildings=None) -> int:
+def max_input_tokens(text, buildings=None, known=None, today=None) -> int:
     """An upper bound of what a question can cost on the way in: a token is never less than one byte of text."""
-    return len((SYSTEM + user_message(text, buildings)).encode('utf-8')) + 64
+    known = known if known and today else None   # lines go only with the day of today
+    return len((system_for(known) + user_message(text, buildings, known, today)).encode('utf-8')) + 64
 
 
 def _place_of(piece, text, after=0):
@@ -201,7 +211,7 @@ def _place_of(piece, text, after=0):
     return (at, at + len(piece)) if at >= 0 else None
 
 
-def read_reading(answer_text, text, buildings=None):
+def read_reading(answer_text, text, buildings=None, known=None):
     """The one thing the model may have said about the sentence `text`: a reading.
     -> {'do': 'none'}, {'do': 'brief'} (#683: nothing goes with it), {'do': 'note', 'keep': [start, end]} (her memory, step 2: the place in `text` of the piece
     her notebook keeps, and nothing else), {'do': 'recall' | 'forget'} with or without 'about': [start, end] (step 3: the place in `text` of the thing, and
@@ -224,6 +234,9 @@ def read_reading(answer_text, text, buildings=None):
         return None
     if do == 'none':
         return {'do': 'none'}
+    leaned = was_given(data.get('by'))   # a line of her notebook decided the answer: with a list or a page only, and only when lines went
+    if leaned and (do not in KEEP_WITH or by_of(data.get('by'), known) is None):
+        return None
     if do == 'brief':   # #683: what waits for the user. A brief of one building or of one contractor is another request: nothing
         return None if any(data.get(name) not in (None, '', [], False) for name in WITH + NOTE_KEYS + RECALL_KEYS) else {'do': 'brief'}
     if do == 'note':    # her memory, step 2: a thing the user tells her. One piece of the sentence goes with it, and nothing else
@@ -284,10 +297,12 @@ def read_reading(answer_text, text, buildings=None):
             return None
         if taken(text[place[0]:place[1]]):   # a password, a long number: the request stays, and nothing of it is kept
             reading['keep'] = [place[0], place[1]]
+    if leaned:   # the place of the line in `known`: its words are never taken from the model
+        reading['by'] = by_of(data.get('by'), known)
     return reading
 
 
-def kept_reading(value, text, buildings=None):
+def kept_reading(value, text, buildings=None, known=None):
     """A reading as it was remembered, when it can be believed for the sentence `text` -> the reading; anything else -> None."""
     if not isinstance(value, dict) or value.get('do') not in ('list', 'page', 'defect', 'brief', 'note', 'none') + RECALL_KINDS:
         return None
@@ -318,6 +333,8 @@ def kept_reading(value, text, buildings=None):
                   and all(isinstance(n, int) and not isinstance(n, bool) and 0 <= n < len(buildings or ()) for n in v))
         elif name in NOTE_KEYS:
             ok = value['do'] in KEEP_WITH and kept_keep(v, text)
+        elif name == 'by':
+            ok = value['do'] in KEEP_WITH and kept_by(v, known)
         else:
             ok = False
         if not ok:
@@ -325,14 +342,17 @@ def kept_reading(value, text, buildings=None):
     return value
 
 
-def shown(reading, text):
+def shown(reading, text, known=None):
     """The reading as her window gets it: every piece as the text it points at ('keep' of a note and 'about' of a recall or a forget too), and 'what' as the texts of its pieces. 'buildings'
     stays as it is — the places of the buildings in the list of names her window sent: the window has the names, and no name comes
     back to it. {'do': 'none'} -> None."""
     if not reading or reading['do'] == 'none':
         return None
     names = dict(PIECES)
-    return {name: text[v[0]:v[1]] if name in names or name in NOTE_KEYS + RECALL_KEYS else [text[a:b] for a, b in v] if name == 'what' else v for name, v in reading.items()}
+    out = {name: text[v[0]:v[1]] if name in names or name in NOTE_KEYS + RECALL_KEYS else [text[a:b] for a, b in v] if name == 'what' else v for name, v in reading.items()}
+    if 'by' in out:   # the line she leaned on, in the user's own words - out of his notebook
+        out['by'] = known[out['by']]['text']
+    return out
 
 
 def page_of(reading):
@@ -343,32 +363,36 @@ def page_of(reading):
     return 'defects' if reading['do'] == 'list' else reading.get('page')
 
 
-def cache_key(model, text, buildings=None) -> str:
-    """Under what an answer is remembered: a hash — neither the sentence nor the names can be read back from it."""
+def cache_key(model, text, buildings=None, known=None) -> str:
+    """Under what an answer is remembered: a hash — neither the sentence nor the names (nor the lines that went with it) can be read back from it."""
     names = '|' + json.dumps(buildings, ensure_ascii=False) if buildings else ''
-    return hashlib.sha256(f'{PROMPT_VERSION}|{model}|{text.casefold()}{names}'.encode('utf-8')).hexdigest()
+    lines = '|known|' + known_key(known) if known else ''
+    return hashlib.sha256(f'{PROMPT_VERSION}|{model}|{text.casefold()}{names}{lines}'.encode('utf-8')).hexdigest()
 
 
-async def understand(db, *, actor_id: str, model: str, text: str, ask, run_guarded, buildings=None) -> dict:
+async def understand(db, *, actor_id: str, model: str, text: str, ask, run_guarded, buildings=None, known=None, today=None) -> dict:
     """-> {'page': the key of a page | None, 'reading': a reading with its pieces as text and its buildings as places in `buildings` | None,
            'source': 'cache' | 'model' | 'cap' | 'failed'}.
     `text` is a sentence that went through clean_text, `buildings` — names that went through clean_buildings, or None. `ask` is assistant_model_client.ask and `run_guarded` is
-    assistant_model_usage.run_guarded: the model is called only inside the cap of the month."""
-    key = cache_key(model, text, buildings)
+    assistant_model_usage.run_guarded: the model is called only inside the cap of the month.
+    `known` — lines of the user's notebook that go with the sentence (assistant_understand_known.known_of), with `today`, the day in Israel; without both the
+    question is the one of before."""
+    known = known if known and today else None
+    key = cache_key(model, text, buildings, known)
     kept = await db.assistant_model_cache.find_one({'_id': key})
-    reading = kept_reading(kept.get('reading'), text, buildings) if isinstance(kept, dict) else None
+    reading = kept_reading(kept.get('reading'), text, buildings, known) if isinstance(kept, dict) else None
     if reading is not None:
         await db.assistant_model_cache.update_one({'_id': key}, {'$inc': {'hits': 1}})
-        return {'page': page_of(reading), 'reading': shown(reading, text), 'source': 'cache'}
+        return {'page': page_of(reading), 'reading': shown(reading, text, known), 'source': 'cache'}
     limit = answer_limit(model, MAX_TOKENS)   # a model that always thinks first gets room for that thinking
     answer = await run_guarded(
         db, kind='understand', actor_id=actor_id, model=model,
-        max_input_tokens=max_input_tokens(text, buildings), max_tokens=limit,
-        call=lambda: ask(model, SYSTEM, user_message(text, buildings), limit),
+        max_input_tokens=max_input_tokens(text, buildings, known, today), max_tokens=limit,
+        call=lambda: ask(model, system_for(known), user_message(text, buildings, known, today), limit),
     )
     if answer is None:
         return {'page': None, 'reading': None, 'source': 'cap'}
-    reading = read_reading(answer.get('text'), text, buildings) if answer.get('ok') else None
+    reading = read_reading(answer.get('text'), text, buildings, known) if answer.get('ok') else None
     if reading is None:   # no answer, or an answer that is not a reading: nothing is remembered, the next time asks again
         return {'page': None, 'reading': None, 'source': 'failed'}
     await db.assistant_model_cache.update_one(
@@ -377,4 +401,4 @@ async def understand(db, *, actor_id: str, model: str, text: str, ask, run_guard
          '$setOnInsert': {'hits': 0}},
         upsert=True,
     )
-    return {'page': page_of(reading), 'reading': shown(reading, text), 'source': 'model'}
+    return {'page': page_of(reading), 'reading': shown(reading, text, known), 'source': 'model'}

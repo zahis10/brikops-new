@@ -7,19 +7,23 @@
 // #651: with the sentence go the NAMES of the project's buildings (no people, no companies, nothing else of the project), so that the model can say which
 // of them the sentence names — it answers with their places in that list. Which names go is decided in one place: utils/assistantReading.js (namesOf);
 // without names the model reads the sentence alone, as before.
+// She uses what she knows (her memory, stage 2 — super admins first): to the super admins' address goes also the id of the project the sentence was said
+// in, so that the server can send with it the lines of the admin's own notebook that were told there (utils/assistantUsedReading.js). The address of a
+// regular user gets exactly what it got before: his consent says that only his sentence and the names of the buildings are sent. What goes is decided
+// in one place: utils/assistantUsedReading.js (questionOf).
 import axios from 'axios';
 import { API, getAuthHeader } from './api';
 import { understandPath } from '../utils/assistantAccess';
+import { questionOf } from '../utils/assistantUsedReading';
 
 const WAIT_MS = 8000;             // she does not keep a person waiting longer than this for the model
 const PAUSE_MS = 5 * 60 * 1000;   // after the server said the address is not for this user, it is not asked again for a few minutes
 let pausedUntil = 0;
 
-export async function understand(text, buildings, chosen) {
+export async function understand(text, buildings, chosen, projectId) {
   if (Date.now() < pausedUntil) return null;
   try {
-    const names = Array.isArray(buildings) && buildings.length ? buildings : null;
-    const response = await axios.post(`${API}${understandPath(chosen)}`, names ? { text, buildings: names } : { text }, { headers: getAuthHeader(), timeout: WAIT_MS });
+    const response = await axios.post(`${API}${understandPath(chosen)}`, questionOf(text, buildings, chosen, projectId), { headers: getAuthHeader(), timeout: WAIT_MS });
     const data = response.data && typeof response.data === 'object' ? response.data : {};
     return { page: typeof data.page === 'string' ? data.page : null, reading: data.reading && typeof data.reading === 'object' ? data.reading : null };
   } catch (err) {

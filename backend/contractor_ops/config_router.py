@@ -173,6 +173,9 @@ async def admin_assistant_understand(request: Request, user: dict = Depends(requ
     from contractor_ops.assistant_model_client import ask
     from contractor_ops.assistant_model_usage import run_guarded
     from contractor_ops.assistant_understand import PER_DAY, PER_MINUTE, clean_buildings, clean_text, understand
+    from contractor_ops.assistant_understand_known import known_of
+    from contractor_ops.assistant_memory import clean_project, lines_of
+    from contractor_ops.utils.timezone import israel_today
     from contractor_ops.rate_limit import check_reminder_rate_limit
     try:
         body = await request.json()
@@ -190,4 +193,8 @@ async def admin_assistant_understand(request: Request, user: dict = Depends(requ
         raise HTTPException(status_code=429, detail='too many questions')
     # #651: the names of the project's buildings may come with the sentence; names that are not as they should be are simply not used
     buildings = clean_buildings(body.get('buildings'))
-    return await understand(db, actor_id=user['id'], model=settings['model'], text=text, ask=ask, run_guarded=run_guarded, buildings=buildings)
+    # She uses what she knows - super admins first: the lines of this admin's own notebook that were told in the project he is in go with the sentence
+    project_id = clean_project(body.get('project_id'))   # it is only compared with the project of a line: nothing of the project is read by it
+    known = known_of(await lines_of(db, user['id']), project_id, clean_text)
+    return await understand(db, actor_id=user['id'], model=settings['model'], text=text, ask=ask, run_guarded=run_guarded, buildings=buildings,
+                            known=known or None, today=israel_today())
