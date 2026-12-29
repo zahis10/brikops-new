@@ -47908,3 +47908,296 @@ V4 — Nothing to answer.
 
 V5
 AWAITING ZAHI APPROVAL - DO NOT DEPLOY
+
+#690 (29.12)
+
+STEP 0 — Before edits
+39711 attached_assets/Pasted--690-Viola-s-notebook-under-every-line-when-it-was-writ_1798556942429.txt
+5418c7c16e1a16ed40c62793789a3a7d  attached_assets/Pasted--690-Viola-s-notebook-under-every-line-when-it-was-writ_1798556942429.txt
+LF, no CR, final newline; closing marker verified.
+wc -c review.txt
+2885366 review.txt
+md5sum frontend/src/utils/assistantMemory.js frontend/src/components/assistant/AssistantMemory.jsx frontend/src/utils/__tests__/assistantMemory.test.js frontend/src/utils/__tests__/assistantRecall.test.js frontend/src/utils/__tests__/assistantNoteReading.test.js frontend/src/utils/assistantHelp.js frontend/src/utils/assistantBrief.js frontend/src/utils/assistantRecall.js frontend/src/utils/assistantNoteReading.js frontend/src/utils/assistantToldReading.js frontend/src/services/assistantMemoryService.js frontend/src/components/assistant/AssistantReply.jsx frontend/src/components/assistant/AssistantSheet.jsx backend/contractor_ops/assistant_memory.py
+4e187baa94f70d1b25d7c0f0dd9f62ca  frontend/src/utils/assistantMemory.js
+5930669da9cc9f5e1be8dc5fc9f7d17d  frontend/src/components/assistant/AssistantMemory.jsx
+58f8e485f105ad9dbf9a5c0669469184  frontend/src/utils/__tests__/assistantMemory.test.js
+070c91fb716d2965dd9cc817346ec344  frontend/src/utils/__tests__/assistantRecall.test.js
+e8d3b500c2c9de53e756cc5bb6acdaa5  frontend/src/utils/__tests__/assistantNoteReading.test.js
+522bfc0b682b95e071bfad3ab086e79d  frontend/src/utils/assistantHelp.js
+c56575cf29971ede640692b8e1e3d7f8  frontend/src/utils/assistantBrief.js
+f7a527ed5305135a3c90886070e30631  frontend/src/utils/assistantRecall.js
+b6285b4d0c0fe2e0981294d4078c3825  frontend/src/utils/assistantNoteReading.js
+97054f0a8f5d690e7759b686606b1833  frontend/src/utils/assistantToldReading.js
+c049584362568bc0abc714ecbe0c0983  frontend/src/services/assistantMemoryService.js
+cfbb41fcdafcd67ab128521c155e8921  frontend/src/components/assistant/AssistantReply.jsx
+2ba50a96bf35bf2d118356200119eb4d  frontend/src/components/assistant/AssistantSheet.jsx
+07d88729b627f1c81126763e44e075fd  backend/contractor_ops/assistant_memory.py
+wc -l frontend/src/utils/assistantMemory.js frontend/src/components/assistant/AssistantMemory.jsx frontend/src/utils/__tests__/assistantMemory.test.js frontend/src/utils/__tests__/assistantRecall.test.js frontend/src/utils/__tests__/assistantNoteReading.test.js frontend/src/utils/assistantHelp.js frontend/src/utils/assistantBrief.js frontend/src/utils/assistantRecall.js frontend/src/utils/assistantNoteReading.js frontend/src/utils/assistantToldReading.js frontend/src/services/assistantMemoryService.js frontend/src/components/assistant/AssistantReply.jsx frontend/src/components/assistant/AssistantSheet.jsx backend/contractor_ops/assistant_memory.py
+   120 frontend/src/utils/assistantMemory.js
+    57 frontend/src/components/assistant/AssistantMemory.jsx
+   109 frontend/src/utils/__tests__/assistantMemory.test.js
+    89 frontend/src/utils/__tests__/assistantRecall.test.js
+    61 frontend/src/utils/__tests__/assistantNoteReading.test.js
+    55 frontend/src/utils/assistantHelp.js
+    49 frontend/src/utils/assistantBrief.js
+   128 frontend/src/utils/assistantRecall.js
+    23 frontend/src/utils/assistantNoteReading.js
+    38 frontend/src/utils/assistantToldReading.js
+    34 frontend/src/services/assistantMemoryService.js
+    94 frontend/src/components/assistant/AssistantReply.jsx
+   334 frontend/src/components/assistant/AssistantSheet.jsx
+   121 backend/contractor_ops/assistant_memory.py
+  1312 total
+ls frontend/src/utils/assistantMemoryDate.js
+ls: cannot access 'frontend/src/utils/assistantMemoryDate.js': No such file or directory
+ls frontend/src/utils/__tests__/assistantMemoryDate.test.js
+ls: cannot access 'frontend/src/utils/__tests__/assistantMemoryDate.test.js': No such file or directory
+find frontend/src -type f | wc -l
+415
+find backend -name '*.py' | wc -l
+288
+grep -rlE 'assistantMemoryDate|writtenOn|momentOf' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+grep -c 'const at = momentOf(l.at);' frontend/src/utils/assistantMemory.js
+0
+grep -c '<Written at={row.at} />' frontend/src/components/assistant/AssistantMemory.jsx
+0
+wc -l attached_assets/batch690-before/root-before.txt
+238 attached_assets/batch690-before/root-before.txt
+
+V1 — Code
+wc -l frontend/src/utils/assistantMemoryDate.js
+37 frontend/src/utils/assistantMemoryDate.js
+wc -c frontend/src/utils/assistantMemoryDate.js
+3059 frontend/src/utils/assistantMemoryDate.js
+md5sum frontend/src/utils/assistantMemoryDate.js
+5363835a2762d3d6a0209d12f59a10ea  frontend/src/utils/assistantMemoryDate.js
+wc -l frontend/src/utils/__tests__/assistantMemoryDate.test.js
+58 frontend/src/utils/__tests__/assistantMemoryDate.test.js
+wc -c frontend/src/utils/__tests__/assistantMemoryDate.test.js
+5244 frontend/src/utils/__tests__/assistantMemoryDate.test.js
+md5sum frontend/src/utils/__tests__/assistantMemoryDate.test.js
+fc682f7c9d9982103456502b6fc57d89  frontend/src/utils/__tests__/assistantMemoryDate.test.js
+diff -u attached_assets/batch690-before/frontend/src/utils/assistantMemory.js frontend/src/utils/assistantMemory.js
+--- attached_assets/batch690-before/frontend/src/utils/assistantMemory.js	2026-12-28 16:02:27.451176507 +0000
++++ frontend/src/utils/assistantMemory.js	2026-12-29 15:13:12.965456799 +0000
+@@ -9,6 +9,7 @@
+ // Two things she never writes: a password, and a long number (a phone, an identity number, a card). The server refuses them too.
+ // Pure functions, no React, no network.
+ import { plain } from './assistantHelp';
++import { momentOf } from './assistantMemoryDate';
+ 
+ export const MAX_LINES = 200;   // the server's own limits: the lines of one user,
+ export const MAX_LEN = 300;     // and the length of a line — a whole sentence to her (assistantGo.MAX_TEXT)
+@@ -61,7 +62,8 @@
+ }
+ 
+ const ID = /^[A-Za-z0-9-]{8,64}$/;
+-// The lines of an answer of the server that are whole, newest first: [{ id, text }] — or null when it is not an answer at all.
++// The lines of an answer of the server that are whole, newest first: [{ id, text, at? }] — or null when it is not an answer at all.
++// `at` = the moment the line was written, when the server gave one (assistantMemoryDate.js: its words are shown under the line).
+ // A line is used as data only: its words are shown as text, and its name is only sent back to delete it.
+ export function tidyMemory(answer) {
+   const raw = answer && typeof answer === 'object' && Array.isArray(answer.lines) ? answer.lines : null;
+@@ -74,7 +76,8 @@
+     const text = typeof l.text === 'string' && l.text.trim() && l.text.length <= MAX_LEN && !/[\u0000-\u001f\u007f]/.test(l.text) ? l.text.trim() : null;
+     if (!id || !text || seen.has(id)) continue;
+     seen.add(id);
+-    rows.push({ id, text });
++    const at = momentOf(l.at);
++    rows.push(at === null ? { id, text } : { id, text, at });
+   }
+   return rows;
+ }
+diff -u attached_assets/batch690-before/frontend/src/components/assistant/AssistantMemory.jsx frontend/src/components/assistant/AssistantMemory.jsx
+--- attached_assets/batch690-before/frontend/src/components/assistant/AssistantMemory.jsx	2026-12-29 09:14:03.215873868 +0000
++++ frontend/src/components/assistant/AssistantMemory.jsx	2026-12-29 15:13:12.966189315 +0000
+@@ -2,12 +2,19 @@
+ import { Trash2 } from 'lucide-react';
+ import { shownOf, moreOf } from '../../utils/assistantBrief';
+ import { MEMORY } from '../../utils/assistantMemory';
++import { writtenOn } from '../../utils/assistantMemoryDate';
+ 
+ // The lines of Viola's notebook (her memory, step 1), inside her answer box: what the user asked her to remember, newest first, and next to every line
+ // a button that deletes it. A line is not deleted by one press: the button asks "למחוק את השורה?", and "מחק" deletes — on site a thumb lands where it
+ // was not meant to. `rows` are the server's; `onForget(id)` deletes a line there and answers whether it did — her window then shows the lines that are left.
+ // The first few lines are shown at once and the rest behind "הצג את כל", as in her brief. Buttons of 44 px; only classes the app's CSS already has.
+ // `ask` (her memory, step 3): the line she was told to forget — its question is open when the lines are shown; it too is deleted only by "מחק".
++// Under every line, in small letters: when it was written ("נרשם היום", "נרשם ביום שלישי, 15.12") — "בשבוע הבא" means a week only next to its date.
++const Written = ({ at }) => {
++  const when = writtenOn(at, new Date());
++  return when ? <p data-assistant-written className="mt-0.5 text-xs text-slate-500">{when}</p> : null;
++};
++
+ const AssistantMemory = ({ rows, ask, onForget }) => {
+   const [all, setAll] = useState(false);
+   const [asking, setAsking] = useState(ask || null);   // the line whose button was pressed
+@@ -29,7 +36,10 @@
+         {shownOf(rows, all).map((row) => (
+           <li key={row.id} className="rounded-xl border border-slate-200 bg-white">
+             <div className="flex items-center gap-1 pr-3">
+-              <p className="min-w-0 flex-1 break-words py-2.5 text-[15px] leading-snug text-slate-800">{row.text}</p>
++              <div className="min-w-0 flex-1 py-2.5">
++                <p className="break-words text-[15px] leading-snug text-slate-800">{row.text}</p>
++                <Written at={row.at} />
++              </div>
+               <button type="button" aria-label={`מחיקה: ${row.text}`} aria-expanded={asking === row.id} disabled={busy} onClick={() => { setFailed(false); setAsking(asking === row.id ? null : row.id); }} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
+                 <Trash2 className="h-5 w-5" aria-hidden="true" />
+               </button>
+diff -u attached_assets/batch690-before/frontend/src/utils/__tests__/assistantMemory.test.js frontend/src/utils/__tests__/assistantMemory.test.js
+--- attached_assets/batch690-before/frontend/src/utils/__tests__/assistantMemory.test.js	2026-12-28 09:23:13.295517018 +0000
++++ frontend/src/utils/__tests__/assistantMemory.test.js	2026-12-29 15:13:12.967001006 +0000
+@@ -10,6 +10,7 @@
+ const on = (search) => ({ pathname: '/projects/P/tasks', search: search ? `?${search}` : '' });
+ const ask = (text, here, learned) => answer(text, S, 'P', learned || [], here);
+ const line = (id, text) => ({ id, text, at: '2026-12-28T06:00:00+00:00', project_id: 'P' });
++const AT = Date.UTC(2026, 11, 28, 6);   // the moment of `line`, as tidyMemory reads it
+ const LINES = [line('mem-0000-0003', 'הקבלן של האלומיניום מאחר תמיד'), line('mem-0000-0002', 'אין חניה באתר'), line('mem-0000-0001', 'הפרויקט בשלב גמרים')];
+ 
+ // the sentence -> the line she keeps: the user's own words, without the word that tells her to remember
+@@ -78,13 +79,13 @@
+     expect(ask('הפנקס', undefined, learned).kind).toBe('go');
+   });
+   test('the lines of the server that are whole are kept as they came; a line that is not whole is dropped', () => {
+-    expect(tidyMemory({ lines: LINES })).toEqual([{ id: 'mem-0000-0003', text: 'הקבלן של האלומיניום מאחר תמיד' }, { id: 'mem-0000-0002', text: 'אין חניה באתר' }, { id: 'mem-0000-0001', text: 'הפרויקט בשלב גמרים' }]);
++    expect(tidyMemory({ lines: LINES })).toEqual([{ id: 'mem-0000-0003', text: 'הקבלן של האלומיניום מאחר תמיד', at: AT }, { id: 'mem-0000-0002', text: 'אין חניה באתר', at: AT }, { id: 'mem-0000-0001', text: 'הפרויקט בשלב גמרים', at: AT }]);
+     expect(tidyMemory({ status: 'kept', lines: [] })).toEqual([]);
+     for (const none of [null, undefined, 'x', 5, [], {}, { lines: 'x' }, { lines: null }]) expect(tidyMemory(none)).toBeNull();   // not an answer at all
+     const broken = [null, 'x', {}, { id: 'mem-0000-0009' }, line('short', 'מזהה קצר מדי'), line('mem 0000 0009', 'רווח במזהה'), line('<img src=x>', 'מזהה שאינו מזהה'), line(12345678, 'מזהה שאינו טקסט'),
+       line('mem-0000-0010', ''), line('mem-0000-0011', '   '), line('mem-0000-0012', 5), line('mem-0000-0013', 'א'.repeat(MAX_LEN + 1)), line('mem-0000-0014', `שורה${String.fromCharCode(10)}שבורה`), line('mem-0000-0001', 'אותו מזהה פעם שנייה')];
+-    expect(tidyMemory({ lines: [LINES[2], ...broken, LINES[1]] })).toEqual([{ id: 'mem-0000-0001', text: 'הפרויקט בשלב גמרים' }, { id: 'mem-0000-0002', text: 'אין חניה באתר' }]);
+-    expect(tidyMemory({ lines: [line('mem-0000-0020', '  רווחים מסביב  '), line('mem-0000-0021', 'א'.repeat(MAX_LEN))] })).toEqual([{ id: 'mem-0000-0020', text: 'רווחים מסביב' }, { id: 'mem-0000-0021', text: 'א'.repeat(MAX_LEN) }]);
++    expect(tidyMemory({ lines: [LINES[2], ...broken, LINES[1]] })).toEqual([{ id: 'mem-0000-0001', text: 'הפרויקט בשלב גמרים', at: AT }, { id: 'mem-0000-0002', text: 'אין חניה באתר', at: AT }]);
++    expect(tidyMemory({ lines: [line('mem-0000-0020', '  רווחים מסביב  '), line('mem-0000-0021', 'א'.repeat(MAX_LEN))] })).toEqual([{ id: 'mem-0000-0020', text: 'רווחים מסביב', at: AT }, { id: 'mem-0000-0021', text: 'א'.repeat(MAX_LEN), at: AT }]);
+     const many = Array.from({ length: MAX_LINES + 25 }, (_, i) => line(`mem-1000-${String(i).padStart(4, '0')}`, `שורה ${i}`));
+     expect(tidyMemory({ lines: many })).toHaveLength(MAX_LINES);       // she never shows more than the most
+     expect([MAX_LINES, MAX_LEN, MAX_LEN === MAX_TEXT]).toEqual([200, 300, true]);   // a line is as long as a sentence to her can be
+diff -u attached_assets/batch690-before/frontend/src/utils/__tests__/assistantRecall.test.js frontend/src/utils/__tests__/assistantRecall.test.js
+--- attached_assets/batch690-before/frontend/src/utils/__tests__/assistantRecall.test.js	2026-12-29 09:14:03.216720026 +0000
++++ frontend/src/utils/__tests__/assistantRecall.test.js	2026-12-29 15:13:12.967744351 +0000
+@@ -84,6 +84,6 @@
+     expect(keptLine(keptAnswer(note, server('same')), note)).toBe(MINE.id);
+     for (const [a, n] of [[keptAnswer(note, server('full')), note], [keptAnswer(note, null), note], [keptAnswer({ refused: 'secret' }, null), { refused: 'secret' }],
+       [keptAnswer({ text: 'שורה שאינה בפנקס' }, server('kept')), { text: 'שורה שאינה בפנקס' }], [null, note], [keptAnswer(note, server('kept')), null]]) expect(keptLine(a, n)).toBeNull();
+-    expect(tidyMemory(server('kept'))).toEqual(ROWS);
++    expect(tidyMemory(server('kept'))).toEqual(ROWS.map((r) => ({ ...r, at: Date.UTC(2026, 11, 29, 6) })));
+   });
+ });
+diff -u attached_assets/batch690-before/frontend/src/utils/__tests__/assistantNoteReading.test.js frontend/src/utils/__tests__/assistantNoteReading.test.js
+--- attached_assets/batch690-before/frontend/src/utils/__tests__/assistantNoteReading.test.js	2026-12-28 16:02:27.451176507 +0000
++++ frontend/src/utils/__tests__/assistantNoteReading.test.js	2026-12-29 15:13:12.968429797 +0000
+@@ -52,7 +52,7 @@
+   });
+   test('her answer is the one of "תזכרי ש…", and the other readers of her window leave a note alone', () => {
+     const lines = [{ id: 'mem-0000-0001', text: PART, at: '2026-12-28T10:00:00+00:00', project_id: 'P' }];
+-    expect(keptAnswer(noteOf(note(PART), SAID), { status: 'kept', lines })).toEqual({ kind: 'memory', head: 'רשמתי לעצמי.', text: 'כדי למחוק שורה, לחץ על הפח שלידה.', rows: [{ id: 'mem-0000-0001', text: PART }] });
++    expect(keptAnswer(noteOf(note(PART), SAID), { status: 'kept', lines })).toEqual({ kind: 'memory', head: 'רשמתי לעצמי.', text: 'כדי למחוק שורה, לחץ על הפח שלידה.', rows: [{ id: 'mem-0000-0001', text: PART, at: Date.UTC(2026, 11, 28, 10) }] });
+     expect(keptAnswer(noteOf(note(PART), SAID), { status: 'same', lines }).head).toBe('את זה אני כבר זוכרת.');
+     expect(keptAnswer(noteOf(note(PART), SAID), null)).toEqual({ kind: 'say', head: 'לא הצלחתי לרשום עכשיו.', text: 'בדוק את החיבור ונסה שוב.' });
+     expect(isWaitingReading(note(PART))).toBe(false);
+
+V2 — Lines added/removed
+frontend/src/utils/assistantMemoryDate.js new (37 lines)
+frontend/src/utils/__tests__/assistantMemoryDate.test.js new (58 lines)
+frontend/src/utils/assistantMemory.js +5/-2 (120 -> 123 lines)
+frontend/src/components/assistant/AssistantMemory.jsx +11/-1 (57 -> 67 lines)
+frontend/src/utils/__tests__/assistantMemory.test.js +4/-3 (109 -> 110 lines)
+frontend/src/utils/__tests__/assistantRecall.test.js +1/-1 (89 -> 89 lines)
+frontend/src/utils/__tests__/assistantNoteReading.test.js +1/-1 (61 -> 61 lines)
+
+V3 — Checks
+T1
+md5sum frontend/src/utils/assistantMemoryDate.js frontend/src/utils/__tests__/assistantMemoryDate.test.js frontend/src/utils/assistantMemory.js frontend/src/components/assistant/AssistantMemory.jsx frontend/src/utils/__tests__/assistantMemory.test.js frontend/src/utils/__tests__/assistantRecall.test.js frontend/src/utils/__tests__/assistantNoteReading.test.js frontend/src/utils/assistantHelp.js frontend/src/utils/assistantBrief.js frontend/src/utils/assistantRecall.js frontend/src/utils/assistantNoteReading.js frontend/src/utils/assistantToldReading.js frontend/src/services/assistantMemoryService.js frontend/src/components/assistant/AssistantReply.jsx frontend/src/components/assistant/AssistantSheet.jsx backend/contractor_ops/assistant_memory.py
+5363835a2762d3d6a0209d12f59a10ea  frontend/src/utils/assistantMemoryDate.js
+fc682f7c9d9982103456502b6fc57d89  frontend/src/utils/__tests__/assistantMemoryDate.test.js
+77ef3a164e582cf9354f6f3a7ecffdfa  frontend/src/utils/assistantMemory.js
+347f5de5b5250ae48ad17151de822a3c  frontend/src/components/assistant/AssistantMemory.jsx
+f2c7acdfac4d775f1dc961dc506a4bda  frontend/src/utils/__tests__/assistantMemory.test.js
+dfa4d78d9e8b33d095380abecb26d156  frontend/src/utils/__tests__/assistantRecall.test.js
+a7932680c7cbfa82b67e6303f66e129b  frontend/src/utils/__tests__/assistantNoteReading.test.js
+522bfc0b682b95e071bfad3ab086e79d  frontend/src/utils/assistantHelp.js
+c56575cf29971ede640692b8e1e3d7f8  frontend/src/utils/assistantBrief.js
+f7a527ed5305135a3c90886070e30631  frontend/src/utils/assistantRecall.js
+b6285b4d0c0fe2e0981294d4078c3825  frontend/src/utils/assistantNoteReading.js
+97054f0a8f5d690e7759b686606b1833  frontend/src/utils/assistantToldReading.js
+c049584362568bc0abc714ecbe0c0983  frontend/src/services/assistantMemoryService.js
+cfbb41fcdafcd67ab128521c155e8921  frontend/src/components/assistant/AssistantReply.jsx
+2ba50a96bf35bf2d118356200119eb4d  frontend/src/components/assistant/AssistantSheet.jsx
+07d88729b627f1c81126763e44e075fd  backend/contractor_ops/assistant_memory.py
+T2
+wc -lc frontend/src/utils/assistantMemoryDate.js frontend/src/utils/__tests__/assistantMemoryDate.test.js frontend/src/utils/assistantMemory.js frontend/src/components/assistant/AssistantMemory.jsx frontend/src/utils/__tests__/assistantMemory.test.js frontend/src/utils/__tests__/assistantRecall.test.js frontend/src/utils/__tests__/assistantNoteReading.test.js
+   37  3059 frontend/src/utils/assistantMemoryDate.js
+   58  5244 frontend/src/utils/__tests__/assistantMemoryDate.test.js
+  123  9747 frontend/src/utils/assistantMemory.js
+   67  4552 frontend/src/components/assistant/AssistantMemory.jsx
+  110 14198 frontend/src/utils/__tests__/assistantMemory.test.js
+   89 11943 frontend/src/utils/__tests__/assistantRecall.test.js
+   61  5783 frontend/src/utils/__tests__/assistantNoteReading.test.js
+  545 54526 total
+T3
+grep -rlE 'assistantMemoryDate|writtenOn|momentOf' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+frontend/src/components/assistant/AssistantMemory.jsx
+frontend/src/utils/__tests__/assistantMemoryDate.test.js
+frontend/src/utils/assistantMemory.js
+frontend/src/utils/assistantMemoryDate.js
+grep -c 'const at = momentOf(l.at);' frontend/src/utils/assistantMemory.js
+1
+grep -c '<Written at={row.at} />' frontend/src/components/assistant/AssistantMemory.jsx
+1
+grep -c 'at: AT' frontend/src/utils/__tests__/assistantMemory.test.js
+3
+grep -c "^  test('" frontend/src/utils/__tests__/assistantMemoryDate.test.js
+6
+grep -cE 'localStorage|sessionStorage|console\.|dangerouslySetInnerHTML|axios|fetch\(|Date\.parse' frontend/src/utils/assistantMemoryDate.js
+0
+T4
+cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/safetyScoreReasons src/utils/__tests__/safetyFlagged src/utils/__tests__/assistant src/utils/__tests__/fixReport src/utils/__tests__/contractorHome src/utils/__tests__/fixReview
+Test Suites: 30 passed, 30 total
+Tests:       992 passed, 992 total
+T5
+cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch690/verified-build npm run build
+> frontend@0.1.0 build
+> craco build
+
+Creating an optimized production build...
+Compiled successfully.
+find /tmp/batch690/verified-build -type f | wc -l
+356
+ls /tmp/batch690/verified-build/static/js/ | grep '^main.*js$'
+main.647fd140.js
+ls /tmp/batch690/verified-build/static/css/
+main.000acec5.css
+Browser: not run — local harness
+
+T6: nothing was called
+
+T7 — Files created or edited
+frontend/src/utils/assistantMemoryDate.js
+frontend/src/utils/__tests__/assistantMemoryDate.test.js
+frontend/src/utils/assistantMemory.js
+frontend/src/components/assistant/AssistantMemory.jsx
+frontend/src/utils/__tests__/assistantMemory.test.js
+frontend/src/utils/__tests__/assistantRecall.test.js
+frontend/src/utils/__tests__/assistantNoteReading.test.js
+attached_assets/batch690-review-section.txt
+attached_assets/batch690-before/frontend/src/components/assistant/AssistantMemory.jsx
+attached_assets/batch690-before/frontend/src/utils/__tests__/assistantMemory.test.js
+attached_assets/batch690-before/frontend/src/utils/__tests__/assistantNoteReading.test.js
+attached_assets/batch690-before/frontend/src/utils/__tests__/assistantRecall.test.js
+attached_assets/batch690-before/frontend/src/utils/assistantMemory.js
+attached_assets/batch690-before/root-before.txt
+/tmp/batch690/ (scratch: staged files, verified build)
+No install. Nothing under backend, frontend/ios or frontend/android. No Git, deployment, server start, login, database, model call or stored settings access.
+find frontend/src -type f | wc -l
+417
+find backend -name '*.py' | wc -l
+288
+ls -A1 | diff attached_assets/batch690-before/root-before.txt -
+(no output; exit 0)
+review.txt untouched: 2885366 bytes, SHA-256 unchanged.
+
+T8 — Deferred to staging: Zahi to ask "מה את זוכרת?", read the dates and tell her one new thing.
+
+V4 — Nothing to answer.
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
