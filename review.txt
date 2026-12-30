@@ -2495,3 +2495,524 @@ V4 (nothing to answer)
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#696 (30.12)
+
+STEP 0 (read-only, no git)
+spec file: wc -c 97989, md5sum 1ddb97f42bff5c8ade67074152c9f232 (LF)
+$ wc -c review.txt
+190764 review.txt
+(exit 0)
+$ md5sum backend/contractor_ops/assistant_router.py frontend/src/services/assistantUnderstandService.js frontend/src/components/assistant/AssistantSheet.jsx frontend/src/pages/AdminPage.js frontend/public/legal/privacy.html backend/contractor_ops/assistant_memory.py backend/contractor_ops/rate_limit.py backend/contractor_ops/router.py backend/tests/test_assistant_memory.py backend/tests/test_memory_addresses.py frontend/src/utils/assistantModel.js frontend/src/utils/assistantMemoryDate.js frontend/src/utils/assistantGo.js frontend/src/utils/assistantFirst.js frontend/src/utils/assistantFix.js frontend/src/utils/assistantOwnPlace.js frontend/src/utils/assistantAccess.js frontend/src/components/assistant/AssistantConsent.jsx frontend/src/components/admin/PlatformFeatureToggles.js frontend/src/services/api.js
+1d7495f2692932971552f58fc76df2f9  backend/contractor_ops/assistant_router.py
+f79fc12a25f69aa1731248eaea4b5312  frontend/src/services/assistantUnderstandService.js
+1f3ebec071a524991a37a0f2b41848b2  frontend/src/components/assistant/AssistantSheet.jsx
+1624a4874f46c72cf2c2edb6bd1a3ce2  frontend/src/pages/AdminPage.js
+622b64cf8c54223aee1d20e4cc401a87  frontend/public/legal/privacy.html
+07d88729b627f1c81126763e44e075fd  backend/contractor_ops/assistant_memory.py
+124a4957da796c884813e904f8bc706e  backend/contractor_ops/rate_limit.py
+f18779a59cbf9ebcbc942426ff3f6321  backend/contractor_ops/router.py
+d9faee931076c4fedceef2867fe601ae  backend/tests/test_assistant_memory.py
+f56b1353703a8122a59e9ba82cad143f  backend/tests/test_memory_addresses.py
+babfd36e01e3c2f3a977a6e1c202719f  frontend/src/utils/assistantModel.js
+5363835a2762d3d6a0209d12f59a10ea  frontend/src/utils/assistantMemoryDate.js
+7588f73f8fb661daa65b4f371119cbeb  frontend/src/utils/assistantGo.js
+61f73841e54716835a3ca34671adf1a9  frontend/src/utils/assistantFirst.js
+3c8fb670896fde30ff8dd3e73f866a4f  frontend/src/utils/assistantFix.js
+80d9a025c7f427f0aa09e4f208c761df  frontend/src/utils/assistantOwnPlace.js
+60720321178895f33c95d13afe7b32b1  frontend/src/utils/assistantAccess.js
+c5db9250b51b3fe832746ed90e3456ac  frontend/src/components/assistant/AssistantConsent.jsx
+be528c5ed25a21a73f9beb9697726b54  frontend/src/components/admin/PlatformFeatureToggles.js
+d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+(exit 0)
+$ wc -l backend/contractor_ops/assistant_router.py frontend/src/services/assistantUnderstandService.js frontend/src/components/assistant/AssistantSheet.jsx frontend/src/pages/AdminPage.js frontend/public/legal/privacy.html backend/contractor_ops/assistant_memory.py backend/contractor_ops/rate_limit.py backend/contractor_ops/router.py backend/tests/test_assistant_memory.py backend/tests/test_memory_addresses.py frontend/src/utils/assistantModel.js frontend/src/utils/assistantMemoryDate.js frontend/src/utils/assistantGo.js frontend/src/utils/assistantFirst.js frontend/src/utils/assistantFix.js frontend/src/utils/assistantOwnPlace.js frontend/src/utils/assistantAccess.js frontend/src/components/assistant/AssistantConsent.jsx frontend/src/components/admin/PlatformFeatureToggles.js frontend/src/services/api.js
+   339 backend/contractor_ops/assistant_router.py
+    37 frontend/src/services/assistantUnderstandService.js
+   362 frontend/src/components/assistant/AssistantSheet.jsx
+   622 frontend/src/pages/AdminPage.js
+   166 frontend/public/legal/privacy.html
+   121 backend/contractor_ops/assistant_memory.py
+    70 backend/contractor_ops/rate_limit.py
+   788 backend/contractor_ops/router.py
+   216 backend/tests/test_assistant_memory.py
+   116 backend/tests/test_memory_addresses.py
+    50 frontend/src/utils/assistantModel.js
+    37 frontend/src/utils/assistantMemoryDate.js
+   146 frontend/src/utils/assistantGo.js
+    71 frontend/src/utils/assistantFirst.js
+    66 frontend/src/utils/assistantFix.js
+   106 frontend/src/utils/assistantOwnPlace.js
+    25 frontend/src/utils/assistantAccess.js
+    52 frontend/src/components/assistant/AssistantConsent.jsx
+    58 frontend/src/components/admin/PlatformFeatureToggles.js
+  2647 frontend/src/services/api.js
+  6095 total
+(exit 0)
+$ ls backend/contractor_ops/assistant_miss.py backend/tests/test_assistant_miss.py backend/tests/test_miss_addresses.py frontend/src/utils/assistantMiss.js frontend/src/utils/__tests__/assistantMiss.test.js frontend/src/services/assistantMissService.js frontend/src/components/admin/AssistantMissesCard.jsx
+ls: cannot access 'backend/contractor_ops/assistant_miss.py': No such file or directory
+ls: cannot access 'backend/tests/test_assistant_miss.py': No such file or directory
+ls: cannot access 'backend/tests/test_miss_addresses.py': No such file or directory
+ls: cannot access 'frontend/src/utils/assistantMiss.js': No such file or directory
+ls: cannot access 'frontend/src/utils/__tests__/assistantMiss.test.js': No such file or directory
+ls: cannot access 'frontend/src/services/assistantMissService.js': No such file or directory
+ls: cannot access 'frontend/src/components/admin/AssistantMissesCard.jsx': No such file or directory
+(exit 2)
+$ find frontend/src -type f | wc -l
+427
+(exit 0)
+$ find backend -name '*.py' | wc -l
+292
+(exit 0)
+$ grep -rlE 'assistantMiss|AssistantMissesCard|missAfter|wrongMiss' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+(exit 0)
+$ grep -rlE 'assistant_miss|MISS_REPORTS' backend --include='*.py' | LC_ALL=C sort
+(exit 0)
+$ grep -c 'await understand(' frontend/src/components/assistant/AssistantSheet.jsx
+1
+(exit 0)
+$ grep -c 'הזיכרון הזה נשמר במכשיר שלכם בלבד' frontend/public/legal/privacy.html
+1
+(exit 0)
+$ grep -c 'לעוזרת יש פנקס על כל משתמש' frontend/public/legal/privacy.html
+0
+(exit 1)
+$ grep -c 'Depends(require_super_admin)' backend/contractor_ops/assistant_router.py
+7
+(exit 0)
+$ wc -l attached_assets/batch696-before/root-before.txt
+239 attached_assets/batch696-before/root-before.txt
+(exit 0)
+
+V1 the code
+$ diff -u attached_assets/batch696-before/backend/contractor_ops/assistant_router.py backend/contractor_ops/assistant_router.py
+--- attached_assets/batch696-before/backend/contractor_ops/assistant_router.py	2026-12-28 09:23:13.291517018 +0000
++++ backend/contractor_ops/assistant_router.py	2026-12-30 12:59:33.898325523 +0000
+@@ -337,3 +337,39 @@
+         raise HTTPException(status_code=429, detail='too many lines')
+     done, lines = await forget(get_db(), user['id'], line_id)
+     return {'status': 'forgotten' if done else 'missing', 'lines': shown(lines)}
++
++
++# Where she did not do well (the oversight, step 1; assistant_miss.py). The app reports a miss by itself. Of every
++# signed-in user only its kind is counted (a number for the day - no sentence, no user). The sentence, and what she
++# did with it, are kept only when the one who reports is a super admin - by the same two checks as the admin
++# addresses (the phone list and the role) - so a sentence of a regular user is never kept, whatever his app sent.
++# A user reports at a pace (MISS_REPORTS a minute, MISS_REPORTS_DAY a day). Nothing of a sentence is logged, and
++# no model is asked. The list itself is for super admins alone.
++MISS_REPORTS = 20
++MISS_REPORTS_DAY = 200
++
++
++@router.post("/assistant/miss")
++async def assistant_miss(request: Request, user: dict = Depends(get_current_user)):
++    from contractor_ops.router import get_db, _is_super_admin, is_super_admin_phone
++    from contractor_ops import assistant_miss as miss
++    from contractor_ops.rate_limit import check_reminder_rate_limit
++    body = await _body(request)
++    kind = miss.clean_kind(body.get('kind'))
++    if kind is None:
++        raise HTTPException(status_code=400, detail='kind must be one of: wrong, silent, cannot')
++    if not (await check_reminder_rate_limit('assistant_miss_minute', user['id'], MISS_REPORTS, 60)
++            and await check_reminder_rate_limit('assistant_miss_day', user['id'], MISS_REPORTS_DAY, 86400)):
++        raise HTTPException(status_code=429, detail='too many reports')
++    why = miss.clean_why(kind, body.get('why'))
++    await miss.count(get_db(), kind, why)
++    admin = _is_super_admin(user) and bool(is_super_admin_phone(user.get('phone_e164', '')).get('matched'))
++    kept = admin and await miss.keep(get_db(), kind, why, body.get('text'), body.get('did'))
++    return {'ok': True, 'kept': bool(kept)}
++
++
++@router.get("/admin/assistant/misses")
++async def assistant_misses(user: dict = Depends(require_super_admin)):
++    from contractor_ops.router import get_db
++    from contractor_ops import assistant_miss as miss
++    return await miss.read(get_db())
+(exit 1)
+$ diff -u attached_assets/batch696-before/frontend/src/services/assistantUnderstandService.js frontend/src/services/assistantUnderstandService.js
+--- attached_assets/batch696-before/frontend/src/services/assistantUnderstandService.js	2026-12-30 11:34:29.072029026 +0000
++++ frontend/src/services/assistantUnderstandService.js	2026-12-30 12:59:33.900143700 +0000
+@@ -2,6 +2,7 @@
+ // The answer: { page, reading } — the key of a page (a short word the app itself knows) or null, and, from a server that has it (#648), the model's reading of
+ // the whole sentence (utils/assistantReading.js checks it: it is used as data only) or null. Any failure — no reception, the model is off, the cap of the month,
+ // too many questions, a slow answer — is simply "no answer": Viola goes on by herself, exactly as she did before there was a model.
++// The oversight (utils/assistantMiss.js): "no answer" also says how it failed (`failed`) and how long she waited (`waited`) — nothing else of it is used.
+ // Server: POST /api/admin/assistant/understand { text, buildings? } -> { page, reading, source } — the super admins' address; a manager the super admin chose, who agreed
+ // to it (utils/assistantAccess.js), asks the same question at POST /api/assistant/understand. Which of the two is asked is said by the caller (`chosen`).
+ // #651: with the sentence go the NAMES of the project's buildings (no people, no companies, nothing else of the project), so that the model can say which
+@@ -17,21 +18,24 @@
+ import { API, getAuthHeader } from './api';
+ import { understandPath } from '../utils/assistantAccess';
+ import { questionOf } from '../utils/assistantUsedReading';
++import { whyOf } from '../utils/assistantMiss';
+ 
+ const WAIT_MS = 8000;             // she does not keep a person waiting longer than this for the model — or than `wait`, when the caller gives a shorter time
+ const PAUSE_MS = 5 * 60 * 1000;   // after the server said the address is not for this user, it is not asked again for a few minutes
+ let pausedUntil = 0;
++const none = (failed, waited) => ({ page: null, reading: null, failed, waited });
+ 
+ export async function understand(text, buildings, chosen, projectId, onlyKnown, wait) {
+-  if (Date.now() < pausedUntil) return null;
++  const limit = wait > 0 && wait < WAIT_MS ? wait : WAIT_MS;
++  if (Date.now() < pausedUntil) return none('paused', 0);
+   try {
+-    const response = await axios.post(`${API}${understandPath(chosen)}`, questionOf(text, buildings, chosen, projectId, onlyKnown), { headers: getAuthHeader(), timeout: wait > 0 && wait < WAIT_MS ? wait : WAIT_MS });
++    const response = await axios.post(`${API}${understandPath(chosen)}`, questionOf(text, buildings, chosen, projectId, onlyKnown), { headers: getAuthHeader(), timeout: limit });
+     const data = response.data && typeof response.data === 'object' ? response.data : {};
+     return { page: typeof data.page === 'string' ? data.page : null, reading: data.reading && typeof data.reading === 'object' ? data.reading : null };
+   } catch (err) {
+     const status = err.response ? err.response.status : 0;
+     // "the model is off" (409) is not remembered: the switch may be turned on a minute later, and the next sentence has to work then
+     if (status === 403 || status === 404) pausedUntil = Date.now() + PAUSE_MS;
+-    return null;
++    return none(whyOf(status, err.code), limit);
+   }
+ }
+(exit 1)
+$ diff -u attached_assets/batch696-before/frontend/src/components/assistant/AssistantSheet.jsx frontend/src/components/assistant/AssistantSheet.jsx
+--- attached_assets/batch696-before/frontend/src/components/assistant/AssistantSheet.jsx	2026-12-30 11:34:29.072029026 +0000
++++ frontend/src/components/assistant/AssistantSheet.jsx	2026-12-30 12:59:33.902311474 +0000
+@@ -36,6 +36,8 @@
+ import { toldOf, toldNote } from '../../utils/assistantToldReading';
+ import { usedOf, usedNote } from '../../utils/assistantUsedReading';
+ import { asksBuilding, pressedByReading, withKnown, keepLeaned } from '../../utils/assistantOwnPlace';
++import { missAfter, wrongMiss, forUser } from '../../utils/assistantMiss';
++import { assistantMissService } from '../../services/assistantMissService';
+ import { readMemory, keepLine, forgetLine } from '../../services/assistantMemoryService';
+ import VIOLA from './violaPicture';
+ 
+@@ -145,6 +147,9 @@
+     return () => { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); };
+   }, [fit]);
+ 
++  // the oversight (utils/assistantMiss.js): a miss is reported once, by itself — of a regular user only its kind leaves the device
++  const tell = (miss) => assistantMissService.report(forUser(miss, user));
++
+   // She goes, and says where she went — when the page is on the screen (#641: onGo is useArrival's). When she has just been taught, or leaned on something she was taught before, she says that too —
+   // with one button that makes her forget it (a wrong lesson must never be a trap). The same for the page of a sentence she was corrected on, when she was told it just now (`fixed`).
+   // A page the AI model named (a.model = the sentence), or one she went to by a correction (a.fix), comes with "לא נכון": she stops guessing that sentence at once,
+@@ -158,7 +163,7 @@
+     const description = [a.note, said || (now ? FIX.kept : null)].filter(Boolean).join('. ');
+     onClose();
+     const guessed = !fresh.length && !now ? a.model || a.fix || null : null;
+-    if (guessed) { onGo(a.url, a.where, 'פתחתי את ' + a.where, { description, duration: 8000, actionButtonStyle: PRESS, action: { label: 'לא נכון', onClick: () => { keepFix(userId, guessed, NONE); if (a.read) rejectReading(guessed); onWrong(guessed); } } }); return; }
++    if (guessed) { onGo(a.url, a.where, 'פתחתי את ' + a.where, { description, duration: 8000, actionButtonStyle: PRESS, action: { label: 'לא נכון', onClick: () => { keepFix(userId, guessed, NONE); if (a.read) rejectReading(guessed); tell(wrongMiss(guessed, a)); onWrong(guessed); } } }); return; }
+     if (!phrases.length && !now) { onGo(a.url, a.where, 'פתחתי את ' + a.where, description ? { description } : undefined); return; }
+     const fromNow = fresh.length > 0 || !!now;   // taught, or told a page, a moment ago: "ביטול"; something from before: "לא נכון"
+     onGo(a.url, a.where, 'פתחתי את ' + a.where, { description, duration: fromNow ? 9000 : 6000, actionButtonStyle: PRESS, action: { label: fromNow ? 'ביטול' : 'לא נכון', onClick: () => { if (phrases.length) dropLessons(userId, projectId, phrases); if (now) keepFix(userId, now, NONE); toast('שכחתי. בפעם הבאה אשאל שוב.'); } } });
+@@ -208,7 +213,7 @@
+     const usual = asksFirst(a);
+     const fix = usual || which ? fixOf(readFixes(userId), said) : null;
+     if (fix) { const page = byFix(a, fix, projectId); setBusy(false); if (page) go({ ...page, fix: said }); else act(worthAsking(a) ? askPage(a) : made || a); return; }
+-    let to = null, reading = null;
++    let to = null, reading = null, quiet = null;   // quiet: the model was asked and gave no answer — how it failed (the oversight)
+     if (!own && (mayAsk(user) || consent.ask) && (usual || which)) {
+       setThinking(true);
+       const got = await understand(said, namesOf(known), consent.ask, projectId, !usual, waitOf(a, made));   // #651: the names of the project's buildings go with the sentence
+@@ -216,8 +221,9 @@
+       setThinking(false);
+       if (field.current.value.trim() !== said) { setBusy(false); return; }   // the sentence was changed meanwhile: the answer to the old one is dropped
+       reading = got && got.reading;
++      quiet = got && got.failed ? got : null;
+       // asked only for her question which building: her own answer stays, and at most its button is pressed (assistantOwnPlace.js) — nothing else of the reading is used
+-      if (!usual) { setBusy(false); act(withKnown(made || a, reading, known, said)); return; }
++      if (!usual) { setBusy(false); const end = withKnown(made || a, reading, known, said); tell(missAfter(said, quiet, end)); act(end); return; }
+       // the AI reads first: what her own rules are sure of gives way only to a place or to a draft — never to her brief, to a note or to her notebook
+       const aside = sureOf(a, made) ? null : got && got.reading;
+       if (isWaitingReading(aside)) { waiting(said); return; }   // #683: the model read the sentence as "מה מחכה לי?"
+@@ -244,7 +250,9 @@
+       if (used) to.note = [to.note, usedNote(used)].filter(Boolean).join('. ');
+     }
+     setBusy(false);
+-    if (to) go(to); else if (a.kind === 'go') go(a); else act(withKnown(made || a, reading, known, said));
++    const end = to || (a.kind === 'go' ? a : withKnown(made || a, reading, known, said));
++    tell(missAfter(said, quiet, end));   // the oversight: nobody understood, or the model gave no answer and she went on by her own rules
++    if (to) go(to); else act(end);
+   };
+   // the manager answered her question: she learns from it (when what he said can be a lesson), and goes on — to the page, or to her next question
+   const answered = (choice) => {
+(exit 1)
+$ diff -u attached_assets/batch696-before/frontend/src/pages/AdminPage.js frontend/src/pages/AdminPage.js
+--- attached_assets/batch696-before/frontend/src/pages/AdminPage.js	2026-10-19 08:03:46.642482575 +0000
++++ frontend/src/pages/AdminPage.js	2026-12-30 12:59:33.904298976 +0000
+@@ -3,6 +3,7 @@
+ import { useAuth } from '../contexts/AuthContext';
+ import { BACKEND_URL } from '../services/api';
+ import PlatformFeatureToggles from '../components/admin/PlatformFeatureToggles';
++import AssistantMissesCard from '../components/admin/AssistantMissesCard';
+ import {
+   HardHat, ArrowRight, Users, Loader2, RefreshCw,
+   Shield, BarChart3, Building2, CreditCard, ClipboardList,
+@@ -452,6 +453,7 @@
+                 )}
+               </div>
+               <PlatformFeatureToggles />
++              <AssistantMissesCard />
+             </div>
+ 
+             {(systemInfo || apiHealthy === false) && (
+(exit 1)
+$ diff -u attached_assets/batch696-before/frontend/public/legal/privacy.html frontend/public/legal/privacy.html
+--- attached_assets/batch696-before/frontend/public/legal/privacy.html	2026-12-20 12:29:17.492653337 +0000
++++ frontend/public/legal/privacy.html	2026-12-30 12:59:33.905412227 +0000
+@@ -35,7 +35,7 @@
+       <li><strong>מידע מקצועי:</strong> שם חברה, תפקיד, מקצוע (במקרה של קבלנים).</li>
+       <li><strong>נתוני שימוש:</strong> פעולות שביצעתם באפליקציה, תאריכים, כתובות IP, סוג דפדפן ומכשיר.</li>
+       <li><strong>תוכן שהועלה:</strong> תמונות, קבצים ותיעוד שהעליתם לצורך ניהול משימות וליקויים.</li>
+-      <li><strong>בקשות לעוזרת האישית (ויולה):</strong> משפטים שאתם כותבים או אומרים לעוזרת מעובדים כדי לבצע את בקשתכם. המשפטים עצמם אינם נשמרים אצלנו אחרי העיבוד. נשמרים נתוני שימוש טכניים (מי פנה לעוזרת, מתי, ועלות העיבוד) ותוצאת פענוח של בקשות בלי זיהוי המשתמש, כדי שבקשה זהה לא תעובד פעמיים.</li>
++      <li><strong>בקשות לעוזרת האישית (ויולה):</strong> משפטים שאתם כותבים או אומרים לעוזרת מעובדים כדי לבצע את בקשתכם. המשפטים עצמם אינם נשמרים אצלנו אחרי העיבוד, חוץ ממה שהעוזרת רושמת בפנקס שלה (ראו סעיף 7ב). נשמרים נתוני שימוש טכניים (מי פנה לעוזרת, מתי, ועלות העיבוד), תוצאת פענוח של בקשות בלי זיהוי המשתמש, כדי שבקשה זהה לא תעובד פעמיים, ומספר הפעמים שהעוזרת לא הצליחה לבצע בקשה, בלי המשפט ובלי זיהוי המשתמש, כדי שנוכל לשפר אותה.</li>
+       <li><strong>נתוני מיקום:</strong> איננו אוספים נתוני מיקום מדויקים. מידע על פרויקטים ובניינים נמסר על ידכם.</li>
+     </ul>
+ 
+@@ -139,7 +139,8 @@
+     <p>כדי להבין בקשה בשפה חופשית, המשפט נשלח לשרתי BrikOps, ומהם לספק בינה מלאכותית חיצוני (ראו סעיף 4). העוזרת מציגה רק מידע שאתם רשאים לראות באפליקציה.</p>
+     <p>לפני השימוש הראשון העוזרת מציגה מה נשלח לספק הבינה המלאכותית ומה לא, ומבקשת את הסכמתכם. ההסכמה ניתנת פעם אחת, ואפשר לבטל אותה בכל רגע מהחלון של העוזרת ("פרטיות ו-AI"); מאותו רגע המשפטים שלכם אינם נשלחים לספק, והעוזרת ממשיכה לעבוד בלעדיו.</p>
+     <p>העוזרת מכינה פעולות ואינה מבצעת אותן לבד: ליקוי או שינוי נוצרים רק אחרי שראיתם את מה שהכינה ואישרתם.</p>
+-    <p>העוזרת זוכרת תיקונים שלימדתם אותה. הזיכרון הזה נשמר במכשיר שלכם בלבד, לא בשרתים שלנו.</p>
++    <p>לעוזרת יש פנקס על כל משתמש: דברים שביקשתם ממנה לזכור, ודברים שסיפרתם לה על העבודה והיא רשמה לעצמה. בכל פעם שהיא רושמת, היא מציגה מה נרשם. הפנקס נשמר בחשבון שלכם בשרתים שלנו, ואף משתמש אחר אינו רואה אותו. אפשר לראות אותו בכל רגע (שאלו אותה "מה את זוכרת?"), למחוק ממנו כל שורה, והוא נמחק יחד עם החשבון. מה שרשום בפנקס אינו נשלח לספק הבינה המלאכותית.</p>
++    <p>מילים ושמות של דפים שלימדתם את העוזרת, ותיקונים שתיקנתם אותה, נשמרים במכשיר שלכם בלבד, לא בשרתים שלנו.</p>
+     <p>העוזרת עלולה לטעות בהבנת הבקשה. בדקו את מה שהכינה לפני האישור.</p>
+ 
+     <h2>8. הזכויות שלכם</h2>
+(exit 1)
+$ wc -l backend/contractor_ops/assistant_miss.py; wc -c backend/contractor_ops/assistant_miss.py; md5sum backend/contractor_ops/assistant_miss.py
+128 backend/contractor_ops/assistant_miss.py
+6966 backend/contractor_ops/assistant_miss.py
+697ae44af1d1c58a112754360792f1b3  backend/contractor_ops/assistant_miss.py
+(exit 0)
+$ wc -l backend/tests/test_assistant_miss.py; wc -c backend/tests/test_assistant_miss.py; md5sum backend/tests/test_assistant_miss.py
+227 backend/tests/test_assistant_miss.py
+13697 backend/tests/test_assistant_miss.py
+d152d972b85bcfa55ec9f29451661a32  backend/tests/test_assistant_miss.py
+(exit 0)
+$ wc -l backend/tests/test_miss_addresses.py; wc -c backend/tests/test_miss_addresses.py; md5sum backend/tests/test_miss_addresses.py
+102 backend/tests/test_miss_addresses.py
+6642 backend/tests/test_miss_addresses.py
+a9cdce3d986fc3617287225204e5d075  backend/tests/test_miss_addresses.py
+(exit 0)
+$ wc -l frontend/src/utils/assistantMiss.js; wc -c frontend/src/utils/assistantMiss.js; md5sum frontend/src/utils/assistantMiss.js
+107 frontend/src/utils/assistantMiss.js
+7983 frontend/src/utils/assistantMiss.js
+77893d6c91f02fe12a9fa12874715f61  frontend/src/utils/assistantMiss.js
+(exit 0)
+$ wc -l frontend/src/utils/__tests__/assistantMiss.test.js; wc -c frontend/src/utils/__tests__/assistantMiss.test.js; md5sum frontend/src/utils/__tests__/assistantMiss.test.js
+119 frontend/src/utils/__tests__/assistantMiss.test.js
+9959 frontend/src/utils/__tests__/assistantMiss.test.js
+9f6a7839dcd1bd56e477206701716242  frontend/src/utils/__tests__/assistantMiss.test.js
+(exit 0)
+$ wc -l frontend/src/services/assistantMissService.js; wc -c frontend/src/services/assistantMissService.js; md5sum frontend/src/services/assistantMissService.js
+19 frontend/src/services/assistantMissService.js
+1050 frontend/src/services/assistantMissService.js
+c4e3d29e17d5e8e82715bd1971dd28bf  frontend/src/services/assistantMissService.js
+(exit 0)
+$ wc -l frontend/src/components/admin/AssistantMissesCard.jsx; wc -c frontend/src/components/admin/AssistantMissesCard.jsx; md5sum frontend/src/components/admin/AssistantMissesCard.jsx
+67 frontend/src/components/admin/AssistantMissesCard.jsx
+3914 frontend/src/components/admin/AssistantMissesCard.jsx
+1cc504086692b15967e32392028b4841  frontend/src/components/admin/AssistantMissesCard.jsx
+(exit 0)
+
+V2 lines added/removed (no git)
+backend/contractor_ops/assistant_miss.py new (128 lines)
+backend/tests/test_assistant_miss.py new (227 lines)
+backend/tests/test_miss_addresses.py new (102 lines)
+frontend/src/utils/assistantMiss.js new (107 lines)
+frontend/src/utils/__tests__/assistantMiss.test.js new (119 lines)
+frontend/src/services/assistantMissService.js new (19 lines)
+frontend/src/components/admin/AssistantMissesCard.jsx new (67 lines)
+assistant_router.py +36/-0 (339 -> 375 lines)
+assistantUnderstandService.js +7/-3 (37 -> 41 lines)
+AssistantSheet.jsx +12/-4 (362 -> 370 lines)
+AdminPage.js +2/-0 (622 -> 624 lines)
+privacy.html +3/-2 (166 -> 167 lines)
+
+V3 what was run
+
+T1
+$ md5sum backend/contractor_ops/assistant_miss.py backend/tests/test_assistant_miss.py backend/tests/test_miss_addresses.py frontend/src/utils/assistantMiss.js frontend/src/utils/__tests__/assistantMiss.test.js frontend/src/services/assistantMissService.js frontend/src/components/admin/AssistantMissesCard.jsx backend/contractor_ops/assistant_router.py frontend/src/services/assistantUnderstandService.js frontend/src/components/assistant/AssistantSheet.jsx frontend/src/pages/AdminPage.js frontend/public/legal/privacy.html backend/contractor_ops/assistant_memory.py backend/contractor_ops/rate_limit.py backend/contractor_ops/router.py backend/tests/test_assistant_memory.py backend/tests/test_memory_addresses.py frontend/src/utils/assistantModel.js frontend/src/utils/assistantMemoryDate.js frontend/src/utils/assistantGo.js frontend/src/utils/assistantFirst.js frontend/src/utils/assistantFix.js frontend/src/utils/assistantOwnPlace.js frontend/src/utils/assistantAccess.js frontend/src/components/assistant/AssistantConsent.jsx frontend/src/components/admin/PlatformFeatureToggles.js frontend/src/services/api.js
+697ae44af1d1c58a112754360792f1b3  backend/contractor_ops/assistant_miss.py
+d152d972b85bcfa55ec9f29451661a32  backend/tests/test_assistant_miss.py
+a9cdce3d986fc3617287225204e5d075  backend/tests/test_miss_addresses.py
+77893d6c91f02fe12a9fa12874715f61  frontend/src/utils/assistantMiss.js
+9f6a7839dcd1bd56e477206701716242  frontend/src/utils/__tests__/assistantMiss.test.js
+c4e3d29e17d5e8e82715bd1971dd28bf  frontend/src/services/assistantMissService.js
+1cc504086692b15967e32392028b4841  frontend/src/components/admin/AssistantMissesCard.jsx
+cf0bb9ad344a5eedf262929bc33db0fb  backend/contractor_ops/assistant_router.py
+51d3cad9f3d692f5dd2a53edb9007941  frontend/src/services/assistantUnderstandService.js
+0c1a74d3e20470353aa0fbe858e8dbca  frontend/src/components/assistant/AssistantSheet.jsx
+eddd3d338c5c65a755b00a2b326b8d97  frontend/src/pages/AdminPage.js
+bef6918990d17359a2a4a21d15ea7a82  frontend/public/legal/privacy.html
+07d88729b627f1c81126763e44e075fd  backend/contractor_ops/assistant_memory.py
+124a4957da796c884813e904f8bc706e  backend/contractor_ops/rate_limit.py
+f18779a59cbf9ebcbc942426ff3f6321  backend/contractor_ops/router.py
+d9faee931076c4fedceef2867fe601ae  backend/tests/test_assistant_memory.py
+f56b1353703a8122a59e9ba82cad143f  backend/tests/test_memory_addresses.py
+babfd36e01e3c2f3a977a6e1c202719f  frontend/src/utils/assistantModel.js
+5363835a2762d3d6a0209d12f59a10ea  frontend/src/utils/assistantMemoryDate.js
+7588f73f8fb661daa65b4f371119cbeb  frontend/src/utils/assistantGo.js
+61f73841e54716835a3ca34671adf1a9  frontend/src/utils/assistantFirst.js
+3c8fb670896fde30ff8dd3e73f866a4f  frontend/src/utils/assistantFix.js
+80d9a025c7f427f0aa09e4f208c761df  frontend/src/utils/assistantOwnPlace.js
+60720321178895f33c95d13afe7b32b1  frontend/src/utils/assistantAccess.js
+c5db9250b51b3fe832746ed90e3456ac  frontend/src/components/assistant/AssistantConsent.jsx
+be528c5ed25a21a73f9beb9697726b54  frontend/src/components/admin/PlatformFeatureToggles.js
+d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+(exit 0)
+T2
+$ wc -l backend/contractor_ops/assistant_miss.py backend/tests/test_assistant_miss.py backend/tests/test_miss_addresses.py frontend/src/utils/assistantMiss.js frontend/src/utils/__tests__/assistantMiss.test.js frontend/src/services/assistantMissService.js frontend/src/components/admin/AssistantMissesCard.jsx backend/contractor_ops/assistant_router.py frontend/src/services/assistantUnderstandService.js frontend/src/components/assistant/AssistantSheet.jsx frontend/src/pages/AdminPage.js frontend/public/legal/privacy.html
+   128 backend/contractor_ops/assistant_miss.py
+   227 backend/tests/test_assistant_miss.py
+   102 backend/tests/test_miss_addresses.py
+   107 frontend/src/utils/assistantMiss.js
+   119 frontend/src/utils/__tests__/assistantMiss.test.js
+    19 frontend/src/services/assistantMissService.js
+    67 frontend/src/components/admin/AssistantMissesCard.jsx
+   375 backend/contractor_ops/assistant_router.py
+    41 frontend/src/services/assistantUnderstandService.js
+   370 frontend/src/components/assistant/AssistantSheet.jsx
+   624 frontend/src/pages/AdminPage.js
+   167 frontend/public/legal/privacy.html
+  2346 total
+(exit 0)
+$ wc -c backend/contractor_ops/assistant_miss.py backend/tests/test_assistant_miss.py backend/tests/test_miss_addresses.py frontend/src/utils/assistantMiss.js frontend/src/utils/__tests__/assistantMiss.test.js frontend/src/services/assistantMissService.js frontend/src/components/admin/AssistantMissesCard.jsx backend/contractor_ops/assistant_router.py frontend/src/services/assistantUnderstandService.js frontend/src/components/assistant/AssistantSheet.jsx frontend/src/pages/AdminPage.js frontend/public/legal/privacy.html
+  6966 backend/contractor_ops/assistant_miss.py
+ 13697 backend/tests/test_assistant_miss.py
+  6642 backend/tests/test_miss_addresses.py
+  7983 frontend/src/utils/assistantMiss.js
+  9959 frontend/src/utils/__tests__/assistantMiss.test.js
+  1050 frontend/src/services/assistantMissService.js
+  3914 frontend/src/components/admin/AssistantMissesCard.jsx
+ 21254 backend/contractor_ops/assistant_router.py
+  3787 frontend/src/services/assistantUnderstandService.js
+ 33255 frontend/src/components/assistant/AssistantSheet.jsx
+ 28914 frontend/src/pages/AdminPage.js
+ 18679 frontend/public/legal/privacy.html
+156100 total
+(exit 0)
+T3
+$ grep -rlE 'assistantMiss|AssistantMissesCard|missAfter|wrongMiss' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+frontend/src/components/admin/AssistantMissesCard.jsx
+frontend/src/components/assistant/AssistantSheet.jsx
+frontend/src/pages/AdminPage.js
+frontend/src/services/assistantMissService.js
+frontend/src/services/assistantUnderstandService.js
+frontend/src/utils/__tests__/assistantMiss.test.js
+frontend/src/utils/assistantMiss.js
+(exit 0)
+$ grep -rlE 'assistant_miss|MISS_REPORTS' backend --include='*.py' | LC_ALL=C sort
+backend/contractor_ops/assistant_miss.py
+backend/contractor_ops/assistant_router.py
+backend/tests/test_assistant_miss.py
+backend/tests/test_miss_addresses.py
+(exit 0)
+$ grep -c 'await understand(' frontend/src/components/assistant/AssistantSheet.jsx
+1
+(exit 0)
+$ grep -c 'הזיכרון הזה נשמר במכשיר שלכם בלבד' frontend/public/legal/privacy.html
+0
+(exit 1)
+$ grep -c 'לעוזרת יש פנקס על כל משתמש' frontend/public/legal/privacy.html
+1
+(exit 0)
+$ grep -c 'ומספר הפעמים שהעוזרת לא הצליחה לבצע בקשה, בלי המשפט ובלי זיהוי המשתמש' frontend/public/legal/privacy.html
+1
+(exit 0)
+$ grep -c 'forUser(miss, user)' frontend/src/components/assistant/AssistantSheet.jsx
+1
+(exit 0)
+$ grep -c 'tell(' frontend/src/components/assistant/AssistantSheet.jsx
+3
+(exit 0)
+$ grep -cE '(const|let|function) +(missAfter|wrongMiss|forUser|assistantMissService)[ =(]' frontend/src/components/assistant/AssistantSheet.jsx
+0
+(exit 1)
+$ grep -cF "admin = _is_super_admin(user) and bool(is_super_admin_phone(user.get('phone_e164', '')).get('matched'))" backend/contractor_ops/assistant_router.py
+1
+(exit 0)
+$ grep -c 'Depends(require_super_admin)' backend/contractor_ops/assistant_router.py
+8
+(exit 0)
+$ grep -cE 'logger|logging|print\(' backend/contractor_ops/assistant_miss.py
+0
+(exit 1)
+$ grep -cE 'user_id|phone|project_id' backend/contractor_ops/assistant_miss.py
+0
+(exit 1)
+$ grep -c '<AssistantMissesCard />' frontend/src/pages/AdminPage.js
+1
+(exit 0)
+$ grep -c '^def test_' backend/tests/test_assistant_miss.py
+11
+(exit 0)
+$ grep -c '^def test_' backend/tests/test_miss_addresses.py
+5
+(exit 0)
+$ grep -c "^  test('" frontend/src/utils/__tests__/assistantMiss.test.js
+13
+(exit 0)
+$ cat frontend/src/utils/assistantMiss.js frontend/src/services/assistantMissService.js frontend/src/components/admin/AssistantMissesCard.jsx | grep -cE 'localStorage|sessionStorage|console\.|dangerouslySetInnerHTML'
+0
+(exit 1)
+T4
+$ python3 -m compileall -q backend/contractor_ops/assistant_miss.py backend/contractor_ops/assistant_router.py backend/tests/test_assistant_miss.py backend/tests/test_miss_addresses.py
+(exit 0)
+T5
+$ cd backend && python3 -m pytest tests/test_safety_flagged.py tests/test_assistant_*.py -q
+1346 passed, 2 warnings in 5.26s
+(exit 0)
+T6
+$ cd backend && python3 -m pytest tests/test_known_addresses.py tests/test_memory_addresses.py tests/test_miss_addresses.py -q
+41 passed, 2 warnings in 5.10s
+(exit 0)
+T7
+$ cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/safetyScoreReasons src/utils/__tests__/safetyFlagged src/utils/__tests__/assistant src/utils/__tests__/fixReport src/utils/__tests__/contractorHome src/utils/__tests__/fixReview
+Test Suites: 37 passed, 37 total
+Tests:       1087 passed, 1087 total
+(exit 0)
+T8
+$ cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch696/verified-build npm run build
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+Compiled successfully.
+(exit 0)
+$ find /tmp/batch696/verified-build -type f | wc -l
+357
+(exit 0)
+$ ls /tmp/batch696/verified-build/static/js/ | grep '^main.*js$'
+main.b33e461e.js
+(exit 0)
+$ ls /tmp/batch696/verified-build/static/css/
+main.000acec5.css
+(exit 0)
+$ md5sum /tmp/batch696/verified-build/legal/privacy.html
+bef6918990d17359a2a4a21d15ea7a82  /tmp/batch696/verified-build/legal/privacy.html
+(exit 0)
+Browser: not run — local harness
+T9: nothing was called
+T10
+Files created or edited in this run:
+backend/contractor_ops/assistant_miss.py
+backend/tests/test_assistant_miss.py
+backend/tests/test_miss_addresses.py
+frontend/src/utils/assistantMiss.js
+frontend/src/utils/__tests__/assistantMiss.test.js
+frontend/src/services/assistantMissService.js
+frontend/src/components/admin/AssistantMissesCard.jsx
+backend/contractor_ops/assistant_router.py
+frontend/src/services/assistantUnderstandService.js
+frontend/src/components/assistant/AssistantSheet.jsx
+frontend/src/pages/AdminPage.js
+frontend/public/legal/privacy.html
+attached_assets/batch696-review-section.txt
+plus the copies under attached_assets/batch696-before (5 files and root-before.txt) and scratch under /tmp/batch696. No install was run; nothing under frontend/ios or frontend/android.
+$ find frontend/src -type f | wc -l
+431
+(exit 0)
+$ find backend -name '*.py' | wc -l
+295
+(exit 0)
+$ ls -A1 | diff attached_assets/batch696-before/root-before.txt -
+(exit 0)
+
+V4 (nothing to answer)
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
