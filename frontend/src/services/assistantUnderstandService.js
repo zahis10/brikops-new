@@ -18,14 +18,14 @@ import { API, getAuthHeader } from './api';
 import { understandPath } from '../utils/assistantAccess';
 import { questionOf } from '../utils/assistantUsedReading';
 
-const WAIT_MS = 8000;             // she does not keep a person waiting longer than this for the model
+const WAIT_MS = 8000;             // she does not keep a person waiting longer than this for the model — or than `wait`, when the caller gives a shorter time
 const PAUSE_MS = 5 * 60 * 1000;   // after the server said the address is not for this user, it is not asked again for a few minutes
 let pausedUntil = 0;
 
-export async function understand(text, buildings, chosen, projectId, onlyKnown) {
+export async function understand(text, buildings, chosen, projectId, onlyKnown, wait) {
   if (Date.now() < pausedUntil) return null;
   try {
-    const response = await axios.post(`${API}${understandPath(chosen)}`, questionOf(text, buildings, chosen, projectId, onlyKnown), { headers: getAuthHeader(), timeout: WAIT_MS });
+    const response = await axios.post(`${API}${understandPath(chosen)}`, questionOf(text, buildings, chosen, projectId, onlyKnown), { headers: getAuthHeader(), timeout: wait > 0 && wait < WAIT_MS ? wait : WAIT_MS });
     const data = response.data && typeof response.data === 'object' ? response.data : {};
     return { page: typeof data.page === 'string' ? data.page : null, reading: data.reading && typeof data.reading === 'object' ? data.reading : null };
   } catch (err) {

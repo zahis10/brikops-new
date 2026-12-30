@@ -2573,3 +2573,17 @@ mtime_ms = 1798616173629
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/a5d0b7a1-88a0-484c-b072-29e1688d3e14/2a1fc6ea-3864-4bec-b57e-8332087f02ac"
 storage_version_token = "1798616182478791"
 content_type = "text/plain"
+
+[[outputs]]
+id = "7E9tNtn7FUx8Q9AxZ7T9Z"
+uri = "file://attached_assets/batch694-review-section.txt"
+type = "text"
+title = "#694 — המודל קורא קודם"
+description = "STEP 0 ו־V1–V5, כולל כל ההבדלים ותוצאות הבדיקות והבנייה."
+logical_id = "65078f9d-8ccb-4fe5-9a81-2449618ad43c"
+content_hash = "sha256:26018b40e349647c02271a6bbe98425d46b0070b9ee38d0604102a44b69b29aa"
+size = 31225
+mtime_ms = 1798623014004
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/65078f9d-8ccb-4fe5-9a81-2449618ad43c/cf37b0bf-b8f1-4558-902c-decf29ce81bb"
+storage_version_token = "1798623023831334"
+content_type = "text/plain"

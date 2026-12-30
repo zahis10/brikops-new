@@ -11,6 +11,7 @@ import { PAGES } from './assistantAsk';
 import { BUCKET_LABELS } from './categoryBuckets';
 import { TEXT } from './assistantGo';
 import { worthAsking } from './assistantModel';
+import { directOf } from './assistantDirectReading';
 
 // each key of a reading, as she herself says it (her own rules read these words back to the same key: assistantReading.test.js)
 export const STATUS_SAID = { open: 'הפתוחים', closed: 'הסגורים', in_progress: 'שבביצוע', assigned: 'ששויכו', pending_manager_approval: 'שממתינים לאישור מנהל',
@@ -102,8 +103,12 @@ function goTo(r, building, read) {
   return null;
 }
 
-export function byReading(a, given, text, read, structure) {
+export function byReading(a, given, text, read, structure, projectId, here) {
   const r = tidyReading(given, text, namesOf(structure));
+  // what the model understood goes in as it is (assistantDirectReading.js) — for a caller that says which project it is: without one there is no address to build.
+  // Only what has to be found in the project is still said to her rules, below
+  const direct = typeof projectId === 'string' && projectId ? directOf(r, structure, projectId, here) : null;
+  if (direct) return { go: understood(direct), said: sentenceOf(r) };
   const named = r ? r.buildings.map((at) => structure.buildings[at]) : [];
   if (named.length > 1) {   // several buildings: the same reading for each of them, as buttons — the person chooses, and her rules go there
     const found = named.map((building) => goTo(r, building, read));

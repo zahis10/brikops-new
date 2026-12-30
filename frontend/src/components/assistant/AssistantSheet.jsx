@@ -11,7 +11,8 @@ import { draftOf, amend } from '../../utils/assistantDraft';
 import { saveDefectDraft } from '../../utils/defectDraft';
 import { learnedText, usedText } from '../../utils/assistantAsk';
 import { readNotebook, keepLesson, dropLessons } from '../../utils/assistantNotebook';
-import { mayAsk, worthAsking, worthReading, byModel } from '../../utils/assistantModel';
+import { mayAsk, worthAsking, byModel } from '../../utils/assistantModel';
+import { asksFirst, sureOf, waitOf, placeToGo, replaces, ownAfterWrong } from '../../utils/assistantFirst';
 import { byReading, namesOf, rejectReading, wasRejected, AGAIN } from '../../utils/assistantReading';
 import { draftByReading } from '../../utils/assistantDefectReading';
 import { understand } from '../../services/assistantUnderstandService';
@@ -120,7 +121,8 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
       // her own question which building (she had pressed its button by her notebook, and that was wrong): now the person answers it. Her answer is read
       // as on a page where nothing is open: the place she has just opened wrongly is not a filter to read the sentence on top of.
       const plain = answer(wrong, known, projectId, learned, null), mine = draftOf(plain, projectId, known, wrong) || plain;
-      show(asksBuilding(mine) ? mine : read ? { kind: 'say', head: FIX.sorry, text: AGAIN } : wrongQuestion(answer(wrong, known, projectId, learned, here)));
+      // the AI reads first (assistantFirst.js): when her own rules have an answer of their own to that sentence, she offers it
+      show(asksBuilding(mine) ? mine : ownAfterWrong(plain, mine) || (read ? { kind: 'say', head: FIX.sorry, text: AGAIN } : wrongQuestion(answer(wrong, known, projectId, learned, here))));
     });
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -202,39 +204,42 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
     // her question which building ("דירה 7 יש בכמה בניינים"): her notebook may hold the answer, so the model is asked before the person is — for whoever's
     // lines go with a sentence (the super admins, for now). A sentence she was corrected on is never sent again, as always.
     const which = !own && mayAsk(user) && asksBuilding(made || a);
-    const fix = worthReading(a) || which ? fixOf(readFixes(userId), said) : null;
-    if (fix) { const page = byFix(a, fix, projectId); setBusy(false); if (page) go({ ...page, fix: said }); else show(worthAsking(a) ? askPage(a) : made || a); return; }
+    // the AI reads first (assistantFirst.js): the model is asked also about a sentence her own rules understood — a place she would go to, a draft they are sure of
+    const usual = asksFirst(a);
+    const fix = usual || which ? fixOf(readFixes(userId), said) : null;
+    if (fix) { const page = byFix(a, fix, projectId); setBusy(false); if (page) go({ ...page, fix: said }); else act(worthAsking(a) ? askPage(a) : made || a); return; }
     let to = null, reading = null;
-    const usual = worthReading(a) && !(made && made.sure);   // a sentence that says "ליקוי" is an order her rules read by themselves: the model is not asked
     if (!own && (mayAsk(user) || consent.ask) && (usual || which)) {
       setThinking(true);
-      const got = await understand(said, namesOf(known), consent.ask, projectId, !usual);   // #651: the names of the project's buildings go with the sentence
+      const got = await understand(said, namesOf(known), consent.ask, projectId, !usual, waitOf(a, made));   // #651: the names of the project's buildings go with the sentence
       if (!field.current) return;                                            // her window was closed meanwhile: nothing happens
       setThinking(false);
       if (field.current.value.trim() !== said) { setBusy(false); return; }   // the sentence was changed meanwhile: the answer to the old one is dropped
       reading = got && got.reading;
       // asked only for her question which building: her own answer stays, and at most its button is pressed (assistantOwnPlace.js) — nothing else of the reading is used
       if (!usual) { setBusy(false); act(withKnown(made || a, reading, known, said)); return; }
-      if (isWaitingReading(got && got.reading)) { waiting(said); return; }   // #683: the model read the sentence as "מה מחכה לי?"
-      const noted = noteOf(got && got.reading, said);   // her memory, step 2: the model read the sentence as a thing he tells her — she writes it by herself
+      // the AI reads first: what her own rules are sure of gives way only to a place or to a draft — never to her brief, to a note or to her notebook
+      const aside = sureOf(a, made) ? null : got && got.reading;
+      if (isWaitingReading(aside)) { waiting(said); return; }   // #683: the model read the sentence as "מה מחכה לי?"
+      const noted = noteOf(aside, said);   // her memory, step 2: the model read the sentence as a thing he tells her — she writes it by herself
       if (noted) { remember(said, noted); return; }
-      const mem = askedOf(got && got.reading, said);    // her memory, step 3: the model read another wording of "מה את זוכרת על…?" or of "תשכחי…" — she goes on as after her own rules
+      const mem = askedOf(aside, said);    // her memory, step 3: the model read another wording of "מה את זוכרת על…?" or of "תשכחי…" — she goes on as after her own rules
       if (mem) { if (mem.kind === 'recall') recall(said, mem.about); else losing(said, mem.lost); return; }
       // #674b: the model read a new defect -> her own rules make the draft of it (assistantDefectReading.js); nothing for any other reading
       const drafted = draftByReading(a, made, got && got.reading, said, (hers) => answer(hers, known, projectId, learned, here), known, projectId);
-      if (drafted) { setBusy(false); act(withKnown(drafted, reading, known, said)); return; }
+      if (replaces(a, drafted)) { setBusy(false); act(withKnown(drafted, reading, known, said)); return; }
       // the reading, said in her own words, ends in her question which building — and her notebook answers it (assistantOwnPlace.js)
       const mine = pressedByReading(reading, said, (hers) => answer(hers, known, projectId, learned, here), known);
       if (mine) { setBusy(false); act(mine); return; }
       // #648: the model read the whole sentence -> the same sentence in her own words, and her own rules read that one (assistantReading.js)
-      const read = byReading(a, got && got.reading, said, (hers) => answer(hers, known, projectId, learned, here), known);
+      const read = byReading(a, got && got.reading, said, (hers) => answer(hers, known, projectId, learned, here), known, projectId, here);
       if (read && read.show) { setBusy(false); setText(read.said); show(read.show); return; }
       const page = read ? read.go : byModel(a, got && got.page, projectId);
-      to = page && { ...page, model: said, read: !!read };
+      to = placeToGo(a, page && { ...page, model: said, read: !!read });   // a place that says nothing more than her own: her own, as she goes by herself
       // her memory: a thing that was told inside the request (assistantToldReading.js) — she writes it as she writes a note, and her message about the place says so
-      const told = to ? toldOf(got && got.reading, said) : null;
+      const told = to ? toldOf(aside, said) : null;
       if (told) { const kept = await keepLine(told.text, projectId); if (!settled(said)) return; to.note = [to.note, toldNote(told, kept)].filter(Boolean).join('. '); }
-      const used = to ? usedOf(got && got.reading) : null;   // she uses what she knows: the line of her notebook the answer leaned on is said with the place she opens
+      const used = to && to.model ? usedOf(got && got.reading) : null;   // she uses what she knows (at a place of her own nothing was leaned on): the line of her notebook the answer leaned on is said with the place she opens
       if (used) to.note = [to.note, usedNote(used)].filter(Boolean).join('. ');
     }
     setBusy(false);
