@@ -3357,3 +3357,765 @@ V4 (nothing to answer)
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#698 (30.12)
+
+STEP 0 (read-only, no git)
+spec file: wc -c 127480, md5sum 31b73a09e1c47cbd8c3425a8d060b296 (LF)
+$ wc -c review.txt
+252379 review.txt
+(exit 0)
+$ md5sum backend/contractor_ops/assistant_miss.py backend/tests/test_assistant_miss.py backend/tests/test_miss_addresses.py frontend/src/components/assistant/AssistantConsent.jsx backend/contractor_ops/assistant_access.py backend/contractor_ops/assistant_everyone.py backend/contractor_ops/assistant_router.py backend/tests/test_assistant_access.py backend/tests/test_assistant_everyone.py frontend/src/utils/assistantAccess.js frontend/src/components/assistant/useAssistantAccess.js frontend/src/components/assistant/AssistantSheet.jsx frontend/src/utils/assistantMiss.js frontend/public/legal/privacy.html backend/contractor_ops/assistant_memory.py backend/contractor_ops/rate_limit.py backend/contractor_ops/router.py backend/tests/test_memory_addresses.py backend/tests/test_known_addresses.py frontend/src/utils/assistantModel.js frontend/src/utils/assistantWrongOwn.js frontend/src/utils/__tests__/assistantAccess.test.js frontend/src/utils/__tests__/assistantMiss.test.js frontend/src/services/assistantAccessService.js frontend/src/services/assistantMissService.js frontend/src/components/admin/AssistantMissesCard.jsx frontend/src/components/assistant/AssistantReply.jsx
+697ae44af1d1c58a112754360792f1b3  backend/contractor_ops/assistant_miss.py
+d152d972b85bcfa55ec9f29451661a32  backend/tests/test_assistant_miss.py
+a9cdce3d986fc3617287225204e5d075  backend/tests/test_miss_addresses.py
+c5db9250b51b3fe832746ed90e3456ac  frontend/src/components/assistant/AssistantConsent.jsx
+1a9b2e148ce27a82896afe8053d7a293  backend/contractor_ops/assistant_access.py
+70351acf84108adef8c0f2b78667e25f  backend/contractor_ops/assistant_everyone.py
+cf0bb9ad344a5eedf262929bc33db0fb  backend/contractor_ops/assistant_router.py
+454f1f512813ad61744226aa6dfec791  backend/tests/test_assistant_access.py
+027fb3521d7e7d90b1dd287f3681137e  backend/tests/test_assistant_everyone.py
+60720321178895f33c95d13afe7b32b1  frontend/src/utils/assistantAccess.js
+fcbbe22206e5cfb4a9155eb75617af9f  frontend/src/components/assistant/useAssistantAccess.js
+e08f27b32a6644235c4fc7f6b1ddfcde  frontend/src/components/assistant/AssistantSheet.jsx
+53a3c8ed567ece547f0dfab65b81ec33  frontend/src/utils/assistantMiss.js
+bef6918990d17359a2a4a21d15ea7a82  frontend/public/legal/privacy.html
+07d88729b627f1c81126763e44e075fd  backend/contractor_ops/assistant_memory.py
+124a4957da796c884813e904f8bc706e  backend/contractor_ops/rate_limit.py
+f18779a59cbf9ebcbc942426ff3f6321  backend/contractor_ops/router.py
+f56b1353703a8122a59e9ba82cad143f  backend/tests/test_memory_addresses.py
+fc5a69a9b6350e7ecfa35e51b70425ff  backend/tests/test_known_addresses.py
+babfd36e01e3c2f3a977a6e1c202719f  frontend/src/utils/assistantModel.js
+110d08f9c1f49af0a8cc53c5127ea9ee  frontend/src/utils/assistantWrongOwn.js
+1926201dc1c85886ea8184ab7f81f872  frontend/src/utils/__tests__/assistantAccess.test.js
+bbdda51cd84200cad78fd714df9bf9b8  frontend/src/utils/__tests__/assistantMiss.test.js
+a7cd773a7365b9e4e88f3bd42d8996a8  frontend/src/services/assistantAccessService.js
+c4e3d29e17d5e8e82715bd1971dd28bf  frontend/src/services/assistantMissService.js
+1cc504086692b15967e32392028b4841  frontend/src/components/admin/AssistantMissesCard.jsx
+ce9dbf9390786951d254354ea7ae66a5  frontend/src/components/assistant/AssistantReply.jsx
+(exit 0)
+$ wc -l backend/contractor_ops/assistant_miss.py backend/tests/test_assistant_miss.py backend/tests/test_miss_addresses.py frontend/src/components/assistant/AssistantConsent.jsx backend/contractor_ops/assistant_access.py backend/contractor_ops/assistant_everyone.py backend/contractor_ops/assistant_router.py backend/tests/test_assistant_access.py backend/tests/test_assistant_everyone.py frontend/src/utils/assistantAccess.js frontend/src/components/assistant/useAssistantAccess.js frontend/src/components/assistant/AssistantSheet.jsx frontend/src/utils/assistantMiss.js frontend/public/legal/privacy.html backend/contractor_ops/assistant_memory.py backend/contractor_ops/rate_limit.py backend/contractor_ops/router.py backend/tests/test_memory_addresses.py backend/tests/test_known_addresses.py frontend/src/utils/assistantModel.js frontend/src/utils/assistantWrongOwn.js frontend/src/utils/__tests__/assistantAccess.test.js frontend/src/utils/__tests__/assistantMiss.test.js frontend/src/services/assistantAccessService.js frontend/src/services/assistantMissService.js frontend/src/components/admin/AssistantMissesCard.jsx frontend/src/components/assistant/AssistantReply.jsx
+   128 backend/contractor_ops/assistant_miss.py
+   227 backend/tests/test_assistant_miss.py
+   102 backend/tests/test_miss_addresses.py
+    52 frontend/src/components/assistant/AssistantConsent.jsx
+   116 backend/contractor_ops/assistant_access.py
+   103 backend/contractor_ops/assistant_everyone.py
+   375 backend/contractor_ops/assistant_router.py
+   225 backend/tests/test_assistant_access.py
+   199 backend/tests/test_assistant_everyone.py
+    25 frontend/src/utils/assistantAccess.js
+    91 frontend/src/components/assistant/useAssistantAccess.js
+   376 frontend/src/components/assistant/AssistantSheet.jsx
+   108 frontend/src/utils/assistantMiss.js
+   167 frontend/public/legal/privacy.html
+   121 backend/contractor_ops/assistant_memory.py
+    70 backend/contractor_ops/rate_limit.py
+   788 backend/contractor_ops/router.py
+   116 backend/tests/test_memory_addresses.py
+   133 backend/tests/test_known_addresses.py
+    50 frontend/src/utils/assistantModel.js
+    25 frontend/src/utils/assistantWrongOwn.js
+    83 frontend/src/utils/__tests__/assistantAccess.test.js
+   120 frontend/src/utils/__tests__/assistantMiss.test.js
+    23 frontend/src/services/assistantAccessService.js
+    19 frontend/src/services/assistantMissService.js
+    67 frontend/src/components/admin/AssistantMissesCard.jsx
+    94 frontend/src/components/assistant/AssistantReply.jsx
+  4003 total
+(exit 0)
+$ ls backend/tests/test_consent_versions.py frontend/src/utils/assistantKeeps.js frontend/src/utils/__tests__/assistantKeeps.test.js
+ls: cannot access 'backend/tests/test_consent_versions.py': No such file or directory
+ls: cannot access 'frontend/src/utils/assistantKeeps.js': No such file or directory
+ls: cannot access 'frontend/src/utils/__tests__/assistantKeeps.test.js': No such file or directory
+(exit 2)
+$ find frontend/src -type f | wc -l
+433
+(exit 0)
+$ find backend -name '*.py' | wc -l
+295
+(exit 0)
+$ grep -rlE 'assistantKeeps|keepsOf|mayKeep' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+(exit 0)
+$ grep -rlE 'KEEPS_SINCE|SENDS_SINCE|assistant_miss_kept' backend --include='*.py' | LC_ALL=C sort
+(exit 0)
+$ grep -c '^CONSENT_VERSION = 2 ' backend/contractor_ops/assistant_access.py
+0
+(exit 1)
+$ grep -c '^export const CONSENT_VERSION = 2;' frontend/src/utils/assistantAccess.js
+0
+(exit 1)
+$ grep -c 'expireAfterSeconds=0' backend/contractor_ops/assistant_miss.py
+0
+(exit 1)
+$ grep -cE '\$pull|\$push|\$slice' backend/contractor_ops/assistant_miss.py
+3
+(exit 0)
+$ grep -cF "admin = _is_super_admin(user) and bool(is_super_admin_phone(user.get('phone_e164', '')).get('matched'))" backend/contractor_ops/assistant_router.py
+1
+(exit 0)
+$ grep -c 'forUser(miss, user, consent.keeps)' frontend/src/components/assistant/AssistantSheet.jsx
+0
+(exit 1)
+$ grep -c 'חוץ משני מקרים' frontend/public/legal/privacy.html
+0
+(exit 1)
+$ wc -l attached_assets/batch698-before/root-before.txt
+239 attached_assets/batch698-before/root-before.txt
+(exit 0)
+
+V1 the code
+$ diff -u attached_assets/batch698-before/backend/contractor_ops/assistant_access.py backend/contractor_ops/assistant_access.py
+--- attached_assets/batch698-before/backend/contractor_ops/assistant_access.py	2026-12-26 06:09:27.094626397 +0000
++++ backend/contractor_ops/assistant_access.py	2026-12-30 19:49:53.683198232 +0000
+@@ -12,12 +12,27 @@
+ CHOSEN = 'chosen'       # the value of both switches (platform_flags.ASSISTANT_MODES, assistant_model.MODEL_MODES)
+ ALL = 'all'             # … and the one that opens to everybody
+ MAX_CHOSEN = 10         # a field trial with people the super admin knows by name, not a way to open her to everybody
+-CONSENT_VERSION = 1     # raise it when the consent text changes what is sent to the model: everybody is asked again
++CONSENT_VERSION = 2     # the consent text of today (AssistantConsent.jsx). 2: it also says that a sentence she failed on is kept
++SENDS_SINCE = 1         # the oldest text whose consent still stands for SENDING a sentence to the model. Raise it only when
++#                         a text changes what is sent to the model: only then is everybody asked again
++KEEPS_SINCE = 2         # the first text that says a sentence she failed on is kept: only a consent to it lets one be kept
++
++
++def known(version) -> bool:
++    """Whether this is the number of a consent text whose consent stands: the text of today, or an older one that said
++    the same about what is sent to the model. A bool is not a version."""
++    return type(version) is int and SENDS_SINCE <= version <= CONSENT_VERSION
+ 
+ 
+ def agreed(doc) -> bool:
+-    """Whether this document of the list carries a consent to the text of today. A bool is not a version."""
+-    return isinstance(doc, dict) and type(doc.get('consent_version')) is int and doc['consent_version'] == CONSENT_VERSION
++    """Whether this document carries a consent that stands for sending a sentence to the model."""
++    return isinstance(doc, dict) and known(doc.get('consent_version'))
++
++
++def keeps(doc) -> bool:
++    """Whether this document carries a consent to a text that says a sentence she failed on is kept
++    (assistant_miss.py). Somebody who agreed before that text is not asked again - and nothing of his is kept."""
++    return agreed(doc) and doc['consent_version'] >= KEEPS_SINCE
+ 
+ 
+ def model_open(assistant_mode, model_mode, has_key, doc, blocked=False) -> bool:
+@@ -98,12 +113,12 @@
+ 
+ 
+ async def agree(db, user_id: str, version) -> bool:
+-    """Record the consent of a chosen user to the text of today. False: he is not on the list — nothing is written.
+-    A version that is not the one of today is refused: nobody agrees to a text he was not shown."""
+-    if type(version) is not int or version != CONSENT_VERSION:
+-        raise ValueError('not the consent text of today')
++    """Record the consent of a chosen user to the text he was shown: its own number is what is kept. False: he is not
++    on the list — nothing is written. A number that is not of a text that stands is refused."""
++    if not known(version):
++        raise ValueError('not a consent text that stands')
+     result = await db.assistant_chosen.update_one(
+-        {'_id': user_id}, {'$set': {'consent_version': CONSENT_VERSION, 'consent_at': _now()}},
++        {'_id': user_id}, {'$set': {'consent_version': version, 'consent_at': _now()}},
+     )
+     return getattr(result, 'matched_count', 0) == 1
+ 
+(exit 1)
+$ diff -u attached_assets/batch698-before/backend/contractor_ops/assistant_everyone.py backend/contractor_ops/assistant_everyone.py
+--- attached_assets/batch698-before/backend/contractor_ops/assistant_everyone.py	2026-12-26 06:09:27.094626397 +0000
++++ backend/contractor_ops/assistant_everyone.py	2026-12-30 19:49:53.683394282 +0000
+@@ -10,7 +10,7 @@
+ Nothing here calls the model and nothing here reads a project: yes / no answers, and the list itself."""
+ from datetime import datetime, timezone
+ 
+-from contractor_ops.assistant_access import CONSENT_VERSION, agreed
++from contractor_ops.assistant_access import CONSENT_VERSION, agreed, known
+ 
+ MAX_BLOCKED = 200       # far above what one super admin closes by hand; a ceiling for the list and for its page
+ 
+@@ -71,15 +71,14 @@
+ 
+ 
+ async def keep_consent(db, user_id: str, version, at=None) -> None:
+-    """Record the consent of a user to the text of today — now, or at the time it was given (`at`) when it is carried
+-    from the list of the chosen. A version that is not the one of today is refused: nobody agrees to a text he was
+-    not shown."""
++    """Record the consent of a user to the text he was shown — its own number — now, or at the time it was given (`at`)
++    when it is carried from the list of the chosen. A number that is not of a text that stands is refused."""
+     if not _plain(user_id):
+         raise ValueError('a user id is required')
+-    if type(version) is not int or version != CONSENT_VERSION:
+-        raise ValueError('not the consent text of today')
++    if not known(version):
++        raise ValueError('not a consent text that stands')
+     await db.assistant_consent.update_one(
+-        {'_id': user_id}, {'$set': {'consent_version': CONSENT_VERSION, 'consent_at': at if isinstance(at, str) and at else _now()}},
++        {'_id': user_id}, {'$set': {'consent_version': version, 'consent_at': at if isinstance(at, str) and at else _now()}},
+         upsert=True,
+     )
+ 
+(exit 1)
+$ diff -u attached_assets/batch698-before/backend/contractor_ops/assistant_router.py backend/contractor_ops/assistant_router.py
+--- attached_assets/batch698-before/backend/contractor_ops/assistant_router.py	2026-12-30 14:31:17.581963076 +0000
++++ backend/contractor_ops/assistant_router.py	2026-12-30 19:49:53.683560931 +0000
+@@ -64,12 +64,13 @@
+ @router.get("/assistant/access")
+ async def assistant_access(user: dict = Depends(get_current_user)):
+     from contractor_ops.router import get_db
+-    from contractor_ops.assistant_access import CONSENT_VERSION, agreed, model_open
++    from contractor_ops.assistant_access import CONSENT_VERSION, agreed, keeps, model_open
+     db = get_db()
+     doc, blocked, consent = await _about(db, user['id'])
+     assistant_mode, model_mode, has_key, _ = await _switches(db)
+     return {'chosen': doc is not None, 'model': model_open(assistant_mode, model_mode, has_key, doc, blocked),
+-            'consent': agreed(doc) or agreed(consent), 'consent_version': CONSENT_VERSION}
++            'consent': agreed(doc) or agreed(consent), 'consent_version': CONSENT_VERSION,
++            'keeps': keeps(doc) or keeps(consent)}   # he agreed to a text that says a sentence she failed on is kept
+ 
+ 
+ # "מסכים, אפשר להתחיל": the consent of a user to the text he was shown. For a user of the list — and, on "all",
+@@ -77,11 +78,11 @@
+ @router.post("/assistant/consent")
+ async def assistant_agree(request: Request, user: dict = Depends(get_current_user)):
+     from contractor_ops.router import get_db
+-    from contractor_ops.assistant_access import CONSENT_VERSION, agree, model_open
++    from contractor_ops.assistant_access import CONSENT_VERSION, KEEPS_SINCE, agree, known, model_open
+     from contractor_ops.assistant_everyone import keep_consent
+-    version = (await _body(request)).get('version')
+-    if type(version) is not int or version != CONSENT_VERSION:
+-        raise HTTPException(status_code=400, detail='version must be the consent version of today')
++    version = (await _body(request)).get('version')   # the number of the text his app showed him: an app of before this step shows text 1
++    if not known(version):
++        raise HTTPException(status_code=400, detail='version must be a consent version that stands')
+     db = get_db()
+     doc, blocked, _ = await _about(db, user['id'])
+     assistant_mode, model_mode, has_key, _ = await _switches(db)
+@@ -90,8 +91,8 @@
+     await keep_consent(db, user['id'], version)
+     if doc is not None:
+         await agree(db, user['id'], version)
+-    await _audit(db, 'assistant_consent', user['id'], {'agreed': True, 'version': CONSENT_VERSION})
+-    return {'ok': True, 'consent': True, 'consent_version': CONSENT_VERSION}
++    await _audit(db, 'assistant_consent', user['id'], {'agreed': True, 'version': version})
++    return {'ok': True, 'consent': True, 'consent_version': CONSENT_VERSION, 'keeps': version >= KEEPS_SINCE}
+ 
+ 
+ # "ביטול ההסכמה": from this moment no sentence of his goes to the model. A chosen user stays on the list.
+@@ -106,7 +107,7 @@
+     if not (listed or own):
+         raise HTTPException(status_code=403, detail='not on the list')
+     await _audit(db, 'assistant_consent', user['id'], {'agreed': False, 'version': CONSENT_VERSION})
+-    return {'ok': True, 'consent': False, 'consent_version': CONSENT_VERSION}
++    return {'ok': True, 'consent': False, 'consent_version': CONSENT_VERSION, 'keeps': False}
+ 
+ 
+ # The model's address for a regular user: a chosen manager, or — on "all" — anybody the model is open to. The same
+@@ -339,16 +340,26 @@
+     return {'status': 'forgotten' if done else 'missing', 'lines': shown(lines)}
+ 
+ 
+-# Where she did not do well (the oversight, step 1; assistant_miss.py). The app reports a miss by itself. Of every
+-# signed-in user only its kind is counted (a number for the day - no sentence, no user). The sentence, and what she
++# Where she did not do well (the oversight; assistant_miss.py). The app reports a miss by itself. Of every
++# signed-in user its kind is counted (a number for the day - no sentence, no user). The sentence, and what she
+ # did with it, are kept only when the one who reports is a super admin - by the same two checks as the admin
+-# addresses (the phone list and the role) - so a sentence of a regular user is never kept, whatever his app sent.
++# addresses (the phone list and the role) - or a user the model is open to who agreed to a consent text that says
++# so (_may_keep: the server's own records decide). So a sentence of anybody else is never kept, whatever his app sent.
+ # A user reports at a pace (MISS_REPORTS a minute, MISS_REPORTS_DAY a day). Nothing of a sentence is logged, and
+ # no model is asked. The list itself is for super admins alone.
+ MISS_REPORTS = 20
+ MISS_REPORTS_DAY = 200
+ 
+ 
++async def _may_keep(db, user_id) -> bool:
++    """A sentence of a regular user may be kept: his sentences may go to the model at all (the gate of the model's
++    address), and the consent he gave is to a text that says a sentence she failed on is kept."""
++    from contractor_ops.assistant_access import keeps, may_ask
++    doc, blocked, consent = await _about(db, user_id)
++    assistant_mode, model_mode, has_key, _ = await _switches(db)
++    return may_ask(assistant_mode, model_mode, has_key, doc, blocked, consent) and (keeps(doc) or keeps(consent))
++
++
+ @router.post("/assistant/miss")
+ async def assistant_miss(request: Request, user: dict = Depends(get_current_user)):
+     from contractor_ops.router import get_db, _is_super_admin, is_super_admin_phone
+@@ -364,7 +375,8 @@
+     why = miss.clean_why(kind, body.get('why'))
+     await miss.count(get_db(), kind, why)
+     admin = _is_super_admin(user) and bool(is_super_admin_phone(user.get('phone_e164', '')).get('matched'))
+-    kept = admin and await miss.keep(get_db(), kind, why, body.get('text'), body.get('did'))
++    allowed = admin or (isinstance(body.get('text'), str) and await _may_keep(get_db(), user['id']))
++    kept = allowed and await miss.keep(get_db(), kind, why, body.get('text'), body.get('did'))
+     return {'ok': True, 'kept': bool(kept)}
+ 
+ 
+(exit 1)
+$ diff -u attached_assets/batch698-before/backend/tests/test_assistant_access.py backend/tests/test_assistant_access.py
+--- attached_assets/batch698-before/backend/tests/test_assistant_access.py	2026-12-26 06:09:27.098626397 +0000
++++ backend/tests/test_assistant_access.py	2026-12-30 19:49:53.683714263 +0000
+@@ -81,7 +81,7 @@
+ 
+ @pytest.mark.parametrize('doc,expected', [
+     (AGREED, True), (ON_THE_LIST, False), (None, False), ({}, False), ('u1', False),
+-    ({'consent_version': acc.CONSENT_VERSION + 1}, False), ({'consent_version': acc.CONSENT_VERSION - 1}, False),
++    ({'consent_version': acc.CONSENT_VERSION + 1}, False), ({'consent_version': acc.SENDS_SINCE - 1}, False),
+     ({'consent_version': str(acc.CONSENT_VERSION)}, False), ({'consent_version': True}, False),
+     ({'consent_version': float(acc.CONSENT_VERSION)}, False), ({'consent_at': '2026-12-21T08:00:00+00:00'}, False),
+ ])
+@@ -205,10 +205,10 @@
+     assert db.assistant_chosen.docs == {}                              # an agreement does not put anybody on the list
+ 
+ 
+-@pytest.mark.parametrize('version', [0, 2, '1', 1.0, True, None, [1]])
++@pytest.mark.parametrize('version', [0, 3, '1', 1.0, True, None, [1]])
+ def test_nobody_agrees_to_another_text(version):
+-    if version == acc.CONSENT_VERSION and type(version) is int:
+-        pytest.skip('the version of today')
++    if acc.known(version):
++        pytest.skip('a text that stands')
+     db = FakeDb()
+     run(acc.add_chosen(db, 'u1', 'admin-1'))
+     with pytest.raises(ValueError):
+(exit 1)
+$ diff -u attached_assets/batch698-before/backend/tests/test_assistant_everyone.py backend/tests/test_assistant_everyone.py
+--- attached_assets/batch698-before/backend/tests/test_assistant_everyone.py	2026-12-26 06:09:27.098626397 +0000
++++ backend/tests/test_assistant_everyone.py	2026-12-30 19:49:53.683829353 +0000
+@@ -131,7 +131,7 @@
+     assert db.assistant_chosen.docs == {} and db.assistant_blocked.docs == {}       # … and so is the consent
+ 
+ 
+-@pytest.mark.parametrize('version', [0, 2, '1', 1.0, True, None, [1]])
++@pytest.mark.parametrize('version', [0, 3, '1', 1.0, True, None, [1]])
+ def test_nobody_agrees_to_another_text(version):
+     db = FakeDb()
+     with pytest.raises(ValueError):
+(exit 1)
+$ diff -u attached_assets/batch698-before/frontend/src/utils/assistantAccess.js frontend/src/utils/assistantAccess.js
+--- attached_assets/batch698-before/frontend/src/utils/assistantAccess.js	2026-12-26 06:09:27.106626397 +0000
++++ frontend/src/utils/assistantAccess.js	2026-12-30 19:49:53.683930576 +0000
+@@ -5,7 +5,9 @@
+ // #676b: the model and the consent are the user's own, chosen or not. Since the model's switch may stand on "כולם" (#676a) the server opens the model to
+ // people who are not on the list — and closes it for the ones the super admin blocked: for them `model` is simply not true. `chosen` still decides who
+ // SEES her while her own switch stands on "נבחרים" (utils/assistantSwitch.js).
+-export const CONSENT_VERSION = 1;   // the text of AssistantConsent.jsx; the server holds the same number, and refuses a consent to any other
++// The text of AssistantConsent.jsx is number 2 since it also says what is kept to improve her; the server holds the same number. A consent to text 1
++// still stands for sending a sentence to the model — nobody is asked again — and only a consent to text 2 lets a sentence be kept (assistantKeeps.js).
++export const CONSENT_VERSION = 2;
+ 
+ export const cleanAccess = (data) => (data && typeof data === 'object' && !Array.isArray(data)
+   ? { chosen: data.chosen === true, model: data.model === true, consent: data.consent === true }
+(exit 1)
+$ diff -u attached_assets/batch698-before/frontend/src/components/assistant/useAssistantAccess.js frontend/src/components/assistant/useAssistantAccess.js
+--- attached_assets/batch698-before/frontend/src/components/assistant/useAssistantAccess.js	2026-12-20 12:29:17.496653337 +0000
++++ frontend/src/components/assistant/useAssistantAccess.js	2026-12-30 19:49:53.684130203 +0000
+@@ -3,26 +3,29 @@
+ import { useAuth } from '../../contexts/AuthContext';
+ import { assistantAccessService } from '../../services/assistantAccessService';
+ import { cleanAccess, mayAskAsChosen, needsConsent } from '../../utils/assistantAccess';
++import { keepsOf, mayKeep } from '../../utils/assistantKeeps';
+ import { REFRESH_MS, MIN_GAP_MS } from '../../utils/assistantSwitch';
+ 
+ // What the server said about this user and the assistant — one answer for the whole app: her doorway (AssistantHost.jsx) and her window
+ // (AssistantSheet.jsx) read the same one. It is read while it is needed, every few minutes and when the user comes back to the app, like her switch
+ // (useAssistantMode.js): taking a manager off the list reaches his open app within minutes. When the server cannot be reached the last answer stays;
+ // until there was one, nothing is open. `later` = he said "לא עכשיו" to the consent text: he is not asked again until the app is opened anew.
+-const kept = { userId: null, value: null, at: 0, later: false, busy: false };
++// `keeps` = the server said that his consent is to a text that says a sentence she failed on is kept (utils/assistantKeeps.js).
++const kept = { userId: null, value: null, at: 0, later: false, busy: false, keeps: false };
+ const listeners = new Set();
+ const tell = () => { listeners.forEach((fn) => fn()); };
+-const keep = (userId, value) => {
++const keep = (userId, value, keeps) => {
+   if (kept.userId !== userId) kept.later = false;
+-  kept.userId = userId; kept.value = value; kept.at = Date.now();
++  kept.userId = userId; kept.value = value; kept.at = Date.now(); kept.keeps = keeps === true;
+   tell();
+ };
+ const read = async (userId) => {
+   if (kept.busy || (kept.userId === userId && Date.now() - kept.at < MIN_GAP_MS)) return;
+   kept.busy = true;
+   try {
+-    const value = cleanAccess(await assistantAccessService.read());
+-    if (value) keep(userId, value);
++    const said = await assistantAccessService.read();
++    const value = cleanAccess(said);
++    if (value) keep(userId, value, keepsOf(said));
+   } catch (e) {
+     // no reception, or a server that does not know the address yet: what was read before stays in force
+   } finally {
+@@ -51,14 +54,14 @@
+   }, [active, userId]);
+ 
+   const mine = !!active && !!userId && kept.userId === userId;
+-  return { access: mine ? kept.value : null, later: mine && kept.later };
++  return { access: mine ? kept.value : null, later: mine && kept.later, keeps: mine && kept.keeps };
+ }
+ 
+ // The consent of a chosen manager, for her window: whether its text is on the screen now, and what its buttons do.
+ export function useAssistantConsent() {
+   const { user } = useAuth();
+   const userId = user ? user.id : null;
+-  const { access, later } = useAssistantAccess(!!user && user.platform_role !== 'super_admin');
++  const { access, later, keeps } = useAssistantAccess(!!user && user.platform_role !== 'super_admin');
+   const [review, setReview] = useState(false);   // opened by hand, from the line "פרטיות ו-AI" of her window
+   const [busy, setBusy] = useState(false);
+   const save = async (call, consent, failed) => {
+@@ -66,7 +69,7 @@
+     try {
+       const data = await call();
+       if (!data || data.consent !== consent) throw new Error('not saved');
+-      keep(userId, { ...access, consent });
++      keep(userId, { ...access, consent }, consent && keepsOf(data));   // the server says which text he agreed to
+       if (!consent) kept.later = true;        // he took it back: her window opens, without the model
+       setReview(false);
+       tell();
+@@ -79,6 +82,7 @@
+   return {
+     offered: !!access && access.model === true,              // the line "פרטיות ו-AI" is shown
+     agreed: !!access && access.consent === true,
++    keeps: mayKeep(access, keeps),                          // a sentence she failed on may be kept: the whole miss leaves the device (assistantMiss.forUser)
+     ask: mayAskAsChosen(access),                            // his sentences may go to the model (through the chosen managers' address)
+     open: review || needsConsent(access, later),            // the consent text is on the screen
+     busy,
+(exit 1)
+$ diff -u attached_assets/batch698-before/frontend/src/components/assistant/AssistantSheet.jsx frontend/src/components/assistant/AssistantSheet.jsx
+--- attached_assets/batch698-before/frontend/src/components/assistant/AssistantSheet.jsx	2026-12-30 16:57:52.291767278 +0000
++++ frontend/src/components/assistant/AssistantSheet.jsx	2026-12-30 19:49:53.684340667 +0000
+@@ -150,8 +150,9 @@
+     return () => { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); };
+   }, [fit]);
+ 
+-  // the oversight (utils/assistantMiss.js): a miss is reported once, by itself — of a regular user only its kind leaves the device
+-  const tell = (miss) => assistantMissService.report(forUser(miss, user));
++  // the oversight (utils/assistantMiss.js): a miss is reported once, by itself — of a regular user only its kind leaves the device, unless his consent
++  // says that a sentence she failed on is kept (consent.keeps: utils/assistantKeeps.js)
++  const tell = (miss) => assistantMissService.report(forUser(miss, user, consent.keeps));
+ 
+   // She goes, and says where she went — when the page is on the screen (#641: onGo is useArrival's). When she has just been taught, or leaned on something she was taught before, she says that too —
+   // with one button that makes her forget it (a wrong lesson must never be a trap). The same for the page of a sentence she was corrected on, when she was told it just now (`fixed`).
+@@ -310,7 +311,7 @@
+               <div className="min-w-0 flex-1 self-center pb-3">
+                 <p className="pl-9 text-xs text-slate-500"><span className="font-bold text-amber-600">ויולה</span> · העוזרת האישית שלך</p>
+                 <Dialog.Title className="mt-0.5 text-2xl font-bold text-slate-900">{consent.open ? (consent.agreed ? 'פרטיות ו-AI' : 'לפני שמתחילים') : 'במה אפשר לעזור?'}</Dialog.Title>
+-                {consent.open && <Dialog.Description className="mt-1 text-sm leading-snug text-slate-600">{consent.agreed ? 'מה נשלח למודל, ואיך מבטלים.' : 'פעם אחת, לפני השימוש הראשון.'}</Dialog.Description>}
++                {consent.open && <Dialog.Description className="mt-1 text-sm leading-snug text-slate-600">{consent.agreed ? 'מה נשלח למודל, מה נשמר, ואיך מבטלים.' : 'פעם אחת, לפני השימוש הראשון.'}</Dialog.Description>}
+               </div>
+             </div>
+ 
+(exit 1)
+$ diff -u attached_assets/batch698-before/frontend/src/utils/assistantMiss.js frontend/src/utils/assistantMiss.js
+--- attached_assets/batch698-before/frontend/src/utils/assistantMiss.js	2026-12-30 16:57:52.291767278 +0000
++++ frontend/src/utils/assistantMiss.js	2026-12-30 19:49:53.684519397 +0000
+@@ -14,7 +14,7 @@
+ export const KINDS = ['wrong', 'silent', 'cannot'];
+ export const MISS_WORDS = {
+   title: 'ויולה: מה לא הלך',
+-  about: 'כדי לשפר אותה. המספרים מכל המשתמשים, בלי משפטים ובלי שמות. המשפטים עצמם, בינתיים, רק של מנהלי המערכת. הכול נמחק אחרי 30 יום.',
++  about: 'כדי לשפר אותה. המספרים מכל המשתמשים, בלי משפטים ובלי שמות. המשפטים עצמם רק של מי שהסכים לכך ושל מנהלי המערכת, בלי לרשום מי כתב אותם. כל משפט נמחק אחרי 30 יום.',
+   days: (n) => `ב-${n} הימים האחרונים`,
+   kinds: { wrong: 'לא נכון', silent: 'ה-AI לא ענה', cannot: 'לא ידעה' },
+   list: 'המשפטים האחרונים',
+@@ -74,10 +74,11 @@
+   return why ? { kind: 'silent', why, text: said(sentence), did: text(first + hers(shown), MAX_DID) } : null;
+ }
+ 
+-// what leaves the device: of a super admin the whole miss; of everybody else its kind alone (and why the model gave no answer) — never a sentence
+-export function forUser(miss, user) {
++// what leaves the device: the whole miss of a super admin, and of a user whose consent says that a sentence she failed on is kept (`keeps` — exactly
++// true: assistantKeeps.mayKeep); of everybody else its kind alone (and why the model gave no answer) — never a sentence
++export function forUser(miss, user, keeps) {
+   if (!miss || !KINDS.includes(miss.kind)) return null;
+-  if (mayAsk(user)) return miss;
++  if (mayAsk(user) || keeps === true) return miss;
+   return miss.kind === 'silent' && WHYS.includes(miss.why) ? { kind: miss.kind, why: miss.why } : { kind: miss.kind };
+ }
+ 
+(exit 1)
+$ diff -u attached_assets/batch698-before/frontend/public/legal/privacy.html frontend/public/legal/privacy.html
+--- attached_assets/batch698-before/frontend/public/legal/privacy.html	2026-12-30 14:31:17.621963076 +0000
++++ frontend/public/legal/privacy.html	2026-12-30 19:49:53.684651250 +0000
+@@ -35,7 +35,7 @@
+       <li><strong>מידע מקצועי:</strong> שם חברה, תפקיד, מקצוע (במקרה של קבלנים).</li>
+       <li><strong>נתוני שימוש:</strong> פעולות שביצעתם באפליקציה, תאריכים, כתובות IP, סוג דפדפן ומכשיר.</li>
+       <li><strong>תוכן שהועלה:</strong> תמונות, קבצים ותיעוד שהעליתם לצורך ניהול משימות וליקויים.</li>
+-      <li><strong>בקשות לעוזרת האישית (ויולה):</strong> משפטים שאתם כותבים או אומרים לעוזרת מעובדים כדי לבצע את בקשתכם. המשפטים עצמם אינם נשמרים אצלנו אחרי העיבוד, חוץ ממה שהעוזרת רושמת בפנקס שלה (ראו סעיף 7ב). נשמרים נתוני שימוש טכניים (מי פנה לעוזרת, מתי, ועלות העיבוד), תוצאת פענוח של בקשות בלי זיהוי המשתמש, כדי שבקשה זהה לא תעובד פעמיים, ומספר הפעמים שהעוזרת לא הצליחה לבצע בקשה, בלי המשפט ובלי זיהוי המשתמש, כדי שנוכל לשפר אותה.</li>
++      <li><strong>בקשות לעוזרת האישית (ויולה):</strong> משפטים שאתם כותבים או אומרים לעוזרת מעובדים כדי לבצע את בקשתכם. המשפטים עצמם אינם נשמרים אצלנו אחרי העיבוד, חוץ משני מקרים: מה שהעוזרת רושמת בפנקס שלה (ראו סעיף 7ב); ומשפט שהעוזרת לא הצליחה לבצע, או שסימנתם עליו "לא נכון", אם הסכמתם לכך במסך ההסכמה שלה. משפט כזה נשמר יחד עם מה שהעוזרת עשתה איתו, בלי זיהוי המשתמש ובלי זיהוי הפרויקט, משמש רק לשיפור העוזרת, ונמחק אחרי 30 יום. מכיוון שהוא נשמר בלי זיהוי, אי אפשר לאתר משפט של משתמש מסוים ולמחוק אותו לפני כן. נשמרים נתוני שימוש טכניים (מי פנה לעוזרת, מתי, ועלות העיבוד), תוצאת פענוח של בקשות בלי זיהוי המשתמש, כדי שבקשה זהה לא תעובד פעמיים, ומספר הפעמים שהעוזרת לא הצליחה לבצע בקשה, בלי המשפט ובלי זיהוי המשתמש, כדי שנוכל לשפר אותה.</li>
+       <li><strong>נתוני מיקום:</strong> איננו אוספים נתוני מיקום מדויקים. מידע על פרויקטים ובניינים נמסר על ידכם.</li>
+     </ul>
+ 
+(exit 1)
+$ wc -l backend/tests/test_consent_versions.py; wc -c backend/tests/test_consent_versions.py; md5sum backend/tests/test_consent_versions.py
+114 backend/tests/test_consent_versions.py
+6485 backend/tests/test_consent_versions.py
+a00229009aa9db4fa1fff7b4f88761ab  backend/tests/test_consent_versions.py
+(exit 0)
+$ wc -l frontend/src/utils/assistantKeeps.js; wc -c frontend/src/utils/assistantKeeps.js; md5sum frontend/src/utils/assistantKeeps.js
+13 frontend/src/utils/assistantKeeps.js
+1462 frontend/src/utils/assistantKeeps.js
+9a23a805b251dffda9b47c10c5fb4632  frontend/src/utils/assistantKeeps.js
+(exit 0)
+$ wc -l frontend/src/utils/__tests__/assistantKeeps.test.js; wc -c frontend/src/utils/__tests__/assistantKeeps.test.js; md5sum frontend/src/utils/__tests__/assistantKeeps.test.js
+81 frontend/src/utils/__tests__/assistantKeeps.test.js
+4907 frontend/src/utils/__tests__/assistantKeeps.test.js
+d9b942825b98f6781663a6c7b3ffe363  frontend/src/utils/__tests__/assistantKeeps.test.js
+(exit 0)
+$ wc -l backend/contractor_ops/assistant_miss.py; wc -c backend/contractor_ops/assistant_miss.py; md5sum backend/contractor_ops/assistant_miss.py
+203 backend/contractor_ops/assistant_miss.py
+10989 backend/contractor_ops/assistant_miss.py
+69837405fc6e4f6e17c6f8e8489b18da  backend/contractor_ops/assistant_miss.py
+(exit 0)
+$ wc -l backend/tests/test_assistant_miss.py; wc -c backend/tests/test_assistant_miss.py; md5sum backend/tests/test_assistant_miss.py
+374 backend/tests/test_assistant_miss.py
+22407 backend/tests/test_assistant_miss.py
+9a707722b3ddab9a2b3f371da805a543  backend/tests/test_assistant_miss.py
+(exit 0)
+$ wc -l backend/tests/test_miss_addresses.py; wc -c backend/tests/test_miss_addresses.py; md5sum backend/tests/test_miss_addresses.py
+153 backend/tests/test_miss_addresses.py
+10618 backend/tests/test_miss_addresses.py
+80fc6ed00e48deff85419ea906197543  backend/tests/test_miss_addresses.py
+(exit 0)
+$ wc -l frontend/src/components/assistant/AssistantConsent.jsx; wc -c frontend/src/components/assistant/AssistantConsent.jsx; md5sum frontend/src/components/assistant/AssistantConsent.jsx
+65 frontend/src/components/assistant/AssistantConsent.jsx
+5208 frontend/src/components/assistant/AssistantConsent.jsx
+f1435f8185163f089a47bce7974ecc51  frontend/src/components/assistant/AssistantConsent.jsx
+(exit 0)
+
+V2 lines added/removed (no git)
+test_consent_versions.py new (114 lines)
+assistantKeeps.js new (13 lines)
+assistantKeeps.test.js new (81 lines)
+assistant_miss.py replaced (128 -> 203 lines)
+test_assistant_miss.py replaced (227 -> 374 lines)
+test_miss_addresses.py replaced (102 -> 153 lines)
+AssistantConsent.jsx replaced (52 -> 65 lines)
+assistant_access.py +23/-8 (116 -> 131 lines)
+assistant_everyone.py +6/-7 (103 -> 102 lines)
+assistant_router.py +25/-13 (375 -> 387 lines)
+test_assistant_access.py +4/-4 (225 -> 225 lines)
+test_assistant_everyone.py +1/-1 (199 -> 199 lines)
+assistantAccess.js +3/-1 (25 -> 27 lines)
+useAssistantAccess.js +12/-8 (91 -> 95 lines)
+AssistantSheet.jsx +4/-3 (376 -> 377 lines)
+assistantMiss.js +5/-4 (108 -> 109 lines)
+privacy.html +1/-1 (167 -> 167 lines)
+
+V3 what was run
+
+T1
+$ md5sum backend/tests/test_consent_versions.py frontend/src/utils/assistantKeeps.js frontend/src/utils/__tests__/assistantKeeps.test.js backend/contractor_ops/assistant_miss.py backend/tests/test_assistant_miss.py backend/tests/test_miss_addresses.py frontend/src/components/assistant/AssistantConsent.jsx backend/contractor_ops/assistant_access.py backend/contractor_ops/assistant_everyone.py backend/contractor_ops/assistant_router.py backend/tests/test_assistant_access.py backend/tests/test_assistant_everyone.py frontend/src/utils/assistantAccess.js frontend/src/components/assistant/useAssistantAccess.js frontend/src/components/assistant/AssistantSheet.jsx frontend/src/utils/assistantMiss.js frontend/public/legal/privacy.html backend/contractor_ops/assistant_memory.py backend/contractor_ops/rate_limit.py backend/contractor_ops/router.py backend/tests/test_memory_addresses.py backend/tests/test_known_addresses.py frontend/src/utils/assistantModel.js frontend/src/utils/assistantWrongOwn.js frontend/src/utils/__tests__/assistantAccess.test.js frontend/src/utils/__tests__/assistantMiss.test.js frontend/src/services/assistantAccessService.js frontend/src/services/assistantMissService.js frontend/src/components/admin/AssistantMissesCard.jsx frontend/src/components/assistant/AssistantReply.jsx
+a00229009aa9db4fa1fff7b4f88761ab  backend/tests/test_consent_versions.py
+9a23a805b251dffda9b47c10c5fb4632  frontend/src/utils/assistantKeeps.js
+d9b942825b98f6781663a6c7b3ffe363  frontend/src/utils/__tests__/assistantKeeps.test.js
+69837405fc6e4f6e17c6f8e8489b18da  backend/contractor_ops/assistant_miss.py
+9a707722b3ddab9a2b3f371da805a543  backend/tests/test_assistant_miss.py
+80fc6ed00e48deff85419ea906197543  backend/tests/test_miss_addresses.py
+f1435f8185163f089a47bce7974ecc51  frontend/src/components/assistant/AssistantConsent.jsx
+60c8a5af43bda6cab5b43a4258a60a2c  backend/contractor_ops/assistant_access.py
+b397beeb26790a58330c2e797d354280  backend/contractor_ops/assistant_everyone.py
+89212f5f40e4bb373c93e0acf571660a  backend/contractor_ops/assistant_router.py
+fb315a5e85624221d3446aecd37bd495  backend/tests/test_assistant_access.py
+81b2964e26a8a8f52bf820adfb43af8a  backend/tests/test_assistant_everyone.py
+22cfb0ca3f8e534cacafe865e5dfbfde  frontend/src/utils/assistantAccess.js
+5ea2c5d3eff55cc7da9f48b077f2ee72  frontend/src/components/assistant/useAssistantAccess.js
+79a728d30a684e432923d674c6654adf  frontend/src/components/assistant/AssistantSheet.jsx
+4dca5d01f5c22efb9cd79850c68892b4  frontend/src/utils/assistantMiss.js
+fe85ad15e71238d06344afd9a860f6f0  frontend/public/legal/privacy.html
+07d88729b627f1c81126763e44e075fd  backend/contractor_ops/assistant_memory.py
+124a4957da796c884813e904f8bc706e  backend/contractor_ops/rate_limit.py
+f18779a59cbf9ebcbc942426ff3f6321  backend/contractor_ops/router.py
+f56b1353703a8122a59e9ba82cad143f  backend/tests/test_memory_addresses.py
+fc5a69a9b6350e7ecfa35e51b70425ff  backend/tests/test_known_addresses.py
+babfd36e01e3c2f3a977a6e1c202719f  frontend/src/utils/assistantModel.js
+110d08f9c1f49af0a8cc53c5127ea9ee  frontend/src/utils/assistantWrongOwn.js
+1926201dc1c85886ea8184ab7f81f872  frontend/src/utils/__tests__/assistantAccess.test.js
+bbdda51cd84200cad78fd714df9bf9b8  frontend/src/utils/__tests__/assistantMiss.test.js
+a7cd773a7365b9e4e88f3bd42d8996a8  frontend/src/services/assistantAccessService.js
+c4e3d29e17d5e8e82715bd1971dd28bf  frontend/src/services/assistantMissService.js
+1cc504086692b15967e32392028b4841  frontend/src/components/admin/AssistantMissesCard.jsx
+ce9dbf9390786951d254354ea7ae66a5  frontend/src/components/assistant/AssistantReply.jsx
+(exit 0)
+T2
+$ wc -l backend/tests/test_consent_versions.py frontend/src/utils/assistantKeeps.js frontend/src/utils/__tests__/assistantKeeps.test.js backend/contractor_ops/assistant_miss.py backend/tests/test_assistant_miss.py backend/tests/test_miss_addresses.py frontend/src/components/assistant/AssistantConsent.jsx backend/contractor_ops/assistant_access.py backend/contractor_ops/assistant_everyone.py backend/contractor_ops/assistant_router.py backend/tests/test_assistant_access.py backend/tests/test_assistant_everyone.py frontend/src/utils/assistantAccess.js frontend/src/components/assistant/useAssistantAccess.js frontend/src/components/assistant/AssistantSheet.jsx frontend/src/utils/assistantMiss.js frontend/public/legal/privacy.html
+   114 backend/tests/test_consent_versions.py
+    13 frontend/src/utils/assistantKeeps.js
+    81 frontend/src/utils/__tests__/assistantKeeps.test.js
+   203 backend/contractor_ops/assistant_miss.py
+   374 backend/tests/test_assistant_miss.py
+   153 backend/tests/test_miss_addresses.py
+    65 frontend/src/components/assistant/AssistantConsent.jsx
+   131 backend/contractor_ops/assistant_access.py
+   102 backend/contractor_ops/assistant_everyone.py
+   387 backend/contractor_ops/assistant_router.py
+   225 backend/tests/test_assistant_access.py
+   199 backend/tests/test_assistant_everyone.py
+    27 frontend/src/utils/assistantAccess.js
+    95 frontend/src/components/assistant/useAssistantAccess.js
+   377 frontend/src/components/assistant/AssistantSheet.jsx
+   109 frontend/src/utils/assistantMiss.js
+   167 frontend/public/legal/privacy.html
+  2822 total
+(exit 0)
+$ wc -c backend/tests/test_consent_versions.py frontend/src/utils/assistantKeeps.js frontend/src/utils/__tests__/assistantKeeps.test.js backend/contractor_ops/assistant_miss.py backend/tests/test_assistant_miss.py backend/tests/test_miss_addresses.py frontend/src/components/assistant/AssistantConsent.jsx backend/contractor_ops/assistant_access.py backend/contractor_ops/assistant_everyone.py backend/contractor_ops/assistant_router.py backend/tests/test_assistant_access.py backend/tests/test_assistant_everyone.py frontend/src/utils/assistantAccess.js frontend/src/components/assistant/useAssistantAccess.js frontend/src/components/assistant/AssistantSheet.jsx frontend/src/utils/assistantMiss.js frontend/public/legal/privacy.html
+  6485 backend/tests/test_consent_versions.py
+  1462 frontend/src/utils/assistantKeeps.js
+  4907 frontend/src/utils/__tests__/assistantKeeps.test.js
+ 10989 backend/contractor_ops/assistant_miss.py
+ 22407 backend/tests/test_assistant_miss.py
+ 10618 backend/tests/test_miss_addresses.py
+  5208 frontend/src/components/assistant/AssistantConsent.jsx
+  7092 backend/contractor_ops/assistant_access.py
+  4626 backend/contractor_ops/assistant_everyone.py
+ 22254 backend/contractor_ops/assistant_router.py
+ 11594 backend/tests/test_assistant_access.py
+  9687 backend/tests/test_assistant_everyone.py
+  2753 frontend/src/utils/assistantAccess.js
+  4781 frontend/src/components/assistant/useAssistantAccess.js
+ 34304 frontend/src/components/assistant/AssistantSheet.jsx
+  8291 frontend/src/utils/assistantMiss.js
+ 19214 frontend/public/legal/privacy.html
+186672 total
+(exit 0)
+T3
+$ grep -rlE 'assistantKeeps|keepsOf|mayKeep' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+frontend/src/components/assistant/AssistantConsent.jsx
+frontend/src/components/assistant/AssistantSheet.jsx
+frontend/src/components/assistant/useAssistantAccess.js
+frontend/src/utils/__tests__/assistantKeeps.test.js
+frontend/src/utils/assistantAccess.js
+frontend/src/utils/assistantKeeps.js
+frontend/src/utils/assistantMiss.js
+(exit 0)
+$ grep -rlE 'KEEPS_SINCE|SENDS_SINCE|assistant_miss_kept' backend --include='*.py' | LC_ALL=C sort
+backend/contractor_ops/assistant_access.py
+backend/contractor_ops/assistant_miss.py
+backend/contractor_ops/assistant_router.py
+backend/tests/test_assistant_access.py
+backend/tests/test_assistant_miss.py
+backend/tests/test_consent_versions.py
+backend/tests/test_miss_addresses.py
+(exit 0)
+$ grep -c '^CONSENT_VERSION = 2 ' backend/contractor_ops/assistant_access.py
+1
+(exit 0)
+$ grep -c '^export const CONSENT_VERSION = 2;' frontend/src/utils/assistantAccess.js
+1
+(exit 0)
+$ grep -c 'expireAfterSeconds=0' backend/contractor_ops/assistant_miss.py
+2
+(exit 0)
+$ grep -cE '\$pull|\$push|\$slice' backend/contractor_ops/assistant_miss.py
+0
+(exit 1)
+$ grep -cE 'logger|logging|print\(' backend/contractor_ops/assistant_miss.py
+0
+(exit 1)
+$ grep -cE 'user_id|phone|project_id' backend/contractor_ops/assistant_miss.py
+0
+(exit 1)
+$ grep -cF "admin = _is_super_admin(user) and bool(is_super_admin_phone(user.get('phone_e164', '')).get('matched'))" backend/contractor_ops/assistant_router.py
+1
+(exit 0)
+$ grep -cF "allowed = admin or (isinstance(body.get('text'), str) and await _may_keep(get_db(), user['id']))" backend/contractor_ops/assistant_router.py
+1
+(exit 0)
+$ grep -cF 'return may_ask(assistant_mode, model_mode, has_key, doc, blocked, consent) and (keeps(doc) or keeps(consent))' backend/contractor_ops/assistant_router.py
+1
+(exit 0)
+$ grep -c 'forUser(miss, user, consent.keeps)' frontend/src/components/assistant/AssistantSheet.jsx
+1
+(exit 0)
+$ grep -c 'ונמחק אחרי 30 יום' frontend/src/components/assistant/AssistantConsent.jsx
+1
+(exit 0)
+$ grep -c 'מסכים גם לשמירה' frontend/src/components/assistant/AssistantConsent.jsx
+1
+(exit 0)
+$ grep -c 'חוץ משני מקרים' frontend/public/legal/privacy.html
+1
+(exit 0)
+$ grep -c 'ונמחק אחרי 30 יום' frontend/public/legal/privacy.html
+1
+(exit 0)
+$ grep -c '^def test_' backend/tests/test_assistant_miss.py
+16
+(exit 0)
+$ grep -c '^def test_' backend/tests/test_miss_addresses.py
+8
+(exit 0)
+$ grep -c '^def test_' backend/tests/test_consent_versions.py
+7
+(exit 0)
+$ grep -c "^  test('" frontend/src/utils/__tests__/assistantKeeps.test.js
+10
+(exit 0)
+$ grep -cE 'localStorage|sessionStorage|console\.|dangerouslySetInnerHTML|axios|fetch\(' frontend/src/utils/assistantKeeps.js
+0
+(exit 1)
+T4
+$ python3 -m compileall -q backend/tests/test_consent_versions.py backend/contractor_ops/assistant_miss.py backend/tests/test_assistant_miss.py backend/tests/test_miss_addresses.py backend/contractor_ops/assistant_access.py backend/contractor_ops/assistant_everyone.py backend/contractor_ops/assistant_router.py backend/tests/test_assistant_access.py backend/tests/test_assistant_everyone.py
+(exit 0)
+T5
+$ cd backend && python3 -m pytest tests/test_safety_flagged.py tests/test_assistant_*.py -q
+1352 passed, 2 warnings in 4.42s
+(exit 0)
+T6
+$ cd backend && python3 -m pytest tests/test_known_addresses.py tests/test_memory_addresses.py tests/test_miss_addresses.py tests/test_consent_versions.py -q
+70 passed, 2 warnings in 4.40s
+(exit 0)
+T7
+$ cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/safetyScoreReasons src/utils/__tests__/safetyFlagged src/utils/__tests__/assistant src/utils/__tests__/fixReport src/utils/__tests__/contractorHome src/utils/__tests__/fixReview
+Test Suites: 39 passed, 39 total
+Tests:       1110 passed, 1110 total
+(exit 0)
+T8
+$ cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch698/verified-build npm run build
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+Compiled successfully.
+(exit 0)
+$ find /tmp/batch698/verified-build -type f | wc -l
+357
+(exit 0)
+$ ls /tmp/batch698/verified-build/static/js/ | grep '^main.*js$'
+main.413f6875.js
+(exit 0)
+$ ls /tmp/batch698/verified-build/static/css/
+main.000acec5.css
+(exit 0)
+$ md5sum /tmp/batch698/verified-build/legal/privacy.html
+fe85ad15e71238d06344afd9a860f6f0  /tmp/batch698/verified-build/legal/privacy.html
+(exit 0)
+Browser: not run — local harness
+T9: nothing was called
+T10
+Files created or edited in this run:
+backend/tests/test_consent_versions.py
+frontend/src/utils/assistantKeeps.js
+frontend/src/utils/__tests__/assistantKeeps.test.js
+backend/contractor_ops/assistant_miss.py
+backend/tests/test_assistant_miss.py
+backend/tests/test_miss_addresses.py
+frontend/src/components/assistant/AssistantConsent.jsx
+backend/contractor_ops/assistant_access.py
+backend/contractor_ops/assistant_everyone.py
+backend/contractor_ops/assistant_router.py
+backend/tests/test_assistant_access.py
+backend/tests/test_assistant_everyone.py
+frontend/src/utils/assistantAccess.js
+frontend/src/components/assistant/useAssistantAccess.js
+frontend/src/components/assistant/AssistantSheet.jsx
+frontend/src/utils/assistantMiss.js
+frontend/public/legal/privacy.html
+attached_assets/batch698-review-section.txt
+plus the copies under attached_assets/batch698-before (14 files and root-before.txt) and scratch under /tmp/batch698. No install was run; nothing under frontend/ios or frontend/android.
+$ find frontend/src -type f | wc -l
+435
+(exit 0)
+$ find backend -name '*.py' | wc -l
+296
+(exit 0)
+$ ls -A1 | diff attached_assets/batch698-before/root-before.txt -
+(exit 0)
+
+V4 (nothing to answer)
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
