@@ -2587,3 +2587,17 @@ mtime_ms = 1798623014004
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/65078f9d-8ccb-4fe5-9a81-2449618ad43c/cf37b0bf-b8f1-4558-902c-decf29ce81bb"
 storage_version_token = "1798623023831334"
 content_type = "text/plain"
+
+[[outputs]]
+id = "2LgGC_q80JAHMhhQZkVpc"
+uri = "file://attached_assets/batch695-review-section.txt"
+type = "text"
+title = "#695 — משפט מתוך רשימה פתוחה"
+description = "STEP 0 ו־V1–V5, כולל שני ההבדלים ותוצאות הבדיקות והבנייה."
+logical_id = "fec344fb-bf71-48fb-a40b-d0a0d226ca42"
+content_hash = "sha256:9e39a66f9d856a9181a35b0a0df72b3ce617483c1af61ce0aac3e77ddfc24f40"
+size = 15203
+mtime_ms = 1798625698011
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/fec344fb-bf71-48fb-a40b-d0a0d226ca42/2b3362f1-2c60-4bae-82fa-f326c1e51289"
+storage_version_token = "1798625705957531"
+content_type = "text/plain"

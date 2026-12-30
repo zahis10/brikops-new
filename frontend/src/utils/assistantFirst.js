@@ -42,9 +42,19 @@ export function saysMore(hers, its) {
   return false;
 }
 
-// Where she goes: `to` = the place the model's reading leads to (or nothing), next to her own answer `a`.
-//   -> `to`, as it is (with what makes its "לא נכון")   |   her own place, when the reading says nothing more than it   |   nothing, when there was nothing
-export const placeToGo = (a, to) => (to && ownPlace(a) && !saysMore(a.url, to.url) ? { ...a } : to || null);
+// Where she goes: `to` = the place the model's reading leads to (or nothing), next to her own answer `a` — and `plain`, her own answer to the same
+// sentence when no page is open. On the list that is open her rules read a sentence on top of what the list shows (assistantList.js), so her own
+// place may hold parts the sentence never said: "מה פתוח באינסטלציה בבניין B", said on the list of the plumbers of building A, kept "אינסטלטור" of
+// that list next to the company she took the word for — and the reading, which was right, looked like less (Zahi, 30.12, on staging: "לא היה בכלל
+// אפשרות לסמן לא נכון"). So the reading is measured against what her rules read in the sentence itself.
+//   -> her own place, when the reading leads to that very place, or says nothing more than her rules read in the sentence
+//   -> `to`, as it is (with what makes its "לא נכון"), when it says something they did not   |   nothing, when there was nothing
+export function placeToGo(a, to, plain) {
+  if (!to) return null;
+  if (!ownPlace(a)) return to;
+  if (!saysMore(a.url, to.url) && !saysMore(to.url, a.url)) return { ...a };   // the very same place
+  return saysMore((ownPlace(plain) ? plain : a).url, to.url) ? to : { ...a };
+}
 
 // The model read a new defect, and her rules answered it with `drafted` (assistantDefectReading.draftByReading). In the place of a place she would go
 // to by herself only a draft is shown — or her question which building, whose every button is one: never a message about what is missing.

@@ -235,7 +235,8 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
       const read = byReading(a, got && got.reading, said, (hers) => answer(hers, known, projectId, learned, here), known, projectId, here);
       if (read && read.show) { setBusy(false); setText(read.said); show(read.show); return; }
       const page = read ? read.go : byModel(a, got && got.page, projectId);
-      to = placeToGo(a, page && { ...page, model: said, read: !!read });   // a place that says nothing more than her own: her own, as she goes by herself
+      // a place that says nothing more than her rules read in the sentence itself (her answer with no page open): her own, as she goes by herself
+      to = placeToGo(a, page && { ...page, model: said, read: !!read }, answer(said, known, projectId, learned, null));
       // her memory: a thing that was told inside the request (assistantToldReading.js) — she writes it as she writes a note, and her message about the place says so
       const told = to ? toldOf(aside, said) : null;
       if (told) { const kept = await keepLine(told.text, projectId); if (!settled(said)) return; to.note = [to.note, toldNote(told, kept)].filter(Boolean).join('. '); }
