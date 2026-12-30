@@ -3016,3 +3016,344 @@ V4 (nothing to answer)
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#697 (30.12)
+
+STEP 0 (read-only, no git)
+spec file: wc -c 43867, md5sum 9aced28a40067b66c6bc03dc71a1f502 (LF)
+$ wc -c review.txt
+227604 review.txt
+(exit 0)
+$ md5sum frontend/src/utils/assistantMiss.js frontend/src/utils/__tests__/assistantMiss.test.js frontend/src/components/assistant/AssistantSheet.jsx frontend/src/utils/assistantFix.js frontend/src/utils/assistantFirst.js frontend/src/utils/assistantGo.js frontend/src/utils/assistantAsk.js frontend/src/utils/assistantModel.js frontend/src/utils/assistantReading.js frontend/src/utils/assistantOwnPlace.js frontend/src/services/assistantMissService.js frontend/src/components/assistant/AssistantReply.jsx frontend/src/components/assistant/AssistantButton.jsx frontend/src/components/assistant/useArrival.js frontend/src/utils/__tests__/assistantFix.test.js backend/contractor_ops/assistant_miss.py backend/contractor_ops/assistant_router.py
+77893d6c91f02fe12a9fa12874715f61  frontend/src/utils/assistantMiss.js
+9f6a7839dcd1bd56e477206701716242  frontend/src/utils/__tests__/assistantMiss.test.js
+0c1a74d3e20470353aa0fbe858e8dbca  frontend/src/components/assistant/AssistantSheet.jsx
+3c8fb670896fde30ff8dd3e73f866a4f  frontend/src/utils/assistantFix.js
+61f73841e54716835a3ca34671adf1a9  frontend/src/utils/assistantFirst.js
+7588f73f8fb661daa65b4f371119cbeb  frontend/src/utils/assistantGo.js
+8645e41e0e98d99113cf183c86c375b5  frontend/src/utils/assistantAsk.js
+babfd36e01e3c2f3a977a6e1c202719f  frontend/src/utils/assistantModel.js
+b7a7919ef1be1a8524a2f078fb587ba3  frontend/src/utils/assistantReading.js
+80d9a025c7f427f0aa09e4f208c761df  frontend/src/utils/assistantOwnPlace.js
+c4e3d29e17d5e8e82715bd1971dd28bf  frontend/src/services/assistantMissService.js
+ce9dbf9390786951d254354ea7ae66a5  frontend/src/components/assistant/AssistantReply.jsx
+57a2a46be4b05137798255b4b68424c6  frontend/src/components/assistant/AssistantButton.jsx
+f7b5298072ef0374111b656ce43f18f7  frontend/src/components/assistant/useArrival.js
+66f8bd4055cdd65fc8c3fa2b103bf090  frontend/src/utils/__tests__/assistantFix.test.js
+697ae44af1d1c58a112754360792f1b3  backend/contractor_ops/assistant_miss.py
+cf0bb9ad344a5eedf262929bc33db0fb  backend/contractor_ops/assistant_router.py
+(exit 0)
+$ wc -l frontend/src/utils/assistantMiss.js frontend/src/utils/__tests__/assistantMiss.test.js frontend/src/components/assistant/AssistantSheet.jsx frontend/src/utils/assistantFix.js frontend/src/utils/assistantFirst.js frontend/src/utils/assistantGo.js frontend/src/utils/assistantAsk.js frontend/src/utils/assistantModel.js frontend/src/utils/assistantReading.js frontend/src/utils/assistantOwnPlace.js frontend/src/services/assistantMissService.js frontend/src/components/assistant/AssistantReply.jsx frontend/src/components/assistant/AssistantButton.jsx frontend/src/components/assistant/useArrival.js frontend/src/utils/__tests__/assistantFix.test.js backend/contractor_ops/assistant_miss.py backend/contractor_ops/assistant_router.py
+   107 frontend/src/utils/assistantMiss.js
+   119 frontend/src/utils/__tests__/assistantMiss.test.js
+   370 frontend/src/components/assistant/AssistantSheet.jsx
+    66 frontend/src/utils/assistantFix.js
+    71 frontend/src/utils/assistantFirst.js
+   146 frontend/src/utils/assistantGo.js
+    84 frontend/src/utils/assistantAsk.js
+    50 frontend/src/utils/assistantModel.js
+   139 frontend/src/utils/assistantReading.js
+   106 frontend/src/utils/assistantOwnPlace.js
+    19 frontend/src/services/assistantMissService.js
+    94 frontend/src/components/assistant/AssistantReply.jsx
+   138 frontend/src/components/assistant/AssistantButton.jsx
+    35 frontend/src/components/assistant/useArrival.js
+   226 frontend/src/utils/__tests__/assistantFix.test.js
+   128 backend/contractor_ops/assistant_miss.py
+   375 backend/contractor_ops/assistant_router.py
+  2273 total
+(exit 0)
+$ ls frontend/src/utils/assistantWrongOwn.js frontend/src/utils/__tests__/assistantWrongOwn.test.js
+ls: cannot access 'frontend/src/utils/assistantWrongOwn.js': No such file or directory
+ls: cannot access 'frontend/src/utils/__tests__/assistantWrongOwn.test.js': No such file or directory
+(exit 2)
+$ find frontend/src -type f | wc -l
+431
+(exit 0)
+$ find backend -name '*.py' | wc -l
+295
+(exit 0)
+$ grep -rlE 'assistantWrongOwn|ownFor|refuseOwn|ownRefused|afterOwn' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+(exit 0)
+$ grep -cF 'const go = (a, sentence) => {' frontend/src/components/assistant/AssistantSheet.jsx
+0
+(exit 1)
+$ grep -cF 'const go = (a) => {' frontend/src/components/assistant/AssistantSheet.jsx
+1
+(exit 0)
+$ grep -cF 'const own = ownFor(a, sentence, guessed, phrases.length > 0 || !!now);' frontend/src/components/assistant/AssistantSheet.jsx
+0
+(exit 1)
+$ grep -c 'tell(' frontend/src/components/assistant/AssistantSheet.jsx
+3
+(exit 0)
+$ grep -cF "'היא פתחה לפי החוקים שלה'" frontend/src/utils/assistantMiss.js
+0
+(exit 1)
+$ wc -l attached_assets/batch697-before/root-before.txt
+239 attached_assets/batch697-before/root-before.txt
+(exit 0)
+
+V1 the code
+$ diff -u attached_assets/batch697-before/frontend/src/utils/assistantMiss.js frontend/src/utils/assistantMiss.js
+--- attached_assets/batch697-before/frontend/src/utils/assistantMiss.js	2026-12-30 14:31:17.657963076 +0000
++++ frontend/src/utils/assistantMiss.js	2026-12-30 15:28:52.422828279 +0000
+@@ -50,7 +50,8 @@
+ 
+ // "לא נכון" was pressed on the place `a` she had opened for the sentence -> the miss
+ export function wrongMiss(sentence, a) {
+-  const by = a && a.model ? 'היא פתחה לפי ה-AI' : a && a.fix ? 'היא פתחה לפי תיקון קודם' : 'היא פתחה לפי מה שלימדו אותה';
++  const by = a && a.model ? 'היא פתחה לפי ה-AI' : a && a.fix ? 'היא פתחה לפי תיקון קודם'
++    : a && Array.isArray(a.used) && a.used.length ? 'היא פתחה לפי מה שלימדו אותה' : 'היא פתחה לפי החוקים שלה';
+   return said(sentence) ? { kind: 'wrong', text: said(sentence), did: text(where(a) ? `${by}: ${where(a)}` : by, MAX_DID) } : null;
+ }
+ 
+(exit 1)
+$ diff -u attached_assets/batch697-before/frontend/src/utils/__tests__/assistantMiss.test.js frontend/src/utils/__tests__/assistantMiss.test.js
+--- attached_assets/batch697-before/frontend/src/utils/__tests__/assistantMiss.test.js	2026-12-30 14:31:17.653963076 +0000
++++ frontend/src/utils/__tests__/assistantMiss.test.js	2026-12-30 15:28:52.423566460 +0000
+@@ -27,7 +27,8 @@
+   test('the sentence, and what she had opened and by what', () => {
+     expect(wrongMiss(`  ${SAID}\n `, { ...PLACE, model: SAID, read: true })).toEqual({ kind: 'wrong', text: SAID, did: `היא פתחה לפי ה-AI: ${PLACE.where}` });
+     expect(wrongMiss(SAID, { ...PLACE, fix: SAID }).did).toBe(`היא פתחה לפי תיקון קודם: ${PLACE.where}`);
+-    expect(wrongMiss(SAID, PLACE).did).toBe(`היא פתחה לפי מה שלימדו אותה: ${PLACE.where}`);
++    expect(wrongMiss(SAID, PLACE).did).toBe(`היא פתחה לפי החוקים שלה: ${PLACE.where}`);
++    expect(wrongMiss(SAID, { ...PLACE, used: [{ phrase: 'אינסטלציה' }] }).did).toBe(`היא פתחה לפי מה שלימדו אותה: ${PLACE.where}`);
+     expect(wrongMiss(SAID, { kind: 'go', model: SAID }).did).toBe('היא פתחה לפי ה-AI');
+     expect(wrongMiss(SAID, { ...PLACE, model: SAID, where: 'ש'.repeat(400) }).did).toHaveLength(200);
+     for (const nothing of ['', '   ', null, undefined, 5, {}]) expect(wrongMiss(nothing, PLACE)).toBeNull();
+(exit 1)
+$ diff -u attached_assets/batch697-before/frontend/src/components/assistant/AssistantSheet.jsx frontend/src/components/assistant/AssistantSheet.jsx
+--- attached_assets/batch697-before/frontend/src/components/assistant/AssistantSheet.jsx	2026-12-30 14:31:17.649963076 +0000
++++ frontend/src/components/assistant/AssistantSheet.jsx	2026-12-30 15:28:52.423717841 +0000
+@@ -37,6 +37,7 @@
+ import { usedOf, usedNote } from '../../utils/assistantUsedReading';
+ import { asksBuilding, pressedByReading, withKnown, keepLeaned } from '../../utils/assistantOwnPlace';
+ import { missAfter, wrongMiss, forUser } from '../../utils/assistantMiss';
++import { ownFor, refuseOwn, ownRefused, afterOwn } from '../../utils/assistantWrongOwn';
+ import { assistantMissService } from '../../services/assistantMissService';
+ import { readMemory, keepLine, forgetLine } from '../../services/assistantMemoryService';
+ import VIOLA from './violaPicture';
+@@ -123,6 +124,8 @@
+       // her own question which building (she had pressed its button by her notebook, and that was wrong): now the person answers it. Her answer is read
+       // as on a page where nothing is open: the place she has just opened wrongly is not a filter to read the sentence on top of.
+       const plain = answer(wrong, known, projectId, learned, null), mine = draftOf(plain, projectId, known, wrong) || plain;
++      // the place that was wrong was one of her own rules (assistantWrongOwn.js): she asks to which page, and does not offer that place again
++      if (ownRefused(wrong)) { show(afterOwn(plain)); return; }
+       // the AI reads first (assistantFirst.js): when her own rules have an answer of their own to that sentence, she offers it
+       show(asksBuilding(mine) ? mine : ownAfterWrong(plain, mine) || (read ? { kind: 'say', head: FIX.sorry, text: AGAIN } : wrongQuestion(answer(wrong, known, projectId, learned, here))));
+     });
+@@ -154,7 +157,8 @@
+   // with one button that makes her forget it (a wrong lesson must never be a trap). The same for the page of a sentence she was corrected on, when she was told it just now (`fixed`).
+   // A page the AI model named (a.model = the sentence), or one she went to by a correction (a.fix), comes with "לא נכון": she stops guessing that sentence at once,
+   // and her window opens on it again — she asks which page was meant.
+-  const go = (a) => {
++  // `sentence`: the sentence she goes for (nothing when one of her buttons was pressed). A place of her own rules comes with "לא נכון" too (assistantWrongOwn.js).
++  const go = (a, sentence) => {
+     if (a.kind === 'draft') saveDefectDraft(a.draft);   // #655: "הכן את הליקוי" was pressed — the fields wait for the new-defect form of that apartment
+     const fresh = taught.current; taught.current = [];
+     const now = fixed.current; fixed.current = null;
+@@ -164,13 +168,15 @@
+     onClose();
+     const guessed = !fresh.length && !now ? a.model || a.fix || null : null;
+     if (guessed) { onGo(a.url, a.where, 'פתחתי את ' + a.where, { description, duration: 8000, actionButtonStyle: PRESS, action: { label: 'לא נכון', onClick: () => { keepFix(userId, guessed, NONE); if (a.read) rejectReading(guessed); tell(wrongMiss(guessed, a)); onWrong(guessed); } } }); return; }
++    const own = ownFor(a, sentence, guessed, phrases.length > 0 || !!now);
++    if (own) { onGo(a.url, a.where, 'פתחתי את ' + a.where, { description, duration: 6000, actionButtonStyle: PRESS, action: { label: 'לא נכון', onClick: () => { refuseOwn(own); tell(wrongMiss(own, a)); onWrong(own); } } }); return; }
+     if (!phrases.length && !now) { onGo(a.url, a.where, 'פתחתי את ' + a.where, description ? { description } : undefined); return; }
+     const fromNow = fresh.length > 0 || !!now;   // taught, or told a page, a moment ago: "ביטול"; something from before: "לא נכון"
+-    onGo(a.url, a.where, 'פתחתי את ' + a.where, { description, duration: fromNow ? 9000 : 6000, actionButtonStyle: PRESS, action: { label: fromNow ? 'ביטול' : 'לא נכון', onClick: () => { if (phrases.length) dropLessons(userId, projectId, phrases); if (now) keepFix(userId, now, NONE); toast('שכחתי. בפעם הבאה אשאל שוב.'); } } });
++    onGo(a.url, a.where, 'פתחתי את ' + a.where, { description, duration: fromNow ? 9000 : 6000, actionButtonStyle: PRESS, action: { label: fromNow ? 'ביטול' : 'לא נכון', onClick: () => { if (phrases.length) dropLessons(userId, projectId, phrases); if (now) keepFix(userId, now, NONE); if (!fromNow && sentence) tell(wrongMiss(sentence, a)); toast('שכחתי. בפעם הבאה אשאל שוב.'); } } });
+   };
+   // an answer with buttons has to be seen whole: the keyboard closes
+   const show = (a) => { setReply(a); if ((a.kind === 'ask' || a.kind === 'pick' || a.kind === 'help' || a.kind === 'draft' || a.kind === 'brief' || a.kind === 'memory') && frame.current) frame.current.focus(); };
+-  const act = (a) => (a.kind === 'go' ? go(a) : show(a));   // what her notebook answered may be a place to go, where her own answer was a question
++  const act = (a, sentence) => (a.kind === 'go' ? go(a, sentence) : show(a));   // what her notebook answered may be a place to go, where her own answer was a question
+   // #683: "מה מחכה לי?" — as her rules read it, or as the model did. The lines of her brief are read now, and they are her answer; when the server
+   // does not answer, the lines her window opened with stand in for them.
+   const waiting = async (said) => {
+@@ -212,7 +218,7 @@
+     // the AI reads first (assistantFirst.js): the model is asked also about a sentence her own rules understood — a place she would go to, a draft they are sure of
+     const usual = asksFirst(a);
+     const fix = usual || which ? fixOf(readFixes(userId), said) : null;
+-    if (fix) { const page = byFix(a, fix, projectId); setBusy(false); if (page) go({ ...page, fix: said }); else act(worthAsking(a) ? askPage(a) : made || a); return; }
++    if (fix) { const page = byFix(a, fix, projectId); setBusy(false); if (page) go({ ...page, fix: said }); else act(worthAsking(a) ? askPage(a) : made || a, said); return; }
+     let to = null, reading = null, quiet = null;   // quiet: the model was asked and gave no answer — how it failed (the oversight)
+     if (!own && (mayAsk(user) || consent.ask) && (usual || which)) {
+       setThinking(true);
+@@ -223,7 +229,7 @@
+       reading = got && got.reading;
+       quiet = got && got.failed ? got : null;
+       // asked only for her question which building: her own answer stays, and at most its button is pressed (assistantOwnPlace.js) — nothing else of the reading is used
+-      if (!usual) { setBusy(false); const end = withKnown(made || a, reading, known, said); tell(missAfter(said, quiet, end)); act(end); return; }
++      if (!usual) { setBusy(false); const end = withKnown(made || a, reading, known, said); tell(missAfter(said, quiet, end)); act(end, said); return; }
+       // the AI reads first: what her own rules are sure of gives way only to a place or to a draft — never to her brief, to a note or to her notebook
+       const aside = sureOf(a, made) ? null : got && got.reading;
+       if (isWaitingReading(aside)) { waiting(said); return; }   // #683: the model read the sentence as "מה מחכה לי?"
+@@ -233,10 +239,10 @@
+       if (mem) { if (mem.kind === 'recall') recall(said, mem.about); else losing(said, mem.lost); return; }
+       // #674b: the model read a new defect -> her own rules make the draft of it (assistantDefectReading.js); nothing for any other reading
+       const drafted = draftByReading(a, made, got && got.reading, said, (hers) => answer(hers, known, projectId, learned, here), known, projectId);
+-      if (replaces(a, drafted)) { setBusy(false); act(withKnown(drafted, reading, known, said)); return; }
++      if (replaces(a, drafted)) { setBusy(false); act(withKnown(drafted, reading, known, said), said); return; }
+       // the reading, said in her own words, ends in her question which building — and her notebook answers it (assistantOwnPlace.js)
+       const mine = pressedByReading(reading, said, (hers) => answer(hers, known, projectId, learned, here), known);
+-      if (mine) { setBusy(false); act(mine); return; }
++      if (mine) { setBusy(false); act(mine, said); return; }
+       // #648: the model read the whole sentence -> the same sentence in her own words, and her own rules read that one (assistantReading.js)
+       const read = byReading(a, got && got.reading, said, (hers) => answer(hers, known, projectId, learned, here), known, projectId, here);
+       if (read && read.show) { setBusy(false); setText(read.said); show(read.show); return; }
+@@ -252,7 +258,7 @@
+     setBusy(false);
+     const end = to || (a.kind === 'go' ? a : withKnown(made || a, reading, known, said));
+     tell(missAfter(said, quiet, end));   // the oversight: nobody understood, or the model gave no answer and she went on by her own rules
+-    if (to) go(to); else act(end);
++    if (to) go(to, said); else act(end, said);
+   };
+   // the manager answered her question: she learns from it (when what he said can be a lesson), and goes on — to the page, or to her next question
+   const answered = (choice) => {
+(exit 1)
+$ wc -l frontend/src/utils/assistantWrongOwn.js; wc -c frontend/src/utils/assistantWrongOwn.js; md5sum frontend/src/utils/assistantWrongOwn.js
+25 frontend/src/utils/assistantWrongOwn.js
+2268 frontend/src/utils/assistantWrongOwn.js
+110d08f9c1f49af0a8cc53c5127ea9ee  frontend/src/utils/assistantWrongOwn.js
+(exit 0)
+$ wc -l frontend/src/utils/__tests__/assistantWrongOwn.test.js; wc -c frontend/src/utils/__tests__/assistantWrongOwn.test.js; md5sum frontend/src/utils/__tests__/assistantWrongOwn.test.js
+108 frontend/src/utils/__tests__/assistantWrongOwn.test.js
+6044 frontend/src/utils/__tests__/assistantWrongOwn.test.js
+7d5c0637f805043f83b81b8a72088f0b  frontend/src/utils/__tests__/assistantWrongOwn.test.js
+(exit 0)
+
+V2 lines added/removed (no git)
+frontend/src/utils/assistantWrongOwn.js new (25 lines)
+frontend/src/utils/__tests__/assistantWrongOwn.test.js new (108 lines)
+assistantMiss.js +2/-1 (107 -> 108 lines)
+assistantMiss.test.js +2/-1 (119 -> 120 lines)
+AssistantSheet.jsx +14/-8 (370 -> 376 lines)
+
+V3 what was run
+
+T1
+$ md5sum frontend/src/utils/assistantWrongOwn.js frontend/src/utils/__tests__/assistantWrongOwn.test.js frontend/src/utils/assistantMiss.js frontend/src/utils/__tests__/assistantMiss.test.js frontend/src/components/assistant/AssistantSheet.jsx frontend/src/utils/assistantFix.js frontend/src/utils/assistantFirst.js frontend/src/utils/assistantGo.js frontend/src/utils/assistantAsk.js frontend/src/utils/assistantModel.js frontend/src/utils/assistantReading.js frontend/src/utils/assistantOwnPlace.js frontend/src/services/assistantMissService.js frontend/src/components/assistant/AssistantReply.jsx frontend/src/components/assistant/AssistantButton.jsx frontend/src/components/assistant/useArrival.js frontend/src/utils/__tests__/assistantFix.test.js backend/contractor_ops/assistant_miss.py backend/contractor_ops/assistant_router.py
+110d08f9c1f49af0a8cc53c5127ea9ee  frontend/src/utils/assistantWrongOwn.js
+7d5c0637f805043f83b81b8a72088f0b  frontend/src/utils/__tests__/assistantWrongOwn.test.js
+53a3c8ed567ece547f0dfab65b81ec33  frontend/src/utils/assistantMiss.js
+bbdda51cd84200cad78fd714df9bf9b8  frontend/src/utils/__tests__/assistantMiss.test.js
+e08f27b32a6644235c4fc7f6b1ddfcde  frontend/src/components/assistant/AssistantSheet.jsx
+3c8fb670896fde30ff8dd3e73f866a4f  frontend/src/utils/assistantFix.js
+61f73841e54716835a3ca34671adf1a9  frontend/src/utils/assistantFirst.js
+7588f73f8fb661daa65b4f371119cbeb  frontend/src/utils/assistantGo.js
+8645e41e0e98d99113cf183c86c375b5  frontend/src/utils/assistantAsk.js
+babfd36e01e3c2f3a977a6e1c202719f  frontend/src/utils/assistantModel.js
+b7a7919ef1be1a8524a2f078fb587ba3  frontend/src/utils/assistantReading.js
+80d9a025c7f427f0aa09e4f208c761df  frontend/src/utils/assistantOwnPlace.js
+c4e3d29e17d5e8e82715bd1971dd28bf  frontend/src/services/assistantMissService.js
+ce9dbf9390786951d254354ea7ae66a5  frontend/src/components/assistant/AssistantReply.jsx
+57a2a46be4b05137798255b4b68424c6  frontend/src/components/assistant/AssistantButton.jsx
+f7b5298072ef0374111b656ce43f18f7  frontend/src/components/assistant/useArrival.js
+66f8bd4055cdd65fc8c3fa2b103bf090  frontend/src/utils/__tests__/assistantFix.test.js
+697ae44af1d1c58a112754360792f1b3  backend/contractor_ops/assistant_miss.py
+cf0bb9ad344a5eedf262929bc33db0fb  backend/contractor_ops/assistant_router.py
+(exit 0)
+T2
+$ wc -l frontend/src/utils/assistantWrongOwn.js frontend/src/utils/__tests__/assistantWrongOwn.test.js frontend/src/utils/assistantMiss.js frontend/src/utils/__tests__/assistantMiss.test.js frontend/src/components/assistant/AssistantSheet.jsx
+   25 frontend/src/utils/assistantWrongOwn.js
+  108 frontend/src/utils/__tests__/assistantWrongOwn.test.js
+  108 frontend/src/utils/assistantMiss.js
+  120 frontend/src/utils/__tests__/assistantMiss.test.js
+  376 frontend/src/components/assistant/AssistantSheet.jsx
+  737 total
+(exit 0)
+$ wc -c frontend/src/utils/assistantWrongOwn.js frontend/src/utils/__tests__/assistantWrongOwn.test.js frontend/src/utils/assistantMiss.js frontend/src/utils/__tests__/assistantMiss.test.js frontend/src/components/assistant/AssistantSheet.jsx
+ 2268 frontend/src/utils/assistantWrongOwn.js
+ 6044 frontend/src/utils/__tests__/assistantWrongOwn.test.js
+ 8080 frontend/src/utils/assistantMiss.js
+10115 frontend/src/utils/__tests__/assistantMiss.test.js
+34165 frontend/src/components/assistant/AssistantSheet.jsx
+60672 total
+(exit 0)
+T3
+$ grep -rlE 'assistantWrongOwn|ownFor|refuseOwn|ownRefused|afterOwn' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+frontend/src/components/assistant/AssistantSheet.jsx
+frontend/src/utils/__tests__/assistantWrongOwn.test.js
+frontend/src/utils/assistantWrongOwn.js
+(exit 0)
+$ grep -cF 'const go = (a, sentence) => {' frontend/src/components/assistant/AssistantSheet.jsx
+1
+(exit 0)
+$ grep -cF 'const go = (a) => {' frontend/src/components/assistant/AssistantSheet.jsx
+0
+(exit 1)
+$ grep -cF 'const own = ownFor(a, sentence, guessed, phrases.length > 0 || !!now);' frontend/src/components/assistant/AssistantSheet.jsx
+1
+(exit 0)
+$ grep -cF 'refuseOwn(own); tell(wrongMiss(own, a)); onWrong(own);' frontend/src/components/assistant/AssistantSheet.jsx
+1
+(exit 0)
+$ grep -cF 'if (ownRefused(wrong)) { show(afterOwn(plain)); return; }' frontend/src/components/assistant/AssistantSheet.jsx
+1
+(exit 0)
+$ grep -cF 'if (!fromNow && sentence) tell(wrongMiss(sentence, a));' frontend/src/components/assistant/AssistantSheet.jsx
+1
+(exit 0)
+$ grep -c 'tell(' frontend/src/components/assistant/AssistantSheet.jsx
+5
+(exit 0)
+$ grep -cE 'made \|\| a, said\); return|act\(end, said\)|known, said\), said\); return|act\(mine, said\); return' frontend/src/components/assistant/AssistantSheet.jsx
+5
+(exit 0)
+$ grep -cE '(const|let|var|function) +(ownFor|refuseOwn|ownRefused|afterOwn)[ =(]' frontend/src/components/assistant/AssistantSheet.jsx
+0
+(exit 1)
+$ grep -cE 'localStorage|sessionStorage|console\.|dangerouslySetInnerHTML|axios|fetch\(' frontend/src/utils/assistantWrongOwn.js
+0
+(exit 1)
+$ grep -cF "'היא פתחה לפי החוקים שלה'" frontend/src/utils/assistantMiss.js
+1
+(exit 0)
+$ grep -c "^  test('" frontend/src/utils/__tests__/assistantWrongOwn.test.js
+13
+(exit 0)
+T4
+$ cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/safetyScoreReasons src/utils/__tests__/safetyFlagged src/utils/__tests__/assistant src/utils/__tests__/fixReport src/utils/__tests__/contractorHome src/utils/__tests__/fixReview
+Test Suites: 38 passed, 38 total
+Tests:       1100 passed, 1100 total
+(exit 0)
+T5
+$ cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch697/verified-build npm run build
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+Compiled successfully.
+(exit 0)
+$ find /tmp/batch697/verified-build -type f | wc -l
+357
+(exit 0)
+$ ls /tmp/batch697/verified-build/static/js/ | grep '^main.*js$'
+main.15f55301.js
+(exit 0)
+$ ls /tmp/batch697/verified-build/static/css/
+main.000acec5.css
+(exit 0)
+Browser: not run — local harness
+T6: nothing was called
+T7
+Files created or edited in this run:
+frontend/src/utils/assistantWrongOwn.js
+frontend/src/utils/__tests__/assistantWrongOwn.test.js
+frontend/src/utils/assistantMiss.js
+frontend/src/utils/__tests__/assistantMiss.test.js
+frontend/src/components/assistant/AssistantSheet.jsx
+attached_assets/batch697-review-section.txt
+plus the copies under attached_assets/batch697-before (3 files and root-before.txt) and scratch under /tmp/batch697. No install was run; nothing under backend, frontend/ios or frontend/android.
+$ find frontend/src -type f | wc -l
+433
+(exit 0)
+$ find backend -name '*.py' | wc -l
+295
+(exit 0)
+$ ls -A1 | diff attached_assets/batch697-before/root-before.txt -
+(exit 0)
+
+V4 (nothing to answer)
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
