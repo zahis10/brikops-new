@@ -10,7 +10,7 @@ Two small collections, a document per user (_id = the user's id):
 Nothing here calls the model and nothing here reads a project: yes / no answers, and the list itself."""
 from datetime import datetime, timezone
 
-from contractor_ops.assistant_access import CONSENT_VERSION, agreed
+from contractor_ops.assistant_access import CONSENT_VERSION, agreed, known
 
 MAX_BLOCKED = 200       # far above what one super admin closes by hand; a ceiling for the list and for its page
 
@@ -71,15 +71,14 @@ async def consents_of(db, user_ids) -> dict:
 
 
 async def keep_consent(db, user_id: str, version, at=None) -> None:
-    """Record the consent of a user to the text of today — now, or at the time it was given (`at`) when it is carried
-    from the list of the chosen. A version that is not the one of today is refused: nobody agrees to a text he was
-    not shown."""
+    """Record the consent of a user to the text he was shown — its own number — now, or at the time it was given (`at`)
+    when it is carried from the list of the chosen. A number that is not of a text that stands is refused."""
     if not _plain(user_id):
         raise ValueError('a user id is required')
-    if type(version) is not int or version != CONSENT_VERSION:
-        raise ValueError('not the consent text of today')
+    if not known(version):
+        raise ValueError('not a consent text that stands')
     await db.assistant_consent.update_one(
-        {'_id': user_id}, {'$set': {'consent_version': CONSENT_VERSION, 'consent_at': at if isinstance(at, str) and at else _now()}},
+        {'_id': user_id}, {'$set': {'consent_version': version, 'consent_at': at if isinstance(at, str) and at else _now()}},
         upsert=True,
     )
 

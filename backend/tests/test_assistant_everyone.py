@@ -131,7 +131,7 @@ def test_a_consent_of_his_own_is_given_taken_back_and_given_again():
     assert db.assistant_chosen.docs == {} and db.assistant_blocked.docs == {}       # … and so is the consent
 
 
-@pytest.mark.parametrize('version', [0, 2, '1', 1.0, True, None, [1]])
+@pytest.mark.parametrize('version', [0, 3, '1', 1.0, True, None, [1]])
 def test_nobody_agrees_to_another_text(version):
     db = FakeDb()
     with pytest.raises(ValueError):

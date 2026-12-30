@@ -12,12 +12,27 @@ from datetime import datetime, timezone
 CHOSEN = 'chosen'       # the value of both switches (platform_flags.ASSISTANT_MODES, assistant_model.MODEL_MODES)
 ALL = 'all'             # … and the one that opens to everybody
 MAX_CHOSEN = 10         # a field trial with people the super admin knows by name, not a way to open her to everybody
-CONSENT_VERSION = 1     # raise it when the consent text changes what is sent to the model: everybody is asked again
+CONSENT_VERSION = 2     # the consent text of today (AssistantConsent.jsx). 2: it also says that a sentence she failed on is kept
+SENDS_SINCE = 1         # the oldest text whose consent still stands for SENDING a sentence to the model. Raise it only when
+#                         a text changes what is sent to the model: only then is everybody asked again
+KEEPS_SINCE = 2         # the first text that says a sentence she failed on is kept: only a consent to it lets one be kept
+
+
+def known(version) -> bool:
+    """Whether this is the number of a consent text whose consent stands: the text of today, or an older one that said
+    the same about what is sent to the model. A bool is not a version."""
+    return type(version) is int and SENDS_SINCE <= version <= CONSENT_VERSION
 
 
 def agreed(doc) -> bool:
-    """Whether this document of the list carries a consent to the text of today. A bool is not a version."""
-    return isinstance(doc, dict) and type(doc.get('consent_version')) is int and doc['consent_version'] == CONSENT_VERSION
+    """Whether this document carries a consent that stands for sending a sentence to the model."""
+    return isinstance(doc, dict) and known(doc.get('consent_version'))
+
+
+def keeps(doc) -> bool:
+    """Whether this document carries a consent to a text that says a sentence she failed on is kept
+    (assistant_miss.py). Somebody who agreed before that text is not asked again - and nothing of his is kept."""
+    return agreed(doc) and doc['consent_version'] >= KEEPS_SINCE
 
 
 def model_open(assistant_mode, model_mode, has_key, doc, blocked=False) -> bool:
@@ -98,12 +113,12 @@ async def remove_chosen(db, user_id: str) -> bool:
 
 
 async def agree(db, user_id: str, version) -> bool:
-    """Record the consent of a chosen user to the text of today. False: he is not on the list — nothing is written.
-    A version that is not the one of today is refused: nobody agrees to a text he was not shown."""
-    if type(version) is not int or version != CONSENT_VERSION:
-        raise ValueError('not the consent text of today')
+    """Record the consent of a chosen user to the text he was shown: its own number is what is kept. False: he is not
+    on the list — nothing is written. A number that is not of a text that stands is refused."""
+    if not known(version):
+        raise ValueError('not a consent text that stands')
     result = await db.assistant_chosen.update_one(
-        {'_id': user_id}, {'$set': {'consent_version': CONSENT_VERSION, 'consent_at': _now()}},
+        {'_id': user_id}, {'$set': {'consent_version': version, 'consent_at': _now()}},
     )
     return getattr(result, 'matched_count', 0) == 1
 

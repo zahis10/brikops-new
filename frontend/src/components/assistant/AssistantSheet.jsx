@@ -150,8 +150,9 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
     return () => { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); };
   }, [fit]);
 
-  // the oversight (utils/assistantMiss.js): a miss is reported once, by itself — of a regular user only its kind leaves the device
-  const tell = (miss) => assistantMissService.report(forUser(miss, user));
+  // the oversight (utils/assistantMiss.js): a miss is reported once, by itself — of a regular user only its kind leaves the device, unless his consent
+  // says that a sentence she failed on is kept (consent.keeps: utils/assistantKeeps.js)
+  const tell = (miss) => assistantMissService.report(forUser(miss, user, consent.keeps));
 
   // She goes, and says where she went — when the page is on the screen (#641: onGo is useArrival's). When she has just been taught, or leaned on something she was taught before, she says that too —
   // with one button that makes her forget it (a wrong lesson must never be a trap). The same for the page of a sentence she was corrected on, when she was told it just now (`fixed`).
@@ -310,7 +311,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
               <div className="min-w-0 flex-1 self-center pb-3">
                 <p className="pl-9 text-xs text-slate-500"><span className="font-bold text-amber-600">ויולה</span> · העוזרת האישית שלך</p>
                 <Dialog.Title className="mt-0.5 text-2xl font-bold text-slate-900">{consent.open ? (consent.agreed ? 'פרטיות ו-AI' : 'לפני שמתחילים') : 'במה אפשר לעזור?'}</Dialog.Title>
-                {consent.open && <Dialog.Description className="mt-1 text-sm leading-snug text-slate-600">{consent.agreed ? 'מה נשלח למודל, ואיך מבטלים.' : 'פעם אחת, לפני השימוש הראשון.'}</Dialog.Description>}
+                {consent.open && <Dialog.Description className="mt-1 text-sm leading-snug text-slate-600">{consent.agreed ? 'מה נשלח למודל, מה נשמר, ואיך מבטלים.' : 'פעם אחת, לפני השימוש הראשון.'}</Dialog.Description>}
               </div>
             </div>
 

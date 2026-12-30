@@ -64,12 +64,13 @@ async def _about(db, user_id):
 @router.get("/assistant/access")
 async def assistant_access(user: dict = Depends(get_current_user)):
     from contractor_ops.router import get_db
-    from contractor_ops.assistant_access import CONSENT_VERSION, agreed, model_open
+    from contractor_ops.assistant_access import CONSENT_VERSION, agreed, keeps, model_open
     db = get_db()
     doc, blocked, consent = await _about(db, user['id'])
     assistant_mode, model_mode, has_key, _ = await _switches(db)
     return {'chosen': doc is not None, 'model': model_open(assistant_mode, model_mode, has_key, doc, blocked),
-            'consent': agreed(doc) or agreed(consent), 'consent_version': CONSENT_VERSION}
+            'consent': agreed(doc) or agreed(consent), 'consent_version': CONSENT_VERSION,
+            'keeps': keeps(doc) or keeps(consent)}   # he agreed to a text that says a sentence she failed on is kept
 
 
 # "מסכים, אפשר להתחיל": the consent of a user to the text he was shown. For a user of the list — and, on "all",
@@ -77,11 +78,11 @@ async def assistant_access(user: dict = Depends(get_current_user)):
 @router.post("/assistant/consent")
 async def assistant_agree(request: Request, user: dict = Depends(get_current_user)):
     from contractor_ops.router import get_db
-    from contractor_ops.assistant_access import CONSENT_VERSION, agree, model_open
+    from contractor_ops.assistant_access import CONSENT_VERSION, KEEPS_SINCE, agree, known, model_open
     from contractor_ops.assistant_everyone import keep_consent
-    version = (await _body(request)).get('version')
-    if type(version) is not int or version != CONSENT_VERSION:
-        raise HTTPException(status_code=400, detail='version must be the consent version of today')
+    version = (await _body(request)).get('version')   # the number of the text his app showed him: an app of before this step shows text 1
+    if not known(version):
+        raise HTTPException(status_code=400, detail='version must be a consent version that stands')
     db = get_db()
     doc, blocked, _ = await _about(db, user['id'])
     assistant_mode, model_mode, has_key, _ = await _switches(db)
@@ -90,8 +91,8 @@ async def assistant_agree(request: Request, user: dict = Depends(get_current_use
     await keep_consent(db, user['id'], version)
     if doc is not None:
         await agree(db, user['id'], version)
-    await _audit(db, 'assistant_consent', user['id'], {'agreed': True, 'version': CONSENT_VERSION})
-    return {'ok': True, 'consent': True, 'consent_version': CONSENT_VERSION}
+    await _audit(db, 'assistant_consent', user['id'], {'agreed': True, 'version': version})
+    return {'ok': True, 'consent': True, 'consent_version': CONSENT_VERSION, 'keeps': version >= KEEPS_SINCE}
 
 
 # "ביטול ההסכמה": from this moment no sentence of his goes to the model. A chosen user stays on the list.
@@ -106,7 +107,7 @@ async def assistant_withdraw(user: dict = Depends(get_current_user)):
     if not (listed or own):
         raise HTTPException(status_code=403, detail='not on the list')
     await _audit(db, 'assistant_consent', user['id'], {'agreed': False, 'version': CONSENT_VERSION})
-    return {'ok': True, 'consent': False, 'consent_version': CONSENT_VERSION}
+    return {'ok': True, 'consent': False, 'consent_version': CONSENT_VERSION, 'keeps': False}
 
 
 # The model's address for a regular user: a chosen manager, or — on "all" — anybody the model is open to. The same
@@ -339,14 +340,24 @@ async def assistant_forget(line_id: str, user: dict = Depends(get_current_user))
     return {'status': 'forgotten' if done else 'missing', 'lines': shown(lines)}
 
 
-# Where she did not do well (the oversight, step 1; assistant_miss.py). The app reports a miss by itself. Of every
-# signed-in user only its kind is counted (a number for the day - no sentence, no user). The sentence, and what she
+# Where she did not do well (the oversight; assistant_miss.py). The app reports a miss by itself. Of every
+# signed-in user its kind is counted (a number for the day - no sentence, no user). The sentence, and what she
 # did with it, are kept only when the one who reports is a super admin - by the same two checks as the admin
-# addresses (the phone list and the role) - so a sentence of a regular user is never kept, whatever his app sent.
+# addresses (the phone list and the role) - or a user the model is open to who agreed to a consent text that says
+# so (_may_keep: the server's own records decide). So a sentence of anybody else is never kept, whatever his app sent.
 # A user reports at a pace (MISS_REPORTS a minute, MISS_REPORTS_DAY a day). Nothing of a sentence is logged, and
 # no model is asked. The list itself is for super admins alone.
 MISS_REPORTS = 20
 MISS_REPORTS_DAY = 200
+
+
+async def _may_keep(db, user_id) -> bool:
+    """A sentence of a regular user may be kept: his sentences may go to the model at all (the gate of the model's
+    address), and the consent he gave is to a text that says a sentence she failed on is kept."""
+    from contractor_ops.assistant_access import keeps, may_ask
+    doc, blocked, consent = await _about(db, user_id)
+    assistant_mode, model_mode, has_key, _ = await _switches(db)
+    return may_ask(assistant_mode, model_mode, has_key, doc, blocked, consent) and (keeps(doc) or keeps(consent))
 
 
 @router.post("/assistant/miss")
@@ -364,7 +375,8 @@ async def assistant_miss(request: Request, user: dict = Depends(get_current_user
     why = miss.clean_why(kind, body.get('why'))
     await miss.count(get_db(), kind, why)
     admin = _is_super_admin(user) and bool(is_super_admin_phone(user.get('phone_e164', '')).get('matched'))
-    kept = admin and await miss.keep(get_db(), kind, why, body.get('text'), body.get('did'))
+    allowed = admin or (isinstance(body.get('text'), str) and await _may_keep(get_db(), user['id']))
+    kept = allowed and await miss.keep(get_db(), kind, why, body.get('text'), body.get('did'))
     return {'ok': True, 'kept': bool(kept)}
 
 

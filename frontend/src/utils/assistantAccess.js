@@ -5,7 +5,9 @@
 // #676b: the model and the consent are the user's own, chosen or not. Since the model's switch may stand on "כולם" (#676a) the server opens the model to
 // people who are not on the list — and closes it for the ones the super admin blocked: for them `model` is simply not true. `chosen` still decides who
 // SEES her while her own switch stands on "נבחרים" (utils/assistantSwitch.js).
-export const CONSENT_VERSION = 1;   // the text of AssistantConsent.jsx; the server holds the same number, and refuses a consent to any other
+// The text of AssistantConsent.jsx is number 2 since it also says what is kept to improve her; the server holds the same number. A consent to text 1
+// still stands for sending a sentence to the model — nobody is asked again — and only a consent to text 2 lets a sentence be kept (assistantKeeps.js).
+export const CONSENT_VERSION = 2;
 
 export const cleanAccess = (data) => (data && typeof data === 'object' && !Array.isArray(data)
   ? { chosen: data.chosen === true, model: data.model === true, consent: data.consent === true }

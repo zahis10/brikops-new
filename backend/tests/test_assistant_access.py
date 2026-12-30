@@ -81,7 +81,7 @@ def test_the_names_the_two_switches_and_this_file_share():
 
 @pytest.mark.parametrize('doc,expected', [
     (AGREED, True), (ON_THE_LIST, False), (None, False), ({}, False), ('u1', False),
-    ({'consent_version': acc.CONSENT_VERSION + 1}, False), ({'consent_version': acc.CONSENT_VERSION - 1}, False),
+    ({'consent_version': acc.CONSENT_VERSION + 1}, False), ({'consent_version': acc.SENDS_SINCE - 1}, False),
     ({'consent_version': str(acc.CONSENT_VERSION)}, False), ({'consent_version': True}, False),
     ({'consent_version': float(acc.CONSENT_VERSION)}, False), ({'consent_at': '2026-12-21T08:00:00+00:00'}, False),
 ])
@@ -205,10 +205,10 @@ def test_only_a_user_of_the_list_can_agree():
     assert db.assistant_chosen.docs == {}                              # an agreement does not put anybody on the list
 
 
-@pytest.mark.parametrize('version', [0, 2, '1', 1.0, True, None, [1]])
+@pytest.mark.parametrize('version', [0, 3, '1', 1.0, True, None, [1]])
 def test_nobody_agrees_to_another_text(version):
-    if version == acc.CONSENT_VERSION and type(version) is int:
-        pytest.skip('the version of today')
+    if acc.known(version):
+        pytest.skip('a text that stands')
     db = FakeDb()
     run(acc.add_chosen(db, 'u1', 'admin-1'))
     with pytest.raises(ValueError):

@@ -14,7 +14,7 @@ import { mayAsk, worthAsking } from './assistantModel';
 export const KINDS = ['wrong', 'silent', 'cannot'];
 export const MISS_WORDS = {
   title: 'ויולה: מה לא הלך',
-  about: 'כדי לשפר אותה. המספרים מכל המשתמשים, בלי משפטים ובלי שמות. המשפטים עצמם, בינתיים, רק של מנהלי המערכת. הכול נמחק אחרי 30 יום.',
+  about: 'כדי לשפר אותה. המספרים מכל המשתמשים, בלי משפטים ובלי שמות. המשפטים עצמם רק של מי שהסכים לכך ושל מנהלי המערכת, בלי לרשום מי כתב אותם. כל משפט נמחק אחרי 30 יום.',
   days: (n) => `ב-${n} הימים האחרונים`,
   kinds: { wrong: 'לא נכון', silent: 'ה-AI לא ענה', cannot: 'לא ידעה' },
   list: 'המשפטים האחרונים',
@@ -74,10 +74,11 @@ export function missAfter(sentence, lost, shown) {
   return why ? { kind: 'silent', why, text: said(sentence), did: text(first + hers(shown), MAX_DID) } : null;
 }
 
-// what leaves the device: of a super admin the whole miss; of everybody else its kind alone (and why the model gave no answer) — never a sentence
-export function forUser(miss, user) {
+// what leaves the device: the whole miss of a super admin, and of a user whose consent says that a sentence she failed on is kept (`keeps` — exactly
+// true: assistantKeeps.mayKeep); of everybody else its kind alone (and why the model gave no answer) — never a sentence
+export function forUser(miss, user, keeps) {
   if (!miss || !KINDS.includes(miss.kind)) return null;
-  if (mayAsk(user)) return miss;
+  if (mayAsk(user) || keeps === true) return miss;
   return miss.kind === 'silent' && WHYS.includes(miss.why) ? { kind: miss.kind, why: miss.why } : { kind: miss.kind };
 }
 
