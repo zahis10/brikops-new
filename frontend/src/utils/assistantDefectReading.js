@@ -1,19 +1,29 @@
 // #674b — the AI model read a sentence as a NEW DEFECT (the server: assistant_understand.py, "do":"defect"). Here that reading becomes her draft — "זה מה שהבנתי".
 // The reading is a few closed keys (a trade, how urgent, safety) and pieces of the sentence the person typed: the apartment, the building, who it is for,
-// and the fault itself. As with every reading (assistantReading.js), the model decides nothing: the keys and the place are said to her own rules as ONE
-// sentence in her own fixed words ("ליקוי בבניין 1 דירה 5, תחום חשמל, דחיפות גבוהה, לשייך לאהרון"), and her rules read that sentence exactly as they read a
-// sentence a person types — they find the apartment, the company and the contractor in the project, on the device. The fault itself never goes through her
-// rules: it is put into the draft as the text of the defect, the same way a person fixes that row (assistantDraft.amend) — so a word inside it ("דירה",
-// "דחוף", the name of a company) is never taken for an order. A reading with anything else in it is dropped whole, and then she goes on as before.
+// and the fault itself. What the model understood goes into the draft as it is — her own rules do not read it again:
+//   - the keys (the trade, how urgent, safety) and the fault itself are put in the way a person fixes a row of her draft (assistantDraft.amend). So a word
+//     inside the fault ("דירה", "דחוף", the name of a company) is never taken for an order — and a key is never said as a word. Until 30.12 the trade was said
+//     to her rules ("…, תחום אינסטלציה") and read back; in a project that has a company named exactly "אינסטלציה" her rules took the word for the name of the
+//     company, and the whole reading was dropped (Zahi's "מגדלי הדמו": she asked "באיזה בניין?" although the model had answered everything).
+//   - the place and the person have to be FOUND in the project, and her rules do that: they are said to them as one sentence in her fixed words
+//     ("ליקוי בבניין 1 דירה 5"; with a person: "…, תחום חשמל, לשייך לאהרון" — the trade is said next to a name, because her rules choose by it between
+//     two people of that name).
+// As with every reading (assistantReading.js) the model decides nothing by itself: a key is of a closed list, a piece is text of the person's own sentence, and
+// the apartment, the company and the contractor are found in the project, on the device. A reading with anything else in it is dropped whole, and then she
+// goes on as before.
 // She creates nothing: what comes out is the draft of #655 — the person reads it, fixes a row, and only "הכן את הליקוי" opens the form.
 // Pure functions — no React, no network, no storage.
 import { namesOf } from './assistantReading';
 import { draftOf, amend } from './assistantDraft';
 
-// each key of the reading, as she says it in a sentence about a new defect (her own rules read these words back to the same key: assistantDefectReading.test.js)
+// each key of the reading, as she says it in a sentence about a new defect (her own rules read these words back to the same key: assistantDefectReading.test.js).
+// A reading may hold these keys only; of the words, only a trade is still said — next to the name of a person (draftByReading).
 export const TRADE_WORD = { electrical: 'חשמל', plumbing: 'אינסטלציה', painting: 'צבע', carpentry_kitchen: 'נגרות', bathroom_cabinets: 'ארונות אמבטיה', finishes: 'גמרים',
   structural: 'שלד', aluminum: 'אלומיניום', metalwork: 'מסגרות', flooring: 'ריצוף', hvac: 'מיזוג אוויר', glazing: 'זיגוג', doors: 'דלתות' };
 export const PRIORITY_WORD = { low: 'נמוכה', medium: 'בינונית', high: 'גבוהה', critical: 'קריטית' };
+// the category a trade of the reading is put into her draft as — the one her own word for it is read as: a carpenter ("נגרות") is carpentry, not kitchens
+const CATEGORY_AS = { carpentry_kitchen: 'carpentry' };
+export const categoryOf = (trade) => CATEGORY_AS[trade] || trade;
 const PIECES = [['who', 40], ['building', 20], ['unit', 12], ['floor', 12]];   // the pieces of the sentence a new defect may point at, and how long each may be
 const LIST_ONLY = ['page', 'status', 'late', 'more', 'word', 'rest'];          // what only a list or a page has: a new defect with one of them is two requests mixed into one
 const MAX_WHAT = 3, WHAT_LONG = 160;                                           // the fault: pieces of the sentence, and characters of all of them together (the server's limits)
@@ -73,7 +83,7 @@ export function tidyDefect(reading, text, names) {
   return r;
 }
 
-// The reading as one sentence in her own words. `where` = the building as it is said ("בבניין 2", "במגדל הים"), or nothing.
+// A reading — or the part of it that is given — as one sentence in her own words. `where` = the building as it is said ("בבניין 2", "במגדל הים"), or nothing.
 export function defectSaid(r, where, withTrade, withWho) {
   const place = [where, r.unit && (where ? `דירה ${r.unit}` : `בדירה ${r.unit}`)].filter(Boolean).join(' ');
   return [['ליקוי', r.safety && 'בטיחות', place].filter(Boolean).join(' '), withTrade && r.trade && `תחום ${TRADE_WORD[r.trade]}`,
@@ -98,23 +108,30 @@ export function draftByReading(a, made, reading, text, read, structure, projectI
   if (own && !r.what) return null;
   const building = r.at == null ? null : structure.buildings[r.at];
   if (r.at != null && !(building && building.id)) return null;
-  const make = (where, withTrade, withWho) => { const b = read(defectSaid(r, where, withTrade, withWho)); return b ? draftOf(b, projectId, structure, text) : null; };
+  // her rules find the place in the project — and the person, when one was named (`withWho`; with `withTrade` the trade is said next to him): nothing else is said to them
+  const find = (where, withTrade, withWho) => { const b = read(defectSaid({ unit: r.unit, trade: r.trade, who: r.who }, where, withTrade, withWho)); return b ? draftOf(b, projectId, structure, text) : null; };
+  // one row, fixed the way a person fixes it — in a draft, or in every button of her question which building
+  const fix = (d, change) => (d.kind === 'draft' ? amend(d, change, structure, projectId) || d
+    : { ...d, options: d.options.map((o) => ({ ...(amend(o, change, structure, projectId) || o), label: o.label })) });
   // a building of the list is said the way her rules find it: after the word ("בבניין 9"), or by its name alone ("במגדל הים")
   const name = building ? tidy(building.name) : '';
   const wheres = building ? [...new Set([`בבניין ${name.replace(PLACE_WORD, '') || name}`, `ב${name}`])] : [r.building ? `בבניין ${r.building}` : ''];
   let found = null;
   for (const where of wheres) {
-    const base = make(where, true, false);
+    const base = find(where, false, false);
     if (!base) continue;
     if (!isDraft(base)) { found = base; break; }                  // no apartment, no such building, no such apartment: she says so
     if (!clean(base) || !within(base, building)) continue;
-    found = base;
     // who it is for: somebody of the company of that trade; or, when the name is of another company, the person who was named — he was said in so many words
-    if (r.who) for (const withTrade of [true, false]) { const d = make(where, withTrade, true); if (isDraft(d) && d.kind === base.kind && clean(d) && within(d, building)) { found = d; break; } }
+    let named = null;
+    if (r.who) for (const withTrade of [true, false]) { const d = find(where, withTrade, true); if (isDraft(d) && d.kind === base.kind && clean(d) && within(d, building)) { named = d; break; } }
+    // the keys of the reading. The trade brings the only company of that trade with it, as her rules do for a sentence; next to a person it was already said
+    found = named || (r.trade ? fix(base, { category: categoryOf(r.trade) }) : base);
+    if (r.priority) found = fix(found, { priority: r.priority });
+    if (r.safety) found = fix(found, { safety: true });
     break;
   }
   if (!found) return null;
   if (!isDraft(found)) return own ? null : found;
-  const titled = (d) => (r.what ? amend(d, { title: r.what }, structure, projectId) || d : d);
-  return found.kind === 'draft' ? titled(found) : { ...found, options: found.options.map((o) => ({ ...titled(o), label: o.label })) };
+  return r.what ? fix(found, { title: r.what }) : found;
 }

@@ -62,6 +62,7 @@ const PRI_STRONG = S('דחוף', 'דחופה', 'קריטי', 'קריטית');
 const PRI_KEY = S('סיווג', 'עדיפות', 'דחיפות', 'חומרה');
 const TRADE_KEY = S('קבלן', 'קבלני', 'תחום', 'קטגוריה', 'קטגוריית', 'מקצוע');
 const CO_KEY = S('חברה', 'חברת', 'קבלן', 'לשייך', 'שייך', 'תשייך', 'שיוך');
+const T_KEY = S('תחום', 'קטגוריה', 'קטגוריית', 'מקצוע');   // the trade keys that are never said before a name ("קבלן" is: "הקבלן הו")
 const B_KEY = S('בניין'), F_KEY = S('קומה'), U_KEY = S('דירה');
 const NEW_VERB = S('פתח', 'תפתח', 'פתחי', 'תפתחי', 'לפתוח', 'צור', 'תיצור', 'צרי', 'תיצרי', 'ליצור', 'הוסף', 'תוסיף', 'הוסיפי', 'תוסיפי', 'להוסיף', 'רשום', 'תרשום', 'רשמי', 'תרשמי');   // the assistant is a woman (Viola): every verb also in the feminine
 // pages of the app the manager can ask to be taken to (as he calls them) -> a key; the address is built by pageAddress() below
@@ -197,6 +198,21 @@ export function parseCommand(text, project) {
     else if (l.kind === 'page' && PAGE_KEYS.has(l.value)) L.page.push({ said: l.phrase, name, value: l.value });
   }
   const bare = (name) => (name[0].startsWith('ה') && name[0].length >= 4 ? [[name[0].slice(1)].concat(name.slice(1))] : []);   // "הפינתי" is also heard in "לפינתי"
+  const priAt = (i) => {   // a word of urgency at i -> [priority, tokensUsed, taught phrase | null]
+    if (t[i] == null) return null;
+    for (const l of L.priority) { const len = seqAt(t, i, l.name); if (len) return [l.value, len, l.said]; }
+    const v = forms(t[i]).find((f) => f in PRI); return v ? [PRI[v], 1, null] : null;
+  };
+  const tradeAt = (i, strongOnly) => {   // a trade word at i -> [category, tokensUsed, isStrong, taught phrase | null]; what the site taught comes first
+    for (const l of L.category) if (!strongOnly || l.strong) { const len = seqAt(t, i, l.name); if (len) return [l.value, len, l.strong, l.said]; }
+    for (const [key, strong, weak] of TRADE) for (const w of (strongOnly ? strong : strong.concat(weak))) { const len = seqAt(t, i, words(w)); if (len) return [key, len, strong.includes(w), null]; }
+    return null;
+  };
+  // Her own key words keep their meaning when a company or a person of the project is named the same: right after "תחום" a trade word is the trade, right after
+  // "דחיפות" a word of urgency is the urgency, and right after "ליקוי" the word "בטיחות" marks a safety defect. (30.12: a company named "אינסטלציה" took the
+  // word of "…, תחום אינסטלציה", and "תחום" was left as the text of the defect.)
+  const keyed = (i, len) => i > 0 && !used[i - 1] && ((isAny(t[i - 1], T_KEY) && (tradeAt(i, false) || [])[1] >= len) || (isAny(t[i - 1], PRI_KEY) && (priAt(i) || [])[1] >= len)
+    || (len === 1 && forms(t[i - 1]).includes(W_DEFECT) && (t[i] === 'בטיחות' || t[i] === 'בטיחותי')));
 
   // ---- 1. things with names: buildings, companies, contractors, and the names the site taught (longest name first, so "אור חשמל" wins over the bare word "חשמל";
   //         on a tie the real name comes before a taught one)
@@ -214,6 +230,7 @@ export function parseCommand(text, project) {
     // a one-word, very short name is too easy to hit by accident: it is a name only right after a word that says so — "הקבלן הו", "חברת גל" (#648)
     if (!n.taught && n.kind !== 'building' && n.name.length === 1 && n.name[0].length < 4 && !(i > 0 && !used[i - 1] && isAny(t[i - 1], CO_KEY))) continue;
     if (!n.taught && n.kind === 'building' && n.name.length === 1 && (/^\d+[א-ת]?$/.test(n.name[0]) || n.name[0].length < 3)) continue;   // a building called just "2" or "B": only after the word "בניין" (step 2)
+    if (n.kind !== 'building' && keyed(i, len)) continue;
     if (!hits[n.kind].includes(n.ref)) hits[n.kind].push(n.ref);
     usedLesson(n.taught);
     if (n.kind === 'building') { take(i, len, 'place'); if (n.taught && i > 0 && !used[i - 1] && isAny(t[i - 1], B_KEY)) take(i - 1, 1, 'place'); }   // "בבניין הפינתי"
@@ -222,11 +239,6 @@ export function parseCommand(text, project) {
   if (hits.building.length === 1) out.building = hits.building[0];
 
   // ---- 2. words with a key in front: בניין / קומה / דירה / סיווג / קבלן
-  const priAt = (i) => {   // a word of urgency at i -> [priority, tokensUsed, taught phrase | null]
-    if (t[i] == null) return null;
-    for (const l of L.priority) { const len = seqAt(t, i, l.name); if (len) return [l.value, len, l.said]; }
-    const v = forms(t[i]).find((f) => f in PRI); return v ? [PRI[v], 1, null] : null;
-  };
   for (let i = 0; i < t.length; i++) {
     if (used[i]) continue;
     const skip = (j) => { while (W_NUMBER.has(t[j])) j++; return j; };
@@ -241,11 +253,6 @@ export function parseCommand(text, project) {
     const fit = whole.length ? whole : buildings.filter((b) => { const n = nameOf(b); return n.length > 1 && n[n.length - 1] === key; });
     if (fit.length === 1) out.building = fit[0];
   }
-  const tradeAt = (i, strongOnly) => {   // a trade word at i -> [category, tokensUsed, isStrong, taught phrase | null]; what the site taught comes first
-    for (const l of L.category) if (!strongOnly || l.strong) { const len = seqAt(t, i, l.name); if (len) return [l.value, len, l.strong, l.said]; }
-    for (const [key, strong, weak] of TRADE) for (const w of (strongOnly ? strong : strong.concat(weak))) { const len = seqAt(t, i, words(w)); if (len) return [key, len, strong.includes(w), null]; }
-    return null;
-  };
   const setTrade = (r) => { if (!out.category) { out.category = r[0]; usedLesson(r[3]); } };
   for (let i = 0; i < t.length; i++) {   // "קבלן חשמל", "תחום אינסטלציה", "של קבלן האינסטלציה"
     if (used[i] || !isAny(t[i], TRADE_KEY)) continue;

@@ -2559,3 +2559,17 @@ mtime_ms = 1798609756218
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/c8a54f05-51a3-41fe-80af-fa0853d1421c/7ba68951-3926-4cfe-8bf1-f460e17557fe"
 storage_version_token = "1798609766731018"
 content_type = "text/plain"
+
+[[outputs]]
+id = "kf7fdprgHYa1LmHQkYQQ9"
+uri = "file://attached_assets/batch693-review-section.txt"
+type = "text"
+title = "#693 — מה שהמודל הבין נכנס לטיוטה"
+description = "STEP 0 ו־V1–V5, כולל כל ההבדלים ותוצאות הבדיקות והבנייה."
+logical_id = "a5d0b7a1-88a0-484c-b072-29e1688d3e14"
+content_hash = "sha256:3ccb911e970693c851db7754966f43a9c17e160a78181629fd23f93bc57b4e2e"
+size = 35000
+mtime_ms = 1798616173629
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/a5d0b7a1-88a0-484c-b072-29e1688d3e14/2a1fc6ea-3864-4bec-b57e-8332087f02ac"
+storage_version_token = "1798616182478791"
+content_type = "text/plain"

@@ -153,7 +153,7 @@ export function choicesOf(d, structure) {
 }
 
 // The person fixed one row of her draft `d`: the same draft with that one thing changed.   -> the new draft | { error: text } | null (not a draft, or not a change she knows)
-//   change = { category: key } | { priority: key } | { title: text } | { companyId: id | null } | { buildingId, unitNo } | { assigneeId: id | null }
+//   change = { category: key } | { priority: key } | { title: text } | { companyId: id | null } | { buildingId, unitNo } | { assigneeId: id | null } | { safety: boolean }
 // Nothing else moves — but a company is always one of the trade that is chosen: a company of another trade is taken off when the trade is changed, the only
 // company of the new trade is put in (as her rules do for a sentence), and a company that is chosen where no trade was said brings its trade with it.
 export function amend(d, change, structure, projectId) {
@@ -187,6 +187,9 @@ export function amend(d, change, structure, projectId) {
     const next = change.assigneeId == null ? null : registeredOf(f.companyId, peopleOf(structure)).find((m) => m.user_id === change.assigneeId);
     if (next === undefined) return null;
     f.assigneeId = next ? next.user_id : null; f.contactSaid = null;
+  } else if ('safety' in change) {   // a matter of safety, or not. No row of hers is fixed to it by hand: the model's reading of a new defect says it by a key (assistantDefectReading.js)
+    if (typeof change.safety !== 'boolean') return null;
+    f.is_safety = change.safety;
   } else return null;
   if (f.companyId !== was) { f.assigneeId = null; f.contactSaid = null; }   // another company: the person belonged to the one before
   return build(f, structure, projectId, { said: d.said, sure: d.sure, used: d.used });

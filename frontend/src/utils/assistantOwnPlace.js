@@ -42,6 +42,15 @@ export function ownOf(reading, structure) {
   return { buildings, used };
 }
 
+// A new defect whose one building a line of her notebook told ("בבניין שאני מנהל": the reading holds it in "buildings", with "by"):   { buildings: [it], used }   |   null
+// Her rules make the draft of such a reading by themselves (assistantDefectReading.js). When they could not, the line still answers her own question which
+// building — as "own" does: what the model understood of her notebook is not lost.
+export function pointedOf(reading, structure) {
+  const used = usedOf(reading), list = used && reading.do === 'defect' && !given(reading.building) ? reading.buildings : null;
+  const b = Array.isArray(list) && list.length === 1 && Number.isInteger(list[0]) ? buildingsOf(structure)[list[0]] : null;
+  return b && b.id != null && typeof b.name === 'string' ? { buildings: [b], used } : null;
+}
+
 // Her question which building, worked by her notebook; or null: the question stays hers to ask as it is.
 //   one button is of the user's buildings -> what that button gives, as if the person pressed it:
 //       a draft  -> the draft of that building, with `leaned` (AssistantDraft says it under the place)
@@ -52,7 +61,7 @@ export function ownOf(reading, structure) {
 // `lead`: what her note says first, when the place came by a reading of the whole sentence.
 export function pressedBy(question, reading, structure, said, lead) {
   if (!asksBuilding(question)) return null;
-  const own = ownOf(reading, structure);
+  const own = ownOf(reading, structure) || pointedOf(reading, structure);
   const unit = own && typeof reading.unit === 'string' ? tidy(reading.unit).replace(UNIT_WORD, '') : '';
   if (!unit || unit !== tidy(WHICH.exec(question.text)[1])) return null;
   const options = question.options.filter(Boolean);
