@@ -36,6 +36,8 @@ import { askedOf } from '../../utils/assistantRecallReading';
 import { toldOf, toldNote } from '../../utils/assistantToldReading';
 import { usedOf, usedNote } from '../../utils/assistantUsedReading';
 import { asksBuilding, pressedByReading, withKnown, keepLeaned } from '../../utils/assistantOwnPlace';
+import { missAfter, wrongMiss, forUser } from '../../utils/assistantMiss';
+import { assistantMissService } from '../../services/assistantMissService';
 import { readMemory, keepLine, forgetLine } from '../../services/assistantMemoryService';
 import VIOLA from './violaPicture';
 
@@ -145,6 +147,9 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
     return () => { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); };
   }, [fit]);
 
+  // the oversight (utils/assistantMiss.js): a miss is reported once, by itself — of a regular user only its kind leaves the device
+  const tell = (miss) => assistantMissService.report(forUser(miss, user));
+
   // She goes, and says where she went — when the page is on the screen (#641: onGo is useArrival's). When she has just been taught, or leaned on something she was taught before, she says that too —
   // with one button that makes her forget it (a wrong lesson must never be a trap). The same for the page of a sentence she was corrected on, when she was told it just now (`fixed`).
   // A page the AI model named (a.model = the sentence), or one she went to by a correction (a.fix), comes with "לא נכון": she stops guessing that sentence at once,
@@ -158,7 +163,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
     const description = [a.note, said || (now ? FIX.kept : null)].filter(Boolean).join('. ');
     onClose();
     const guessed = !fresh.length && !now ? a.model || a.fix || null : null;
-    if (guessed) { onGo(a.url, a.where, 'פתחתי את ' + a.where, { description, duration: 8000, actionButtonStyle: PRESS, action: { label: 'לא נכון', onClick: () => { keepFix(userId, guessed, NONE); if (a.read) rejectReading(guessed); onWrong(guessed); } } }); return; }
+    if (guessed) { onGo(a.url, a.where, 'פתחתי את ' + a.where, { description, duration: 8000, actionButtonStyle: PRESS, action: { label: 'לא נכון', onClick: () => { keepFix(userId, guessed, NONE); if (a.read) rejectReading(guessed); tell(wrongMiss(guessed, a)); onWrong(guessed); } } }); return; }
     if (!phrases.length && !now) { onGo(a.url, a.where, 'פתחתי את ' + a.where, description ? { description } : undefined); return; }
     const fromNow = fresh.length > 0 || !!now;   // taught, or told a page, a moment ago: "ביטול"; something from before: "לא נכון"
     onGo(a.url, a.where, 'פתחתי את ' + a.where, { description, duration: fromNow ? 9000 : 6000, actionButtonStyle: PRESS, action: { label: fromNow ? 'ביטול' : 'לא נכון', onClick: () => { if (phrases.length) dropLessons(userId, projectId, phrases); if (now) keepFix(userId, now, NONE); toast('שכחתי. בפעם הבאה אשאל שוב.'); } } });
@@ -208,7 +213,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
     const usual = asksFirst(a);
     const fix = usual || which ? fixOf(readFixes(userId), said) : null;
     if (fix) { const page = byFix(a, fix, projectId); setBusy(false); if (page) go({ ...page, fix: said }); else act(worthAsking(a) ? askPage(a) : made || a); return; }
-    let to = null, reading = null;
+    let to = null, reading = null, quiet = null;   // quiet: the model was asked and gave no answer — how it failed (the oversight)
     if (!own && (mayAsk(user) || consent.ask) && (usual || which)) {
       setThinking(true);
       const got = await understand(said, namesOf(known), consent.ask, projectId, !usual, waitOf(a, made));   // #651: the names of the project's buildings go with the sentence
@@ -216,8 +221,9 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
       setThinking(false);
       if (field.current.value.trim() !== said) { setBusy(false); return; }   // the sentence was changed meanwhile: the answer to the old one is dropped
       reading = got && got.reading;
+      quiet = got && got.failed ? got : null;
       // asked only for her question which building: her own answer stays, and at most its button is pressed (assistantOwnPlace.js) — nothing else of the reading is used
-      if (!usual) { setBusy(false); act(withKnown(made || a, reading, known, said)); return; }
+      if (!usual) { setBusy(false); const end = withKnown(made || a, reading, known, said); tell(missAfter(said, quiet, end)); act(end); return; }
       // the AI reads first: what her own rules are sure of gives way only to a place or to a draft — never to her brief, to a note or to her notebook
       const aside = sureOf(a, made) ? null : got && got.reading;
       if (isWaitingReading(aside)) { waiting(said); return; }   // #683: the model read the sentence as "מה מחכה לי?"
@@ -244,7 +250,9 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
       if (used) to.note = [to.note, usedNote(used)].filter(Boolean).join('. ');
     }
     setBusy(false);
-    if (to) go(to); else if (a.kind === 'go') go(a); else act(withKnown(made || a, reading, known, said));
+    const end = to || (a.kind === 'go' ? a : withKnown(made || a, reading, known, said));
+    tell(missAfter(said, quiet, end));   // the oversight: nobody understood, or the model gave no answer and she went on by her own rules
+    if (to) go(to); else act(end);
   };
   // the manager answered her question: she learns from it (when what he said can be a lesson), and goes on — to the page, or to her next question
   const answered = (choice) => {

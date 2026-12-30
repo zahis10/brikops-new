@@ -337,3 +337,39 @@ async def assistant_forget(line_id: str, user: dict = Depends(get_current_user))
         raise HTTPException(status_code=429, detail='too many lines')
     done, lines = await forget(get_db(), user['id'], line_id)
     return {'status': 'forgotten' if done else 'missing', 'lines': shown(lines)}
+
+
+# Where she did not do well (the oversight, step 1; assistant_miss.py). The app reports a miss by itself. Of every
+# signed-in user only its kind is counted (a number for the day - no sentence, no user). The sentence, and what she
+# did with it, are kept only when the one who reports is a super admin - by the same two checks as the admin
+# addresses (the phone list and the role) - so a sentence of a regular user is never kept, whatever his app sent.
+# A user reports at a pace (MISS_REPORTS a minute, MISS_REPORTS_DAY a day). Nothing of a sentence is logged, and
+# no model is asked. The list itself is for super admins alone.
+MISS_REPORTS = 20
+MISS_REPORTS_DAY = 200
+
+
+@router.post("/assistant/miss")
+async def assistant_miss(request: Request, user: dict = Depends(get_current_user)):
+    from contractor_ops.router import get_db, _is_super_admin, is_super_admin_phone
+    from contractor_ops import assistant_miss as miss
+    from contractor_ops.rate_limit import check_reminder_rate_limit
+    body = await _body(request)
+    kind = miss.clean_kind(body.get('kind'))
+    if kind is None:
+        raise HTTPException(status_code=400, detail='kind must be one of: wrong, silent, cannot')
+    if not (await check_reminder_rate_limit('assistant_miss_minute', user['id'], MISS_REPORTS, 60)
+            and await check_reminder_rate_limit('assistant_miss_day', user['id'], MISS_REPORTS_DAY, 86400)):
+        raise HTTPException(status_code=429, detail='too many reports')
+    why = miss.clean_why(kind, body.get('why'))
+    await miss.count(get_db(), kind, why)
+    admin = _is_super_admin(user) and bool(is_super_admin_phone(user.get('phone_e164', '')).get('matched'))
+    kept = admin and await miss.keep(get_db(), kind, why, body.get('text'), body.get('did'))
+    return {'ok': True, 'kept': bool(kept)}
+
+
+@router.get("/admin/assistant/misses")
+async def assistant_misses(user: dict = Depends(require_super_admin)):
+    from contractor_ops.router import get_db
+    from contractor_ops import assistant_miss as miss
+    return await miss.read(get_db())

@@ -2601,3 +2601,17 @@ mtime_ms = 1798625698011
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/fec344fb-bf71-48fb-a40b-d0a0d226ca42/2b3362f1-2c60-4bae-82fa-f326c1e51289"
 storage_version_token = "1798625705957531"
 content_type = "text/plain"
+
+[[outputs]]
+id = "SZiGD-ra1qOfenlYRhEGF"
+uri = "file://attached_assets/batch696-review-section.txt"
+type = "text"
+title = "#696 — בקרה: איפה ויולה לא הצליחה"
+description = "STEP 0 ו־V1–V5, כולל כל ההבדלים ותוצאות הבדיקות והבנייה."
+logical_id = "93ea41d6-8e2e-49bc-b52f-01a7280fde28"
+content_hash = "sha256:b30b60be62d413788179df0eeb6bcd262eb23c1a46d67f89eb58dbc72c58b5b1"
+size = 36839
+mtime_ms = 1798635606176
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/93ea41d6-8e2e-49bc-b52f-01a7280fde28/684f4e23-2914-456c-a830-5766c70bd0a5"
+storage_version_token = "1798635615300479"
+content_type = "text/plain"

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { BACKEND_URL } from '../services/api';
 import PlatformFeatureToggles from '../components/admin/PlatformFeatureToggles';
+import AssistantMissesCard from '../components/admin/AssistantMissesCard';
 import {
   HardHat, ArrowRight, Users, Loader2, RefreshCw,
   Shield, BarChart3, Building2, CreditCard, ClipboardList,
@@ -452,6 +453,7 @@ const AdminPage = () => {
                 )}
               </div>
               <PlatformFeatureToggles />
+              <AssistantMissesCard />
             </div>
 
             {(systemInfo || apiHealthy === false) && (
