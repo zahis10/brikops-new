@@ -2256,3 +2256,242 @@ V4 (nothing to answer)
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#695 (30.12)
+
+STEP 0 (read-only, no git)
+spec file: wc -c 38320, md5sum ca502932483e1484c6862fcc5fd76aee (LF)
+$ wc -c review.txt
+175560 review.txt
+(exit 0)
+$ md5sum frontend/src/utils/assistantFirst.js frontend/src/components/assistant/AssistantSheet.jsx frontend/src/utils/assistantDirectReading.js frontend/src/utils/assistantReading.js frontend/src/services/assistantUnderstandService.js frontend/src/utils/__tests__/assistantFirst.test.js frontend/src/utils/__tests__/assistantDirectReading.test.js frontend/src/utils/assistantList.js frontend/src/utils/assistantHere.js frontend/src/utils/assistantGo.js frontend/src/utils/assistantModel.js frontend/src/utils/assistantFix.js frontend/src/utils/assistantDefectReading.js frontend/src/utils/assistantOwnPlace.js frontend/src/components/assistant/AssistantReply.jsx backend/contractor_ops/assistant_understand.py
+9577451a507246e580db56d9817618b2  frontend/src/utils/assistantFirst.js
+02ac9b6d4b0eb0c2532a99ca2ae6979f  frontend/src/components/assistant/AssistantSheet.jsx
+74ff5729b224be9e32394a64a3fb335f  frontend/src/utils/assistantDirectReading.js
+b7a7919ef1be1a8524a2f078fb587ba3  frontend/src/utils/assistantReading.js
+f79fc12a25f69aa1731248eaea4b5312  frontend/src/services/assistantUnderstandService.js
+b202d0ebd6088b458e3b8eae0464f1af  frontend/src/utils/__tests__/assistantFirst.test.js
+d274a7f3b7e18ab65d2a7ff445dc3140  frontend/src/utils/__tests__/assistantDirectReading.test.js
+0ac84e008611a03009505340f064c08c  frontend/src/utils/assistantList.js
+8463023d160b5545916717546533e400  frontend/src/utils/assistantHere.js
+7588f73f8fb661daa65b4f371119cbeb  frontend/src/utils/assistantGo.js
+babfd36e01e3c2f3a977a6e1c202719f  frontend/src/utils/assistantModel.js
+3c8fb670896fde30ff8dd3e73f866a4f  frontend/src/utils/assistantFix.js
+1e493339a0ea78aaf9585e4d18534608  frontend/src/utils/assistantDefectReading.js
+80d9a025c7f427f0aa09e4f208c761df  frontend/src/utils/assistantOwnPlace.js
+ce9dbf9390786951d254354ea7ae66a5  frontend/src/components/assistant/AssistantReply.jsx
+f19f5c7d7a7f7371f1e38c8c0ff96ea5  backend/contractor_ops/assistant_understand.py
+(exit 0)
+$ wc -l frontend/src/utils/assistantFirst.js frontend/src/components/assistant/AssistantSheet.jsx frontend/src/utils/assistantDirectReading.js frontend/src/utils/assistantReading.js frontend/src/services/assistantUnderstandService.js frontend/src/utils/__tests__/assistantFirst.test.js frontend/src/utils/__tests__/assistantDirectReading.test.js frontend/src/utils/assistantList.js frontend/src/utils/assistantHere.js frontend/src/utils/assistantGo.js frontend/src/utils/assistantModel.js frontend/src/utils/assistantFix.js frontend/src/utils/assistantDefectReading.js frontend/src/utils/assistantOwnPlace.js frontend/src/components/assistant/AssistantReply.jsx backend/contractor_ops/assistant_understand.py
+    61 frontend/src/utils/assistantFirst.js
+   361 frontend/src/components/assistant/AssistantSheet.jsx
+    42 frontend/src/utils/assistantDirectReading.js
+   139 frontend/src/utils/assistantReading.js
+    37 frontend/src/services/assistantUnderstandService.js
+   206 frontend/src/utils/__tests__/assistantFirst.test.js
+   146 frontend/src/utils/__tests__/assistantDirectReading.test.js
+   326 frontend/src/utils/assistantList.js
+    64 frontend/src/utils/assistantHere.js
+   146 frontend/src/utils/assistantGo.js
+    50 frontend/src/utils/assistantModel.js
+    66 frontend/src/utils/assistantFix.js
+   137 frontend/src/utils/assistantDefectReading.js
+   106 frontend/src/utils/assistantOwnPlace.js
+    94 frontend/src/components/assistant/AssistantReply.jsx
+   419 backend/contractor_ops/assistant_understand.py
+  2400 total
+(exit 0)
+$ ls frontend/src/utils/__tests__/assistantFirstOnList.test.js
+ls: cannot access 'frontend/src/utils/__tests__/assistantFirstOnList.test.js': No such file or directory
+(exit 2)
+$ find frontend/src -type f | wc -l
+426
+(exit 0)
+$ find backend -name '*.py' | wc -l
+292
+(exit 0)
+$ grep -rlF 'placeToGo' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+frontend/src/components/assistant/AssistantSheet.jsx
+frontend/src/utils/__tests__/assistantFirst.test.js
+frontend/src/utils/assistantFirst.js
+(exit 0)
+$ grep -cF 'answer(said, known, projectId, learned, null));' frontend/src/components/assistant/AssistantSheet.jsx
+0
+(exit 1)
+$ grep -cF 'export function placeToGo(a, to, plain) {' frontend/src/utils/assistantFirst.js
+0
+(exit 1)
+$ grep -cF 'export const placeToGo' frontend/src/utils/assistantFirst.js
+1
+(exit 0)
+$ grep -cE '(asksFirst|sureOf|waitOf|placeToGo|replaces|ownAfterWrong)\(' frontend/src/components/assistant/AssistantSheet.jsx
+6
+(exit 0)
+$ grep -cE '(const|let|var|function) +(asksFirst|sureOf|waitOf|placeToGo|replaces|ownAfterWrong)[ =(]' frontend/src/components/assistant/AssistantSheet.jsx
+0
+(exit 1)
+$ grep -cE 'localStorage|sessionStorage|console\.|dangerouslySetInnerHTML|axios|fetch\(' frontend/src/utils/assistantFirst.js
+0
+(exit 1)
+$ wc -l attached_assets/batch695-before/root-before.txt
+239 attached_assets/batch695-before/root-before.txt
+(exit 0)
+
+V1 the code
+$ diff -u attached_assets/batch695-before/frontend/src/utils/assistantFirst.js frontend/src/utils/assistantFirst.js
+--- attached_assets/batch695-before/frontend/src/utils/assistantFirst.js	2026-12-30 09:29:30.286041687 +0000
++++ frontend/src/utils/assistantFirst.js	2026-12-30 10:14:28.149623703 +0000
+@@ -42,9 +42,19 @@
+   return false;
+ }
+ 
+-// Where she goes: `to` = the place the model's reading leads to (or nothing), next to her own answer `a`.
+-//   -> `to`, as it is (with what makes its "לא נכון")   |   her own place, when the reading says nothing more than it   |   nothing, when there was nothing
+-export const placeToGo = (a, to) => (to && ownPlace(a) && !saysMore(a.url, to.url) ? { ...a } : to || null);
++// Where she goes: `to` = the place the model's reading leads to (or nothing), next to her own answer `a` — and `plain`, her own answer to the same
++// sentence when no page is open. On the list that is open her rules read a sentence on top of what the list shows (assistantList.js), so her own
++// place may hold parts the sentence never said: "מה פתוח באינסטלציה בבניין B", said on the list of the plumbers of building A, kept "אינסטלטור" of
++// that list next to the company she took the word for — and the reading, which was right, looked like less (Zahi, 30.12, on staging: "לא היה בכלל
++// אפשרות לסמן לא נכון"). So the reading is measured against what her rules read in the sentence itself.
++//   -> her own place, when the reading leads to that very place, or says nothing more than her rules read in the sentence
++//   -> `to`, as it is (with what makes its "לא נכון"), when it says something they did not   |   nothing, when there was nothing
++export function placeToGo(a, to, plain) {
++  if (!to) return null;
++  if (!ownPlace(a)) return to;
++  if (!saysMore(a.url, to.url) && !saysMore(to.url, a.url)) return { ...a };   // the very same place
++  return saysMore((ownPlace(plain) ? plain : a).url, to.url) ? to : { ...a };
++}
+ 
+ // The model read a new defect, and her rules answered it with `drafted` (assistantDefectReading.draftByReading). In the place of a place she would go
+ // to by herself only a draft is shown — or her question which building, whose every button is one: never a message about what is missing.
+(exit 1)
+$ diff -u attached_assets/batch695-before/frontend/src/components/assistant/AssistantSheet.jsx frontend/src/components/assistant/AssistantSheet.jsx
+--- attached_assets/batch695-before/frontend/src/components/assistant/AssistantSheet.jsx	2026-12-30 09:29:30.288001874 +0000
++++ frontend/src/components/assistant/AssistantSheet.jsx	2026-12-30 10:14:28.150671938 +0000
+@@ -235,7 +235,8 @@
+       const read = byReading(a, got && got.reading, said, (hers) => answer(hers, known, projectId, learned, here), known, projectId, here);
+       if (read && read.show) { setBusy(false); setText(read.said); show(read.show); return; }
+       const page = read ? read.go : byModel(a, got && got.page, projectId);
+-      to = placeToGo(a, page && { ...page, model: said, read: !!read });   // a place that says nothing more than her own: her own, as she goes by herself
++      // a place that says nothing more than her rules read in the sentence itself (her answer with no page open): her own, as she goes by herself
++      to = placeToGo(a, page && { ...page, model: said, read: !!read }, answer(said, known, projectId, learned, null));
+       // her memory: a thing that was told inside the request (assistantToldReading.js) — she writes it as she writes a note, and her message about the place says so
+       const told = to ? toldOf(aside, said) : null;
+       if (told) { const kept = await keepLine(told.text, projectId); if (!settled(said)) return; to.note = [to.note, toldNote(told, kept)].filter(Boolean).join('. '); }
+(exit 1)
+$ wc -l frontend/src/utils/__tests__/assistantFirstOnList.test.js; wc -c frontend/src/utils/__tests__/assistantFirstOnList.test.js; md5sum frontend/src/utils/__tests__/assistantFirstOnList.test.js
+131 frontend/src/utils/__tests__/assistantFirstOnList.test.js
+11258 frontend/src/utils/__tests__/assistantFirstOnList.test.js
+d3dacffdcbd2a969193bf4bf160d3c18  frontend/src/utils/__tests__/assistantFirstOnList.test.js
+(exit 0)
+
+V2 lines added/removed (no git)
+frontend/src/utils/__tests__/assistantFirstOnList.test.js new (131 lines)
+frontend/src/utils/assistantFirst.js +13/-3 (61 -> 71 lines)
+frontend/src/components/assistant/AssistantSheet.jsx +2/-1 (361 -> 362 lines)
+
+V3 what was run
+
+T1
+$ md5sum frontend/src/utils/__tests__/assistantFirstOnList.test.js frontend/src/utils/assistantFirst.js frontend/src/components/assistant/AssistantSheet.jsx frontend/src/utils/assistantDirectReading.js frontend/src/utils/assistantReading.js frontend/src/services/assistantUnderstandService.js frontend/src/utils/__tests__/assistantFirst.test.js frontend/src/utils/__tests__/assistantDirectReading.test.js frontend/src/utils/assistantList.js frontend/src/utils/assistantHere.js frontend/src/utils/assistantGo.js frontend/src/utils/assistantModel.js frontend/src/utils/assistantFix.js frontend/src/utils/assistantDefectReading.js frontend/src/utils/assistantOwnPlace.js frontend/src/components/assistant/AssistantReply.jsx backend/contractor_ops/assistant_understand.py
+d3dacffdcbd2a969193bf4bf160d3c18  frontend/src/utils/__tests__/assistantFirstOnList.test.js
+61f73841e54716835a3ca34671adf1a9  frontend/src/utils/assistantFirst.js
+1f3ebec071a524991a37a0f2b41848b2  frontend/src/components/assistant/AssistantSheet.jsx
+74ff5729b224be9e32394a64a3fb335f  frontend/src/utils/assistantDirectReading.js
+b7a7919ef1be1a8524a2f078fb587ba3  frontend/src/utils/assistantReading.js
+f79fc12a25f69aa1731248eaea4b5312  frontend/src/services/assistantUnderstandService.js
+b202d0ebd6088b458e3b8eae0464f1af  frontend/src/utils/__tests__/assistantFirst.test.js
+d274a7f3b7e18ab65d2a7ff445dc3140  frontend/src/utils/__tests__/assistantDirectReading.test.js
+0ac84e008611a03009505340f064c08c  frontend/src/utils/assistantList.js
+8463023d160b5545916717546533e400  frontend/src/utils/assistantHere.js
+7588f73f8fb661daa65b4f371119cbeb  frontend/src/utils/assistantGo.js
+babfd36e01e3c2f3a977a6e1c202719f  frontend/src/utils/assistantModel.js
+3c8fb670896fde30ff8dd3e73f866a4f  frontend/src/utils/assistantFix.js
+1e493339a0ea78aaf9585e4d18534608  frontend/src/utils/assistantDefectReading.js
+80d9a025c7f427f0aa09e4f208c761df  frontend/src/utils/assistantOwnPlace.js
+ce9dbf9390786951d254354ea7ae66a5  frontend/src/components/assistant/AssistantReply.jsx
+f19f5c7d7a7f7371f1e38c8c0ff96ea5  backend/contractor_ops/assistant_understand.py
+(exit 0)
+T2
+$ wc -l frontend/src/utils/__tests__/assistantFirstOnList.test.js frontend/src/utils/assistantFirst.js frontend/src/components/assistant/AssistantSheet.jsx
+  131 frontend/src/utils/__tests__/assistantFirstOnList.test.js
+   71 frontend/src/utils/assistantFirst.js
+  362 frontend/src/components/assistant/AssistantSheet.jsx
+  564 total
+(exit 0)
+$ wc -c frontend/src/utils/__tests__/assistantFirstOnList.test.js frontend/src/utils/assistantFirst.js frontend/src/components/assistant/AssistantSheet.jsx
+11258 frontend/src/utils/__tests__/assistantFirstOnList.test.js
+ 6839 frontend/src/utils/assistantFirst.js
+32511 frontend/src/components/assistant/AssistantSheet.jsx
+50608 total
+(exit 0)
+T3
+$ grep -rlF 'placeToGo' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+frontend/src/components/assistant/AssistantSheet.jsx
+frontend/src/utils/__tests__/assistantFirst.test.js
+frontend/src/utils/__tests__/assistantFirstOnList.test.js
+frontend/src/utils/assistantFirst.js
+(exit 0)
+$ grep -cF 'answer(said, known, projectId, learned, null));' frontend/src/components/assistant/AssistantSheet.jsx
+1
+(exit 0)
+$ grep -cF 'export function placeToGo(a, to, plain) {' frontend/src/utils/assistantFirst.js
+1
+(exit 0)
+$ grep -cF 'export const placeToGo' frontend/src/utils/assistantFirst.js
+0
+(exit 1)
+$ grep -cE '(asksFirst|sureOf|waitOf|placeToGo|replaces|ownAfterWrong)\(' frontend/src/components/assistant/AssistantSheet.jsx
+6
+(exit 0)
+$ grep -cE '(const|let|var|function) +(asksFirst|sureOf|waitOf|placeToGo|replaces|ownAfterWrong)[ =(]' frontend/src/components/assistant/AssistantSheet.jsx
+0
+(exit 1)
+$ grep -cE 'localStorage|sessionStorage|console\.|dangerouslySetInnerHTML|axios|fetch\(' frontend/src/utils/assistantFirst.js
+0
+(exit 1)
+$ grep -c "^  test('" frontend/src/utils/__tests__/assistantFirstOnList.test.js
+13
+(exit 0)
+T4
+$ cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/safetyScoreReasons src/utils/__tests__/safetyFlagged src/utils/__tests__/assistant src/utils/__tests__/fixReport src/utils/__tests__/contractorHome src/utils/__tests__/fixReview
+Test Suites: 36 passed, 36 total
+Tests:       1074 passed, 1074 total
+(exit 0)
+T5
+$ cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch695/verified-build npm run build
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+Compiled successfully.
+(exit 0)
+$ find /tmp/batch695/verified-build -type f | wc -l
+356
+(exit 0)
+$ ls /tmp/batch695/verified-build/static/js/ | grep '^main.*js$'
+main.876ea606.js
+(exit 0)
+$ ls /tmp/batch695/verified-build/static/css/
+main.000acec5.css
+(exit 0)
+Browser: not run — local harness
+T6: nothing was called
+T7
+Files created or edited in this run:
+frontend/src/utils/__tests__/assistantFirstOnList.test.js
+frontend/src/utils/assistantFirst.js
+frontend/src/components/assistant/AssistantSheet.jsx
+attached_assets/batch695-review-section.txt
+plus the copies under attached_assets/batch695-before (2 files and root-before.txt) and scratch under /tmp/batch695. No install was run; nothing under backend, frontend/ios or frontend/android.
+$ find frontend/src -type f | wc -l
+427
+(exit 0)
+$ find backend -name '*.py' | wc -l
+292
+(exit 0)
+$ ls -A1 | diff attached_assets/batch695-before/root-before.txt -
+(exit 0)
+
+V4 (nothing to answer)
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
