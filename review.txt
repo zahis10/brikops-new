@@ -1397,3 +1397,451 @@ V4 (nothing to answer)
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#693 (30.12)
+
+STEP 0 (read-only, no git)
+spec file: wc -c 66244, md5sum e1d7af8e64b4c7d086ab5c34a6473e94 (LF)
+$ wc -c review.txt
+109333 review.txt
+(exit 0)
+$ md5sum frontend/src/utils/assistantDefectReading.js frontend/src/utils/assistantDraft.js frontend/src/utils/assistantOwnPlace.js frontend/src/utils/assistantParser.js frontend/src/utils/assistantReading.js frontend/src/utils/assistantUsedReading.js frontend/src/utils/assistantGo.js frontend/src/utils/assistantList.js frontend/src/utils/assistantModel.js frontend/src/utils/assistantPeople.js frontend/src/utils/categoryBuckets.js frontend/src/utils/__tests__/assistantDefectReading.test.js frontend/src/utils/__tests__/assistantOwnPlace.test.js frontend/src/utils/__tests__/assistantParser.test.js frontend/src/utils/__tests__/assistantDraft.test.js frontend/src/utils/__tests__/assistantUsedReading.test.js frontend/src/components/assistant/AssistantSheet.jsx frontend/src/components/assistant/AssistantDraft.jsx frontend/src/components/assistant/AssistantReply.jsx frontend/src/services/assistantUnderstandService.js frontend/src/components/NewDefectModal.js backend/contractor_ops/assistant_understand.py backend/contractor_ops/assistant_understand_known.py backend/contractor_ops/assistant_understand_defect.py backend/contractor_ops/config_router.py backend/tests/test_assistant_own.py backend/tests/test_assistant_known.py backend/tests/test_known_addresses.py
+d9b191f2f8115a52199c62f634afa4e8  frontend/src/utils/assistantDefectReading.js
+fdb333809f10b0735dc5925696c0b3bf  frontend/src/utils/assistantDraft.js
+e0173f331ddfa02bc8d351f71e88d557  frontend/src/utils/assistantOwnPlace.js
+c119b600ea78e5c58d0da0ae473e9708  frontend/src/utils/assistantParser.js
+1cd8591a7fb5c382ca3f42309e3f14f1  frontend/src/utils/assistantReading.js
+acaee469f94d177b278d22d2fe706d67  frontend/src/utils/assistantUsedReading.js
+7588f73f8fb661daa65b4f371119cbeb  frontend/src/utils/assistantGo.js
+0ac84e008611a03009505340f064c08c  frontend/src/utils/assistantList.js
+babfd36e01e3c2f3a977a6e1c202719f  frontend/src/utils/assistantModel.js
+6789254d19b464df788fd17828a0d7b7  frontend/src/utils/assistantPeople.js
+2c8f921c2aad3b746736520ca0641b3d  frontend/src/utils/categoryBuckets.js
+582d951e1efb2a0607d4aa8d9115d134  frontend/src/utils/__tests__/assistantDefectReading.test.js
+3d7989362ee4ef70eae3dc6a493c59be  frontend/src/utils/__tests__/assistantOwnPlace.test.js
+22018f3badaa3e10aedce674b663e983  frontend/src/utils/__tests__/assistantParser.test.js
+0d88d36d111387a60a773323d87b167e  frontend/src/utils/__tests__/assistantDraft.test.js
+3518b0b53ee6e3e3ef1cbfaa0b96c407  frontend/src/utils/__tests__/assistantUsedReading.test.js
+3db459e0c72176f6c0d584ca2c53b2cb  frontend/src/components/assistant/AssistantSheet.jsx
+86349eca8599e4a77cbed65ebd3e2fde  frontend/src/components/assistant/AssistantDraft.jsx
+ce9dbf9390786951d254354ea7ae66a5  frontend/src/components/assistant/AssistantReply.jsx
+74966ac55d38a42016b1ef920676e1eb  frontend/src/services/assistantUnderstandService.js
+2b441fedc59b48286e618bbd204a0133  frontend/src/components/NewDefectModal.js
+f19f5c7d7a7f7371f1e38c8c0ff96ea5  backend/contractor_ops/assistant_understand.py
+fc29d4cb2188c64d3981bb1faa3f661e  backend/contractor_ops/assistant_understand_known.py
+a7ca94a1149af680210db9b640c8b1e0  backend/contractor_ops/assistant_understand_defect.py
+445d03a9cf69e78ede6e356761ae3131  backend/contractor_ops/config_router.py
+aa194412c6178b6078f8ca7f5e7af90d  backend/tests/test_assistant_own.py
+7d2e9212fcf892dcbe510a2336d30d7c  backend/tests/test_assistant_known.py
+fc5a69a9b6350e7ecfa35e51b70425ff  backend/tests/test_known_addresses.py
+(exit 0)
+$ wc -l frontend/src/utils/assistantDefectReading.js frontend/src/utils/assistantDraft.js frontend/src/utils/assistantOwnPlace.js frontend/src/utils/assistantParser.js frontend/src/utils/assistantReading.js frontend/src/utils/assistantUsedReading.js frontend/src/utils/assistantGo.js frontend/src/utils/assistantList.js frontend/src/utils/assistantModel.js frontend/src/utils/assistantPeople.js frontend/src/utils/categoryBuckets.js frontend/src/utils/__tests__/assistantDefectReading.test.js frontend/src/utils/__tests__/assistantOwnPlace.test.js frontend/src/utils/__tests__/assistantParser.test.js frontend/src/utils/__tests__/assistantDraft.test.js frontend/src/utils/__tests__/assistantUsedReading.test.js frontend/src/components/assistant/AssistantSheet.jsx frontend/src/components/assistant/AssistantDraft.jsx frontend/src/components/assistant/AssistantReply.jsx frontend/src/services/assistantUnderstandService.js frontend/src/components/NewDefectModal.js backend/contractor_ops/assistant_understand.py backend/contractor_ops/assistant_understand_known.py backend/contractor_ops/assistant_understand_defect.py backend/contractor_ops/config_router.py backend/tests/test_assistant_own.py backend/tests/test_assistant_known.py backend/tests/test_known_addresses.py
+   120 frontend/src/utils/assistantDefectReading.js
+   193 frontend/src/utils/assistantDraft.js
+    97 frontend/src/utils/assistantOwnPlace.js
+   417 frontend/src/utils/assistantParser.js
+   134 frontend/src/utils/assistantReading.js
+    43 frontend/src/utils/assistantUsedReading.js
+   146 frontend/src/utils/assistantGo.js
+   326 frontend/src/utils/assistantList.js
+    50 frontend/src/utils/assistantModel.js
+   179 frontend/src/utils/assistantPeople.js
+    54 frontend/src/utils/categoryBuckets.js
+   227 frontend/src/utils/__tests__/assistantDefectReading.test.js
+   203 frontend/src/utils/__tests__/assistantOwnPlace.test.js
+   632 frontend/src/utils/__tests__/assistantParser.test.js
+   235 frontend/src/utils/__tests__/assistantDraft.test.js
+    75 frontend/src/utils/__tests__/assistantUsedReading.test.js
+   356 frontend/src/components/assistant/AssistantSheet.jsx
+    98 frontend/src/components/assistant/AssistantDraft.jsx
+    94 frontend/src/components/assistant/AssistantReply.jsx
+    37 frontend/src/services/assistantUnderstandService.js
+  1508 frontend/src/components/NewDefectModal.js
+   419 backend/contractor_ops/assistant_understand.py
+   143 backend/contractor_ops/assistant_understand_known.py
+    79 backend/contractor_ops/assistant_understand_defect.py
+   204 backend/contractor_ops/config_router.py
+   207 backend/tests/test_assistant_own.py
+   218 backend/tests/test_assistant_known.py
+   133 backend/tests/test_known_addresses.py
+  6627 total
+(exit 0)
+$ ls frontend/src/utils/__tests__/assistantNamedAsTrade.test.js
+ls: cannot access 'frontend/src/utils/__tests__/assistantNamedAsTrade.test.js': No such file or directory
+(exit 2)
+$ find frontend/src -type f | wc -l
+421
+(exit 0)
+$ find backend -name '*.py' | wc -l
+292
+(exit 0)
+$ grep -rlE 'pointedOf|categoryOf' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+(exit 0)
+$ grep -cF 'read(defectSaid(r, where' frontend/src/utils/assistantDefectReading.js
+1
+(exit 0)
+$ grep -cF "'safety' in change" frontend/src/utils/assistantDraft.js
+0
+(exit 1)
+$ grep -cF 'keyed(i, len)' frontend/src/utils/assistantParser.js
+0
+(exit 1)
+$ grep -c '^  const tradeAt = ' frontend/src/utils/assistantParser.js
+1
+(exit 0)
+$ grep -c '^  const priAt = ' frontend/src/utils/assistantParser.js
+1
+(exit 0)
+$ grep -cF 'ownOf(reading, structure) || pointedOf(reading, structure)' frontend/src/utils/assistantOwnPlace.js
+0
+(exit 1)
+$ wc -l attached_assets/batch693-before/root-before.txt
+239 attached_assets/batch693-before/root-before.txt
+(exit 0)
+
+V1 the code
+$ diff -u attached_assets/batch693-before/frontend/src/utils/assistantDefectReading.js frontend/src/utils/assistantDefectReading.js
+--- attached_assets/batch693-before/frontend/src/utils/assistantDefectReading.js	2026-12-25 13:44:02.947723200 +0000
++++ frontend/src/utils/assistantDefectReading.js	2026-12-30 07:35:46.251480446 +0000
+@@ -1,19 +1,29 @@
+ // #674b — the AI model read a sentence as a NEW DEFECT (the server: assistant_understand.py, "do":"defect"). Here that reading becomes her draft — "זה מה שהבנתי".
+ // The reading is a few closed keys (a trade, how urgent, safety) and pieces of the sentence the person typed: the apartment, the building, who it is for,
+-// and the fault itself. As with every reading (assistantReading.js), the model decides nothing: the keys and the place are said to her own rules as ONE
+-// sentence in her own fixed words ("ליקוי בבניין 1 דירה 5, תחום חשמל, דחיפות גבוהה, לשייך לאהרון"), and her rules read that sentence exactly as they read a
+-// sentence a person types — they find the apartment, the company and the contractor in the project, on the device. The fault itself never goes through her
+-// rules: it is put into the draft as the text of the defect, the same way a person fixes that row (assistantDraft.amend) — so a word inside it ("דירה",
+-// "דחוף", the name of a company) is never taken for an order. A reading with anything else in it is dropped whole, and then she goes on as before.
++// and the fault itself. What the model understood goes into the draft as it is — her own rules do not read it again:
++//   - the keys (the trade, how urgent, safety) and the fault itself are put in the way a person fixes a row of her draft (assistantDraft.amend). So a word
++//     inside the fault ("דירה", "דחוף", the name of a company) is never taken for an order — and a key is never said as a word. Until 30.12 the trade was said
++//     to her rules ("…, תחום אינסטלציה") and read back; in a project that has a company named exactly "אינסטלציה" her rules took the word for the name of the
++//     company, and the whole reading was dropped (Zahi's "מגדלי הדמו": she asked "באיזה בניין?" although the model had answered everything).
++//   - the place and the person have to be FOUND in the project, and her rules do that: they are said to them as one sentence in her fixed words
++//     ("ליקוי בבניין 1 דירה 5"; with a person: "…, תחום חשמל, לשייך לאהרון" — the trade is said next to a name, because her rules choose by it between
++//     two people of that name).
++// As with every reading (assistantReading.js) the model decides nothing by itself: a key is of a closed list, a piece is text of the person's own sentence, and
++// the apartment, the company and the contractor are found in the project, on the device. A reading with anything else in it is dropped whole, and then she
++// goes on as before.
+ // She creates nothing: what comes out is the draft of #655 — the person reads it, fixes a row, and only "הכן את הליקוי" opens the form.
+ // Pure functions — no React, no network, no storage.
+ import { namesOf } from './assistantReading';
+ import { draftOf, amend } from './assistantDraft';
+ 
+-// each key of the reading, as she says it in a sentence about a new defect (her own rules read these words back to the same key: assistantDefectReading.test.js)
++// each key of the reading, as she says it in a sentence about a new defect (her own rules read these words back to the same key: assistantDefectReading.test.js).
++// A reading may hold these keys only; of the words, only a trade is still said — next to the name of a person (draftByReading).
+ export const TRADE_WORD = { electrical: 'חשמל', plumbing: 'אינסטלציה', painting: 'צבע', carpentry_kitchen: 'נגרות', bathroom_cabinets: 'ארונות אמבטיה', finishes: 'גמרים',
+   structural: 'שלד', aluminum: 'אלומיניום', metalwork: 'מסגרות', flooring: 'ריצוף', hvac: 'מיזוג אוויר', glazing: 'זיגוג', doors: 'דלתות' };
+ export const PRIORITY_WORD = { low: 'נמוכה', medium: 'בינונית', high: 'גבוהה', critical: 'קריטית' };
++// the category a trade of the reading is put into her draft as — the one her own word for it is read as: a carpenter ("נגרות") is carpentry, not kitchens
++const CATEGORY_AS = { carpentry_kitchen: 'carpentry' };
++export const categoryOf = (trade) => CATEGORY_AS[trade] || trade;
+ const PIECES = [['who', 40], ['building', 20], ['unit', 12], ['floor', 12]];   // the pieces of the sentence a new defect may point at, and how long each may be
+ const LIST_ONLY = ['page', 'status', 'late', 'more', 'word', 'rest'];          // what only a list or a page has: a new defect with one of them is two requests mixed into one
+ const MAX_WHAT = 3, WHAT_LONG = 160;                                           // the fault: pieces of the sentence, and characters of all of them together (the server's limits)
+@@ -73,7 +83,7 @@
+   return r;
+ }
+ 
+-// The reading as one sentence in her own words. `where` = the building as it is said ("בבניין 2", "במגדל הים"), or nothing.
++// A reading — or the part of it that is given — as one sentence in her own words. `where` = the building as it is said ("בבניין 2", "במגדל הים"), or nothing.
+ export function defectSaid(r, where, withTrade, withWho) {
+   const place = [where, r.unit && (where ? `דירה ${r.unit}` : `בדירה ${r.unit}`)].filter(Boolean).join(' ');
+   return [['ליקוי', r.safety && 'בטיחות', place].filter(Boolean).join(' '), withTrade && r.trade && `תחום ${TRADE_WORD[r.trade]}`,
+@@ -98,23 +108,30 @@
+   if (own && !r.what) return null;
+   const building = r.at == null ? null : structure.buildings[r.at];
+   if (r.at != null && !(building && building.id)) return null;
+-  const make = (where, withTrade, withWho) => { const b = read(defectSaid(r, where, withTrade, withWho)); return b ? draftOf(b, projectId, structure, text) : null; };
++  // her rules find the place in the project — and the person, when one was named (`withWho`; with `withTrade` the trade is said next to him): nothing else is said to them
++  const find = (where, withTrade, withWho) => { const b = read(defectSaid({ unit: r.unit, trade: r.trade, who: r.who }, where, withTrade, withWho)); return b ? draftOf(b, projectId, structure, text) : null; };
++  // one row, fixed the way a person fixes it — in a draft, or in every button of her question which building
++  const fix = (d, change) => (d.kind === 'draft' ? amend(d, change, structure, projectId) || d
++    : { ...d, options: d.options.map((o) => ({ ...(amend(o, change, structure, projectId) || o), label: o.label })) });
+   // a building of the list is said the way her rules find it: after the word ("בבניין 9"), or by its name alone ("במגדל הים")
+   const name = building ? tidy(building.name) : '';
+   const wheres = building ? [...new Set([`בבניין ${name.replace(PLACE_WORD, '') || name}`, `ב${name}`])] : [r.building ? `בבניין ${r.building}` : ''];
+   let found = null;
+   for (const where of wheres) {
+-    const base = make(where, true, false);
++    const base = find(where, false, false);
+     if (!base) continue;
+     if (!isDraft(base)) { found = base; break; }                  // no apartment, no such building, no such apartment: she says so
+     if (!clean(base) || !within(base, building)) continue;
+-    found = base;
+     // who it is for: somebody of the company of that trade; or, when the name is of another company, the person who was named — he was said in so many words
+-    if (r.who) for (const withTrade of [true, false]) { const d = make(where, withTrade, true); if (isDraft(d) && d.kind === base.kind && clean(d) && within(d, building)) { found = d; break; } }
++    let named = null;
++    if (r.who) for (const withTrade of [true, false]) { const d = find(where, withTrade, true); if (isDraft(d) && d.kind === base.kind && clean(d) && within(d, building)) { named = d; break; } }
++    // the keys of the reading. The trade brings the only company of that trade with it, as her rules do for a sentence; next to a person it was already said
++    found = named || (r.trade ? fix(base, { category: categoryOf(r.trade) }) : base);
++    if (r.priority) found = fix(found, { priority: r.priority });
++    if (r.safety) found = fix(found, { safety: true });
+     break;
+   }
+   if (!found) return null;
+   if (!isDraft(found)) return own ? null : found;
+-  const titled = (d) => (r.what ? amend(d, { title: r.what }, structure, projectId) || d : d);
+-  return found.kind === 'draft' ? titled(found) : { ...found, options: found.options.map((o) => ({ ...titled(o), label: o.label })) };
++  return r.what ? fix(found, { title: r.what }) : found;
+ }
+(exit 1)
+$ diff -u attached_assets/batch693-before/frontend/src/utils/assistantDraft.js frontend/src/utils/assistantDraft.js
+--- attached_assets/batch693-before/frontend/src/utils/assistantDraft.js	2026-12-21 19:46:01.623163269 +0000
++++ frontend/src/utils/assistantDraft.js	2026-12-30 07:35:46.252320462 +0000
+@@ -153,7 +153,7 @@
+ }
+ 
+ // The person fixed one row of her draft `d`: the same draft with that one thing changed.   -> the new draft | { error: text } | null (not a draft, or not a change she knows)
+-//   change = { category: key } | { priority: key } | { title: text } | { companyId: id | null } | { buildingId, unitNo } | { assigneeId: id | null }
++//   change = { category: key } | { priority: key } | { title: text } | { companyId: id | null } | { buildingId, unitNo } | { assigneeId: id | null } | { safety: boolean }
+ // Nothing else moves — but a company is always one of the trade that is chosen: a company of another trade is taken off when the trade is changed, the only
+ // company of the new trade is put in (as her rules do for a sentence), and a company that is chosen where no trade was said brings its trade with it.
+ export function amend(d, change, structure, projectId) {
+@@ -187,6 +187,9 @@
+     const next = change.assigneeId == null ? null : registeredOf(f.companyId, peopleOf(structure)).find((m) => m.user_id === change.assigneeId);
+     if (next === undefined) return null;
+     f.assigneeId = next ? next.user_id : null; f.contactSaid = null;
++  } else if ('safety' in change) {   // a matter of safety, or not. No row of hers is fixed to it by hand: the model's reading of a new defect says it by a key (assistantDefectReading.js)
++    if (typeof change.safety !== 'boolean') return null;
++    f.is_safety = change.safety;
+   } else return null;
+   if (f.companyId !== was) { f.assigneeId = null; f.contactSaid = null; }   // another company: the person belonged to the one before
+   return build(f, structure, projectId, { said: d.said, sure: d.sure, used: d.used });
+(exit 1)
+$ diff -u attached_assets/batch693-before/frontend/src/utils/assistantOwnPlace.js frontend/src/utils/assistantOwnPlace.js
+--- attached_assets/batch693-before/frontend/src/utils/assistantOwnPlace.js	2026-12-30 05:48:42.742037380 +0000
++++ frontend/src/utils/assistantOwnPlace.js	2026-12-30 07:35:46.252480378 +0000
+@@ -42,6 +42,15 @@
+   return { buildings, used };
+ }
+ 
++// A new defect whose one building a line of her notebook told ("בבניין שאני מנהל": the reading holds it in "buildings", with "by"):   { buildings: [it], used }   |   null
++// Her rules make the draft of such a reading by themselves (assistantDefectReading.js). When they could not, the line still answers her own question which
++// building — as "own" does: what the model understood of her notebook is not lost.
++export function pointedOf(reading, structure) {
++  const used = usedOf(reading), list = used && reading.do === 'defect' && !given(reading.building) ? reading.buildings : null;
++  const b = Array.isArray(list) && list.length === 1 && Number.isInteger(list[0]) ? buildingsOf(structure)[list[0]] : null;
++  return b && b.id != null && typeof b.name === 'string' ? { buildings: [b], used } : null;
++}
++
+ // Her question which building, worked by her notebook; or null: the question stays hers to ask as it is.
+ //   one button is of the user's buildings -> what that button gives, as if the person pressed it:
+ //       a draft  -> the draft of that building, with `leaned` (AssistantDraft says it under the place)
+@@ -52,7 +61,7 @@
+ // `lead`: what her note says first, when the place came by a reading of the whole sentence.
+ export function pressedBy(question, reading, structure, said, lead) {
+   if (!asksBuilding(question)) return null;
+-  const own = ownOf(reading, structure);
++  const own = ownOf(reading, structure) || pointedOf(reading, structure);
+   const unit = own && typeof reading.unit === 'string' ? tidy(reading.unit).replace(UNIT_WORD, '') : '';
+   if (!unit || unit !== tidy(WHICH.exec(question.text)[1])) return null;
+   const options = question.options.filter(Boolean);
+(exit 1)
+$ diff -u attached_assets/batch693-before/frontend/src/utils/assistantParser.js frontend/src/utils/assistantParser.js
+--- attached_assets/batch693-before/frontend/src/utils/assistantParser.js	2026-12-25 13:44:02.947723200 +0000
++++ frontend/src/utils/assistantParser.js	2026-12-30 07:35:46.252599096 +0000
+@@ -62,6 +62,7 @@
+ const PRI_KEY = S('סיווג', 'עדיפות', 'דחיפות', 'חומרה');
+ const TRADE_KEY = S('קבלן', 'קבלני', 'תחום', 'קטגוריה', 'קטגוריית', 'מקצוע');
+ const CO_KEY = S('חברה', 'חברת', 'קבלן', 'לשייך', 'שייך', 'תשייך', 'שיוך');
++const T_KEY = S('תחום', 'קטגוריה', 'קטגוריית', 'מקצוע');   // the trade keys that are never said before a name ("קבלן" is: "הקבלן הו")
+ const B_KEY = S('בניין'), F_KEY = S('קומה'), U_KEY = S('דירה');
+ const NEW_VERB = S('פתח', 'תפתח', 'פתחי', 'תפתחי', 'לפתוח', 'צור', 'תיצור', 'צרי', 'תיצרי', 'ליצור', 'הוסף', 'תוסיף', 'הוסיפי', 'תוסיפי', 'להוסיף', 'רשום', 'תרשום', 'רשמי', 'תרשמי');   // the assistant is a woman (Viola): every verb also in the feminine
+ // pages of the app the manager can ask to be taken to (as he calls them) -> a key; the address is built by pageAddress() below
+@@ -197,6 +198,21 @@
+     else if (l.kind === 'page' && PAGE_KEYS.has(l.value)) L.page.push({ said: l.phrase, name, value: l.value });
+   }
+   const bare = (name) => (name[0].startsWith('ה') && name[0].length >= 4 ? [[name[0].slice(1)].concat(name.slice(1))] : []);   // "הפינתי" is also heard in "לפינתי"
++  const priAt = (i) => {   // a word of urgency at i -> [priority, tokensUsed, taught phrase | null]
++    if (t[i] == null) return null;
++    for (const l of L.priority) { const len = seqAt(t, i, l.name); if (len) return [l.value, len, l.said]; }
++    const v = forms(t[i]).find((f) => f in PRI); return v ? [PRI[v], 1, null] : null;
++  };
++  const tradeAt = (i, strongOnly) => {   // a trade word at i -> [category, tokensUsed, isStrong, taught phrase | null]; what the site taught comes first
++    for (const l of L.category) if (!strongOnly || l.strong) { const len = seqAt(t, i, l.name); if (len) return [l.value, len, l.strong, l.said]; }
++    for (const [key, strong, weak] of TRADE) for (const w of (strongOnly ? strong : strong.concat(weak))) { const len = seqAt(t, i, words(w)); if (len) return [key, len, strong.includes(w), null]; }
++    return null;
++  };
++  // Her own key words keep their meaning when a company or a person of the project is named the same: right after "תחום" a trade word is the trade, right after
++  // "דחיפות" a word of urgency is the urgency, and right after "ליקוי" the word "בטיחות" marks a safety defect. (30.12: a company named "אינסטלציה" took the
++  // word of "…, תחום אינסטלציה", and "תחום" was left as the text of the defect.)
++  const keyed = (i, len) => i > 0 && !used[i - 1] && ((isAny(t[i - 1], T_KEY) && (tradeAt(i, false) || [])[1] >= len) || (isAny(t[i - 1], PRI_KEY) && (priAt(i) || [])[1] >= len)
++    || (len === 1 && forms(t[i - 1]).includes(W_DEFECT) && (t[i] === 'בטיחות' || t[i] === 'בטיחותי')));
+ 
+   // ---- 1. things with names: buildings, companies, contractors, and the names the site taught (longest name first, so "אור חשמל" wins over the bare word "חשמל";
+   //         on a tie the real name comes before a taught one)
+@@ -214,6 +230,7 @@
+     // a one-word, very short name is too easy to hit by accident: it is a name only right after a word that says so — "הקבלן הו", "חברת גל" (#648)
+     if (!n.taught && n.kind !== 'building' && n.name.length === 1 && n.name[0].length < 4 && !(i > 0 && !used[i - 1] && isAny(t[i - 1], CO_KEY))) continue;
+     if (!n.taught && n.kind === 'building' && n.name.length === 1 && (/^\d+[א-ת]?$/.test(n.name[0]) || n.name[0].length < 3)) continue;   // a building called just "2" or "B": only after the word "בניין" (step 2)
++    if (n.kind !== 'building' && keyed(i, len)) continue;
+     if (!hits[n.kind].includes(n.ref)) hits[n.kind].push(n.ref);
+     usedLesson(n.taught);
+     if (n.kind === 'building') { take(i, len, 'place'); if (n.taught && i > 0 && !used[i - 1] && isAny(t[i - 1], B_KEY)) take(i - 1, 1, 'place'); }   // "בבניין הפינתי"
+@@ -222,11 +239,6 @@
+   if (hits.building.length === 1) out.building = hits.building[0];
+ 
+   // ---- 2. words with a key in front: בניין / קומה / דירה / סיווג / קבלן
+-  const priAt = (i) => {   // a word of urgency at i -> [priority, tokensUsed, taught phrase | null]
+-    if (t[i] == null) return null;
+-    for (const l of L.priority) { const len = seqAt(t, i, l.name); if (len) return [l.value, len, l.said]; }
+-    const v = forms(t[i]).find((f) => f in PRI); return v ? [PRI[v], 1, null] : null;
+-  };
+   for (let i = 0; i < t.length; i++) {
+     if (used[i]) continue;
+     const skip = (j) => { while (W_NUMBER.has(t[j])) j++; return j; };
+@@ -241,11 +253,6 @@
+     const fit = whole.length ? whole : buildings.filter((b) => { const n = nameOf(b); return n.length > 1 && n[n.length - 1] === key; });
+     if (fit.length === 1) out.building = fit[0];
+   }
+-  const tradeAt = (i, strongOnly) => {   // a trade word at i -> [category, tokensUsed, isStrong, taught phrase | null]; what the site taught comes first
+-    for (const l of L.category) if (!strongOnly || l.strong) { const len = seqAt(t, i, l.name); if (len) return [l.value, len, l.strong, l.said]; }
+-    for (const [key, strong, weak] of TRADE) for (const w of (strongOnly ? strong : strong.concat(weak))) { const len = seqAt(t, i, words(w)); if (len) return [key, len, strong.includes(w), null]; }
+-    return null;
+-  };
+   const setTrade = (r) => { if (!out.category) { out.category = r[0]; usedLesson(r[3]); } };
+   for (let i = 0; i < t.length; i++) {   // "קבלן חשמל", "תחום אינסטלציה", "של קבלן האינסטלציה"
+     if (used[i] || !isAny(t[i], TRADE_KEY)) continue;
+(exit 1)
+$ wc -l frontend/src/utils/__tests__/assistantNamedAsTrade.test.js; wc -c frontend/src/utils/__tests__/assistantNamedAsTrade.test.js; md5sum frontend/src/utils/__tests__/assistantNamedAsTrade.test.js
+167 frontend/src/utils/__tests__/assistantNamedAsTrade.test.js
+16023 frontend/src/utils/__tests__/assistantNamedAsTrade.test.js
+9e01eebe86f9040001ccd0f4ee72ae78  frontend/src/utils/__tests__/assistantNamedAsTrade.test.js
+(exit 0)
+
+V2 lines added/removed (no git)
+frontend/src/utils/__tests__/assistantNamedAsTrade.test.js new (167 lines)
+frontend/src/utils/assistantDefectReading.js +30/-13 (120 -> 137 lines)
+frontend/src/utils/assistantDraft.js +4/-1 (193 -> 196 lines)
+frontend/src/utils/assistantOwnPlace.js +10/-1 (97 -> 106 lines)
+frontend/src/utils/assistantParser.js +17/-10 (417 -> 424 lines)
+
+V3 what was run
+
+T1
+$ md5sum frontend/src/utils/__tests__/assistantNamedAsTrade.test.js frontend/src/utils/assistantDefectReading.js frontend/src/utils/assistantDraft.js frontend/src/utils/assistantOwnPlace.js frontend/src/utils/assistantParser.js frontend/src/utils/assistantReading.js frontend/src/utils/assistantUsedReading.js frontend/src/utils/assistantGo.js frontend/src/utils/assistantList.js frontend/src/utils/assistantModel.js frontend/src/utils/assistantPeople.js frontend/src/utils/categoryBuckets.js frontend/src/utils/__tests__/assistantDefectReading.test.js frontend/src/utils/__tests__/assistantOwnPlace.test.js frontend/src/utils/__tests__/assistantParser.test.js frontend/src/utils/__tests__/assistantDraft.test.js frontend/src/utils/__tests__/assistantUsedReading.test.js frontend/src/components/assistant/AssistantSheet.jsx frontend/src/components/assistant/AssistantDraft.jsx frontend/src/components/assistant/AssistantReply.jsx frontend/src/services/assistantUnderstandService.js frontend/src/components/NewDefectModal.js backend/contractor_ops/assistant_understand.py backend/contractor_ops/assistant_understand_known.py backend/contractor_ops/assistant_understand_defect.py backend/contractor_ops/config_router.py backend/tests/test_assistant_own.py backend/tests/test_assistant_known.py backend/tests/test_known_addresses.py
+9e01eebe86f9040001ccd0f4ee72ae78  frontend/src/utils/__tests__/assistantNamedAsTrade.test.js
+1e493339a0ea78aaf9585e4d18534608  frontend/src/utils/assistantDefectReading.js
+5c294db9b85558e78e778932ad231908  frontend/src/utils/assistantDraft.js
+80d9a025c7f427f0aa09e4f208c761df  frontend/src/utils/assistantOwnPlace.js
+26fe9c00613faa1112770e29767bb3f2  frontend/src/utils/assistantParser.js
+1cd8591a7fb5c382ca3f42309e3f14f1  frontend/src/utils/assistantReading.js
+acaee469f94d177b278d22d2fe706d67  frontend/src/utils/assistantUsedReading.js
+7588f73f8fb661daa65b4f371119cbeb  frontend/src/utils/assistantGo.js
+0ac84e008611a03009505340f064c08c  frontend/src/utils/assistantList.js
+babfd36e01e3c2f3a977a6e1c202719f  frontend/src/utils/assistantModel.js
+6789254d19b464df788fd17828a0d7b7  frontend/src/utils/assistantPeople.js
+2c8f921c2aad3b746736520ca0641b3d  frontend/src/utils/categoryBuckets.js
+582d951e1efb2a0607d4aa8d9115d134  frontend/src/utils/__tests__/assistantDefectReading.test.js
+3d7989362ee4ef70eae3dc6a493c59be  frontend/src/utils/__tests__/assistantOwnPlace.test.js
+22018f3badaa3e10aedce674b663e983  frontend/src/utils/__tests__/assistantParser.test.js
+0d88d36d111387a60a773323d87b167e  frontend/src/utils/__tests__/assistantDraft.test.js
+3518b0b53ee6e3e3ef1cbfaa0b96c407  frontend/src/utils/__tests__/assistantUsedReading.test.js
+3db459e0c72176f6c0d584ca2c53b2cb  frontend/src/components/assistant/AssistantSheet.jsx
+86349eca8599e4a77cbed65ebd3e2fde  frontend/src/components/assistant/AssistantDraft.jsx
+ce9dbf9390786951d254354ea7ae66a5  frontend/src/components/assistant/AssistantReply.jsx
+74966ac55d38a42016b1ef920676e1eb  frontend/src/services/assistantUnderstandService.js
+2b441fedc59b48286e618bbd204a0133  frontend/src/components/NewDefectModal.js
+f19f5c7d7a7f7371f1e38c8c0ff96ea5  backend/contractor_ops/assistant_understand.py
+fc29d4cb2188c64d3981bb1faa3f661e  backend/contractor_ops/assistant_understand_known.py
+a7ca94a1149af680210db9b640c8b1e0  backend/contractor_ops/assistant_understand_defect.py
+445d03a9cf69e78ede6e356761ae3131  backend/contractor_ops/config_router.py
+aa194412c6178b6078f8ca7f5e7af90d  backend/tests/test_assistant_own.py
+7d2e9212fcf892dcbe510a2336d30d7c  backend/tests/test_assistant_known.py
+fc5a69a9b6350e7ecfa35e51b70425ff  backend/tests/test_known_addresses.py
+(exit 0)
+T2
+$ wc -l frontend/src/utils/__tests__/assistantNamedAsTrade.test.js frontend/src/utils/assistantDefectReading.js frontend/src/utils/assistantDraft.js frontend/src/utils/assistantOwnPlace.js frontend/src/utils/assistantParser.js
+  167 frontend/src/utils/__tests__/assistantNamedAsTrade.test.js
+  137 frontend/src/utils/assistantDefectReading.js
+  196 frontend/src/utils/assistantDraft.js
+  106 frontend/src/utils/assistantOwnPlace.js
+  424 frontend/src/utils/assistantParser.js
+ 1030 total
+(exit 0)
+$ wc -c frontend/src/utils/__tests__/assistantNamedAsTrade.test.js frontend/src/utils/assistantDefectReading.js frontend/src/utils/assistantDraft.js frontend/src/utils/assistantOwnPlace.js frontend/src/utils/assistantParser.js
+16023 frontend/src/utils/__tests__/assistantNamedAsTrade.test.js
+12346 frontend/src/utils/assistantDefectReading.js
+16942 frontend/src/utils/assistantDraft.js
+ 9200 frontend/src/utils/assistantOwnPlace.js
+44142 frontend/src/utils/assistantParser.js
+98653 total
+(exit 0)
+T3
+$ grep -rlE 'pointedOf|categoryOf' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+frontend/src/utils/__tests__/assistantNamedAsTrade.test.js
+frontend/src/utils/assistantDefectReading.js
+frontend/src/utils/assistantOwnPlace.js
+(exit 0)
+$ grep -cF 'read(defectSaid(r, where' frontend/src/utils/assistantDefectReading.js
+0
+(exit 1)
+$ grep -cF 'read(defectSaid({ unit: r.unit, trade: r.trade, who: r.who }, where, withTrade, withWho))' frontend/src/utils/assistantDefectReading.js
+1
+(exit 0)
+$ grep -cF "'safety' in change" frontend/src/utils/assistantDraft.js
+1
+(exit 0)
+$ grep -cF 'keyed(i, len)' frontend/src/utils/assistantParser.js
+1
+(exit 0)
+$ grep -c '^  const tradeAt = ' frontend/src/utils/assistantParser.js
+1
+(exit 0)
+$ grep -c '^  const priAt = ' frontend/src/utils/assistantParser.js
+1
+(exit 0)
+$ grep -cF 'ownOf(reading, structure) || pointedOf(reading, structure)' frontend/src/utils/assistantOwnPlace.js
+1
+(exit 0)
+$ grep -c "^  test('" frontend/src/utils/__tests__/assistantNamedAsTrade.test.js
+18
+(exit 0)
+$ grep -cE 'localStorage|sessionStorage|console\.|dangerouslySetInnerHTML|axios|fetch\(' frontend/src/utils/assistantDefectReading.js
+0
+(exit 1)
+T4
+$ cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/safetyScoreReasons src/utils/__tests__/safetyFlagged src/utils/__tests__/assistant src/utils/__tests__/fixReport src/utils/__tests__/contractorHome src/utils/__tests__/fixReview
+Test Suites: 33 passed, 33 total
+Tests:       1030 passed, 1030 total
+(exit 0)
+T5
+$ cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch693/verified-build npm run build
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+Compiled successfully.
+(exit 0)
+$ find /tmp/batch693/verified-build -type f | wc -l
+356
+(exit 0)
+$ ls /tmp/batch693/verified-build/static/js/ | grep '^main.*js$'
+main.028f3550.js
+(exit 0)
+$ ls /tmp/batch693/verified-build/static/css/
+main.000acec5.css
+(exit 0)
+Browser: not run — local harness
+T6: nothing was called
+T7
+Files created or edited in this run:
+frontend/src/utils/__tests__/assistantNamedAsTrade.test.js
+frontend/src/utils/assistantDefectReading.js
+frontend/src/utils/assistantDraft.js
+frontend/src/utils/assistantOwnPlace.js
+frontend/src/utils/assistantParser.js
+attached_assets/batch693-review-section.txt
+plus the copies under attached_assets/batch693-before (4 files and root-before.txt) and scratch under /tmp/batch693. No install was run; nothing under backend, frontend/ios or frontend/android.
+$ find frontend/src -type f | wc -l
+422
+(exit 0)
+$ find backend -name '*.py' | wc -l
+292
+(exit 0)
+$ ls -A1 | diff attached_assets/batch693-before/root-before.txt -
+(exit 0)
+
+V4 (nothing to answer)
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
