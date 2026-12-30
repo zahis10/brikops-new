@@ -2615,3 +2615,17 @@ mtime_ms = 1798635606176
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/93ea41d6-8e2e-49bc-b52f-01a7280fde28/684f4e23-2914-456c-a830-5766c70bd0a5"
 storage_version_token = "1798635615300479"
 content_type = "text/plain"
+
+[[outputs]]
+id = "Z7S2s6QC0yb6OaaxL4j8l"
+uri = "file://attached_assets/batch697-review-section.txt"
+type = "text"
+title = "#697 — ״לא נכון״ גם על מקום לפי החוקים שלה"
+description = "STEP 0 ו־V1–V5, כולל שלושת ההבדלים ותוצאות הבדיקות והבנייה."
+logical_id = "dffcccde-5f8f-47aa-9f82-3d3ae86b008b"
+content_hash = "sha256:8d692739726df67332e1c5d2a368a54d7635a506a6f993b4971a56a896194ad9"
+size = 24774
+mtime_ms = 1798644565632
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/dffcccde-5f8f-47aa-9f82-3d3ae86b008b/70b92dd7-dcac-42c8-93d9-1020e0d35f29"
+storage_version_token = "1798644574684116"
+content_type = "text/plain"

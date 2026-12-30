@@ -37,6 +37,7 @@ import { toldOf, toldNote } from '../../utils/assistantToldReading';
 import { usedOf, usedNote } from '../../utils/assistantUsedReading';
 import { asksBuilding, pressedByReading, withKnown, keepLeaned } from '../../utils/assistantOwnPlace';
 import { missAfter, wrongMiss, forUser } from '../../utils/assistantMiss';
+import { ownFor, refuseOwn, ownRefused, afterOwn } from '../../utils/assistantWrongOwn';
 import { assistantMissService } from '../../services/assistantMissService';
 import { readMemory, keepLine, forgetLine } from '../../services/assistantMemoryService';
 import VIOLA from './violaPicture';
@@ -123,6 +124,8 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
       // her own question which building (she had pressed its button by her notebook, and that was wrong): now the person answers it. Her answer is read
       // as on a page where nothing is open: the place she has just opened wrongly is not a filter to read the sentence on top of.
       const plain = answer(wrong, known, projectId, learned, null), mine = draftOf(plain, projectId, known, wrong) || plain;
+      // the place that was wrong was one of her own rules (assistantWrongOwn.js): she asks to which page, and does not offer that place again
+      if (ownRefused(wrong)) { show(afterOwn(plain)); return; }
       // the AI reads first (assistantFirst.js): when her own rules have an answer of their own to that sentence, she offers it
       show(asksBuilding(mine) ? mine : ownAfterWrong(plain, mine) || (read ? { kind: 'say', head: FIX.sorry, text: AGAIN } : wrongQuestion(answer(wrong, known, projectId, learned, here))));
     });
@@ -154,7 +157,8 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
   // with one button that makes her forget it (a wrong lesson must never be a trap). The same for the page of a sentence she was corrected on, when she was told it just now (`fixed`).
   // A page the AI model named (a.model = the sentence), or one she went to by a correction (a.fix), comes with "לא נכון": she stops guessing that sentence at once,
   // and her window opens on it again — she asks which page was meant.
-  const go = (a) => {
+  // `sentence`: the sentence she goes for (nothing when one of her buttons was pressed). A place of her own rules comes with "לא נכון" too (assistantWrongOwn.js).
+  const go = (a, sentence) => {
     if (a.kind === 'draft') saveDefectDraft(a.draft);   // #655: "הכן את הליקוי" was pressed — the fields wait for the new-defect form of that apartment
     const fresh = taught.current; taught.current = [];
     const now = fixed.current; fixed.current = null;
@@ -164,13 +168,15 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
     onClose();
     const guessed = !fresh.length && !now ? a.model || a.fix || null : null;
     if (guessed) { onGo(a.url, a.where, 'פתחתי את ' + a.where, { description, duration: 8000, actionButtonStyle: PRESS, action: { label: 'לא נכון', onClick: () => { keepFix(userId, guessed, NONE); if (a.read) rejectReading(guessed); tell(wrongMiss(guessed, a)); onWrong(guessed); } } }); return; }
+    const own = ownFor(a, sentence, guessed, phrases.length > 0 || !!now);
+    if (own) { onGo(a.url, a.where, 'פתחתי את ' + a.where, { description, duration: 6000, actionButtonStyle: PRESS, action: { label: 'לא נכון', onClick: () => { refuseOwn(own); tell(wrongMiss(own, a)); onWrong(own); } } }); return; }
     if (!phrases.length && !now) { onGo(a.url, a.where, 'פתחתי את ' + a.where, description ? { description } : undefined); return; }
     const fromNow = fresh.length > 0 || !!now;   // taught, or told a page, a moment ago: "ביטול"; something from before: "לא נכון"
-    onGo(a.url, a.where, 'פתחתי את ' + a.where, { description, duration: fromNow ? 9000 : 6000, actionButtonStyle: PRESS, action: { label: fromNow ? 'ביטול' : 'לא נכון', onClick: () => { if (phrases.length) dropLessons(userId, projectId, phrases); if (now) keepFix(userId, now, NONE); toast('שכחתי. בפעם הבאה אשאל שוב.'); } } });
+    onGo(a.url, a.where, 'פתחתי את ' + a.where, { description, duration: fromNow ? 9000 : 6000, actionButtonStyle: PRESS, action: { label: fromNow ? 'ביטול' : 'לא נכון', onClick: () => { if (phrases.length) dropLessons(userId, projectId, phrases); if (now) keepFix(userId, now, NONE); if (!fromNow && sentence) tell(wrongMiss(sentence, a)); toast('שכחתי. בפעם הבאה אשאל שוב.'); } } });
   };
   // an answer with buttons has to be seen whole: the keyboard closes
   const show = (a) => { setReply(a); if ((a.kind === 'ask' || a.kind === 'pick' || a.kind === 'help' || a.kind === 'draft' || a.kind === 'brief' || a.kind === 'memory') && frame.current) frame.current.focus(); };
-  const act = (a) => (a.kind === 'go' ? go(a) : show(a));   // what her notebook answered may be a place to go, where her own answer was a question
+  const act = (a, sentence) => (a.kind === 'go' ? go(a, sentence) : show(a));   // what her notebook answered may be a place to go, where her own answer was a question
   // #683: "מה מחכה לי?" — as her rules read it, or as the model did. The lines of her brief are read now, and they are her answer; when the server
   // does not answer, the lines her window opened with stand in for them.
   const waiting = async (said) => {
@@ -212,7 +218,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
     // the AI reads first (assistantFirst.js): the model is asked also about a sentence her own rules understood — a place she would go to, a draft they are sure of
     const usual = asksFirst(a);
     const fix = usual || which ? fixOf(readFixes(userId), said) : null;
-    if (fix) { const page = byFix(a, fix, projectId); setBusy(false); if (page) go({ ...page, fix: said }); else act(worthAsking(a) ? askPage(a) : made || a); return; }
+    if (fix) { const page = byFix(a, fix, projectId); setBusy(false); if (page) go({ ...page, fix: said }); else act(worthAsking(a) ? askPage(a) : made || a, said); return; }
     let to = null, reading = null, quiet = null;   // quiet: the model was asked and gave no answer — how it failed (the oversight)
     if (!own && (mayAsk(user) || consent.ask) && (usual || which)) {
       setThinking(true);
@@ -223,7 +229,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
       reading = got && got.reading;
       quiet = got && got.failed ? got : null;
       // asked only for her question which building: her own answer stays, and at most its button is pressed (assistantOwnPlace.js) — nothing else of the reading is used
-      if (!usual) { setBusy(false); const end = withKnown(made || a, reading, known, said); tell(missAfter(said, quiet, end)); act(end); return; }
+      if (!usual) { setBusy(false); const end = withKnown(made || a, reading, known, said); tell(missAfter(said, quiet, end)); act(end, said); return; }
       // the AI reads first: what her own rules are sure of gives way only to a place or to a draft — never to her brief, to a note or to her notebook
       const aside = sureOf(a, made) ? null : got && got.reading;
       if (isWaitingReading(aside)) { waiting(said); return; }   // #683: the model read the sentence as "מה מחכה לי?"
@@ -233,10 +239,10 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
       if (mem) { if (mem.kind === 'recall') recall(said, mem.about); else losing(said, mem.lost); return; }
       // #674b: the model read a new defect -> her own rules make the draft of it (assistantDefectReading.js); nothing for any other reading
       const drafted = draftByReading(a, made, got && got.reading, said, (hers) => answer(hers, known, projectId, learned, here), known, projectId);
-      if (replaces(a, drafted)) { setBusy(false); act(withKnown(drafted, reading, known, said)); return; }
+      if (replaces(a, drafted)) { setBusy(false); act(withKnown(drafted, reading, known, said), said); return; }
       // the reading, said in her own words, ends in her question which building — and her notebook answers it (assistantOwnPlace.js)
       const mine = pressedByReading(reading, said, (hers) => answer(hers, known, projectId, learned, here), known);
-      if (mine) { setBusy(false); act(mine); return; }
+      if (mine) { setBusy(false); act(mine, said); return; }
       // #648: the model read the whole sentence -> the same sentence in her own words, and her own rules read that one (assistantReading.js)
       const read = byReading(a, got && got.reading, said, (hers) => answer(hers, known, projectId, learned, here), known, projectId, here);
       if (read && read.show) { setBusy(false); setText(read.said); show(read.show); return; }
@@ -252,7 +258,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
     setBusy(false);
     const end = to || (a.kind === 'go' ? a : withKnown(made || a, reading, known, said));
     tell(missAfter(said, quiet, end));   // the oversight: nobody understood, or the model gave no answer and she went on by her own rules
-    if (to) go(to); else act(end);
+    if (to) go(to, said); else act(end, said);
   };
   // the manager answered her question: she learns from it (when what he said can be a lesson), and goes on — to the page, or to her next question
   const answered = (choice) => {

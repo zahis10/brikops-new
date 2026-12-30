@@ -50,7 +50,8 @@ const where = (a) => (a && typeof a.where === 'string' ? a.where.trim() : '');
 
 // "לא נכון" was pressed on the place `a` she had opened for the sentence -> the miss
 export function wrongMiss(sentence, a) {
-  const by = a && a.model ? 'היא פתחה לפי ה-AI' : a && a.fix ? 'היא פתחה לפי תיקון קודם' : 'היא פתחה לפי מה שלימדו אותה';
+  const by = a && a.model ? 'היא פתחה לפי ה-AI' : a && a.fix ? 'היא פתחה לפי תיקון קודם'
+    : a && Array.isArray(a.used) && a.used.length ? 'היא פתחה לפי מה שלימדו אותה' : 'היא פתחה לפי החוקים שלה';
   return said(sentence) ? { kind: 'wrong', text: said(sentence), did: text(where(a) ? `${by}: ${where(a)}` : by, MAX_DID) } : null;
 }
 

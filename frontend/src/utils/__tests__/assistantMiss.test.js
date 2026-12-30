@@ -27,7 +27,8 @@ describe('"לא נכון" was pressed', () => {
   test('the sentence, and what she had opened and by what', () => {
     expect(wrongMiss(`  ${SAID}\n `, { ...PLACE, model: SAID, read: true })).toEqual({ kind: 'wrong', text: SAID, did: `היא פתחה לפי ה-AI: ${PLACE.where}` });
     expect(wrongMiss(SAID, { ...PLACE, fix: SAID }).did).toBe(`היא פתחה לפי תיקון קודם: ${PLACE.where}`);
-    expect(wrongMiss(SAID, PLACE).did).toBe(`היא פתחה לפי מה שלימדו אותה: ${PLACE.where}`);
+    expect(wrongMiss(SAID, PLACE).did).toBe(`היא פתחה לפי החוקים שלה: ${PLACE.where}`);
+    expect(wrongMiss(SAID, { ...PLACE, used: [{ phrase: 'אינסטלציה' }] }).did).toBe(`היא פתחה לפי מה שלימדו אותה: ${PLACE.where}`);
     expect(wrongMiss(SAID, { kind: 'go', model: SAID }).did).toBe('היא פתחה לפי ה-AI');
     expect(wrongMiss(SAID, { ...PLACE, model: SAID, where: 'ש'.repeat(400) }).did).toHaveLength(200);
     for (const nothing of ['', '   ', null, undefined, 5, {}]) expect(wrongMiss(nothing, PLACE)).toBeNull();
