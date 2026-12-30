@@ -196,5 +196,9 @@ async def admin_assistant_understand(request: Request, user: dict = Depends(requ
     # She uses what she knows - super admins first: the lines of this admin's own notebook that were told in the project he is in go with the sentence
     project_id = clean_project(body.get('project_id'))   # it is only compared with the project of a line: nothing of the project is read by it
     known = known_of(await lines_of(db, user['id']), project_id, clean_text)
+    # Before she asks, she looks in her notebook: her window sends a sentence her own rules already read, only because a line might answer her question
+    # which building ("only_known"). When nothing was told in this project there is nothing to look in: the model is not asked, and nothing is spent.
+    if body.get('only_known') is True and not known:
+        return {'page': None, 'reading': None, 'source': 'unknown'}
     return await understand(db, actor_id=user['id'], model=settings['model'], text=text, ask=ask, run_guarded=run_guarded, buildings=buildings,
                             known=known or None, today=israel_today())

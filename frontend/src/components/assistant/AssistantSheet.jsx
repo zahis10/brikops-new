@@ -34,6 +34,7 @@ import { aboutAnswer, forgetAnswer, forgottenAnswer, keptLine } from '../../util
 import { askedOf } from '../../utils/assistantRecallReading';
 import { toldOf, toldNote } from '../../utils/assistantToldReading';
 import { usedOf, usedNote } from '../../utils/assistantUsedReading';
+import { asksBuilding, pressedByReading, withKnown, keepLeaned } from '../../utils/assistantOwnPlace';
 import { readMemory, keepLine, forgetLine } from '../../services/assistantMemoryService';
 import VIOLA from './violaPicture';
 
@@ -113,7 +114,14 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
     let alive = true;
     // what was wrong was her reading of the whole sentence (#648): there is no one page to ask about — she asks for the sentence in other words
     const read = wasRejected(wrong);
-    loading.current().then((known) => { if (alive) { asked.current = known; setBusy(false); show(read ? { kind: 'say', head: FIX.sorry, text: AGAIN } : wrongQuestion(answer(wrong, known, projectId, learned, here))); } });
+    loading.current().then((known) => {
+      if (!alive) return;
+      asked.current = known; setBusy(false);
+      // her own question which building (she had pressed its button by her notebook, and that was wrong): now the person answers it. Her answer is read
+      // as on a page where nothing is open: the place she has just opened wrongly is not a filter to read the sentence on top of.
+      const plain = answer(wrong, known, projectId, learned, null), mine = draftOf(plain, projectId, known, wrong) || plain;
+      show(asksBuilding(mine) ? mine : read ? { kind: 'say', head: FIX.sorry, text: AGAIN } : wrongQuestion(answer(wrong, known, projectId, learned, here)));
+    });
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);   // once, when the window opens
@@ -155,6 +163,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
   };
   // an answer with buttons has to be seen whole: the keyboard closes
   const show = (a) => { setReply(a); if ((a.kind === 'ask' || a.kind === 'pick' || a.kind === 'help' || a.kind === 'draft' || a.kind === 'brief' || a.kind === 'memory') && frame.current) frame.current.focus(); };
+  const act = (a) => (a.kind === 'go' ? go(a) : show(a));   // what her notebook answered may be a place to go, where her own answer was a question
   // #683: "מה מחכה לי?" — as her rules read it, or as the model did. The lines of her brief are read now, and they are her answer; when the server
   // does not answer, the lines her window opened with stand in for them.
   const waiting = async (said) => {
@@ -190,15 +199,22 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
     // #655: her rules read a new defect — what she understood of it, for the person to approve (assistantDraft.js); null for every other answer
     const made = draftOf(a, projectId, known, said);
     // she was corrected on this very sentence: the model is not asked again. She goes to the page she was told; as long as she was not told one, she asks the person.
-    const fix = worthReading(a) ? fixOf(readFixes(userId), said) : null;
+    // her question which building ("דירה 7 יש בכמה בניינים"): her notebook may hold the answer, so the model is asked before the person is — for whoever's
+    // lines go with a sentence (the super admins, for now). A sentence she was corrected on is never sent again, as always.
+    const which = !own && mayAsk(user) && asksBuilding(made || a);
+    const fix = worthReading(a) || which ? fixOf(readFixes(userId), said) : null;
     if (fix) { const page = byFix(a, fix, projectId); setBusy(false); if (page) go({ ...page, fix: said }); else show(worthAsking(a) ? askPage(a) : made || a); return; }
-    let to = null;
-    if (!own && (mayAsk(user) || consent.ask) && worthReading(a) && !(made && made.sure)) {   // a sentence that says "ליקוי" is an order her rules read by themselves: the model is not asked
+    let to = null, reading = null;
+    const usual = worthReading(a) && !(made && made.sure);   // a sentence that says "ליקוי" is an order her rules read by themselves: the model is not asked
+    if (!own && (mayAsk(user) || consent.ask) && (usual || which)) {
       setThinking(true);
-      const got = await understand(said, namesOf(known), consent.ask, projectId);       // #651: the names of the project's buildings go with the sentence
+      const got = await understand(said, namesOf(known), consent.ask, projectId, !usual);   // #651: the names of the project's buildings go with the sentence
       if (!field.current) return;                                            // her window was closed meanwhile: nothing happens
       setThinking(false);
       if (field.current.value.trim() !== said) { setBusy(false); return; }   // the sentence was changed meanwhile: the answer to the old one is dropped
+      reading = got && got.reading;
+      // asked only for her question which building: her own answer stays, and at most its button is pressed (assistantOwnPlace.js) — nothing else of the reading is used
+      if (!usual) { setBusy(false); act(withKnown(made || a, reading, known, said)); return; }
       if (isWaitingReading(got && got.reading)) { waiting(said); return; }   // #683: the model read the sentence as "מה מחכה לי?"
       const noted = noteOf(got && got.reading, said);   // her memory, step 2: the model read the sentence as a thing he tells her — she writes it by herself
       if (noted) { remember(said, noted); return; }
@@ -206,7 +222,10 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
       if (mem) { if (mem.kind === 'recall') recall(said, mem.about); else losing(said, mem.lost); return; }
       // #674b: the model read a new defect -> her own rules make the draft of it (assistantDefectReading.js); nothing for any other reading
       const drafted = draftByReading(a, made, got && got.reading, said, (hers) => answer(hers, known, projectId, learned, here), known, projectId);
-      if (drafted) { setBusy(false); show(drafted); return; }
+      if (drafted) { setBusy(false); act(withKnown(drafted, reading, known, said)); return; }
+      // the reading, said in her own words, ends in her question which building — and her notebook answers it (assistantOwnPlace.js)
+      const mine = pressedByReading(reading, said, (hers) => answer(hers, known, projectId, learned, here), known);
+      if (mine) { setBusy(false); act(mine); return; }
       // #648: the model read the whole sentence -> the same sentence in her own words, and her own rules read that one (assistantReading.js)
       const read = byReading(a, got && got.reading, said, (hers) => answer(hers, known, projectId, learned, here), known);
       if (read && read.show) { setBusy(false); setText(read.said); show(read.show); return; }
@@ -219,7 +238,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
       if (used) to.note = [to.note, usedNote(used)].filter(Boolean).join('. ');
     }
     setBusy(false);
-    if (to) go(to); else if (a.kind === 'go') go(a); else show(made || a);
+    if (to) go(to); else if (a.kind === 'go') go(a); else act(withKnown(made || a, reading, known, said));
   };
   // the manager answered her question: she learns from it (when what he said can be a lesson), and goes on — to the page, or to her next question
   const answered = (choice) => {
@@ -232,7 +251,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
     if (t.next.kind === 'go') go(t.next); else show(draftOf(t.next, projectId, asked.current || structure || null, said) || t.next);   // #655: with what she was just told, the sentence is a new defect
   };
   // #655: one row of her draft was fixed — that row changes, the others stay (assistantDraft.amend); a change she cannot make comes back as its reason
-  const fix = (change) => { const next = amend(reply, change, asked.current || structure || null, projectId); if (next && !next.error) setReply(next); return next; };
+  const fix = (change) => { const next = amend(reply, change, asked.current || structure || null, projectId); if (next && !next.error) setReply(keepLeaned(reply, next)); return next; };
   // #666: an example that is pressed is answered at once — by her own rules alone (`own`). While she answers, or listens, a press does nothing.
   const runExample = (sentence) => { if (busy || voice.listening) return; setText(sentence); setReply(null); fixed.current = null; send(sentence, true); };
   // "ביטול" on her draft of a new defect: the sentence goes back into her field, to be changed and sent again

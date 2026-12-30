@@ -11,6 +11,8 @@
 // in, so that the server can send with it the lines of the admin's own notebook that were told there (utils/assistantUsedReading.js). The address of a
 // regular user gets exactly what it got before: his consent says that only his sentence and the names of the buildings are sent. What goes is decided
 // in one place: utils/assistantUsedReading.js (questionOf).
+// `onlyKnown`: the sentence is sent only because her notebook may answer her own question which building (utils/assistantOwnPlace.js) — the server then
+// answers at once, without the model, when the user told her nothing in this project.
 import axios from 'axios';
 import { API, getAuthHeader } from './api';
 import { understandPath } from '../utils/assistantAccess';
@@ -20,10 +22,10 @@ const WAIT_MS = 8000;             // she does not keep a person waiting longer t
 const PAUSE_MS = 5 * 60 * 1000;   // after the server said the address is not for this user, it is not asked again for a few minutes
 let pausedUntil = 0;
 
-export async function understand(text, buildings, chosen, projectId) {
+export async function understand(text, buildings, chosen, projectId, onlyKnown) {
   if (Date.now() < pausedUntil) return null;
   try {
-    const response = await axios.post(`${API}${understandPath(chosen)}`, questionOf(text, buildings, chosen, projectId), { headers: getAuthHeader(), timeout: WAIT_MS });
+    const response = await axios.post(`${API}${understandPath(chosen)}`, questionOf(text, buildings, chosen, projectId, onlyKnown), { headers: getAuthHeader(), timeout: WAIT_MS });
     const data = response.data && typeof response.data === 'object' ? response.data : {};
     return { page: typeof data.page === 'string' ? data.page : null, reading: data.reading && typeof data.reading === 'object' ? data.reading : null };
   } catch (err) {

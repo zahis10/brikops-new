@@ -2545,3 +2545,17 @@ mtime_ms = 1798570622324
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/89a8bfa3-4a24-4afc-a6a4-50f97b79cca6/c5146bbf-88b7-4c8b-83f8-b69ca421dfe7"
 storage_version_token = "1798570632030557"
 content_type = "text/plain"
+
+[[outputs]]
+id = "MaIN2006M2GRZ7MP8cG09"
+uri = "file://attached_assets/batch692-review-section.txt"
+type = "text"
+title = "#692 — ויולה בודקת בפנקס לפני השאלה"
+description = "STEP 0 ו־V1–V5, כולל כל ההבדלים ותוצאות הבדיקות והבנייה."
+logical_id = "c8a54f05-51a3-41fe-80af-fa0853d1421c"
+content_hash = "sha256:38140a29915fa86f53c10e76567aaa1b37bd239f5c2ece0392897f32255448b2"
+size = 73148
+mtime_ms = 1798609756218
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/c8a54f05-51a3-41fe-80af-fa0853d1421c/7ba68951-3926-4cfe-8bf1-f460e17557fe"
+storage_version_token = "1798609766731018"
+content_type = "text/plain"

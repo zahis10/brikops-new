@@ -144,12 +144,12 @@ def test_by_is_the_number_of_a_line_that_went_or_the_whole_answer_is_nothing(wro
     assert und.read_reading(said('page', page='safety', by=wrong), T, NAMES, KNOWN) is None
 
 
-def test_by_goes_with_a_list_or_a_page_only_and_only_when_lines_went():
+def test_by_goes_with_a_list_a_page_or_a_new_defect_only_and_only_when_lines_went():
     for no_lines in (None, []):
         assert und.read_reading(ANSWER, T, NAMES, no_lines) is None
     assert und.read_reading(ANSWER, T, NAMES) is None
     D = 'הברז בדירה 7 מטפטף'
-    assert und.read_reading(said('defect', unit='7', what=['הברז', 'מטפטף']), D, None, KNOWN) is None
+    assert und.read_reading(said('defect', unit='7', what=['הברז', 'מטפטף']), D, None, KNOWN) is None   # in a new defect a line decides the building, and nothing else (tests/test_assistant_own.py)
     assert und.read_reading(said('brief'), T, NAMES, KNOWN) is None
     assert und.read_reading(said('note', keep=T), T, NAMES, KNOWN) is None
     assert und.read_reading(said('recall'), T, NAMES, KNOWN) is None and und.read_reading(said('forget'), T, NAMES, KNOWN) is None
@@ -210,9 +210,9 @@ def test_the_worst_case_of_a_question_with_lines_is_still_cents():
     full = known.known_of([line('ג' * 120) for _ in range(known.MAX_KNOWN)], 'P1', und.clean_text)
     assert len(full) == known.MAX_KNOWN and sum(len(k['text']) for k in full) == known.MAX_KNOWN_CHARS
     more = und.max_input_tokens(longest, names, full, TODAY) - und.max_input_tokens(longest, names)
-    assert more == len((known.SYSTEM + known.known_message(full, TODAY)).encode('utf-8')) and more < 4200
+    assert more == len((known.SYSTEM + known.known_message(full, TODAY)).encode('utf-8')) and more < 5700
     worst = {model: usage.cost_microcents(model, und.max_input_tokens(longest, names, full, TODAY), room.answer_limit(model, und.MAX_TOKENS)) for model in am.MODELS}
-    assert max(worst.values()) < 19 * usage.MICROCENTS_PER_USD // 100
-    assert worst['claude-sonnet-5-6'] < 6 * usage.MICROCENTS_PER_USD // 100 and worst['claude-opus-5-6'] < 12 * usage.MICROCENTS_PER_USD // 100
+    assert max(worst.values()) < 21 * usage.MICROCENTS_PER_USD // 100
+    assert worst['claude-sonnet-5-6'] < 7 * usage.MICROCENTS_PER_USD // 100 and worst['claude-opus-5-6'] < 13 * usage.MICROCENTS_PER_USD // 100
     emoji = known.known_of([line(chr(0x1f600) * 120) for _ in range(known.MAX_KNOWN)], 'P1', und.clean_text)   # four bytes a character: the heaviest lines there can be
-    assert und.max_input_tokens(chr(0x1f600) * 300, [chr(0x1f600) * 39 + chr(0x41 + n) for n in range(60)], emoji, TODAY) < 29500
+    assert und.max_input_tokens(chr(0x1f600) * 300, [chr(0x1f600) * 39 + chr(0x41 + n) for n in range(60)], emoji, TODAY) < 31400

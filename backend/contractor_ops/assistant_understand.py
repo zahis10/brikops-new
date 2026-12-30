@@ -28,7 +28,9 @@ A thing that is told inside a request: a list or a page may hold "keep" too - th
 thing. Her window does the request and writes the piece in her notebook, as it writes a note.
 She uses what she knows (assistant_understand_known.py): lines of the user's notebook may go with the sentence - `known` -
 and then a list or a page may hold "by": the number of the line that decided the answer. Without lines nothing here
-changes: the instruction, the question and what is remembered are, to the letter, those of before."""
+changes: the instruction, the question and what is remembered are, to the letter, those of before.
+Before she asks, she looks in her notebook: "by" may go with a new defect too - there a line decides the building, and nothing
+else - and a list, a page or a new defect may hold "own": the buildings of the user's own, apart from what the sentence says."""
 import hashlib
 import json
 import re
@@ -37,11 +39,11 @@ from datetime import datetime, timezone
 
 from contractor_ops.assistant_model_room import answer_limit
 from contractor_ops.assistant_understand_defect import ABOUT, DEFECT_KEYS, EXAMPLES, LIST_KEYS, PRIORITY_KEYS, kept_places, places_of
-from contractor_ops.assistant_understand_known import SYSTEM as KNOWN_SYSTEM, by_of, kept_by, known_key, known_message, was_given
+from contractor_ops.assistant_understand_known import BY_WITH, SYSTEM as KNOWN_SYSTEM, by_of, kept_by, kept_own, known_key, known_message, own_of, was_given
 from contractor_ops.assistant_understand_note import ABOUT as NOTE_ABOUT, DO as NOTE_DO, EXAMPLES as NOTE_EXAMPLES, KEEP_WITH, NOTE_KEYS, kept_keep, place_of_keep, taken
 from contractor_ops.assistant_understand_recall import ABOUT as RECALL_ABOUT, DO as RECALL_DO, EXAMPLES as RECALL_EXAMPLES, RECALL_KEYS, RECALL_KINDS, kept_about, place_of_about
 
-PROMPT_VERSION = 8   # raise it when SYSTEM (or the part of assistant_understand_known) or one of the lists changes: what was remembered under the old number is not used again
+PROMPT_VERSION = 8   # raise it when SYSTEM or one of the lists changes: what was remembered under the old number is not used again (the part of assistant_understand_known has its own number)
 MAX_TEXT = 300       # characters of a sentence — the limit her window has
 MAX_TOKENS = 300     # of an answer: the few tokens of the JSON, and room for the thinking a model does before it
 PER_MINUTE = 10      # questions of one user
@@ -217,6 +219,8 @@ def read_reading(answer_text, text, buildings=None, known=None):
     her notebook keeps, and nothing else), {'do': 'recall' | 'forget'} with or without 'about': [start, end] (step 3: the place in `text` of the thing, and
     nothing else), or {'do': 'list' | 'page' | 'defect', and only what was said: 'page' / 'status' / 'trade' /
     (a list or a page may hold 'keep': [start, end] too - a thing that was told inside the request)
+    (a list, a page or a new defect may hold 'by': the place in `known` of the line that decided, and 'own': the places in
+    `buildings` of the buildings of the user's own - apart from 'buildings', which is what the sentence itself names)
     'priority': a key of the lists, 'late' / 'more' / 'safety': True, a piece ('who', 'building', …): [start, end] — its
     place in `text`, 'what': the places of its pieces, one after the other, 'buildings': the places, in the list
     `buildings` that went with the sentence, of the names it chose}.
@@ -234,8 +238,10 @@ def read_reading(answer_text, text, buildings=None, known=None):
         return None
     if do == 'none':
         return {'do': 'none'}
-    leaned = was_given(data.get('by'))   # a line of her notebook decided the answer: with a list or a page only, and only when lines went
-    if leaned and (do not in KEEP_WITH or by_of(data.get('by'), known) is None):
+    leaned = was_given(data.get('by'))   # a line of her notebook decided the answer: with a list, a page or a new defect only, and only when lines went
+    if (leaned or was_given(data.get('own'))) and do not in BY_WITH:
+        return None
+    if leaned and by_of(data.get('by'), known) is None:
         return None
     if do == 'brief':   # #683: what waits for the user. A brief of one building or of one contractor is another request: nothing
         return None if any(data.get(name) not in (None, '', [], False) for name in WITH + NOTE_KEYS + RECALL_KEYS) else {'do': 'brief'}
@@ -297,6 +303,13 @@ def read_reading(answer_text, text, buildings=None, known=None):
             return None
         if taken(text[place[0]:place[1]]):   # a password, a long number: the request stays, and nothing of it is kept
             reading['keep'] = [place[0], place[1]]
+    if was_given(data.get('own')):   # the buildings of the user's own, told by the lines and given apart: names of the list, with "by", next to an apartment - never next to a building the sentence named
+        places = own_of(data.get('own'), buildings)
+        if places is None or not leaned or 'unit' not in reading or 'building' in reading or 'buildings' in reading:
+            return None
+        reading['own'] = places
+    if leaned and defect and 'buildings' not in reading and 'own' not in reading:   # in a new defect a line may decide the building, and nothing else
+        return None
     if leaned:   # the place of the line in `known`: its words are never taken from the model
         reading['by'] = by_of(data.get('by'), known)
     return reading
@@ -334,7 +347,9 @@ def kept_reading(value, text, buildings=None, known=None):
         elif name in NOTE_KEYS:
             ok = value['do'] in KEEP_WITH and kept_keep(v, text)
         elif name == 'by':
-            ok = value['do'] in KEEP_WITH and kept_by(v, known)
+            ok = kept_by(v, known) and (not defect or 'buildings' in value or 'own' in value)   # in a new defect a line decides the building, and nothing else
+        elif name == 'own':
+            ok = kept_own(v, buildings) and 'by' in value and 'unit' in value and 'building' not in value and 'buildings' not in value
         else:
             ok = False
         if not ok:

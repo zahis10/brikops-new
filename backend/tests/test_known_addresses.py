@@ -109,9 +109,25 @@ def test_an_admin_whose_notebook_has_nothing_for_this_project_asks_as_before(ser
     assert out['reading'] == {'do': 'list', 'buildings': [1]} and seen[0][1] == und.SYSTEM and seen[0][2] == und.user_message(T, NAMES)
 
 
+def test_a_sentence_sent_only_for_her_question_costs_nothing_when_nothing_was_told(served):
+    db, seen, model = served
+    model(ANSWER)
+    nobody = {'id': 'admin-2', 'platform_role': 'super_admin'}               # an admin who told her nothing
+    body = {'text': T, 'buildings': NAMES, 'project_id': 'P1', 'only_known': True}
+    assert run(cr.admin_assistant_understand(Asked(body), nobody)) == {'page': None, 'reading': None, 'source': 'unknown'}
+    assert seen == [] and db.assistant_model_cache.docs == {} and db.assistant_memory.calls == []   # the model was not asked, nothing was remembered, nothing was written
+    assert ask(body) == {'page': 'defects', 'reading': {'do': 'list', 'buildings': [1], 'by': MINE}, 'source': 'model'}   # lines were told here: the model is asked, as for any sentence
+    assert len(seen) == 1 and seen[0][1] == und.SYSTEM + known.SYSTEM
+    for not_true in (None, False, 'true', 1, 'yes', [True]):                 # only the value true means it: anything else is a sentence as any other
+        out = run(cr.admin_assistant_understand(Asked({**body, 'text': T + ' ' + repr(not_true)[:3], 'only_known': not_true}), nobody))
+        assert out['source'] != 'unknown'
+    assert len(seen) == 7
+
+
 def test_the_address_of_a_regular_user_sends_no_lines():
     regular = inspect.getsource(ar.assistant_understand)
     assert 'known' not in regular and 'project_id' not in regular and 'lines_of' not in regular
     assert 'buildings=buildings)' in regular                                 # it asks as it did
+    assert 'only_known' not in regular and 'own' not in regular.replace('known', '')
     admin = inspect.getsource(cr.admin_assistant_understand)
     assert "known = known_of(await lines_of(db, user['id']), project_id, clean_text)\n" in admin   # the lines of the signed-in admin, and of nobody else

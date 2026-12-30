@@ -52,7 +52,7 @@ const AssistantReply = ({ reply, onGo, onAnswer, onTry, onBack, onShow, onFix, o
       {reply.kind === 'draft' && <AssistantDraft key={reply.said} reply={reply} structure={structure} onMake={() => onGo(reply)} onCancel={() => onBack(reply.said)} onFix={onFix} />}
       {reply.kind === 'pick' && (
         <div className="mt-3 flex flex-wrap gap-2">
-          {reply.options.map((option) => <button key={option.url} type="button" onClick={() => (option.kind && onShow ? onShow(option) : onGo(option))} className={CHIP}>{option.label}</button>)}
+          {reply.options.map((option) => <button key={option.url || option.label} type="button" onClick={() => (option.kind && onShow ? onShow(option) : onGo(option))} className={CHIP}>{option.label}</button>)}
         </div>
       )}
       {reply.kind === 'later' && reply.guess && (
