@@ -4507,3 +4507,286 @@ V4 (nothing to answer)
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#700 (31.12)
+
+STEP 0 (read-only, no git)
+spec file: wc -c 57763, md5sum f38c74808f573b2e1c4fc92dfa8fcbbb (LF)
+$ wc -c review.txt
+331043 review.txt
+(exit 0)
+$ md5sum frontend/src/components/assistant/AssistantReply.jsx frontend/src/components/assistant/AssistantSheet.jsx frontend/src/utils/assistantQc.js frontend/src/utils/__tests__/assistantQc.test.js frontend/src/services/assistantQcService.js frontend/src/pages/QCOpenPage.jsx frontend/src/utils/assistantGo.js frontend/src/utils/assistantMiss.js frontend/src/components/assistant/AssistantDraft.jsx frontend/src/components/assistant/useArrival.js frontend/src/services/api.js frontend/src/pages/StageDetailPage.js backend/contractor_ops/qc_router.py
+ce9dbf9390786951d254354ea7ae66a5  frontend/src/components/assistant/AssistantReply.jsx
+8d30df7346f6b6a39a7529b670841ba8  frontend/src/components/assistant/AssistantSheet.jsx
+65498851f63ba5f00fb0b15d2716e293  frontend/src/utils/assistantQc.js
+ae9b265e2efeb9444cf4881a1afa0379  frontend/src/utils/__tests__/assistantQc.test.js
+06fb38f0daab6c7c7333150826a43266  frontend/src/services/assistantQcService.js
+2d154273e8e3646d368ec6b5a54fb42d  frontend/src/pages/QCOpenPage.jsx
+7588f73f8fb661daa65b4f371119cbeb  frontend/src/utils/assistantGo.js
+e6ead6271fd545c55044164e01aaf064  frontend/src/utils/assistantMiss.js
+86349eca8599e4a77cbed65ebd3e2fde  frontend/src/components/assistant/AssistantDraft.jsx
+f7b5298072ef0374111b656ce43f18f7  frontend/src/components/assistant/useArrival.js
+d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+f3939977546ad78d79c444b49d4e0919  frontend/src/pages/StageDetailPage.js
+a891d70ff777edb32590ad3db9838b1a  backend/contractor_ops/qc_router.py
+(exit 0)
+$ wc -l frontend/src/components/assistant/AssistantReply.jsx frontend/src/components/assistant/AssistantSheet.jsx frontend/src/utils/assistantQc.js frontend/src/utils/__tests__/assistantQc.test.js frontend/src/services/assistantQcService.js frontend/src/pages/QCOpenPage.jsx frontend/src/utils/assistantGo.js frontend/src/utils/assistantMiss.js frontend/src/components/assistant/AssistantDraft.jsx frontend/src/components/assistant/useArrival.js frontend/src/services/api.js frontend/src/pages/StageDetailPage.js backend/contractor_ops/qc_router.py
+    94 frontend/src/components/assistant/AssistantReply.jsx
+   384 frontend/src/components/assistant/AssistantSheet.jsx
+   161 frontend/src/utils/assistantQc.js
+   155 frontend/src/utils/__tests__/assistantQc.test.js
+    24 frontend/src/services/assistantQcService.js
+    59 frontend/src/pages/QCOpenPage.jsx
+   146 frontend/src/utils/assistantGo.js
+   112 frontend/src/utils/assistantMiss.js
+    98 frontend/src/components/assistant/AssistantDraft.jsx
+    35 frontend/src/components/assistant/useArrival.js
+  2647 frontend/src/services/api.js
+  2759 frontend/src/pages/StageDetailPage.js
+  3997 backend/contractor_ops/qc_router.py
+ 10671 total
+(exit 0)
+$ ls frontend/src/utils/assistantQcMark.js frontend/src/utils/__tests__/assistantQcMark.test.js frontend/src/services/assistantQcMarkService.js frontend/src/components/assistant/AssistantQcMark.jsx
+ls: cannot access 'frontend/src/utils/assistantQcMark.js': No such file or directory
+ls: cannot access 'frontend/src/utils/__tests__/assistantQcMark.test.js': No such file or directory
+ls: cannot access 'frontend/src/services/assistantQcMarkService.js': No such file or directory
+ls: cannot access 'frontend/src/components/assistant/AssistantQcMark.jsx': No such file or directory
+(exit 2)
+$ find frontend/src -type f | wc -l
+439
+(exit 0)
+$ find backend -name '*.py' | wc -l
+296
+(exit 0)
+$ grep -rlE 'assistantQcMark|markRequest|markEnd|markItems|AssistantQcMark' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+(exit 0)
+$ grep -cF "markRequest(said, known, learned) || qcRequest(said, known, learned)" frontend/src/components/assistant/AssistantSheet.jsx
+0
+(exit 1)
+$ grep -cF "const qc = a.kind === 'help' ? null : qcRequest(said, known, learned);" frontend/src/components/assistant/AssistantSheet.jsx
+1
+(exit 0)
+$ grep -cF "{reply.kind === 'mark' && <AssistantQcMark" frontend/src/components/assistant/AssistantReply.jsx
+0
+(exit 1)
+$ wc -l attached_assets/batch700-before/root-before.txt
+239 attached_assets/batch700-before/root-before.txt
+(exit 0)
+
+V1 the code
+$ diff -u attached_assets/batch700-before/frontend/src/components/assistant/AssistantReply.jsx frontend/src/components/assistant/AssistantReply.jsx
+--- attached_assets/batch700-before/frontend/src/components/assistant/AssistantReply.jsx	2026-12-30 08:05:57.035050795 +0000
++++ frontend/src/components/assistant/AssistantReply.jsx	2026-12-31 10:41:31.019859352 +0000
+@@ -6,6 +6,7 @@
+ import AssistantDraft from './AssistantDraft';
+ import AssistantBrief from './AssistantBrief';
+ import AssistantMemory from './AssistantMemory';
++import AssistantQcMark from './AssistantQcMark';
+ 
+ // What Viola says back inside her window — always in the same clear box, with her face, so that it is not missed.
+ // When she could not place a word she asks: first whether she guessed right ("לפתוח את …?"), and if not, or when she has no guess —
+@@ -50,6 +51,7 @@
+       {reply.kind === 'brief' && <div className="mt-3"><AssistantBrief brief={{ rows: reply.rows }} onGo={onGo} /></div>}
+       {reply.kind === 'memory' && <AssistantMemory rows={reply.rows} ask={reply.ask} onForget={onForget} />}
+       {reply.kind === 'draft' && <AssistantDraft key={reply.said} reply={reply} structure={structure} onMake={() => onGo(reply)} onCancel={() => onBack(reply.said)} onFix={onFix} />}
++      {reply.kind === 'mark' && <AssistantQcMark key={reply.said} reply={reply} onDone={onGo} onCancel={() => onBack(reply.said)} />}
+       {reply.kind === 'pick' && (
+         <div className="mt-3 flex flex-wrap gap-2">
+           {reply.options.map((option) => <button key={option.url || option.label} type="button" onClick={() => (option.kind && onShow ? onShow(option) : onGo(option))} className={CHIP}>{option.label}</button>)}
+(exit 1)
+$ diff -u attached_assets/batch700-before/frontend/src/components/assistant/AssistantSheet.jsx frontend/src/components/assistant/AssistantSheet.jsx
+--- attached_assets/batch700-before/frontend/src/components/assistant/AssistantSheet.jsx	2026-12-31 09:58:01.718041010 +0000
++++ frontend/src/components/assistant/AssistantSheet.jsx	2026-12-31 10:41:31.020634192 +0000
+@@ -39,6 +39,8 @@
+ import { missAfter, wrongMiss, forUser, stageMiss } from '../../utils/assistantMiss';
+ import { qcRequest, qcAnswer } from '../../utils/assistantQc';
+ import { readStages } from '../../services/assistantQcService';
++import { markRequest } from '../../utils/assistantQcMark';
++import { markEnd } from '../../services/assistantQcMarkService';
+ import { ownFor, refuseOwn, ownRefused, afterOwn } from '../../utils/assistantWrongOwn';
+ import { assistantMissService } from '../../services/assistantMissService';
+ import { readMemory, keepLine, forgetLine } from '../../services/assistantMemoryService';
+@@ -178,7 +180,7 @@
+     onGo(a.url, a.where, 'פתחתי את ' + a.where, { description, duration: fromNow ? 9000 : 6000, actionButtonStyle: PRESS, action: { label: fromNow ? 'ביטול' : 'לא נכון', onClick: () => { if (phrases.length) dropLessons(userId, projectId, phrases); if (now) keepFix(userId, now, NONE); if (!fromNow && sentence) tell(wrongMiss(sentence, a)); toast('שכחתי. בפעם הבאה אשאל שוב.'); } } });
+   };
+   // an answer with buttons has to be seen whole: the keyboard closes
+-  const show = (a) => { setReply(a); if ((a.kind === 'ask' || a.kind === 'pick' || a.kind === 'help' || a.kind === 'draft' || a.kind === 'brief' || a.kind === 'memory') && frame.current) frame.current.focus(); };
++  const show = (a) => { setReply(a); if ((a.kind === 'ask' || a.kind === 'pick' || a.kind === 'mark' || a.kind === 'help' || a.kind === 'draft' || a.kind === 'brief' || a.kind === 'memory') && frame.current) frame.current.focus(); };
+   const act = (a, sentence) => (a.kind === 'go' ? go(a, sentence) : show(a));   // what her notebook answered may be a place to go, where her own answer was a question
+   // #683: "מה מחכה לי?" — as her rules read it, or as the model did. The lines of her brief are read now, and they are her answer; when the server
+   // does not answer, the lines her window opened with stand in for them.
+@@ -191,7 +193,9 @@
+   };
+   // Execution control (assistantQc.js): the stages are the project's own, so they are read now — and she opens the stage that was said, of the apartment or
+   // of the floor. Her own rules read these sentences and the name of the stage is matched here, on the device: the model is not asked about them.
+-  const stage = async (said, request) => { setThinking(true); const stages = await readStages(projectId); if (!field.current) return; setThinking(false); if (!settled(said)) return; const end = qcAnswer(request, stages, projectId); if (end.unknown) tell(stageMiss(said)); act(end, said); };
++  // A sentence that also says "תקין" or "לא תקין" (assistantQcMark.js): she reads the items of that stage and prepares the mark; it is written only after the
++  // person approves it on her card (AssistantQcMark.jsx).
++  const stage = async (said, request) => { setThinking(true); const stages = await readStages(projectId); if (!field.current) return; const first = qcAnswer(request, stages, projectId); const end = request.mark ? await markEnd(request, first) : first; if (!field.current) return; setThinking(false); if (!settled(said)) return; if (end.unknown) tell(stageMiss(said)); act(end, said); };
+   // Her notebook of the user (her memory, step 1; assistantMemory.js): "מה את זוכרת?" reads his lines from the server, and they are her answer;
+   // "תזכרי ש…" sends the line there, and her answer is the notebook with the new line first. A line that was deleted: the lines that are left.
+   // Her own rules read these sentences, so the model is not asked — and nothing of the notebook is sent to it.
+@@ -215,7 +219,7 @@
+     if (a.kind === 'recall') { recall(said, a.about); return; }     // her notebook of the user: "מה את זוכרת?", "מה את זוכרת על הטיח?"
+     if (a.kind === 'forget') { losing(said, a.lost); return; }      // … "תשכחי את זה", "תשכחי ש…"
+     if (a.kind === 'remember') { remember(said, a.note); return; }   // … and "תזכרי ש…"
+-    const qc = a.kind === 'help' ? null : qcRequest(said, known, learned);   // execution control: the stage that was said, of an apartment or of a floor
++    const qc = a.kind === 'help' ? null : markRequest(said, known, learned) || qcRequest(said, known, learned);   // execution control: the stage that was said, of an apartment or of a floor — and a mark, when one was said
+     if (qc) { stage(said, qc); return; }
+     // #655: her rules read a new defect — what she understood of it, for the person to approve (assistantDraft.js); null for every other answer
+     const made = draftOf(a, projectId, known, said);
+(exit 1)
+$ wc -l frontend/src/utils/assistantQcMark.js; wc -c frontend/src/utils/assistantQcMark.js; md5sum frontend/src/utils/assistantQcMark.js
+128 frontend/src/utils/assistantQcMark.js
+8645 frontend/src/utils/assistantQcMark.js
+35c840378b6acd8e3c58db6f63104a59  frontend/src/utils/assistantQcMark.js
+(exit 0)
+$ wc -l frontend/src/utils/__tests__/assistantQcMark.test.js; wc -c frontend/src/utils/__tests__/assistantQcMark.test.js; md5sum frontend/src/utils/__tests__/assistantQcMark.test.js
+124 frontend/src/utils/__tests__/assistantQcMark.test.js
+12859 frontend/src/utils/__tests__/assistantQcMark.test.js
+d7a5d47cafe3974098abff85e9f55183  frontend/src/utils/__tests__/assistantQcMark.test.js
+(exit 0)
+$ wc -l frontend/src/services/assistantQcMarkService.js; wc -c frontend/src/services/assistantQcMarkService.js; md5sum frontend/src/services/assistantQcMarkService.js
+41 frontend/src/services/assistantQcMarkService.js
+2080 frontend/src/services/assistantQcMarkService.js
+824a11a5313543a0eb4eca10f54c1606  frontend/src/services/assistantQcMarkService.js
+(exit 0)
+$ wc -l frontend/src/components/assistant/AssistantQcMark.jsx; wc -c frontend/src/components/assistant/AssistantQcMark.jsx; md5sum frontend/src/components/assistant/AssistantQcMark.jsx
+58 frontend/src/components/assistant/AssistantQcMark.jsx
+3943 frontend/src/components/assistant/AssistantQcMark.jsx
+6a3e7d03441376e4843ed05edb32b0d1  frontend/src/components/assistant/AssistantQcMark.jsx
+(exit 0)
+
+V2 lines added/removed (no git)
+assistantQcMark.js new (128 lines)
+assistantQcMark.test.js new (124 lines)
+assistantQcMarkService.js new (41 lines)
+AssistantQcMark.jsx new (58 lines)
+AssistantReply.jsx +2/-0 (94 -> 96 lines)
+AssistantSheet.jsx +7/-3 (384 -> 388 lines)
+
+V3 what was run
+
+T1
+$ md5sum frontend/src/utils/assistantQcMark.js frontend/src/utils/__tests__/assistantQcMark.test.js frontend/src/services/assistantQcMarkService.js frontend/src/components/assistant/AssistantQcMark.jsx frontend/src/components/assistant/AssistantReply.jsx frontend/src/components/assistant/AssistantSheet.jsx frontend/src/utils/assistantQc.js frontend/src/utils/__tests__/assistantQc.test.js frontend/src/services/assistantQcService.js frontend/src/pages/QCOpenPage.jsx frontend/src/utils/assistantGo.js frontend/src/utils/assistantMiss.js frontend/src/components/assistant/AssistantDraft.jsx frontend/src/components/assistant/useArrival.js frontend/src/services/api.js frontend/src/pages/StageDetailPage.js backend/contractor_ops/qc_router.py
+35c840378b6acd8e3c58db6f63104a59  frontend/src/utils/assistantQcMark.js
+d7a5d47cafe3974098abff85e9f55183  frontend/src/utils/__tests__/assistantQcMark.test.js
+824a11a5313543a0eb4eca10f54c1606  frontend/src/services/assistantQcMarkService.js
+6a3e7d03441376e4843ed05edb32b0d1  frontend/src/components/assistant/AssistantQcMark.jsx
+0aa7a918b3034948d08aa17ee52a1476  frontend/src/components/assistant/AssistantReply.jsx
+2b57e395e12b497bab3a7a7134d32740  frontend/src/components/assistant/AssistantSheet.jsx
+65498851f63ba5f00fb0b15d2716e293  frontend/src/utils/assistantQc.js
+ae9b265e2efeb9444cf4881a1afa0379  frontend/src/utils/__tests__/assistantQc.test.js
+06fb38f0daab6c7c7333150826a43266  frontend/src/services/assistantQcService.js
+2d154273e8e3646d368ec6b5a54fb42d  frontend/src/pages/QCOpenPage.jsx
+7588f73f8fb661daa65b4f371119cbeb  frontend/src/utils/assistantGo.js
+e6ead6271fd545c55044164e01aaf064  frontend/src/utils/assistantMiss.js
+86349eca8599e4a77cbed65ebd3e2fde  frontend/src/components/assistant/AssistantDraft.jsx
+f7b5298072ef0374111b656ce43f18f7  frontend/src/components/assistant/useArrival.js
+d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+f3939977546ad78d79c444b49d4e0919  frontend/src/pages/StageDetailPage.js
+a891d70ff777edb32590ad3db9838b1a  backend/contractor_ops/qc_router.py
+(exit 0)
+T2
+$ wc -l frontend/src/utils/assistantQcMark.js frontend/src/utils/__tests__/assistantQcMark.test.js frontend/src/services/assistantQcMarkService.js frontend/src/components/assistant/AssistantQcMark.jsx frontend/src/components/assistant/AssistantReply.jsx frontend/src/components/assistant/AssistantSheet.jsx
+  128 frontend/src/utils/assistantQcMark.js
+  124 frontend/src/utils/__tests__/assistantQcMark.test.js
+   41 frontend/src/services/assistantQcMarkService.js
+   58 frontend/src/components/assistant/AssistantQcMark.jsx
+   96 frontend/src/components/assistant/AssistantReply.jsx
+  388 frontend/src/components/assistant/AssistantSheet.jsx
+  835 total
+(exit 0)
+$ wc -c frontend/src/utils/assistantQcMark.js frontend/src/utils/__tests__/assistantQcMark.test.js frontend/src/services/assistantQcMarkService.js frontend/src/components/assistant/AssistantQcMark.jsx frontend/src/components/assistant/AssistantReply.jsx frontend/src/components/assistant/AssistantSheet.jsx
+ 8645 frontend/src/utils/assistantQcMark.js
+12859 frontend/src/utils/__tests__/assistantQcMark.test.js
+ 2080 frontend/src/services/assistantQcMarkService.js
+ 3943 frontend/src/components/assistant/AssistantQcMark.jsx
+ 6742 frontend/src/components/assistant/AssistantReply.jsx
+35774 frontend/src/components/assistant/AssistantSheet.jsx
+70043 total
+(exit 0)
+T3
+$ grep -rlE 'assistantQcMark|markRequest|markEnd|markItems|AssistantQcMark' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+frontend/src/components/assistant/AssistantQcMark.jsx
+frontend/src/components/assistant/AssistantReply.jsx
+frontend/src/components/assistant/AssistantSheet.jsx
+frontend/src/services/assistantQcMarkService.js
+frontend/src/utils/__tests__/assistantQcMark.test.js
+frontend/src/utils/assistantQcMark.js
+(exit 0)
+$ grep -cF "markRequest(said, known, learned) || qcRequest(said, known, learned)" frontend/src/components/assistant/AssistantSheet.jsx
+1
+(exit 0)
+$ grep -cF "const qc = a.kind === 'help' ? null : qcRequest(said, known, learned);" frontend/src/components/assistant/AssistantSheet.jsx
+0
+(exit 1)
+$ grep -cF "{reply.kind === 'mark' && <AssistantQcMark" frontend/src/components/assistant/AssistantReply.jsx
+1
+(exit 0)
+$ grep -cF "const end = request.mark ? await markEnd(request, first) : first;" frontend/src/components/assistant/AssistantSheet.jsx
+1
+(exit 0)
+$ grep -cE 'axios|fetch\(|localStorage|sessionStorage|console\.' frontend/src/utils/assistantQcMark.js
+0
+(exit 1)
+$ grep -c 'axios.patch' frontend/src/services/assistantQcMarkService.js
+1
+(exit 0)
+$ grep -cE 'axios\.(post|put|delete)' frontend/src/services/assistantQcMarkService.js
+0
+(exit 1)
+$ grep -cE 'uploadPhoto|submitStage|approveStage|overrideApproveStage|reopenStage|rejectStage|dangerouslySetInnerHTML' frontend/src/components/assistant/AssistantQcMark.jsx
+0
+(exit 1)
+$ grep -c 'markItems(' frontend/src/components/assistant/AssistantQcMark.jsx
+1
+(exit 0)
+$ grep -cE "^  test(\.each)?\(" frontend/src/utils/__tests__/assistantQcMark.test.js
+15
+(exit 0)
+T4
+$ cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/safetyScoreReasons src/utils/__tests__/safetyFlagged src/utils/__tests__/assistant src/utils/__tests__/fixReport src/utils/__tests__/contractorHome src/utils/__tests__/fixReview
+Test Suites: 41 passed, 41 total
+Tests:       1155 passed, 1155 total
+(exit 0)
+T5
+$ cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch700/verified-build npm run build
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+Compiled successfully.
+(exit 0)
+$ find /tmp/batch700/verified-build -type f | wc -l
+358
+(exit 0)
+$ ls /tmp/batch700/verified-build/static/js/ | grep '^main.*js$'
+main.7911d40d.js
+(exit 0)
+$ ls /tmp/batch700/verified-build/static/css/
+main.000acec5.css
+(exit 0)
+Browser: not run — local harness
+T6: nothing was called
+T7
+Files created or edited in this run:
+frontend/src/utils/assistantQcMark.js
+frontend/src/utils/__tests__/assistantQcMark.test.js
+frontend/src/services/assistantQcMarkService.js
+frontend/src/components/assistant/AssistantQcMark.jsx
+frontend/src/components/assistant/AssistantReply.jsx
+frontend/src/components/assistant/AssistantSheet.jsx
+attached_assets/batch700-review-section.txt
+plus the copies under attached_assets/batch700-before (2 files and root-before.txt) and scratch under /tmp/batch700. No install was run; nothing under backend, frontend/public, frontend/ios or frontend/android.
+$ find frontend/src -type f | wc -l
+443
+(exit 0)
+$ find backend -name '*.py' | wc -l
+296
+(exit 0)
+$ ls -A1 | diff attached_assets/batch700-before/root-before.txt -
+(exit 0)
+
+V4 (nothing to answer)
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
