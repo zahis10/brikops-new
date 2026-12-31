@@ -17,6 +17,7 @@ import { FEATURES } from '../config/features';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { enqueueQcUpdate, getQcUpdatesForRun, enqueuePhoto, getPhotosForRun } from '../services/offlineOutbox';
 import { flushOutbox } from '../services/offlineSync';
+import StageProgressLine from '../components/qc/StageProgressLine';
 
 const PhotoAnnotation = React.lazy(() => import('../components/PhotoAnnotation'));
 
@@ -1826,7 +1827,7 @@ export default function StageDetailPage() {
     setTimeout(() => {
       const ref = itemRefs.current[itemId];
       if (ref) {
-        const headerOffset = 110;
+        const headerOffset = 170;
         const y = ref.getBoundingClientRect().top + window.scrollY - headerOffset;
         window.scrollTo({ top: y, behavior: 'smooth' });
         setHighlightedItemId(itemId);
@@ -1923,7 +1924,6 @@ export default function StageDetailPage() {
   }
 
   const pct = stage.total > 0 ? Math.round((stage.done / stage.total) * 100) : 0;
-  const passCount = stage.pass_count || 0;
   const failCount = stage.fail_count || 0;
   const pendingCount = stage.pending_count || 0;
   const statusBadge = STAGE_STATUS_BADGES[stage.computed_status] || STAGE_STATUS_BADGES.draft;
@@ -1955,7 +1955,7 @@ export default function StageDetailPage() {
               <div>
                 <h1 className="text-base font-bold flex items-center gap-2">
                   <ClipboardCheck className="w-4 h-4 text-amber-400" />
-                  {isUnitMode && unitName ? `${stage.title} — ${unitName}` : stage.title}
+                  {isUnitMode && unitName ? `${stage.title} —\u00A0${unitName}` : stage.title}
                 </h1>
                 <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                   {(stage.pre_work_documentation || stage.has_prework_items) && (
@@ -1975,7 +1975,7 @@ export default function StageDetailPage() {
                   {runData?.run?.stage_actors?.[stageId]?.via_override && (
                     <span className="inline-flex items-center gap-1 text-[9px] font-medium px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
                       <Shield className="w-3 h-3" />
-                      אושר ב-Override על־ידי {runData?.run?.stage_actors?.[stageId]?.approved_by_name || 'מנהל פרויקט'}
+                      נסגר ידנית על־ידי {runData?.run?.stage_actors?.[stageId]?.approved_by_name || 'מנהל פרויקט'}
                     </span>
                   )}
                   {runData?.building_name && (
@@ -1998,23 +1998,22 @@ export default function StageDetailPage() {
                     const returnTo = encodeURIComponent(stageUrlForReturn);
                     navigate(`/projects/${projectId}/units/${unitIdForJump}/defects?returnTo=${returnTo}`);
                   }}
-                  className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-md bg-amber-500/30 text-amber-100 border border-amber-400/50 hover:bg-amber-500/40 transition-colors font-semibold"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs px-2.5 py-1 rounded-md bg-amber-500/30 text-amber-100 border border-amber-400/50 hover:bg-amber-500/40 transition-colors font-semibold"
                   title="מעבר לליקויים של הדירה"
                 >
                   <AlertCircle className="w-3.5 h-3.5" />
-                  מעבר לליקויים של הדירה
+                  הליקויים של הדירה
                 </button>
               )}
               <button onClick={() => { load(); loadTimeline(); }} className="p-1.5 hover:bg-slate-700 rounded-lg transition-colors">
                 <RefreshCw className="w-4 h-4" />
               </button>
-              <div className="text-left">
-                <div className={`text-lg font-bold ${visualStatus.pctColor}`}>{pct}%</div>
-                <div className="text-[10px] text-slate-400">{stage.done}/{stage.total}</div>
-              </div>
             </div>
           </div>
         </div>
+        <StageProgressLine done={stage.done} total={stage.total} pct={pct} failed={failCount} pending={pendingCount} barClass={visualStatus.barColor}
+          tools={(canSubmitOrEdit && !submitBlockers.canSubmit) || activeFilter === 'problems'} onlyMissing={activeFilter === 'problems'}
+          onToggle={() => setActiveFilter(f => (f === 'problems' ? 'all' : 'problems'))} />
       </div>
 
       {isLocked && approverStatus !== null && (
@@ -2088,65 +2087,8 @@ export default function StageDetailPage() {
         </div>
       )}
 
-      {canSubmitOrEdit && !submitBlockers.canSubmit && (
-        <>
-          <div className="sticky top-[52px] z-20 bg-white/95 backdrop-blur-sm border-b border-amber-200 shadow-sm">
-            <div className="max-w-2xl mx-auto px-4 py-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-slate-500">{stage.done}/{stage.total} סעיפים הושלמו</span>
-                <div className="flex gap-2">
-                  {submitBlockers.firstMissingId && (
-                    <button onClick={scrollToFirstMissing}
-                      className="flex items-center gap-1.5 text-xs font-medium text-amber-800 bg-amber-100 hover:bg-amber-200 rounded-lg px-2.5 py-1.5 transition-all">
-                      <Navigation className="w-3.5 h-3.5" />
-                      לסעיף חסר
-                    </button>
-                  )}
-                  <button onClick={() => setActiveFilter(f => f === 'problems' ? 'all' : 'problems')}
-                    className={`flex items-center gap-1.5 text-xs font-medium rounded-lg px-2.5 py-1.5 transition-all ${
-                      activeFilter === 'problems'
-                        ? 'text-white bg-slate-700 hover:bg-slate-800'
-                        : 'text-slate-600 bg-slate-100 hover:bg-slate-200'
-                    }`}>
-                    {activeFilter === 'problems' ? <Eye className="w-3.5 h-3.5" /> : <Filter className="w-3.5 h-3.5" />}
-                    {activeFilter === 'problems' ? 'הצג הכל' : 'רק חסרים'}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="h-[44px]" />
-        </>
-      )}
 
       <div className="max-w-2xl mx-auto px-4 py-4 space-y-3">
-        <div className={`bg-white rounded-xl border p-3 shadow-sm ${visualStatus.borderColor}`}>
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-slate-600">התקדמות שלב</span>
-            <span className="text-sm font-bold text-slate-700">{pct}%</span>
-          </div>
-          <div className="w-full bg-slate-100 rounded-full h-2 mb-2">
-            <div className={`h-2 rounded-full transition-all ${visualStatus.barColor}`}
-              style={{ width: `${pct}%` }} />
-          </div>
-          <div className="grid grid-cols-3 gap-2 text-center text-[10px]">
-            <button onClick={() => handleCountClick('pass', itemStats.firstPassId)}
-              className={`rounded-md p-1.5 transition-all cursor-pointer ${activeFilter === 'pass' ? 'ring-2 ring-emerald-400 bg-emerald-100' : 'bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200'}`}>
-              <span className="font-bold text-emerald-600 text-sm">{passCount}</span>
-              <span className="block text-emerald-600">תקין</span>
-            </button>
-            <button onClick={() => handleCountClick('fail', itemStats.firstFailId)}
-              className={`rounded-md p-1.5 transition-all cursor-pointer ${activeFilter === 'fail' ? 'ring-2 ring-red-400 bg-red-100' : 'bg-red-50 hover:bg-red-100 active:bg-red-200'}`}>
-              <span className="font-bold text-red-600 text-sm">{failCount}</span>
-              <span className="block text-red-600">לא תקין</span>
-            </button>
-            <button onClick={() => handleCountClick('unmarked', itemStats.firstUnmarkedId)}
-              className={`rounded-md p-1.5 transition-all cursor-pointer ${activeFilter === 'unmarked' ? 'ring-2 ring-slate-400 bg-slate-200' : 'bg-slate-50 hover:bg-slate-100 active:bg-slate-200'}`}>
-              <span className="font-bold text-slate-500 text-sm">{pendingCount}</span>
-              <span className="block text-slate-500">ממתין</span>
-            </button>
-          </div>
-        </div>
 
         {timelineData?.audit_summary && (
           <AuditSummaryCard auditSummary={timelineData.audit_summary} canSeeFull={timelineData.can_see_full} />
@@ -2157,7 +2099,7 @@ export default function StageDetailPage() {
             <div className="flex items-center gap-2 mb-2">
               <Shield className="w-4 h-4 text-amber-700" />
               <span className="text-sm font-bold text-amber-900">
-                סגור באמצעות Override
+                נסגר בסגירה ידנית
               </span>
             </div>
             <table className="w-full text-xs text-amber-900">
@@ -2271,29 +2213,8 @@ export default function StageDetailPage() {
           </div>
         )}
 
-        <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-hide">
-          {[
-            { key: 'all', label: 'הכל', count: stage?.items?.length || 0 },
-            { key: 'pass', label: 'תקין', count: passCount, color: 'text-emerald-600' },
-            { key: 'unmarked', label: 'לא סומן', count: itemStats.unmarked, color: 'text-slate-600' },
-            { key: 'fail', label: 'לא תקין', count: itemStats.failCount, color: 'text-red-600' },
-            { key: 'rejected', label: 'נדחו', count: itemStats.rejectedItems, color: 'text-orange-600' },
-            { key: 'missing_photo', label: 'חסרה תמונה', count: itemStats.missingPhotos, color: 'text-amber-600' },
-            { key: 'missing_note', label: 'חסרה הערה', count: itemStats.missingNotes, color: 'text-amber-600' },
-          ].filter(f => f.key === 'all' || f.count > 0).map(f => (
-            <button key={f.key} onClick={() => setActiveFilter(f.key)}
-              className={`flex items-center gap-1 whitespace-nowrap text-[11px] font-medium rounded-full px-2.5 py-1.5 min-h-[32px] border transition-all ${
-                activeFilter === f.key
-                  ? 'bg-slate-700 text-white border-slate-700'
-                  : 'bg-white text-slate-600 border-slate-200 active:bg-slate-50'
-              }`}>
-              {f.label}
-              <span className={`text-[10px] font-bold ${activeFilter === f.key ? 'text-white/80' : (f.color || 'text-slate-400')}`}>{f.count}</span>
-            </button>
-          ))}
-        </div>
 
-        {activeFilter !== 'all' && (
+        {activeFilter !== 'all' && activeFilter !== 'problems' && (
           <div className="flex items-center justify-between bg-slate-100 rounded-lg px-3 py-1.5">
             <span className="text-[11px] text-slate-600 font-medium">
               {filteredItems.length} מתוך {stage.items.length}
@@ -2333,18 +2254,7 @@ export default function StageDetailPage() {
           </div>
         )}
 
-        {pct === 100 && pendingCount === 0 && (
-          <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 text-center shadow-sm animate-pulse" style={{ animationDuration: '2s', animationIterationCount: '3' }}>
-            <div className="text-sm font-bold text-emerald-700">שלב הושלם! כל הסעיפים הושלמו</div>
-            <div className="text-xs text-emerald-600 mt-0.5">{failCount > 0 ? `${failCount} לא תקין — תקן לפני שליחה` : 'ניתן לשלוח לאישור'}</div>
-          </div>
-        )}
 
-        {pct < 100 && pendingCount > 0 && pendingCount <= 3 && (
-          <div className="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-center">
-            <span className="text-sm font-bold text-amber-700">עוד {pendingCount} סעיפים!</span>
-          </div>
-        )}
 
         <div className="space-y-2">
           {filteredItems.map(item => (
@@ -2492,11 +2402,6 @@ export default function StageDetailPage() {
         <div className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-sm border-t border-slate-200 shadow-lg"
           style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
           <div className="max-w-2xl mx-auto px-4 pt-2 space-y-1.5">
-            {(passCount + failCount) > 0 && (
-              <div className="flex items-center justify-center gap-1.5 text-xs text-slate-500 py-0.5">
-                <span className="font-medium">{passCount + failCount}/{stage.total} סעיפים הושלמו</span>
-              </div>
-            )}
             {validationErrors.length > 0 && (
               <div className="bg-red-50 border border-red-300 rounded-lg px-2.5 py-1.5">
                 <div className="flex items-center gap-1.5 text-red-700 font-bold text-[11px]">
@@ -2650,17 +2555,17 @@ export default function StageDetailPage() {
 
               {!isApproved && (runData?.role === 'project_manager' || user?.platform_role === 'super_admin') && (
                 <button onClick={() => setShowOverrideDialog(true)}
-                  aria-label="סגור שלב ב-Override (מנהל פרויקט)"
+                  aria-label="סגירה ידנית של השלב (מנהל פרויקט)"
                   className="flex-1 flex items-center justify-center gap-2 font-bold min-h-[48px] rounded-xl text-sm bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 shadow-sm transition-all">
                   <Shield className="w-4 h-4" />
-                  סגור שלב ב-Override (PM)
+                  סגירה ידנית
                 </button>
               )}
 
               {isApproved && runData?.run?.stage_actors?.[stageId]?.via_override && (
                 <div className="flex-1 flex items-center justify-center gap-2 min-h-[36px] bg-amber-100 border border-amber-200 rounded-xl text-amber-800 text-xs font-medium">
                   <Shield className="w-3.5 h-3.5" />
-                  אושר ב-Override על־ידי {runData?.run?.stage_actors?.[stageId]?.approved_by_name || 'מנהל פרויקט'}
+                  נסגר ידנית על־ידי {runData?.run?.stage_actors?.[stageId]?.approved_by_name || 'מנהל פרויקט'}
                 </div>
               )}
             </div>
@@ -2673,12 +2578,12 @@ export default function StageDetailPage() {
           <DialogPrimitive.Overlay className="fixed inset-0 bg-black/40 z-50" />
           <DialogPrimitive.Content className="fixed inset-x-0 bottom-0 sm:inset-0 z-50 sm:flex sm:items-center sm:justify-center outline-none">
             <div className="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-md sm:mx-auto">
-              <DialogPrimitive.Title className="sr-only">סגירת שלב ב-Override</DialogPrimitive.Title>
-              <DialogPrimitive.Description className="sr-only">סגירת שלב ב-Override על־ידי מנהל פרויקט ללא בדיקת סעיפים</DialogPrimitive.Description>
+              <DialogPrimitive.Title className="sr-only">סגירה ידנית של השלב</DialogPrimitive.Title>
+              <DialogPrimitive.Description className="sr-only">סגירה ידנית של השלב על־ידי מנהל פרויקט, ללא בדיקת סעיפים</DialogPrimitive.Description>
               <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
                 <h3 className="font-bold text-slate-800 flex items-center gap-2">
                   <Shield className="w-4 h-4 text-amber-700" />
-                  סגירת שלב ב-Override
+                  סגירה ידנית של השלב
                 </h3>
                 <DialogPrimitive.Close asChild>
                   <button className="p-1 hover:bg-slate-100 rounded-lg" aria-label="סגור">
@@ -2692,12 +2597,12 @@ export default function StageDetailPage() {
                     <AlertCircle className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" />
                     <div>
                       <div className="font-bold mb-0.5">פעולה זו תסגור את השלב ללא בדיקת סעיפים.</div>
-                      <div>כל הסעיפים יסומנו "תקין" אוטומטית עם דגל override. הפעולה תיכתב לאודיט.</div>
+                      <div>כל הסעיפים יסומנו "תקין" אוטומטית, עם ציון שהשלב נסגר ידנית. הפעולה נרשמת ביומן.</div>
                     </div>
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">סיבת ה-Override (חובה — לפחות 10 תווים)</label>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">סיבת הסגירה הידנית (חובה — לפחות 10 תווים)</label>
                   <textarea
                     value={overrideReason}
                     onChange={e => setOverrideReason(e.target.value)}
@@ -2719,7 +2624,7 @@ export default function StageDetailPage() {
                     className={`flex-1 py-2.5 rounded-lg text-sm font-bold transition-all min-h-[44px] ${
                       overrideReason.trim().length >= 10 ? 'bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed'
                     }`}>
-                    {overrideSubmitting ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : 'סגור שלב ב-Override'}
+                    {overrideSubmitting ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : 'סגור את השלב ידנית'}
                   </button>
                 </div>
               </div>

@@ -2671,3 +2671,17 @@ mtime_ms = 1798713722357
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/06a3721b-4d4d-4c63-aced-77fe04b95c1a/185a0460-6044-4266-8ae2-4fe48d5241d0"
 storage_version_token = "1798713731095648"
 content_type = "text/plain"
+
+[[outputs]]
+id = "Gftkpq6tDAfZ83MULxZvZ"
+uri = "file://attached_assets/batch701-review-section.txt"
+type = "text"
+title = "#701 — מסך שלב: שורת התקדמות אחת"
+description = "STEP 0 ו־V1–V5, כולל ההבדל המלא ותוצאות הבדיקות והבנייה."
+logical_id = "471e031f-d416-4a5f-937f-92ef41fb6528"
+content_hash = "sha256:c0e7940b8fa238997c0c46e0ea3267ddcd797198abd8853c226c4ba0ebbc3b6e"
+size = 24540
+mtime_ms = 1798718053673
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/471e031f-d416-4a5f-937f-92ef41fb6528/00202fee-8d0c-4ba7-8137-034e75c95ba2"
+storage_version_token = "1798718063203410"
+content_type = "text/plain"
