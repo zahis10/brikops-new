@@ -2657,3 +2657,17 @@ mtime_ms = 1798707315274
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/710ac41f-cef3-4000-afb3-a1f4c53dbf31/becca506-549f-49c6-a095-294dc85bbf4c"
 storage_version_token = "1798707322581093"
 content_type = "text/plain"
+
+[[outputs]]
+id = "VvKPKukUq5VXRJ_6PHQa7"
+uri = "file://attached_assets/batch700-review-section.txt"
+type = "text"
+title = "#700 — ויולה מסמנת תקין / לא תקין"
+description = "STEP 0 ו־V1–V5, כולל שני ההבדלים ותוצאות הבדיקות והבנייה."
+logical_id = "06a3721b-4d4d-4c63-aced-77fe04b95c1a"
+content_hash = "sha256:63b5ab77c54ec1fa111f9db81f635194a94999233553d9bd9fb659216e5c01e2"
+size = 19682
+mtime_ms = 1798713722357
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/06a3721b-4d4d-4c63-aced-77fe04b95c1a/185a0460-6044-4266-8ae2-4fe48d5241d0"
+storage_version_token = "1798713731095648"
+content_type = "text/plain"

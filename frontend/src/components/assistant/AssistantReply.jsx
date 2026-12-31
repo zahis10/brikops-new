@@ -6,6 +6,7 @@ import AssistantHelp from './AssistantHelp';
 import AssistantDraft from './AssistantDraft';
 import AssistantBrief from './AssistantBrief';
 import AssistantMemory from './AssistantMemory';
+import AssistantQcMark from './AssistantQcMark';
 
 // What Viola says back inside her window — always in the same clear box, with her face, so that it is not missed.
 // When she could not place a word she asks: first whether she guessed right ("לפתוח את …?"), and if not, or when she has no guess —
@@ -50,6 +51,7 @@ const AssistantReply = ({ reply, onGo, onAnswer, onTry, onBack, onShow, onFix, o
       {reply.kind === 'brief' && <div className="mt-3"><AssistantBrief brief={{ rows: reply.rows }} onGo={onGo} /></div>}
       {reply.kind === 'memory' && <AssistantMemory rows={reply.rows} ask={reply.ask} onForget={onForget} />}
       {reply.kind === 'draft' && <AssistantDraft key={reply.said} reply={reply} structure={structure} onMake={() => onGo(reply)} onCancel={() => onBack(reply.said)} onFix={onFix} />}
+      {reply.kind === 'mark' && <AssistantQcMark key={reply.said} reply={reply} onDone={onGo} onCancel={() => onBack(reply.said)} />}
       {reply.kind === 'pick' && (
         <div className="mt-3 flex flex-wrap gap-2">
           {reply.options.map((option) => <button key={option.url || option.label} type="button" onClick={() => (option.kind && onShow ? onShow(option) : onGo(option))} className={CHIP}>{option.label}</button>)}

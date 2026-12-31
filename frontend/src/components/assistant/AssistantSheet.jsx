@@ -39,6 +39,8 @@ import { asksBuilding, pressedByReading, withKnown, keepLeaned } from '../../uti
 import { missAfter, wrongMiss, forUser, stageMiss } from '../../utils/assistantMiss';
 import { qcRequest, qcAnswer } from '../../utils/assistantQc';
 import { readStages } from '../../services/assistantQcService';
+import { markRequest } from '../../utils/assistantQcMark';
+import { markEnd } from '../../services/assistantQcMarkService';
 import { ownFor, refuseOwn, ownRefused, afterOwn } from '../../utils/assistantWrongOwn';
 import { assistantMissService } from '../../services/assistantMissService';
 import { readMemory, keepLine, forgetLine } from '../../services/assistantMemoryService';
@@ -178,7 +180,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
     onGo(a.url, a.where, 'פתחתי את ' + a.where, { description, duration: fromNow ? 9000 : 6000, actionButtonStyle: PRESS, action: { label: fromNow ? 'ביטול' : 'לא נכון', onClick: () => { if (phrases.length) dropLessons(userId, projectId, phrases); if (now) keepFix(userId, now, NONE); if (!fromNow && sentence) tell(wrongMiss(sentence, a)); toast('שכחתי. בפעם הבאה אשאל שוב.'); } } });
   };
   // an answer with buttons has to be seen whole: the keyboard closes
-  const show = (a) => { setReply(a); if ((a.kind === 'ask' || a.kind === 'pick' || a.kind === 'help' || a.kind === 'draft' || a.kind === 'brief' || a.kind === 'memory') && frame.current) frame.current.focus(); };
+  const show = (a) => { setReply(a); if ((a.kind === 'ask' || a.kind === 'pick' || a.kind === 'mark' || a.kind === 'help' || a.kind === 'draft' || a.kind === 'brief' || a.kind === 'memory') && frame.current) frame.current.focus(); };
   const act = (a, sentence) => (a.kind === 'go' ? go(a, sentence) : show(a));   // what her notebook answered may be a place to go, where her own answer was a question
   // #683: "מה מחכה לי?" — as her rules read it, or as the model did. The lines of her brief are read now, and they are her answer; when the server
   // does not answer, the lines her window opened with stand in for them.
@@ -191,7 +193,9 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
   };
   // Execution control (assistantQc.js): the stages are the project's own, so they are read now — and she opens the stage that was said, of the apartment or
   // of the floor. Her own rules read these sentences and the name of the stage is matched here, on the device: the model is not asked about them.
-  const stage = async (said, request) => { setThinking(true); const stages = await readStages(projectId); if (!field.current) return; setThinking(false); if (!settled(said)) return; const end = qcAnswer(request, stages, projectId); if (end.unknown) tell(stageMiss(said)); act(end, said); };
+  // A sentence that also says "תקין" or "לא תקין" (assistantQcMark.js): she reads the items of that stage and prepares the mark; it is written only after the
+  // person approves it on her card (AssistantQcMark.jsx).
+  const stage = async (said, request) => { setThinking(true); const stages = await readStages(projectId); if (!field.current) return; const first = qcAnswer(request, stages, projectId); const end = request.mark ? await markEnd(request, first) : first; if (!field.current) return; setThinking(false); if (!settled(said)) return; if (end.unknown) tell(stageMiss(said)); act(end, said); };
   // Her notebook of the user (her memory, step 1; assistantMemory.js): "מה את זוכרת?" reads his lines from the server, and they are her answer;
   // "תזכרי ש…" sends the line there, and her answer is the notebook with the new line first. A line that was deleted: the lines that are left.
   // Her own rules read these sentences, so the model is not asked — and nothing of the notebook is sent to it.
@@ -215,7 +219,7 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
     if (a.kind === 'recall') { recall(said, a.about); return; }     // her notebook of the user: "מה את זוכרת?", "מה את זוכרת על הטיח?"
     if (a.kind === 'forget') { losing(said, a.lost); return; }      // … "תשכחי את זה", "תשכחי ש…"
     if (a.kind === 'remember') { remember(said, a.note); return; }   // … and "תזכרי ש…"
-    const qc = a.kind === 'help' ? null : qcRequest(said, known, learned);   // execution control: the stage that was said, of an apartment or of a floor
+    const qc = a.kind === 'help' ? null : markRequest(said, known, learned) || qcRequest(said, known, learned);   // execution control: the stage that was said, of an apartment or of a floor — and a mark, when one was said
     if (qc) { stage(said, qc); return; }
     // #655: her rules read a new defect — what she understood of it, for the person to approve (assistantDraft.js); null for every other answer
     const made = draftOf(a, projectId, known, said);
