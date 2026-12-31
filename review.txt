@@ -4119,3 +4119,391 @@ V4 (nothing to answer)
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#699 (31.12)
+
+STEP 0 (read-only, no git)
+spec file: wc -c 75153, md5sum 8b5be90c366d2fe88673016411c66c97 (LF)
+$ wc -c review.txt
+303278 review.txt
+(exit 0)
+$ md5sum frontend/src/App.js frontend/src/utils/assistantParser.js frontend/src/utils/__tests__/assistantParser.test.js frontend/src/utils/__tests__/assistantViola.test.js frontend/src/utils/assistantMiss.js frontend/src/components/assistant/AssistantSheet.jsx frontend/src/utils/assistantGo.js frontend/src/utils/assistantFirst.js frontend/src/utils/assistantModel.js frontend/src/utils/assistantReading.js frontend/src/utils/assistantWrongOwn.js frontend/src/utils/assistantKeeps.js frontend/src/utils/__tests__/assistantMiss.test.js frontend/src/components/assistant/AssistantReply.jsx frontend/src/components/assistant/useArrival.js frontend/src/components/assistant/AssistantConsent.jsx frontend/src/services/api.js frontend/src/services/assistantMissService.js frontend/src/pages/StageDetailPage.js frontend/src/pages/UnitQCSelectionPage.js frontend/src/pages/FloorDetailPage.js backend/contractor_ops/qc_router.py backend/contractor_ops/assistant_miss.py
+498ce065bc0add9340a0f95476f8c257  frontend/src/App.js
+26fe9c00613faa1112770e29767bb3f2  frontend/src/utils/assistantParser.js
+22018f3badaa3e10aedce674b663e983  frontend/src/utils/__tests__/assistantParser.test.js
+1e19a1cce1e95d2de3e14a6f24c79291  frontend/src/utils/__tests__/assistantViola.test.js
+4dca5d01f5c22efb9cd79850c68892b4  frontend/src/utils/assistantMiss.js
+79a728d30a684e432923d674c6654adf  frontend/src/components/assistant/AssistantSheet.jsx
+7588f73f8fb661daa65b4f371119cbeb  frontend/src/utils/assistantGo.js
+61f73841e54716835a3ca34671adf1a9  frontend/src/utils/assistantFirst.js
+babfd36e01e3c2f3a977a6e1c202719f  frontend/src/utils/assistantModel.js
+b7a7919ef1be1a8524a2f078fb587ba3  frontend/src/utils/assistantReading.js
+110d08f9c1f49af0a8cc53c5127ea9ee  frontend/src/utils/assistantWrongOwn.js
+9a23a805b251dffda9b47c10c5fb4632  frontend/src/utils/assistantKeeps.js
+bbdda51cd84200cad78fd714df9bf9b8  frontend/src/utils/__tests__/assistantMiss.test.js
+ce9dbf9390786951d254354ea7ae66a5  frontend/src/components/assistant/AssistantReply.jsx
+f7b5298072ef0374111b656ce43f18f7  frontend/src/components/assistant/useArrival.js
+f1435f8185163f089a47bce7974ecc51  frontend/src/components/assistant/AssistantConsent.jsx
+d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+c4e3d29e17d5e8e82715bd1971dd28bf  frontend/src/services/assistantMissService.js
+f3939977546ad78d79c444b49d4e0919  frontend/src/pages/StageDetailPage.js
+eb61c3de9389534f5f2daa29ee2bb096  frontend/src/pages/UnitQCSelectionPage.js
+174c506496eb9eec847a36456848b415  frontend/src/pages/FloorDetailPage.js
+a891d70ff777edb32590ad3db9838b1a  backend/contractor_ops/qc_router.py
+69837405fc6e4f6e17c6f8e8489b18da  backend/contractor_ops/assistant_miss.py
+(exit 0)
+$ wc -l frontend/src/App.js frontend/src/utils/assistantParser.js frontend/src/utils/__tests__/assistantParser.test.js frontend/src/utils/__tests__/assistantViola.test.js frontend/src/utils/assistantMiss.js frontend/src/components/assistant/AssistantSheet.jsx frontend/src/utils/assistantGo.js frontend/src/utils/assistantFirst.js frontend/src/utils/assistantModel.js frontend/src/utils/assistantReading.js frontend/src/utils/assistantWrongOwn.js frontend/src/utils/assistantKeeps.js frontend/src/utils/__tests__/assistantMiss.test.js frontend/src/components/assistant/AssistantReply.jsx frontend/src/components/assistant/useArrival.js frontend/src/components/assistant/AssistantConsent.jsx frontend/src/services/api.js frontend/src/services/assistantMissService.js frontend/src/pages/StageDetailPage.js frontend/src/pages/UnitQCSelectionPage.js frontend/src/pages/FloorDetailPage.js backend/contractor_ops/qc_router.py backend/contractor_ops/assistant_miss.py
+   754 frontend/src/App.js
+   424 frontend/src/utils/assistantParser.js
+   632 frontend/src/utils/__tests__/assistantParser.test.js
+   195 frontend/src/utils/__tests__/assistantViola.test.js
+   109 frontend/src/utils/assistantMiss.js
+   377 frontend/src/components/assistant/AssistantSheet.jsx
+   146 frontend/src/utils/assistantGo.js
+    71 frontend/src/utils/assistantFirst.js
+    50 frontend/src/utils/assistantModel.js
+   139 frontend/src/utils/assistantReading.js
+    25 frontend/src/utils/assistantWrongOwn.js
+    13 frontend/src/utils/assistantKeeps.js
+   120 frontend/src/utils/__tests__/assistantMiss.test.js
+    94 frontend/src/components/assistant/AssistantReply.jsx
+    35 frontend/src/components/assistant/useArrival.js
+    65 frontend/src/components/assistant/AssistantConsent.jsx
+  2647 frontend/src/services/api.js
+    19 frontend/src/services/assistantMissService.js
+  2759 frontend/src/pages/StageDetailPage.js
+   271 frontend/src/pages/UnitQCSelectionPage.js
+   491 frontend/src/pages/FloorDetailPage.js
+  3997 backend/contractor_ops/qc_router.py
+   203 backend/contractor_ops/assistant_miss.py
+ 13636 total
+(exit 0)
+$ ls frontend/src/utils/assistantQc.js frontend/src/utils/__tests__/assistantQc.test.js frontend/src/services/assistantQcService.js frontend/src/pages/QCOpenPage.jsx
+ls: cannot access 'frontend/src/utils/assistantQc.js': No such file or directory
+ls: cannot access 'frontend/src/utils/__tests__/assistantQc.test.js': No such file or directory
+ls: cannot access 'frontend/src/services/assistantQcService.js': No such file or directory
+ls: cannot access 'frontend/src/pages/QCOpenPage.jsx': No such file or directory
+(exit 2)
+$ find frontend/src -type f | wc -l
+435
+(exit 0)
+$ find backend -name '*.py' | wc -l
+296
+(exit 0)
+$ grep -rlE 'assistantQc|qcRequest|qcAnswer|readStages|QCOpenPage|stageMiss' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+(exit 0)
+$ grep -c 'path="/projects/:projectId/qc/open"' frontend/src/App.js
+0
+(exit 1)
+$ grep -c 'בקרת הביצוע היא לפי קומה, לא לפי דירה' frontend/src/utils/assistantParser.js
+1
+(exit 0)
+$ grep -cF "const qc = a.kind === 'help' ? null : qcRequest(said, known, learned);" frontend/src/components/assistant/AssistantSheet.jsx
+0
+(exit 1)
+$ wc -l attached_assets/batch699-before/root-before.txt
+239 attached_assets/batch699-before/root-before.txt
+(exit 0)
+
+V1 the code
+$ diff -u attached_assets/batch699-before/frontend/src/App.js frontend/src/App.js
+--- attached_assets/batch699-before/frontend/src/App.js	2026-12-27 10:16:41.518224595 +0000
++++ frontend/src/App.js	2026-12-31 08:54:42.543274054 +0000
+@@ -71,6 +71,7 @@
+ const BuildingDefectsPage = React.lazy(() => import('./pages/BuildingDefectsPage'));
+ const BuildingQCPage = React.lazy(() => import('./pages/BuildingQCPage'));
+ const UnitQCSelectionPage = React.lazy(() => import('./pages/UnitQCSelectionPage'));
++const QCOpenPage = React.lazy(() => import('./pages/QCOpenPage'));
+ const InnerBuildingPage = React.lazy(() => import('./pages/InnerBuildingPage'));
+ const AdminDashboardPage = React.lazy(() => import('./pages/AdminDashboardPage'));
+ const AdminActivityPage = React.lazy(() => import('./pages/AdminActivityPage'));
+@@ -445,6 +446,14 @@
+             </ProtectedRoute>
+           }
+         />
++        <Route
++          path="/projects/:projectId/qc/open"
++          element={
++            <ProtectedRoute>
++              <QCOpenPage />
++            </ProtectedRoute>
++          }
++        />
+         <Route
+           path="/projects/:projectId/qc"
+           element={
+(exit 1)
+$ diff -u attached_assets/batch699-before/frontend/src/utils/assistantParser.js frontend/src/utils/assistantParser.js
+--- attached_assets/batch699-before/frontend/src/utils/assistantParser.js	2026-12-30 08:05:57.067050795 +0000
++++ frontend/src/utils/assistantParser.js	2026-12-31 08:54:42.575866424 +0000
+@@ -395,7 +395,7 @@
+   if (r.intent !== 'page') return null;
+   switch (r.page) {
+     case 'defects': return u ? { url: `${P}/units/${u.id}/defects`, where: `הליקויים של דירה ${u.unit_no}, ${b.name}` } : b ? { url: `${P}/buildings/${b.id}/defects`, where: `הליקויים של ${b.name}` } : { url: `${P}/control?workMode=defects`, where: 'הליקויים של הפרויקט' };
+-    case 'qc': return u && floor ? { url: `${P}/floors/${floor.id}`, where: `בקרת הביצוע של ${floor.name}, ${b.name}`, note: 'בקרת הביצוע היא לפי קומה, לא לפי דירה' } : b ? { url: `${P}/buildings/${b.id}/qc`, where: `בקרת הביצוע של ${b.name}` } : { url: `${P}/qc`, where: 'בקרת הביצוע של הפרויקט' };
++    case 'qc': return u && floor ? { url: `${P}/floors/${floor.id}`, where: `בקרת הביצוע של ${floor.name}, ${b.name}`, note: 'בדף הקומה נמצאים גם השלבים של הדירות' } : b ? { url: `${P}/buildings/${b.id}/qc`, where: `בקרת הביצוע של ${b.name}` } : { url: `${P}/qc`, where: 'בקרת הביצוע של הפרויקט' };
+     case 'handover': return u ? { url: `${P}/units/${u.id}/handover`, where: `המסירה של דירה ${u.unit_no}, ${b.name}` } : { url: `${P}/handover`, where: 'המסירות של הפרויקט', note: b ? 'אין דף מסירות לבניין; נפתח הדף של הפרויקט' : undefined };
+     case 'plans': return u ? { url: `${P}/units/${u.id}/plans`, where: `התוכניות של דירה ${u.unit_no}, ${b.name}` } : { url: `${P}/plans`, where: 'התוכניות של הפרויקט' };
+     case 'safety': return { url: `${P}/safety`, where: 'הבטיחות של הפרויקט', note: (u || b) ? 'דף הבטיחות הוא של כל הפרויקט' : undefined };
+(exit 1)
+$ diff -u attached_assets/batch699-before/frontend/src/utils/__tests__/assistantParser.test.js frontend/src/utils/__tests__/assistantParser.test.js
+--- attached_assets/batch699-before/frontend/src/utils/__tests__/assistantParser.test.js	2026-12-01 11:12:03.017161195 +0000
++++ frontend/src/utils/__tests__/assistantParser.test.js	2026-12-31 08:54:42.576907792 +0000
+@@ -357,7 +357,7 @@
+     expect(go(text).url).toBe(url);
+   });
+   test('it says where it is taking you, and why when that is not what was asked', () => {
+-    expect(go('תעביר אותי לדף בקרת ביצוע של בניין 2 דירה 6')).toEqual({ url: '/projects/p1/floors/b2-f2', where: 'בקרת הביצוע של קומה 2, בניין 2', note: 'בקרת הביצוע היא לפי קומה, לא לפי דירה' });
++    expect(go('תעביר אותי לדף בקרת ביצוע של בניין 2 דירה 6')).toEqual({ url: '/projects/p1/floors/b2-f2', where: 'בקרת הביצוע של קומה 2, בניין 2', note: 'בדף הקומה נמצאים גם השלבים של הדירות' });
+     expect(go('תעביר אותי לדף בטיחות של בניין 2').note).toBe('דף הבטיחות הוא של כל הפרויקט');
+     expect(go('תעביר אותי לדף מסירות של בניין 3').note).toBe('אין דף מסירות לבניין; נפתח הדף של הפרויקט');
+     expect(go('תעביר אותי לדף בטיחות').note).toBe(undefined);
+(exit 1)
+$ diff -u attached_assets/batch699-before/frontend/src/utils/__tests__/assistantViola.test.js frontend/src/utils/__tests__/assistantViola.test.js
+--- attached_assets/batch699-before/frontend/src/utils/__tests__/assistantViola.test.js	2026-12-01 14:41:27.810448813 +0000
++++ frontend/src/utils/__tests__/assistantViola.test.js	2026-12-31 08:54:42.577926924 +0000
+@@ -121,7 +121,7 @@
+   test('a page: she goes at once, and says where', () => {
+     expect(answer('קחי אותי לדף הבטיחות', S, 'P')).toEqual({ kind: 'go', url: '/projects/P/safety', where: 'הבטיחות של הפרויקט', note: undefined });
+     expect(answer('הליקויים של בניין 2 דירה 1', S, 'P')).toEqual({ kind: 'go', url: '/projects/P/units/b2-u1/defects', where: 'הליקויים של דירה 1, בניין 2' });
+-    expect(answer('בקרת ביצוע של בניין 2 דירה 1', S, 'P')).toEqual({ kind: 'go', url: '/projects/P/floors/b2-f1', where: 'בקרת הביצוע של קומה 1, בניין 2', note: 'בקרת הביצוע היא לפי קומה, לא לפי דירה' });
++    expect(answer('בקרת ביצוע של בניין 2 דירה 1', S, 'P')).toEqual({ kind: 'go', url: '/projects/P/floors/b2-f1', where: 'בקרת הביצוע של קומה 1, בניין 2', note: 'בדף הקומה נמצאים גם השלבים של הדירות' });
+     expect(answer('בטיחות בניין 2', S, 'P').note).toBe('דף הבטיחות הוא של כל הפרויקט');
+   });
+   test('an apartment number that several buildings have: one question, a button for every building', () => {
+(exit 1)
+$ diff -u attached_assets/batch699-before/frontend/src/utils/assistantMiss.js frontend/src/utils/assistantMiss.js
+--- attached_assets/batch699-before/frontend/src/utils/assistantMiss.js	2026-12-30 19:49:53.684519397 +0000
++++ frontend/src/utils/assistantMiss.js	2026-12-31 08:54:42.579086091 +0000
+@@ -74,6 +74,9 @@
+   return why ? { kind: 'silent', why, text: said(sentence), did: text(first + hers(shown), MAX_DID) } : null;
+ }
+ 
++// execution control (assistantQc.js): a stage was said, and the project has no stage by that name — she asked which one was meant
++export const stageMiss = (sentence) => (said(sentence) ? { kind: 'cannot', text: said(sentence), did: 'היא לא מצאה שלב כזה בבקרת הביצוע של הפרויקט, ושאלה איזה שלב' } : null);
++
+ // what leaves the device: the whole miss of a super admin, and of a user whose consent says that a sentence she failed on is kept (`keeps` — exactly
+ // true: assistantKeeps.mayKeep); of everybody else its kind alone (and why the model gave no answer) — never a sentence
+ export function forUser(miss, user, keeps) {
+(exit 1)
+$ diff -u attached_assets/batch699-before/frontend/src/components/assistant/AssistantSheet.jsx frontend/src/components/assistant/AssistantSheet.jsx
+--- attached_assets/batch699-before/frontend/src/components/assistant/AssistantSheet.jsx	2026-12-30 19:49:53.684340667 +0000
++++ frontend/src/components/assistant/AssistantSheet.jsx	2026-12-31 08:54:42.579248961 +0000
+@@ -36,7 +36,9 @@
+ import { toldOf, toldNote } from '../../utils/assistantToldReading';
+ import { usedOf, usedNote } from '../../utils/assistantUsedReading';
+ import { asksBuilding, pressedByReading, withKnown, keepLeaned } from '../../utils/assistantOwnPlace';
+-import { missAfter, wrongMiss, forUser } from '../../utils/assistantMiss';
++import { missAfter, wrongMiss, forUser, stageMiss } from '../../utils/assistantMiss';
++import { qcRequest, qcAnswer } from '../../utils/assistantQc';
++import { readStages } from '../../services/assistantQcService';
+ import { ownFor, refuseOwn, ownRefused, afterOwn } from '../../utils/assistantWrongOwn';
+ import { assistantMissService } from '../../services/assistantMissService';
+ import { readMemory, keepLine, forgetLine } from '../../services/assistantMemoryService';
+@@ -187,6 +189,9 @@
+     if (field.current.value.trim() !== said) return;                       // the sentence was changed meanwhile: the answer to the old one is dropped
+     show(waitingAnswer(now ? tidy(now, projectId) : brief && Array.isArray(brief.rows) && brief.rows.length ? brief.rows : null));
+   };
++  // Execution control (assistantQc.js): the stages are the project's own, so they are read now — and she opens the stage that was said, of the apartment or
++  // of the floor. Her own rules read these sentences and the name of the stage is matched here, on the device: the model is not asked about them.
++  const stage = async (said, request) => { setThinking(true); const stages = await readStages(projectId); if (!field.current) return; setThinking(false); if (!settled(said)) return; const end = qcAnswer(request, stages, projectId); if (end.unknown) tell(stageMiss(said)); act(end, said); };
+   // Her notebook of the user (her memory, step 1; assistantMemory.js): "מה את זוכרת?" reads his lines from the server, and they are her answer;
+   // "תזכרי ש…" sends the line there, and her answer is the notebook with the new line first. A line that was deleted: the lines that are left.
+   // Her own rules read these sentences, so the model is not asked — and nothing of the notebook is sent to it.
+@@ -210,6 +215,8 @@
+     if (a.kind === 'recall') { recall(said, a.about); return; }     // her notebook of the user: "מה את זוכרת?", "מה את זוכרת על הטיח?"
+     if (a.kind === 'forget') { losing(said, a.lost); return; }      // … "תשכחי את זה", "תשכחי ש…"
+     if (a.kind === 'remember') { remember(said, a.note); return; }   // … and "תזכרי ש…"
++    const qc = a.kind === 'help' ? null : qcRequest(said, known, learned);   // execution control: the stage that was said, of an apartment or of a floor
++    if (qc) { stage(said, qc); return; }
+     // #655: her rules read a new defect — what she understood of it, for the person to approve (assistantDraft.js); null for every other answer
+     const made = draftOf(a, projectId, known, said);
+     // she was corrected on this very sentence: the model is not asked again. She goes to the page she was told; as long as she was not told one, she asks the person.
+(exit 1)
+$ wc -l frontend/src/utils/assistantQc.js; wc -c frontend/src/utils/assistantQc.js; md5sum frontend/src/utils/assistantQc.js
+161 frontend/src/utils/assistantQc.js
+15369 frontend/src/utils/assistantQc.js
+65498851f63ba5f00fb0b15d2716e293  frontend/src/utils/assistantQc.js
+(exit 0)
+$ wc -l frontend/src/utils/__tests__/assistantQc.test.js; wc -c frontend/src/utils/__tests__/assistantQc.test.js; md5sum frontend/src/utils/__tests__/assistantQc.test.js
+155 frontend/src/utils/__tests__/assistantQc.test.js
+14790 frontend/src/utils/__tests__/assistantQc.test.js
+ae9b265e2efeb9444cf4881a1afa0379  frontend/src/utils/__tests__/assistantQc.test.js
+(exit 0)
+$ wc -l frontend/src/services/assistantQcService.js; wc -c frontend/src/services/assistantQcService.js; md5sum frontend/src/services/assistantQcService.js
+24 frontend/src/services/assistantQcService.js
+1369 frontend/src/services/assistantQcService.js
+06fb38f0daab6c7c7333150826a43266  frontend/src/services/assistantQcService.js
+(exit 0)
+$ wc -l frontend/src/pages/QCOpenPage.jsx; wc -c frontend/src/pages/QCOpenPage.jsx; md5sum frontend/src/pages/QCOpenPage.jsx
+59 frontend/src/pages/QCOpenPage.jsx
+3413 frontend/src/pages/QCOpenPage.jsx
+2d154273e8e3646d368ec6b5a54fb42d  frontend/src/pages/QCOpenPage.jsx
+(exit 0)
+
+V2 lines added/removed (no git)
+assistantQc.js new (161 lines)
+assistantQc.test.js new (155 lines)
+assistantQcService.js new (24 lines)
+QCOpenPage.jsx new (59 lines)
+App.js +9/-0 (754 -> 763 lines)
+assistantParser.js +1/-1 (424 -> 424 lines)
+assistantParser.test.js +1/-1 (632 -> 632 lines)
+assistantViola.test.js +1/-1 (195 -> 195 lines)
+assistantMiss.js +3/-0 (109 -> 112 lines)
+AssistantSheet.jsx +8/-1 (377 -> 384 lines)
+
+V3 what was run
+
+T1
+$ md5sum frontend/src/utils/assistantQc.js frontend/src/utils/__tests__/assistantQc.test.js frontend/src/services/assistantQcService.js frontend/src/pages/QCOpenPage.jsx frontend/src/App.js frontend/src/utils/assistantParser.js frontend/src/utils/__tests__/assistantParser.test.js frontend/src/utils/__tests__/assistantViola.test.js frontend/src/utils/assistantMiss.js frontend/src/components/assistant/AssistantSheet.jsx frontend/src/utils/assistantGo.js frontend/src/utils/assistantFirst.js frontend/src/utils/assistantModel.js frontend/src/utils/assistantReading.js frontend/src/utils/assistantWrongOwn.js frontend/src/utils/assistantKeeps.js frontend/src/utils/__tests__/assistantMiss.test.js frontend/src/components/assistant/AssistantReply.jsx frontend/src/components/assistant/useArrival.js frontend/src/components/assistant/AssistantConsent.jsx frontend/src/services/api.js frontend/src/services/assistantMissService.js frontend/src/pages/StageDetailPage.js frontend/src/pages/UnitQCSelectionPage.js frontend/src/pages/FloorDetailPage.js backend/contractor_ops/qc_router.py backend/contractor_ops/assistant_miss.py
+65498851f63ba5f00fb0b15d2716e293  frontend/src/utils/assistantQc.js
+ae9b265e2efeb9444cf4881a1afa0379  frontend/src/utils/__tests__/assistantQc.test.js
+06fb38f0daab6c7c7333150826a43266  frontend/src/services/assistantQcService.js
+2d154273e8e3646d368ec6b5a54fb42d  frontend/src/pages/QCOpenPage.jsx
+b0843f27859f00c1c7996a064886d109  frontend/src/App.js
+3255ff82e0bd4b2208ca190a086961b0  frontend/src/utils/assistantParser.js
+b9fa0bce58f61cdeee4fcf3902e0bddf  frontend/src/utils/__tests__/assistantParser.test.js
+a784f1098e6b00db07b895a43f63608b  frontend/src/utils/__tests__/assistantViola.test.js
+e6ead6271fd545c55044164e01aaf064  frontend/src/utils/assistantMiss.js
+8d30df7346f6b6a39a7529b670841ba8  frontend/src/components/assistant/AssistantSheet.jsx
+7588f73f8fb661daa65b4f371119cbeb  frontend/src/utils/assistantGo.js
+61f73841e54716835a3ca34671adf1a9  frontend/src/utils/assistantFirst.js
+babfd36e01e3c2f3a977a6e1c202719f  frontend/src/utils/assistantModel.js
+b7a7919ef1be1a8524a2f078fb587ba3  frontend/src/utils/assistantReading.js
+110d08f9c1f49af0a8cc53c5127ea9ee  frontend/src/utils/assistantWrongOwn.js
+9a23a805b251dffda9b47c10c5fb4632  frontend/src/utils/assistantKeeps.js
+bbdda51cd84200cad78fd714df9bf9b8  frontend/src/utils/__tests__/assistantMiss.test.js
+ce9dbf9390786951d254354ea7ae66a5  frontend/src/components/assistant/AssistantReply.jsx
+f7b5298072ef0374111b656ce43f18f7  frontend/src/components/assistant/useArrival.js
+f1435f8185163f089a47bce7974ecc51  frontend/src/components/assistant/AssistantConsent.jsx
+d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+c4e3d29e17d5e8e82715bd1971dd28bf  frontend/src/services/assistantMissService.js
+f3939977546ad78d79c444b49d4e0919  frontend/src/pages/StageDetailPage.js
+eb61c3de9389534f5f2daa29ee2bb096  frontend/src/pages/UnitQCSelectionPage.js
+174c506496eb9eec847a36456848b415  frontend/src/pages/FloorDetailPage.js
+a891d70ff777edb32590ad3db9838b1a  backend/contractor_ops/qc_router.py
+69837405fc6e4f6e17c6f8e8489b18da  backend/contractor_ops/assistant_miss.py
+(exit 0)
+T2
+$ wc -l frontend/src/utils/assistantQc.js frontend/src/utils/__tests__/assistantQc.test.js frontend/src/services/assistantQcService.js frontend/src/pages/QCOpenPage.jsx frontend/src/App.js frontend/src/utils/assistantParser.js frontend/src/utils/__tests__/assistantParser.test.js frontend/src/utils/__tests__/assistantViola.test.js frontend/src/utils/assistantMiss.js frontend/src/components/assistant/AssistantSheet.jsx
+   161 frontend/src/utils/assistantQc.js
+   155 frontend/src/utils/__tests__/assistantQc.test.js
+    24 frontend/src/services/assistantQcService.js
+    59 frontend/src/pages/QCOpenPage.jsx
+   763 frontend/src/App.js
+   424 frontend/src/utils/assistantParser.js
+   632 frontend/src/utils/__tests__/assistantParser.test.js
+   195 frontend/src/utils/__tests__/assistantViola.test.js
+   112 frontend/src/utils/assistantMiss.js
+   384 frontend/src/components/assistant/AssistantSheet.jsx
+  2909 total
+(exit 0)
+$ wc -c frontend/src/utils/assistantQc.js frontend/src/utils/__tests__/assistantQc.test.js frontend/src/services/assistantQcService.js frontend/src/pages/QCOpenPage.jsx frontend/src/App.js frontend/src/utils/assistantParser.js frontend/src/utils/__tests__/assistantParser.test.js frontend/src/utils/__tests__/assistantViola.test.js frontend/src/utils/assistantMiss.js frontend/src/components/assistant/AssistantSheet.jsx
+ 15369 frontend/src/utils/assistantQc.js
+ 14790 frontend/src/utils/__tests__/assistantQc.test.js
+  1369 frontend/src/services/assistantQcService.js
+  3413 frontend/src/pages/QCOpenPage.jsx
+ 27808 frontend/src/App.js
+ 44142 frontend/src/utils/assistantParser.js
+ 79356 frontend/src/utils/__tests__/assistantParser.test.js
+ 17018 frontend/src/utils/__tests__/assistantViola.test.js
+  8647 frontend/src/utils/assistantMiss.js
+ 35234 frontend/src/components/assistant/AssistantSheet.jsx
+247146 total
+(exit 0)
+T3
+$ grep -rlE 'assistantQc|qcRequest|qcAnswer|readStages|QCOpenPage|stageMiss' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+frontend/src/App.js
+frontend/src/components/assistant/AssistantSheet.jsx
+frontend/src/pages/QCOpenPage.jsx
+frontend/src/services/assistantQcService.js
+frontend/src/utils/__tests__/assistantQc.test.js
+frontend/src/utils/assistantMiss.js
+frontend/src/utils/assistantQc.js
+(exit 0)
+$ grep -c 'path="/projects/:projectId/qc/open"' frontend/src/App.js
+1
+(exit 0)
+$ grep -c 'בקרת הביצוע היא לפי קומה, לא לפי דירה' frontend/src/utils/assistantParser.js
+0
+(exit 1)
+$ grep -rl 'בקרת הביצוע היא לפי קומה, לא לפי דירה' frontend/src | LC_ALL=C sort
+frontend/src/utils/assistantQc.js
+(exit 0)
+$ grep -cF "const qc = a.kind === 'help' ? null : qcRequest(said, known, learned);" frontend/src/components/assistant/AssistantSheet.jsx
+1
+(exit 0)
+$ grep -cF 'if (qc) { stage(said, qc); return; }' frontend/src/components/assistant/AssistantSheet.jsx
+1
+(exit 0)
+$ grep -cE 'understand|axios|fetch\(|localStorage|sessionStorage|console\.' frontend/src/utils/assistantQc.js
+0
+(exit 1)
+$ grep -cE 'axios\.(post|put|patch|delete)' frontend/src/services/assistantQcService.js
+0
+(exit 1)
+$ grep -c 'execution-summary' frontend/src/services/assistantQcService.js
+2
+(exit 0)
+$ grep -cF 'const data = unit ? await qcService.getUnitRun(unit) : await qcService.getFloorRun(floor);' frontend/src/pages/QCOpenPage.jsx
+1
+(exit 0)
+$ grep -cE 'updateItem|uploadPhoto|submitStage|approveStage|rejectStage|rejectItem|overrideApproveStage|reopenStage|dangerouslySetInnerHTML' frontend/src/pages/QCOpenPage.jsx
+0
+(exit 1)
+$ grep -c 'export const stageMiss' frontend/src/utils/assistantMiss.js
+1
+(exit 0)
+$ grep -c "^  test('" frontend/src/utils/__tests__/assistantQc.test.js
+18
+(exit 0)
+T4
+$ cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/safetyScoreReasons src/utils/__tests__/safetyFlagged src/utils/__tests__/assistant src/utils/__tests__/fixReport src/utils/__tests__/contractorHome src/utils/__tests__/fixReview
+Test Suites: 40 passed, 40 total
+Tests:       1128 passed, 1128 total
+(exit 0)
+T5
+$ cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch699/verified-build npm run build
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+Compiled successfully.
+(exit 0)
+$ find /tmp/batch699/verified-build -type f | wc -l
+358
+(exit 0)
+$ ls /tmp/batch699/verified-build/static/js/ | grep '^main.*js$'
+main.32aad4c7.js
+(exit 0)
+$ ls /tmp/batch699/verified-build/static/css/
+main.000acec5.css
+(exit 0)
+Browser: not run — local harness
+T6: nothing was called
+T7
+Files created or edited in this run:
+frontend/src/utils/assistantQc.js
+frontend/src/utils/__tests__/assistantQc.test.js
+frontend/src/services/assistantQcService.js
+frontend/src/pages/QCOpenPage.jsx
+frontend/src/App.js
+frontend/src/utils/assistantParser.js
+frontend/src/utils/__tests__/assistantParser.test.js
+frontend/src/utils/__tests__/assistantViola.test.js
+frontend/src/utils/assistantMiss.js
+frontend/src/components/assistant/AssistantSheet.jsx
+attached_assets/batch699-review-section.txt
+plus the copies under attached_assets/batch699-before (6 files and root-before.txt) and scratch under /tmp/batch699. No install was run; nothing under backend, frontend/public, frontend/ios or frontend/android.
+$ find frontend/src -type f | wc -l
+439
+(exit 0)
+$ find backend -name '*.py' | wc -l
+296
+(exit 0)
+$ ls -A1 | diff attached_assets/batch699-before/root-before.txt -
+(exit 0)
+
+V4 (nothing to answer)
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
