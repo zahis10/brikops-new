@@ -71,6 +71,7 @@ const AccountSettingsPage = React.lazy(() => import('./pages/AccountSettingsPage
 const BuildingDefectsPage = React.lazy(() => import('./pages/BuildingDefectsPage'));
 const BuildingQCPage = React.lazy(() => import('./pages/BuildingQCPage'));
 const UnitQCSelectionPage = React.lazy(() => import('./pages/UnitQCSelectionPage'));
+const QCOpenPage = React.lazy(() => import('./pages/QCOpenPage'));
 const InnerBuildingPage = React.lazy(() => import('./pages/InnerBuildingPage'));
 const AdminDashboardPage = React.lazy(() => import('./pages/AdminDashboardPage'));
 const AdminActivityPage = React.lazy(() => import('./pages/AdminActivityPage'));
@@ -442,6 +443,14 @@ const AppRoutes = () => {
           element={
             <ProtectedRoute>
               <StageDetailPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/projects/:projectId/qc/open"
+          element={
+            <ProtectedRoute>
+              <QCOpenPage />
             </ProtectedRoute>
           }
         />

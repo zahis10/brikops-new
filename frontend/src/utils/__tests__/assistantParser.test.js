@@ -357,7 +357,7 @@ describe('pageAddress', () => {
     expect(go(text).url).toBe(url);
   });
   test('it says where it is taking you, and why when that is not what was asked', () => {
-    expect(go('תעביר אותי לדף בקרת ביצוע של בניין 2 דירה 6')).toEqual({ url: '/projects/p1/floors/b2-f2', where: 'בקרת הביצוע של קומה 2, בניין 2', note: 'בקרת הביצוע היא לפי קומה, לא לפי דירה' });
+    expect(go('תעביר אותי לדף בקרת ביצוע של בניין 2 דירה 6')).toEqual({ url: '/projects/p1/floors/b2-f2', where: 'בקרת הביצוע של קומה 2, בניין 2', note: 'בדף הקומה נמצאים גם השלבים של הדירות' });
     expect(go('תעביר אותי לדף בטיחות של בניין 2').note).toBe('דף הבטיחות הוא של כל הפרויקט');
     expect(go('תעביר אותי לדף מסירות של בניין 3').note).toBe('אין דף מסירות לבניין; נפתח הדף של הפרויקט');
     expect(go('תעביר אותי לדף בטיחות').note).toBe(undefined);

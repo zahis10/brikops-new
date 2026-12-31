@@ -36,7 +36,9 @@ import { askedOf } from '../../utils/assistantRecallReading';
 import { toldOf, toldNote } from '../../utils/assistantToldReading';
 import { usedOf, usedNote } from '../../utils/assistantUsedReading';
 import { asksBuilding, pressedByReading, withKnown, keepLeaned } from '../../utils/assistantOwnPlace';
-import { missAfter, wrongMiss, forUser } from '../../utils/assistantMiss';
+import { missAfter, wrongMiss, forUser, stageMiss } from '../../utils/assistantMiss';
+import { qcRequest, qcAnswer } from '../../utils/assistantQc';
+import { readStages } from '../../services/assistantQcService';
 import { ownFor, refuseOwn, ownRefused, afterOwn } from '../../utils/assistantWrongOwn';
 import { assistantMissService } from '../../services/assistantMissService';
 import { readMemory, keepLine, forgetLine } from '../../services/assistantMemoryService';
@@ -187,6 +189,9 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
     if (field.current.value.trim() !== said) return;                       // the sentence was changed meanwhile: the answer to the old one is dropped
     show(waitingAnswer(now ? tidy(now, projectId) : brief && Array.isArray(brief.rows) && brief.rows.length ? brief.rows : null));
   };
+  // Execution control (assistantQc.js): the stages are the project's own, so they are read now — and she opens the stage that was said, of the apartment or
+  // of the floor. Her own rules read these sentences and the name of the stage is matched here, on the device: the model is not asked about them.
+  const stage = async (said, request) => { setThinking(true); const stages = await readStages(projectId); if (!field.current) return; setThinking(false); if (!settled(said)) return; const end = qcAnswer(request, stages, projectId); if (end.unknown) tell(stageMiss(said)); act(end, said); };
   // Her notebook of the user (her memory, step 1; assistantMemory.js): "מה את זוכרת?" reads his lines from the server, and they are her answer;
   // "תזכרי ש…" sends the line there, and her answer is the notebook with the new line first. A line that was deleted: the lines that are left.
   // Her own rules read these sentences, so the model is not asked — and nothing of the notebook is sent to it.
@@ -210,6 +215,8 @@ const AssistantSheet = ({ projectId, onClose, onGo, onWrong, wrong, brief }) => 
     if (a.kind === 'recall') { recall(said, a.about); return; }     // her notebook of the user: "מה את זוכרת?", "מה את זוכרת על הטיח?"
     if (a.kind === 'forget') { losing(said, a.lost); return; }      // … "תשכחי את זה", "תשכחי ש…"
     if (a.kind === 'remember') { remember(said, a.note); return; }   // … and "תזכרי ש…"
+    const qc = a.kind === 'help' ? null : qcRequest(said, known, learned);   // execution control: the stage that was said, of an apartment or of a floor
+    if (qc) { stage(said, qc); return; }
     // #655: her rules read a new defect — what she understood of it, for the person to approve (assistantDraft.js); null for every other answer
     const made = draftOf(a, projectId, known, said);
     // she was corrected on this very sentence: the model is not asked again. She goes to the page she was told; as long as she was not told one, she asks the person.

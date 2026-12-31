@@ -74,6 +74,9 @@ export function missAfter(sentence, lost, shown) {
   return why ? { kind: 'silent', why, text: said(sentence), did: text(first + hers(shown), MAX_DID) } : null;
 }
 
+// execution control (assistantQc.js): a stage was said, and the project has no stage by that name — she asked which one was meant
+export const stageMiss = (sentence) => (said(sentence) ? { kind: 'cannot', text: said(sentence), did: 'היא לא מצאה שלב כזה בבקרת הביצוע של הפרויקט, ושאלה איזה שלב' } : null);
+
 // what leaves the device: the whole miss of a super admin, and of a user whose consent says that a sentence she failed on is kept (`keeps` — exactly
 // true: assistantKeeps.mayKeep); of everybody else its kind alone (and why the model gave no answer) — never a sentence
 export function forUser(miss, user, keeps) {

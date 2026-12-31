@@ -395,7 +395,7 @@ export function pageAddress(r, projectId, now) {
   if (r.intent !== 'page') return null;
   switch (r.page) {
     case 'defects': return u ? { url: `${P}/units/${u.id}/defects`, where: `הליקויים של דירה ${u.unit_no}, ${b.name}` } : b ? { url: `${P}/buildings/${b.id}/defects`, where: `הליקויים של ${b.name}` } : { url: `${P}/control?workMode=defects`, where: 'הליקויים של הפרויקט' };
-    case 'qc': return u && floor ? { url: `${P}/floors/${floor.id}`, where: `בקרת הביצוע של ${floor.name}, ${b.name}`, note: 'בקרת הביצוע היא לפי קומה, לא לפי דירה' } : b ? { url: `${P}/buildings/${b.id}/qc`, where: `בקרת הביצוע של ${b.name}` } : { url: `${P}/qc`, where: 'בקרת הביצוע של הפרויקט' };
+    case 'qc': return u && floor ? { url: `${P}/floors/${floor.id}`, where: `בקרת הביצוע של ${floor.name}, ${b.name}`, note: 'בדף הקומה נמצאים גם השלבים של הדירות' } : b ? { url: `${P}/buildings/${b.id}/qc`, where: `בקרת הביצוע של ${b.name}` } : { url: `${P}/qc`, where: 'בקרת הביצוע של הפרויקט' };
     case 'handover': return u ? { url: `${P}/units/${u.id}/handover`, where: `המסירה של דירה ${u.unit_no}, ${b.name}` } : { url: `${P}/handover`, where: 'המסירות של הפרויקט', note: b ? 'אין דף מסירות לבניין; נפתח הדף של הפרויקט' : undefined };
     case 'plans': return u ? { url: `${P}/units/${u.id}/plans`, where: `התוכניות של דירה ${u.unit_no}, ${b.name}` } : { url: `${P}/plans`, where: 'התוכניות של הפרויקט' };
     case 'safety': return { url: `${P}/safety`, where: 'הבטיחות של הפרויקט', note: (u || b) ? 'דף הבטיחות הוא של כל הפרויקט' : undefined };

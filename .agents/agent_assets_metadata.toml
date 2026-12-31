@@ -2643,3 +2643,17 @@ mtime_ms = 1798660220075
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/c6caa23e-8abf-436b-9e72-1feca1232719/c4ad9a36-66f4-42b4-81d0-6d8d6d5f0ad4"
 storage_version_token = "1798660229509934"
 content_type = "text/plain"
+
+[[outputs]]
+id = "zpSm1eBkAqAo9Gu1SHcIE"
+uri = "file://attached_assets/batch699-review-section.txt"
+type = "text"
+title = "#699 — ויולה ובקרת ביצוע: השלב שנאמר"
+description = "STEP 0 ו־V1–V5, כולל ששת ההבדלים ותוצאות הבדיקות והבנייה."
+logical_id = "710ac41f-cef3-4000-afb3-a1f4c53dbf31"
+content_hash = "sha256:fe6b6aa17a046c661724b3cc3ce4b73160874f4ab242a0395d9c146a35e736c2"
+size = 27764
+mtime_ms = 1798707315274
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/710ac41f-cef3-4000-afb3-a1f4c53dbf31/becca506-549f-49c6-a095-294dc85bbf4c"
+storage_version_token = "1798707322581093"
+content_type = "text/plain"

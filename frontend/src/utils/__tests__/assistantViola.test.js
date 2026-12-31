@@ -121,7 +121,7 @@ describe('her answers (assistantGo)', () => {
   test('a page: she goes at once, and says where', () => {
     expect(answer('קחי אותי לדף הבטיחות', S, 'P')).toEqual({ kind: 'go', url: '/projects/P/safety', where: 'הבטיחות של הפרויקט', note: undefined });
     expect(answer('הליקויים של בניין 2 דירה 1', S, 'P')).toEqual({ kind: 'go', url: '/projects/P/units/b2-u1/defects', where: 'הליקויים של דירה 1, בניין 2' });
-    expect(answer('בקרת ביצוע של בניין 2 דירה 1', S, 'P')).toEqual({ kind: 'go', url: '/projects/P/floors/b2-f1', where: 'בקרת הביצוע של קומה 1, בניין 2', note: 'בקרת הביצוע היא לפי קומה, לא לפי דירה' });
+    expect(answer('בקרת ביצוע של בניין 2 דירה 1', S, 'P')).toEqual({ kind: 'go', url: '/projects/P/floors/b2-f1', where: 'בקרת הביצוע של קומה 1, בניין 2', note: 'בדף הקומה נמצאים גם השלבים של הדירות' });
     expect(answer('בטיחות בניין 2', S, 'P').note).toBe('דף הבטיחות הוא של כל הפרויקט');
   });
   test('an apartment number that several buildings have: one question, a button for every building', () => {
