@@ -5226,3 +5226,159 @@ V4 (nothing to answer)
 
 V5
 AWAITING ZAHI APPROVAL — DO NOT DEPLOY
+
+#702 (31.12)
+
+STEP 0 (read-only, no git)
+spec file: wc -c 16699, md5sum fd744114f4c2ef554464ca6516f59051 (LF)
+$ wc -c review.txt
+375267 review.txt
+(exit 0)
+$ md5sum frontend/src/pages/StageDetailPage.js frontend/src/components/qc/StageProgressLine.jsx frontend/src/services/api.js backend/contractor_ops/qc_router.py
+413cc64abae063f180e38473233156af  frontend/src/pages/StageDetailPage.js
+ecf954bad903c771065bcca00e0c0c21  frontend/src/components/qc/StageProgressLine.jsx
+d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+a891d70ff777edb32590ad3db9838b1a  backend/contractor_ops/qc_router.py
+(exit 0)
+$ wc -l frontend/src/pages/StageDetailPage.js frontend/src/components/qc/StageProgressLine.jsx frontend/src/services/api.js backend/contractor_ops/qc_router.py
+  2664 frontend/src/pages/StageDetailPage.js
+    39 frontend/src/components/qc/StageProgressLine.jsx
+  2647 frontend/src/services/api.js
+  3997 backend/contractor_ops/qc_router.py
+  9347 total
+(exit 0)
+$ find frontend/src -type f | wc -l
+444
+(exit 0)
+$ find backend -name '*.py' | wc -l
+296
+(exit 0)
+$ grep -rlF 'w-full h-36 rounded-lg object-cover' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+(exit 0)
+$ grep -cF "w-14 h-14 rounded-lg object-cover" frontend/src/pages/StageDetailPage.js
+1
+(exit 0)
+$ grep -cF 'className="grid grid-cols-2 gap-2 mt-3"' frontend/src/pages/StageDetailPage.js
+0
+(exit 1)
+$ grep -cF "qcService." frontend/src/pages/StageDetailPage.js
+15
+(exit 0)
+$ wc -l attached_assets/batch702-before/root-before.txt
+239 attached_assets/batch702-before/root-before.txt
+(exit 0)
+
+V1 the code
+$ diff -u attached_assets/batch702-before/frontend/src/pages/StageDetailPage.js frontend/src/pages/StageDetailPage.js
+--- attached_assets/batch702-before/frontend/src/pages/StageDetailPage.js	2026-12-31 12:26:07.523348891 +0000
++++ frontend/src/pages/StageDetailPage.js	2026-12-31 12:46:10.776188391 +0000
+@@ -84,14 +84,14 @@
+     : `${BACKEND_URL}${photo.url}`;
+   const actorName = resolveActorName(photo.uploaded_by_name);
+   return (
+-    <div className="inline-block">
++    <div className="min-w-0">
+       <button
+         type="button"
+         onClick={() => onOpen && onOpen(src)}
+-        className="relative block p-0 bg-transparent border-0 cursor-pointer"
++        className="relative block w-full p-0 bg-transparent border-0 cursor-pointer"
+         aria-label="הגדל תמונה"
+       >
+-        <img src={src} alt="" className={`w-14 h-14 rounded-lg object-cover border transition-all ${isPending ? 'border-blue-300 opacity-90' : 'border-slate-200 hover:border-amber-400'}`} />
++        <img src={src} alt="" className={`w-full h-36 rounded-lg object-cover border transition-all ${isPending ? 'border-blue-300 opacity-90' : 'border-slate-200 hover:border-amber-400'}`} />
+         {isPending && (
+           <span className="absolute -top-1 -right-1 inline-flex items-center gap-0.5 text-[9px] font-medium px-1 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-200">
+             <Clock className="w-2.5 h-2.5" />
+@@ -290,7 +290,7 @@
+ 
+       {/* 4. Photos */}
+       {photos.length > 0 && (
+-        <div className="flex gap-2 mt-3 flex-wrap">
++        <div className="grid grid-cols-2 gap-2 mt-3">
+           {photos.map(p => <PhotoThumbnail key={p.id} photo={p} onOpen={setLightboxSrc} />)}
+         </div>
+       )}
+(exit 1)
+
+V2 lines added/removed (no git)
+StageDetailPage.js +4/-4 (2664 -> 2664 lines)
+
+V3 what was run
+
+T1
+$ md5sum frontend/src/pages/StageDetailPage.js frontend/src/components/qc/StageProgressLine.jsx frontend/src/services/api.js backend/contractor_ops/qc_router.py
+972e7a8687ab6aa2be90cf8ff84d454b  frontend/src/pages/StageDetailPage.js
+ecf954bad903c771065bcca00e0c0c21  frontend/src/components/qc/StageProgressLine.jsx
+d927553baec98f016073af55fb8855b6  frontend/src/services/api.js
+a891d70ff777edb32590ad3db9838b1a  backend/contractor_ops/qc_router.py
+(exit 0)
+T2
+$ wc -l frontend/src/pages/StageDetailPage.js
+2664 frontend/src/pages/StageDetailPage.js
+(exit 0)
+$ wc -c frontend/src/pages/StageDetailPage.js
+124642 frontend/src/pages/StageDetailPage.js
+(exit 0)
+T3
+$ grep -rlF 'w-full h-36 rounded-lg object-cover' frontend/src --include='*.js' --include='*.jsx' | LC_ALL=C sort
+frontend/src/pages/StageDetailPage.js
+(exit 0)
+$ grep -cF "w-14 h-14 rounded-lg object-cover" frontend/src/pages/StageDetailPage.js
+0
+(exit 1)
+$ grep -cF 'className="grid grid-cols-2 gap-2 mt-3"' frontend/src/pages/StageDetailPage.js
+1
+(exit 0)
+$ grep -cF "qcService." frontend/src/pages/StageDetailPage.js
+15
+(exit 0)
+$ grep -cF "required_photo" frontend/src/pages/StageDetailPage.js
+8
+(exit 0)
+$ grep -cF 'aria-label="הגדל תמונה"' frontend/src/pages/StageDetailPage.js
+1
+(exit 0)
+$ grep -c "PhotoThumbnail" frontend/src/pages/StageDetailPage.js
+2
+(exit 0)
+T4
+$ cd frontend && CI=true npx craco test --watchAll=false --env=node src/utils/__tests__/safetyScoreReasons src/utils/__tests__/safetyFlagged src/utils/__tests__/assistant src/utils/__tests__/fixReport src/utils/__tests__/contractorHome src/utils/__tests__/fixReview
+Test Suites: 41 passed, 41 total
+Tests:       1155 passed, 1155 total
+(exit 0)
+T5
+$ cd frontend && CI=true GENERATE_SOURCEMAP=false REACT_APP_BACKEND_URL="https://${REPLIT_DEV_DOMAIN}" BUILD_PATH=/tmp/batch702/verified-build npm run build
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+Browserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+Compiled successfully.
+(exit 0)
+$ find /tmp/batch702/verified-build -type f | wc -l
+358
+(exit 0)
+$ ls /tmp/batch702/verified-build/static/js/ | grep '^main.*js$'
+main.1492161e.js
+(exit 0)
+$ ls /tmp/batch702/verified-build/static/css/
+main.4d5dbb9f.css
+(exit 0)
+Browser: not run — local harness
+T6: nothing was called
+T7
+Files created or edited in this run:
+frontend/src/pages/StageDetailPage.js
+attached_assets/batch702-review-section.txt
+plus the copies under attached_assets/batch702-before (1 file and root-before.txt) and scratch under /tmp/batch702. No install was run; nothing under backend, frontend/public, frontend/ios or frontend/android.
+$ find frontend/src -type f | wc -l
+444
+(exit 0)
+$ find backend -name '*.py' | wc -l
+296
+(exit 0)
+$ ls -A1 | diff attached_assets/batch702-before/root-before.txt -
+(exit 0)
+
+V4 (nothing to answer)
+
+V5
+AWAITING ZAHI APPROVAL — DO NOT DEPLOY
