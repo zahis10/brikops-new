@@ -84,14 +84,14 @@ const PhotoThumbnail = ({ photo, isPM, onOpen }) => {
     : `${BACKEND_URL}${photo.url}`;
   const actorName = resolveActorName(photo.uploaded_by_name);
   return (
-    <div className="inline-block">
+    <div className="min-w-0">
       <button
         type="button"
         onClick={() => onOpen && onOpen(src)}
-        className="relative block p-0 bg-transparent border-0 cursor-pointer"
+        className="relative block w-full p-0 bg-transparent border-0 cursor-pointer"
         aria-label="הגדל תמונה"
       >
-        <img src={src} alt="" className={`w-14 h-14 rounded-lg object-cover border transition-all ${isPending ? 'border-blue-300 opacity-90' : 'border-slate-200 hover:border-amber-400'}`} />
+        <img src={src} alt="" className={`w-full h-36 rounded-lg object-cover border transition-all ${isPending ? 'border-blue-300 opacity-90' : 'border-slate-200 hover:border-amber-400'}`} />
         {isPending && (
           <span className="absolute -top-1 -right-1 inline-flex items-center gap-0.5 text-[9px] font-medium px-1 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-200">
             <Clock className="w-2.5 h-2.5" />
@@ -290,7 +290,7 @@ const StageItemRow = React.forwardRef(({ item, canEdit, isLocked, onToggle, loca
 
       {/* 4. Photos */}
       {photos.length > 0 && (
-        <div className="flex gap-2 mt-3 flex-wrap">
+        <div className="grid grid-cols-2 gap-2 mt-3">
           {photos.map(p => <PhotoThumbnail key={p.id} photo={p} onOpen={setLightboxSrc} />)}
         </div>
       )}

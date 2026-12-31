@@ -2685,3 +2685,17 @@ mtime_ms = 1798718053673
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/471e031f-d416-4a5f-937f-92ef41fb6528/00202fee-8d0c-4ba7-8137-034e75c95ba2"
 storage_version_token = "1798718063203410"
 content_type = "text/plain"
+
+[[outputs]]
+id = "vVHCHF7lVP2okfH5wCqOr"
+uri = "file://attached_assets/batch702-review-section.txt"
+type = "text"
+title = "#702 — מסך שלב: תמונות גדולות"
+description = "STEP 0 ו־V1–V5, כולל ההבדל ותוצאות הבדיקות והבנייה."
+logical_id = "2ebc4d37-b3f8-4fe3-9c2b-71be833a143e"
+content_hash = "sha256:3b42c3a2559552baf6cc983fc9e25b7c4beafe4248fcec40f3ccd473ee3ecf6b"
+size = 6352
+mtime_ms = 1798721204829
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:1cee46ff-369f-4827-bc32-71cdcce76566/2ebc4d37-b3f8-4fe3-9c2b-71be833a143e/2059263d-d565-4953-8c72-96f02d84f0d7"
+storage_version_token = "1798721213101649"
+content_type = "text/plain"
